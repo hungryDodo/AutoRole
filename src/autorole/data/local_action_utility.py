@@ -10,6 +10,91 @@ from numbers import Integral
 import numpy as np
 
 from .local_receipt_history import LocalReceiptHistory
+from .local_control_loop import _checked_credits
+
+
+def report_schedule_feasible(selected, *, credit_period, credit_refill, credit_capacity):
+    """Replay sense==report credits from reset; no hidden initial credit grant.
+
+    Step zero starts at capacity and has no refill, matching run_local_control.
+    Feasibility covers the supplied schedule only, not its unprovided suffix.
+    """
+    actions = np.asarray(selected)
+    if actions.ndim != 2 or not actions.size or actions.dtype != bool:
+        raise ValueError('nonempty boolean time/node report schedule required')
+    period, refill, capacity = _checked_credits(credit_period, credit_refill, credit_capacity)
+    credits = np.full(actions.shape[1], capacity, dtype=np.int64)
+    for step, mask in enumerate(actions):
+        if step:
+            credits = np.minimum(capacity, credits + refill)
+        if np.any(credits[mask] < period):
+            return False
+        credits -= mask.astype(np.int64) * period
+    return True
+
+
+def reporter_exchange_losses(histories, step, values, selected, adjacency, predict_batch,
+                             *, preceding_actions, credit_period, credit_refill, credit_capacity):
+    """Offline one-swap horizon losses with reset-to-horizon credit checks.
+
+    Return (current masks, feasible flags, [candidate,time,node,channel] losses).
+    Infeasible candidates remain explicit NaNs and must never be oracle choices.
+    Baseline must be feasible. Prefix actions must match the histories' origin;
+    the caller owns that provenance (values cannot be inferred from histories).
+    All later actions stay fixed. Future truth labels are illegal for selection,
+    not a deployable teacher. Feasibility does not cover an unprovided suffix.
+    Logical packet counts match, not switching, coordination, compute or energy.
+    """
+    raw, actions, graph, prefix = map(np.asarray, (values, selected, adjacency, preceding_actions))
+    if (isinstance(step, (bool, np.bool_)) or not isinstance(step, Integral) or step < 1
+            or raw.ndim != 3 or not raw.size or raw.dtype.kind not in 'fiu'
+            or not np.isfinite(raw).all()):
+        raise ValueError('finite horizon labels and positive integer step required')
+    horizon, n, channels = raw.shape
+    if (actions.dtype != bool or actions.shape != (horizon, n)
+            or prefix.dtype != bool or prefix.shape != (step, n)
+            or len(histories) != n or not callable(predict_batch)):
+        raise ValueError('invalid exchange horizon or complete prefix')
+    masks = matched_reporter_exchanges(actions[0], graph)
+    for history in histories:
+        if not isinstance(history, LocalReceiptHistory) or history.payload_dim != channels:
+            raise ValueError('history channel mismatch')
+        history.decision_view(step)
+    budgets = dict(credit_period=credit_period, credit_refill=credit_refill,
+                   credit_capacity=credit_capacity)
+    schedules = []
+    for mask in masks:
+        branch = actions.copy()
+        branch[0] = mask
+        schedules.append(branch)
+    feasible = np.array([report_schedule_feasible(np.concatenate((prefix, branch)), **budgets)
+                         for branch in schedules], dtype=bool)
+    if not feasible[0]:
+        raise ValueError('baseline prefix/horizon violates per-node credits')
+    losses = np.full((len(masks), horizon, n, channels), np.nan)
+    for index in np.flatnonzero(feasible):
+        losses[index] = _schedule_losses(histories, step, raw.astype(float),
+                                        schedules[index], graph, predict_batch)
+    return masks, feasible, losses
+
+
+def _schedule_losses(histories, step, labels, actions, graph, predict_batch):
+    n, channels = labels.shape[1:]
+    branch_histories = deepcopy(histories)
+    losses = np.empty_like(labels, dtype=float)
+    for t, mask in enumerate(actions):
+        snapshots = [history.advance(
+            step + t, labels[t, receiver] if mask[receiver] else None,
+            [(int(s), labels[t, s]) for s in np.flatnonzero(graph[receiver] & mask)])
+            for receiver, history in enumerate(branch_histories)]
+        output = np.asarray(predict_batch(snapshots))
+        if (output.shape != (n, channels) or output.dtype.kind not in 'fiu'
+                or not np.isfinite(output).all()):
+            raise ValueError('invalid node-local decoder prediction')
+        losses[t] = (output.astype(float) - labels[t]) ** 2
+    if not np.isfinite(losses).all():
+        raise ValueError('nonfinite schedule loss')
+    return losses
 
 
 def matched_reporter_exchanges(selected, adjacency):
@@ -76,22 +161,10 @@ def window_timing_losses(histories, step, values, selected, adjacency,
     labels = raw.astype(float)
     losses = np.empty((window_width, horizon, n, channels), dtype=float)
     for offset in range(window_width):
-        branch_histories = deepcopy(histories)
         branch_actions = actions.copy()
         branch_actions[:window_width, actor] = False
         branch_actions[offset, actor] = True
-        for t, mask in enumerate(branch_actions):
-            snapshots = [history.advance(
-                step + t, labels[t, receiver] if mask[receiver] else None,
-                [(int(s), labels[t, s]) for s in np.flatnonzero(graph[receiver] & mask)])
-                for receiver, history in enumerate(branch_histories)]
-            output = np.asarray(predict_batch(snapshots))
-            if (output.shape != (n, channels) or output.dtype.kind not in 'fiu'
-                    or not np.isfinite(output).all()):
-                raise ValueError('invalid node-local decoder prediction')
-            losses[offset, t] = (output.astype(float) - labels[t]) ** 2
-    if not np.isfinite(losses).all():
-        raise ValueError('nonfinite timing loss')
+        losses[offset] = _schedule_losses(histories, step, labels, branch_actions, graph, predict_batch)
     return losses
 
 

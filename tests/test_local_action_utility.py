@@ -18,6 +18,72 @@ def decoder(s):
     return s.own_prior_value
 
 
+def test_report_schedule_credit_replay_matches_control_exhaustively():
+    from itertools import product
+    from autorole.data.local_action_utility import report_schedule_feasible
+    from autorole.data.local_control_loop import LocalAction, run_local_control
+    class Mesh:
+        node_count = 2
+        def nodes_within_hops(self, node, hops): return []
+    for bits in product((False, True), repeat=8):
+        actions = np.array(bits).reshape(4, 2)
+        policies = [lambda view, sense, report, node=node:
+                    LocalAction(bool(actions[view.step, node]), bool(actions[view.step, node]), True)
+                    for node in range(2)]
+        budgets = dict(credit_period=3, credit_refill=1, credit_capacity=4)
+        try:
+            run_local_control(np.zeros((4, 2, 1)), policies, Mesh(), **budgets)
+            actual = True
+        except ValueError as error:
+            assert 'exceeds credit' in str(error)
+            actual = False
+        assert report_schedule_feasible(actions, **budgets) == actual
+
+
+def test_exchange_horizon_retains_infeasible_and_rejects_invalid_baseline():
+    from autorole.data.local_action_utility import reporter_exchange_losses
+    histories = [LocalReceiptHistory(1, 1) for _ in range(2)]
+    histories[0].advance(0)
+    histories[1].advance(0, [0.])
+    kwargs = dict(preceding_actions=np.array([[0, 1]], bool),
+                  credit_period=2, credit_refill=1, credit_capacity=2)
+    values = np.array([[1., 10.], [1., 10.]])[:, :, None]
+    actions = np.array([[1, 0], [0, 1]], bool)
+    calls = []
+    def batch(rows):
+        calls.append(1)
+        return np.array([decoder(s) for s in rows])
+    masks, feasible, loss = reporter_exchange_losses(histories, 1, values, actions,
+                          np.zeros((2, 2), bool), batch, **kwargs)
+    np.testing.assert_array_equal(feasible, [True, False])
+    np.testing.assert_array_equal(loss[0, :, :, 0], [[0, 100], [0, 0]])
+    assert np.isnan(loss[1]).all() and len(calls) == 2
+    assert not histories[0].decision_view(1).own_known
+    with pytest.raises(ValueError, match='baseline'):
+        reporter_exchange_losses(histories, 1, values, actions[:, ::-1],
+                                 np.zeros((2, 2), bool), batch, **kwargs)
+    assert len(calls) == 2  # reject before decoding
+    kwargs['credit_capacity'] = 12
+    actions[1] = False
+    _, feasible, loss = reporter_exchange_losses(histories, 1, values, actions,
+                                np.zeros((2, 2), bool), batch, **kwargs)
+    assert feasible.all()
+    np.testing.assert_array_equal(loss[:, :, :, 0], [[[0, 100], [0, 100]], [[1, 0], [1, 0]]])
+    changed = values.copy(); changed[1] += 20
+    _, _, later = reporter_exchange_losses(histories, 1, changed, actions,
+                                np.zeros((2, 2), bool), batch, **kwargs)
+    np.testing.assert_array_equal(later[:, 0], loss[:, 0])
+    # Both candidates can pay now, but the swap steals the next report's credit.
+    histories = [LocalReceiptHistory(1, 1) for _ in range(2)]
+    for history in histories: history.advance(0)
+    kwargs.update(preceding_actions=np.zeros((1, 2), bool), credit_capacity=2)
+    actions[1] = [False, True]
+    _, feasible, loss = reporter_exchange_losses(histories, 1, values, actions,
+                                np.zeros((2, 2), bool), batch, **kwargs)
+    np.testing.assert_array_equal(feasible, [True, False])
+    assert np.isnan(loss[1]).all()
+
+
 def test_reporter_exchange_matches_actual_directed_delivery_costs():
     from autorole.data.local_action_utility import matched_reporter_exchanges
     from autorole.data.local_control_loop import LocalAction, run_local_control
