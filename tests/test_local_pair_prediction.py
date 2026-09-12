@@ -5,6 +5,39 @@ import numpy as np
 from autorole.data.local_pair_prediction import fit_pair_score
 
 
+def test_joint_pair_represents_cross_endpoint_effect_and_roundtrips():
+    from autorole.data.local_joint_pair_prediction import fit_joint_pair, JointPairScore
+    rng=np.random.default_rng(31)
+    a=rng.normal(size=(800,11));b=rng.normal(size=(800,11));y=a[:,0]*b[:,0]
+    losses={}
+    for rep,size in [('linear22',23),('additive154',155),('joint275',276)]:
+        model=fit_joint_pair(a,b,y,representation=rep,alpha=1e-7)
+        pred=model.predict_pair(a,b);losses[rep]=np.mean((pred-y)**2)
+        assert len(model.weights)==size
+        saved=model.to_dict()
+        restored=JointPairScore(**{k:np.array(v) if k!='representation' else v for k,v in saved.items()})
+        np.testing.assert_array_equal(restored.predict_pair(a,b),pred)
+    assert losses['joint275']<1e-9
+    assert losses['linear22']>.1 and losses['additive154']>.1
+
+
+def test_joint_pair_training_does_not_read_calibration_labels(monkeypatch):
+    from autorole.data.local_joint_pair_prediction import fit_joint_pair
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_local_pair_prediction import score
+    from run_indoor_joint_pair_prediction import main
+    assert main([])==0
+    cfg=dict(fit_cut=60,horizon=8,ridge_alpha=.001,representations=['linear22','additive154','joint275'])
+    before=panels();after=deepcopy(before)
+    for p in after.values():
+        for r in p['samples']:
+            if r['step']>=55:r['cumulative_mse'][1]=123.
+    one=score(before,cfg,pair_fitter=fit_joint_pair);two=score(after,cfg,pair_fitter=fit_joint_pair)
+    assert one['fit_rows']==two['fit_rows']==8
+    for rep in cfg['representations']:
+        assert one['variants'][rep]['model']==two['variants'][rep]['model']
+
+
 def test_context_failure_decomposition_keeps_harm_help_and_ties(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
     import audit_indoor_context_failure as m

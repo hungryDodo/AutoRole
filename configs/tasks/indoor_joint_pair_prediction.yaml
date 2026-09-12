@@ -1,0 +1,14 @@
+schema: autorole.indoor_joint_pair_prediction.v1
+id: indoor_joint_pair_prediction_v1
+parent: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+parent_sha256: 1ae15eab1e95810578162f5abff3f0056480a3c8bb07af9b7d84ac7ad7764f68
+output_json: outputs/p1r_indoor/indoor_joint_pair_prediction_v1.json
+hypothesis: Shared oriented pair utility using both paid endpoint histories can recover missed gains that separable scalar differences cannot express.
+representations: [linear22, additive154, joint275]
+ridge_alpha: 0.001
+fit_cut: 651
+horizon: 8
+design: Retained440 only. Same 1082 paired-decoder training rows, 28 calibration windows in each of eight panels. Float32 endpoint inputs, train-only shared normalization; unpenalized intercept, fixed ridge, no search. Reuse original evaluator and static baseline. All three representations reported.
+decision: A candidate must beat retain and original pair rule on all eight panels before a new paid-loop pilot; any success still requires comparison with context static and matching protocol costs. No calibration-selected repair.
+boundary: Posthoc exploratory. 23/155/276 coefficients, not capacity-matched attribution. Joint features require communication beyond the 5-byte scalar protocol; 11 float32 features plus eligibility and 9-byte header imply 54 logical bytes per endpoint instead of14, excluding reliability/airtime. No claim of measured energy, local free access, third-reporter observability, roles or confirmatory generalization.
+maximum_cost: One CPU under30seconds, retained JSON only, no native data or decoder training.

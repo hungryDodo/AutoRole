@@ -46,7 +46,7 @@ def candidates(row):
             yield i,a,b
 
 
-def score(panels,cfg):
+def score(panels,cfg,*,pair_fitter=None):
     import numpy as np
     from autorole.data.local_pair_prediction import fit_pair_score
     groups={}
@@ -67,15 +67,20 @@ def score(panels,cfg):
     constants={key:float(np.mean(y)) for key,y in pair_targets.items()}
     results={}
     for representation in cfg['representations']:
-        model=fit_pair_score([r['donor'] for r in rows],[r['recipient'] for r in rows],target,
+        model=(pair_fitter or fit_pair_score)([r['donor'] for r in rows],[r['recipient'] for r in rows],target,
                              representation=representation,alpha=cfg['ridge_alpha'])
         ev={}
         for name,p in panels.items():
             decisions=[]; errors=[]
             for r in p['samples']:
                 if r['step']<cfg['fit_cut']:continue
-                opts=list(candidates(r)); scores=model.predict(r['node_features'])
-                utilities={'learned':[scores[b]-scores[a] for i,a,b in opts],
+                opts=list(candidates(r))
+                if pair_fitter is None:
+                    scores=model.predict(r['node_features'])
+                    learned=[scores[b]-scores[a] for i,a,b in opts]
+                else:
+                    learned=[float(model.predict_pair(r['node_features'][a],r['node_features'][b])) for i,a,b in opts]
+                utilities={'learned':learned,
                            'static_pair_rule':[constants.get((a,b),0.) for i,a,b in opts],
                            'age':[r['node_features'][b][1]-r['node_features'][a][1] for i,a,b in opts]}
                 chosen={'retain':0,'always_transfer':opts[0][0] if opts else 0,
@@ -84,8 +89,8 @@ def score(panels,cfg):
                     j=int(np.argmax([0.]+u)); chosen[k]=opts[j-1][0] if j else 0
                 decisions.append(dict(step=r['step'],choices=chosen,
                     losses={k:r['cumulative_mse'][i] for k,i in chosen.items()}))
-                for i,a,b in opts:
-                    y=r['cumulative_mse'][0]-r['cumulative_mse'][i];pred=float(scores[b]-scores[a])
+                for (i,a,b),pred in zip(opts,learned):
+                    y=r['cumulative_mse'][0]-r['cumulative_mse'][i];pred=float(pred)
                     errors.append(dict(step=r['step'],donor=a,recipient=b,target=y,prediction=pred,
                                        static_prediction=constants.get((a,b),0.)))
             if not decisions:raise ValueError('no calibration windows')
