@@ -154,3 +154,42 @@ def test_rank_control_sourcefree_costs_and_no_native_readiness(monkeypatch):
     assert a['costs']['sense_count']==91 and a['score_calls']>0
     assert set(result['comparisons'])=={'static_pair','periodic_staggered'}
     assert m.projected_seconds(2,cfg)==pytest.approx(1.25*2*858/104)
+
+
+def test_reserved_runner_restores_controller_and_matches_early_alias(monkeypatch):
+    import json
+    import torch
+    from autorole.data.local_set_decoder import LocalSetDecoder
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    runner(monkeypatch)
+    import run_indoor_local_reserved_control as m
+    cfg,tc,pc,_,_=m.load_config()
+    model,threshold,fit=m.restore_controller(None,None,cfg)
+    old=json.loads((m.ROOT/cfg['controller_result']).read_text())['result']['fit']
+    assert model.to_dict()==old['model'] and threshold==old['threshold']
+    assert fit['controller_training_executed'] is False
+    torch.manual_seed(7);decoder=LocalSetDecoder(2,4,mode='direct').eval()
+    mesh,_=geometry_connected_radius(np.eye(13))
+    panel=m.evaluate(np.random.default_rng(1).normal(size=(27,13,2)),mesh,
+                     {'peer':decoder},model,threshold,pc['roster_seeds'][0],pc,tc)
+    assert panel['early_alias_exact']
+    assert set(panel['arms'])==set(cfg['arms'])
+    for n in ('reserved_learned','reserved_late'):
+        assert panel['arms'][n]['max_sensing_gap']<=7
+    assert panel['arms']['reserved_late']['forced_count']==78
+
+
+def test_reserved_runner_cost_refusal_stops_before_native(monkeypatch,tmp_path):
+    import json
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    runner(monkeypatch)
+    import run_indoor_local_reserved_control as m
+    import run_indoor_local_rank_control as shared
+    monkeypatch.setattr(loader,'load_development_campaign',lambda *_:pytest.fail('native opened'))
+    assert m.main([])==0
+    monkeypatch.setattr(shared,'projected_seconds',lambda *_:601.)
+    monkeypatch.setattr(shared,'_inside_output',lambda p:tmp_path/p.name)
+    for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):monkeypatch.setenv(key,'1')
+    assert m.main(['--allow-source-check'])==0
+    r=json.loads((tmp_path/'indoor_local_reserved_control_v1.json').read_text())['result']
+    assert r['status']=='SOURCEFREE_COST_EXCEEDED' and not r['rosters']

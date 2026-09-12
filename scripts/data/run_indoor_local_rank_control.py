@@ -84,9 +84,9 @@ def projected_seconds(seconds,cfg):
     return 1.25*seconds*(cfg['segment_steps']-1)/(cfg['sourcefree_steps']-1)
 
 
-def main(argv=None):
+def main(argv=None, *, design_loader=load_config, evaluator=evaluate, prepare_controller=fit_shared):
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--allow-source-check',action='store_true')
-    args=parser.parse_args(argv);cfg,tc,pc,base,snapshots=load_config()
+    args=parser.parse_args(argv);cfg,tc,pc,base,snapshots=design_loader()
     if not args.allow_source_check:
         print(json.dumps({'ready':True,'opens_source':False,'writes_output':False}));return 0
     if any(os.environ.get(k)!='1' for k in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS')):
@@ -105,12 +105,12 @@ def main(argv=None):
     import torch
     from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
     started=time.perf_counter()
-    with np.load(path,allow_pickle=False) as arrays:model,threshold,fit=fit_shared(labels,arrays,cfg)
+    with np.load(path,allow_pickle=False) as arrays:model,threshold,fit=prepare_controller(labels,arrays,cfg)
     fit_seconds=time.perf_counter()-started;models=restore_models(parent)
     mesh,_=geometry_connected_radius(np.eye(13));values=np.random.default_rng(2026091213).normal(size=(cfg['sourcefree_steps'],13,2))
     stamp=time.perf_counter();probe={};arrays={}
     for seed in pc['roster_seeds']:
-        panel=evaluate(values,mesh,models,model,threshold,seed,pc,tc)
+        panel=evaluator(values,mesh,models,model,threshold,seed,pc,tc)
         panel['arms']={n:pack_arm(a,arrays,f'r{seed}_{n}') for n,a in panel['arms'].items()};probe[str(seed)]=panel
     buffer=io.BytesIO();np.savez_compressed(buffer,**arrays);buffer.seek(0);verify_arrays(buffer,arrays);json.dumps(probe,allow_nan=False)
     estimate=fit_seconds+projected_seconds(time.perf_counter()-stamp,cfg)
@@ -131,8 +131,8 @@ def main(argv=None):
         norm=parent['result']['normalization'];values=(segment-norm['shared_channel_mean'])/norm['shared_channel_scale']
         for seed in pc['roster_seeds']:
             print(json.dumps({'stage':'evaluate','roster':seed,'start':start,'steps':len(values)}),flush=True)
-            result['rosters'][str(seed)]={'training_policy_diagnostic':evaluate(values,mesh,models,model,threshold,seed,pc,tc)}
-        result.update(geometry=geometry,normalization=norm,status='LOCAL_RANK_CONTROL_PILOT_COMPLETE')
+            result['rosters'][str(seed)]={'training_policy_diagnostic':evaluator(values,mesh,models,model,threshold,seed,pc,tc)}
+        result.update(geometry=geometry,normalization=norm,status=cfg.get('completion_status','LOCAL_RANK_CONTROL_PILOT_COMPLETE'))
         result['timing_audit']=audit_saved_result(result)
         for seed,phases in result['rosters'].items():
             for phase,panel in phases.items():panel['arms']={n:pack_arm(a,arrays,f'r{seed}_{n}') for n,a in panel['arms'].items()}
