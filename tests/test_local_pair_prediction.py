@@ -5,6 +5,31 @@ import numpy as np
 from autorole.data.local_pair_prediction import fit_pair_score
 
 
+def test_causal_context_hides_nonpermitted_nodes_and_future_outcomes():
+    from autorole.data.causal_pair_context import context_features
+    rows=[dict(step=t,node_features=(np.arange(33).reshape(3,11)+t).tolist(),masks=[[True,False,True]]) for t in (7,14,21)]
+    changed=deepcopy(rows)
+    changed[2]['node_features']=np.full((3,11),999.).tolist()
+    changed[1]['cumulative_mse']=[123.]
+    for mode in ('pair_current','global_current','global_history'):
+        np.testing.assert_array_equal(context_features(rows,1,0,1,mode),context_features(changed,1,0,1,mode))
+    changed=deepcopy(rows);changed[1]['node_features'][2]=[999.]*11
+    np.testing.assert_array_equal(context_features(rows,1,0,1,'pair_current'),context_features(changed,1,0,1,'pair_current'))
+    assert not np.array_equal(context_features(rows,1,0,1,'global_current'),context_features(changed,1,0,1,'global_current'))
+    changed=deepcopy(rows);changed[0]['node_features'][0]=[999.]*11
+    np.testing.assert_array_equal(context_features(rows,1,0,1,'global_current'),context_features(changed,1,0,1,'global_current'))
+    assert not np.array_equal(context_features(rows,1,0,1,'global_history'),context_features(changed,1,0,1,'global_history'))
+
+
+def test_causal_reference_fit_is_deterministic_and_parameter_matched():
+    from autorole.data.causal_pair_context import fit_reference,predict_reference
+    rng=np.random.default_rng(12);x=rng.normal(size=(20,615));y=rng.normal(size=20)
+    a,meta=fit_reference(x,y,seed=8,updates=2,batch_size=8)
+    b,again=fit_reference(x,y,seed=8,updates=2,batch_size=8)
+    assert meta==again and meta['parameters']==19745
+    np.testing.assert_array_equal(predict_reference(a,meta,x),predict_reference(b,again,x))
+
+
 def test_finite_action_spo_upper_bound_and_shift_invariance():
     from autorole.data.local_decision_loss import losses
     rng=np.random.default_rng(44)

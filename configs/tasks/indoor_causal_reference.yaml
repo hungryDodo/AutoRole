@@ -1,0 +1,16 @@
+schema: autorole.indoor_causal_reference.v1
+id: indoor_causal_reference_v1
+parent: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+parent_sha256: 1ae15eab1e95810578162f5abff3f0056480a3c8bb07af9b7d84ac7ad7764f68
+output_json: outputs/p1r_indoor/indoor_causal_reference_v1.json
+modes: [pair_current, global_current, global_history]
+seeds: [2026091217, 2026091218]
+updates: 300
+batch_size: 256
+history: 4
+hypothesis: Other nodes causal paid state or its temporal evolution predicts exchange utility beyond endpoint summaries, with matched network size and training budget.
+design: Retained440 only. Current plus preceding three sampled predecision feature snapshots at7step spacing, masked warmup; no target/loss fields in inputs. All modes share current known baseline plan and donor/recipient positions; nonpermitted feature blocks zeroed. Same615inputs32ReLUhidden1output19745parameters. Train-only feature and target normalization, paired decoder label means, fixed two seeds and300Adam minibatches256,lr.001. All results reported, no selection.
+split: Fit step+8<=651; calibration step>=651; labels from embargo excluded. Past observed features across boundary allowed, not outcomes.
+decision: Each seed must beat retain and strong static pair in all8panels before paid-loop work. Information effect requires same-seed improvement over pair_current; compare global_history vs global_current separately. No negative result proves all causal opportunity absent.
+boundary: FixedN13 node-slot identifiers and full known reportplan supplied to all variants;even pair_current is not the original ID-free local actor. Global modes are privileged causal references, not free distributed execution. Summary history is not full raw history. Same parameter count but effective input support differs;no capacity-free attribution,energy,role,confirmatory or density claim.
+maximum_cost: OneCPU timeout60seconds, six bounded fits, no native read or decoder refit.
