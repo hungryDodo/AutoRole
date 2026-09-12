@@ -96,6 +96,8 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_compact_q.py \
 	tests/test_indoor_spatial_compact_q_evaluator.py \
 	tests/test_indoor_spatial_compact_q_runner.py \
+	tests/test_indoor_spatial_rank_belief.py \
+	tests/test_indoor_spatial_rank_replay.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

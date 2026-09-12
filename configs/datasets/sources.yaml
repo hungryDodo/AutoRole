@@ -1,4 +1,13 @@
 research_sources:
+  cressie_shi_kang_fixed_rank_filtering_2010:
+    title: Fixed Rank Filtering for Spatio-Temporal Data
+    url: https://svs.gsfc.nasa.gov/vis/a000000/a003800/a003812/2010_Cressie_et_al_JCGS.pdf
+    verified: "2026-09-12"
+    source_status: Primary_paper_sections2_1_and5_equations2_3_2_4_read;JCGS19_3_724_745.
+    supported_claim: Prespecified_spatial_basis_coefficients_form_lowdimensional_dynamic_state;fine_scale_component_is_spatial_temporal_white_noise_in_this_model.
+    limitation: Native_AR2_idiosyncratic_increments_have_temporal_memory;cannot_replace_them_with_white_observation_noise_without_testing_model_change;known_basis_not_unseen_node_learning.
+    consequence: Keep_fixed_basis_state_model_as_distinct_successor_not_equivalent_to_Q_compression;first_test_posterior_truncation_with_unchanged_dynamics_and_all_received_information.
+    search_scope: Compact_Q_positive413_does_not_prove_lowrank_belief_or_shared_features;fixed_rank_filtering_distributed_spatial_random_effects_and_covariance_underestimation_queries.
   cappe_online_smc_em_2009:
     title: Online Sequential Monte Carlo EM Algorithm
     url: https://www.di.ens.fr/olivier.cappe/Publications/Self-archive/09-onlinesmc-ssp.pdf
@@ -17,6 +26,9 @@ research_sources:
     limitation: Lowrank_Q_model_approximation_is_not_lowrank_posterior_filtering_or_automatic_speedup;our_dense_AR2_prior_and_receiver_N_specific_factors_do_not_establish_portability.
     consequence: First_test_rank3_plus_diagonal_process_covariance_with_exact_marginals_against_fullQ_and_diagonal_under_all_current_reports;only_after_quality_signal_design_lowrank_belief_and_shared_node_features.
     search_scope: Compare_compact_state_vs_online_parameter_statistics_after412;exclude_particle_or_full_harness_implementation_before_bounded_cost_probe.
+    followup_verified: "2026-09-12"
+    followup_sections: Sections3_2_3_3_equations17_23_and_sparse_observation_appendixB_requirement;process_state_vs_estimation_error_distinction_in_relatedwork.
+    followup_consequence: Implement_discrete_SVD_prediction_and_small_subspace_Gaussian_correction_for_m_less_than_rank;fullrank_Joseph_oracle_first;not_continuous_DLRA_or_linear_runtime_claim.
   folia_rattray_temporal_aggregation_2018:
     title: Trajectory inference and parameter estimation in stochastic models with temporally aggregated data
     url: https://pubmed.ncbi.nlm.nih.gov/30147250/
