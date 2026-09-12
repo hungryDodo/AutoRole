@@ -47,22 +47,34 @@ def schedules(steps, seed, pc, cfg):
     return {'static_pair': pair.actions, 'periodic_synchronous': sync, 'periodic_staggered': staggered}
 
 
-def evaluate(values, mesh, models, seed, pc, cfg):
+def evaluate_schedule(values, actions, mesh, models, cfg, *, retain_arrays=False):
+    """Evaluate one schedule, allowing full-phase callers to reuse existing baselines."""
     import numpy as np
     from autorole.data.local_control_loop import run_local_control
     from autorole.data.local_observer_sequence import observer_snapshots
-    arms = {}
-    for arm, actions in schedules(len(values), seed, pc, cfg).items():
-        out = run_local_control(values, static_policies(actions), mesh, credit_capacity=cfg['credit_capacity'])
-        nopeer = [observer_snapshots(values, actions, np.zeros_like(actions), observer=n,
-                                    max_sources=12) for n in range(13)]
-        hold, _ = _hold_predictions(nopeer, 2)
-        variants = {'ownhold': _losses(hold, values, actions)[1]}
-        for name, model in models.items():
-            histories = nopeer if '_nopeer_' in name else out.snapshots
-            variants[name] = _losses(_rollout(model, histories, 2), values, actions)[1]
-        arms[arm] = {'variants': variants, 'costs': asdict(out.costs),
-            'sensing_actions': actions.tolist(), 'peak_reporters': int(actions[1:].sum(1).max())}
+    out = run_local_control(values, static_policies(actions), mesh, credit_capacity=cfg['credit_capacity'])
+    nopeer = [observer_snapshots(values, actions, np.zeros_like(actions), observer=n,
+                                max_sources=12) for n in range(13)]
+
+    def summarize(prediction):
+        loss, summary = _losses(prediction, values, actions)
+        if retain_arrays:
+            summary['perstep_squared_errors'] = loss
+        return summary
+
+    hold, _ = _hold_predictions(nopeer, 2)
+    variants = {'ownhold': summarize(hold)}
+    for name, model in models.items():
+        histories = nopeer if '_nopeer_' in name else out.snapshots
+        variants[name] = summarize(_rollout(model, histories, 2))
+    return {'variants': variants, 'costs': asdict(out.costs),
+        'sensing_actions': actions.copy() if retain_arrays else actions.tolist(),
+        'peak_reporters': int(actions[1:].sum(1).max())}
+
+
+def evaluate(values, mesh, models, seed, pc, cfg):
+    arms = {arm: evaluate_schedule(values, actions, mesh, models, cfg)
+            for arm, actions in schedules(len(values), seed, pc, cfg).items()}
     for arm in cfg['arms'][1:]:
         for key in ('sense_count', 'report_count', 'receive_count', 'tx_bytes', 'rx_bytes', 'listening_node_slots', 'policy_evaluations'):
             if arms[arm]['costs'][key] != arms['static_pair']['costs'][key]:

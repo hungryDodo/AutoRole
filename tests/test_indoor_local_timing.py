@@ -38,6 +38,40 @@ def test_readiness_is_sourcefree(monkeypatch, capsys):
     assert '"opens_source": false' in capsys.readouterr().out
 
 
+def test_single_schedule_arrays_preserve_pilot_results(monkeypatch):
+    import io
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    m = runner(monkeypatch)
+    cfg, pc, _, _ = m.load_config()
+    values = np.random.default_rng(17).normal(size=(27, 13, 2))
+    mesh, _ = geometry_connected_radius(np.eye(13))
+    actions = m.schedules(27, pc['roster_seeds'][0], pc, cfg)['periodic_staggered']
+    # Deterministic fake decoder exercises both history paths without fitted weights.
+    monkeypatch.setattr(m, '_rollout', lambda model, histories, channels:
+                        m._hold_predictions(histories, channels)[0] + model)
+    models = {'direct_h30_peer_seed1': .1, 'direct_h30_nopeer_seed1': .2}
+    legacy = m.evaluate_schedule(values, actions, mesh, models, cfg)
+    compact = m.evaluate_schedule(values, actions, mesh, models, cfg, retain_arrays=True)
+    assert legacy['costs'] == compact['costs']
+    np.testing.assert_array_equal(legacy['sensing_actions'], compact['sensing_actions'])
+    arrays = {}
+    for name, row in compact['variants'].items():
+        assert isinstance(row['perstep_squared_errors'], np.ndarray)
+        arrays[name] = row['perstep_squared_errors']
+        for key, value in row.items():
+            if key != 'perstep_counts':
+                np.testing.assert_array_equal(value, legacy['variants'][name][key])
+        assert row['perstep_counts'] == legacy['variants'][name]['perstep_counts']
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, **arrays)
+    buffer.seek(0)
+    with np.load(buffer, allow_pickle=False) as restored:
+        assert set(restored.files) == set(arrays)
+        for key, value in arrays.items():
+            np.testing.assert_array_equal(restored[key], value)
+            assert restored[key].dtype == value.dtype
+
+
 def test_cost_refusal_and_projection_include_both_native_phases(monkeypatch, tmp_path):
     import json
     m = runner(monkeypatch)
