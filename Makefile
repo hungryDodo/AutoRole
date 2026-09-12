@@ -106,6 +106,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_finitehop_runner.py \
 	tests/test_finitehop_source_history.py \
 	tests/test_local_receipt_history.py \
+	tests/test_local_control_loop.py \
 	tests/test_local_set_decoder.py \
 	tests/test_local_observer_sequence.py \
 	tests/test_local_sequence_training.py \
