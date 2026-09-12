@@ -218,6 +218,58 @@ def test_window_policy_temporal_embargo_and_calibration_label_invariance():
     assert choose_offset({'features':cal[0]['features'],'width':1},models)==0
 
 
+def test_window_prediction_pooled_fit_ignores_calibration_and_rejects_misalignment(monkeypatch):
+    from copy import deepcopy
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_window_prediction as m
+    rng=np.random.default_rng(4)
+    rows=[dict(step=t,actor=0,width=2+t%2,features=rng.normal(size=11).tolist(),
+        cumulative_mse=(1+rng.random(2+t%2)).tolist()) for t in range(1,61)]
+    panels={seed:{model:{'windows':deepcopy(rows)} for model in ('peer1','peer2')}
+            for seed in ('seed1','seed2')}
+    cfg=dict(fit_cut=40,horizon=8,ridge_alpha=.001)
+    result=m.score(panels,cfg)
+    assert result['pooled_fit_rows']==64  # Two roster copies, not four decoder copies.
+    changed=deepcopy(panels)
+    for models in changed.values():
+        for model in models.values():
+            for r in model['windows']:
+                if r['step']>=40:r['cumulative_mse']=[10.]*r['width']
+    other=m.score(changed,cfg)
+    assert result['models']==other['models'] and result['constants']==other['constants']
+    for key in result['calibration']:
+        assert [r['selected_offset'] for r in result['calibration'][key]['decisions']]==[
+            r['selected_offset'] for r in other['calibration'][key]['decisions']]
+    changed['seed1']['peer2']['windows'][0]['actor']=1
+    with pytest.raises(ValueError,match='order differ'):m.score(changed,cfg)
+    assert m.main([])==0
+
+
+def test_window_prediction_cost_refusal_does_not_open_native_source(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_window_prediction as m
+    import run_indoor_local_window_opportunity as base
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):monkeypatch.setenv(key,'1')
+    def forbidden(*args,**kwargs):raise AssertionError('native source opened after cost refusal')
+    monkeypatch.setattr(loader,'load_development_campaign',forbidden)
+    monkeypatch.setattr(base,'restore_models',lambda parent:{})
+    ticks=iter([0.,0.,1000.,1001.])
+    monkeypatch.setattr(base,'time',SimpleNamespace(perf_counter=lambda:next(ticks)))
+    saved=[]
+    monkeypatch.setattr(base,'_exclusive_json',lambda path,data:saved.append(data))
+    def probe(values,mesh,models,cfg,tc,pc):
+        assert cfg['cycles']==[1,2] and cfg['fit_cut']==53
+        return {}
+    assert base.main(['--allow-source-check'],design_loader=m.load_config,
+                     evaluator=probe,finalize=lambda panel,cfg:panel)==0
+    assert saved[0]['result']['status']=='SOURCEFREE_COST_EXCEEDED'
+    assert saved[0]['result']['projected_seconds']==23250.
+
+
 def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):
     import torch
     from autorole.data.local_set_decoder import LocalSetDecoder

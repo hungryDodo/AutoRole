@@ -27,7 +27,7 @@ def load_config():
     return cfg, tc, pc, base, snapshots
 
 
-def collect(values, actions, graph, predict_batch, cfg, *, include_features=False):
+def collect(values, actions, graph, predict_batch, cfg, *, include_features=False, retain_losses=True):
     import numpy as np
     from autorole.data.local_receipt_history import LocalReceiptHistory
     from autorole.data.local_action_utility import window_timing_losses
@@ -52,6 +52,7 @@ def collect(values, actions, graph, predict_batch, cfg, *, include_features=Fals
                     best_offset=int(cumulative.argmin()), instantaneous_offset=int(first.argmin()),
                     absolute_gain=float(cumulative[0] - cumulative.min())))
                 if include_features: rows[-1]['features'] = features
+                if not retain_losses: del rows[-1]['losses']
         for receiver, history in enumerate(histories):
             history.advance(t, values[t, receiver] if actions[t, receiver] else None,
                 [(int(s), values[t, s]) for s in np.flatnonzero(graph[receiver] & actions[t])])
@@ -84,10 +85,10 @@ def panel(values, graph, models, cfg, tc, pc):
     return result
 
 
-def main(argv=None):
+def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-source-check', action='store_true')
-    args = parser.parse_args(argv); cfg, tc, pc, base, snapshots = load_config()
+    args = parser.parse_args(argv); cfg, tc, pc, base, snapshots = design_loader()
     if not args.allow_source_check:
         print(json.dumps(dict(ready=True, opens_source=False, writes_output=False))); return 0
     if any(os.environ.get(k) != '1' for k in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS')):
@@ -106,9 +107,12 @@ def main(argv=None):
     started = time.perf_counter(); models = restore_models(parent)
     graph, _ = geometry_connected_radius(np.eye(13))
     values = np.random.default_rng(2026091213).normal(size=(105, 13, 2))
-    stamp = time.perf_counter(); probe = panel(values, graph, models, cfg, tc, pc)
+    probe_cfg = dict(cfg, cycles=cfg.get('sourcefree_cycles', cfg['cycles']))
+    if finalize is not None: probe_cfg['fit_cut'] = 53
+    stamp = time.perf_counter(); probe = evaluator(values, graph, models, probe_cfg, tc, pc)
+    if finalize is not None: probe = finalize(probe, probe_cfg)
     json.dumps(probe, allow_nan=False)
-    estimate = 1.5 * (time.perf_counter() - stamp)
+    estimate = 1.5 * (time.perf_counter() - stamp) * len(cfg['cycles']) / len(probe_cfg['cycles'])
     print(json.dumps(dict(stage='sourcefree_cost', projected_seconds=estimate)), flush=True)
     result = dict(status='SOURCEFREE_COST_EXCEEDED', projected_seconds=estimate,
                   decoder_training=False, held_opened=False, panels={})
@@ -125,7 +129,10 @@ def main(argv=None):
         norm = parent['result']['normalization']
         values = (segment - norm['shared_channel_mean']) / norm['shared_channel_scale']
         result.update(status='OFFLINE_WINDOW_OPPORTUNITY_COMPLETE', geometry=geometry, normalization=norm,
-                      panels=panel(values, graph, models, cfg, tc, pc))
+                      panels=evaluator(values, graph, models, cfg, tc, pc))
+        if finalize is not None:
+            result['prediction'] = finalize(result['panels'], cfg)
+            result['status'] = 'LOCAL_WINDOW_PREDICTION_COMPLETE'
     if any(p.read_bytes() != b for p,b in snapshots.items()): raise ValueError('config changed during run')
     _exclusive_json(output, dict(schema=cfg['schema'], config=cfg, result=result,
         elapsed_seconds=time.perf_counter()-started, provenance=dict(
