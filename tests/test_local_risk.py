@@ -41,3 +41,21 @@ def test_signed_utility_fit_retains_harm_without_changing_old_risk():
     old = fit_risk(x, y + 10, alpha=.001)
     assert set(old.to_dict()) == {'mean', 'scale', 'weights'}
     assert old.predict([[-100.]])[0] == 0
+
+
+def test_quadratic_capacity_manual_terms_and_fit_only_transform(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_local_utility_capacity import quadratic, evaluate
+    x=np.random.default_rng(1).normal(size=(160,11)); y=x[:,0]**2 - 2*x[:,1]*x[:,2]
+    q=quadratic(x)
+    assert q.shape==(160,77)
+    np.testing.assert_array_equal(q[:,:11],x)
+    np.testing.assert_array_equal(q[:,11],x[:,0]**2)
+    np.testing.assert_array_equal(q[:,12],x[:,0]*x[:,1])
+    first=evaluate(x,y,120,.001)
+    assert first['calibration_mse']<.01 and first['coefficients']==78
+    changed=y.copy();changed[120:]+=100
+    second=evaluate(x,changed,120,.001)
+    assert first['model']==second['model']
+    with pytest.raises(ValueError):quadratic(np.full((2,11),1e200))
