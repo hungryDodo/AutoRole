@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c4672da
+head_at_state_update: 652a490
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,11 +25,18 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: MATCHED_STATISTIC_TINY_POSITIVE__SUPPORT_RESTRICTION_AND_NET_QUALITY_NEGATIVE
-  evidence_id: autorole-p1r-indoor-spatial-observed-residual-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_observed_residual_v1.json
-  execution_commit: c4672da8e80da061ccaaa7954e197a6d57f8b584
-  matrix: N13K3_7arms_2rosters_2consumedphases;128.640018sCPU1_projection123.732842s;five_parent_controls_exact.
+  status: COMPACT_Q_BEATS_STRONGBANK_BUT_LOSES_TO_FULLQ
+  evidence_id: autorole-p1r-indoor-spatial-compact-q-v1-20260912
+  raw: outputs/p1r_indoor/indoor_spatial_compact_q_v1.json
+  execution_commit: 652a490
+  matrix: N13K3_7arms_2rosters_2consumedphases;72.088523sCPU1_projection66.861969s;five_parent_controls_exact.
+  compact_findings:
+    - Rank3_vs_strongbank_rep_gain15.91232305percent_and15.82273965percent;absolute0.002599384665_and0.002528417197;3dayCIs_positive_bothrosters.
+    - Rank3_vs_diagonal_rep_gain81.85277064percent_and82.13304341percent;3dayCIs_positive_bothrosters.
+    - Rank3_vs_fullQ_rep_minus3.78580505percent_andminus3.54912825percent;absolute_minus0.000501059854_andminus0.000461038386;3dayCIs_negative_bothrosters.
+    - Q_representation52scalars_vs_dense169_or_symmetric91;dense_state_covariance1521scalars_unchanged;not_actual_memory_or_runtime_gain.
+    - Pooled_predeclared_gates_pass;retain_channel_node_failures_and_real_fullQ_loss;no_posthoc_noninferiority_or_portability_claim.
+    - Replication_node_pooled_losses_vsbank6of13_and4of13_nodes_worse;vsfullQ13of13_worse_bothrosters;pooled_gain_not_uniform_node_improvement.
   observed_residual_findings:
     - Direct_vs_supportgated_latent_rep_gain0.18439567percent_and0.16472890percent;absolute0.000057665585_and0.000046720383;3dayCIs_positive_bothrosters.
     - Direct_vs_allreceipt_latent_rep_minus20.70747percent_andminus24.00884percent;both3dayCIs_negative.
@@ -77,7 +84,9 @@ latest_decision:
     but_staleness_harms_all_five_decoders_in_replication;keep_interleaved_performance_reference.
     Matched_direct_statistic_has_tiny_gain_but_support_restriction_loses_far_more_than_it_gains.
     This_does_not_isolate_true_noise_or_prove_identifiability;retain_partial_history_reports.
-    Test_compact_spatial_representation_without_discarding_received_information.
+    Fixed_rank3_plus_diagonal_preserves_enough_structure_to_beat_strongbank_but_loses_to_fullQ.
+    Compact_Q_is_not_compact_belief;next_assess_state_representation_and_shared_node_features
+    rather_than_restrict_information_or_tune_rank_on_replication.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -114,7 +123,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-compact-q-v1
-  stage: VALIDATED_IMPLEMENTATION_READY_FOR_BOUNDED_NATIVE_RUN
+  stage: COMPLETED_PREDECLARED_POOLED_GATES_PASS__NODE_FAILURES_RETAINED
   config: configs/tasks/indoor_spatial_compact_q.yaml
   hypothesis: Fixed_rank3_plus_diagonal_Q_preserves_useful_crossnode_structure_under_all_received_information.
   information_set: Saved_Sample00_train_fits;bootstrap_all13_then_interleaved_K3;Sample00_01_consumed_development_only.
@@ -123,7 +132,7 @@ current_experiment:
   matched_baselines: All_five_fullQ_parent_controls_exact;two_new_Q_arms;same_sensing_and_proxybytes_not_matched_compute.
   decision_criterion: Positive_lower3day_bounds_vs_bank_and_diagonal_bothrosters;report_fullQ_loss_without_posthoc_noninferiority_margin.
   maximum_pilot_cost: CPU1;512step_sourcefree_all7arms_2rosters_projection_under180seconds;no_sweep.
-  next_step: Validate_evaluator_and_runner_then_commit_before_single_bounded_native_panel.
+  next_step: Review_channel_node_failures_then_design_compact_belief_or_shared_features_with_matched_dense_reference;do_not_rerun_panel.
   method_boundary: Train_residual_second_moment_not_verified_true_process_noise;fixed_rank3_not_selected_on_replication.
   deployment_boundary: Compact_Q_parameters_not_lowrank_filter_state_or_shared_local_int8_or_role_portability_evidence.
 
@@ -147,6 +156,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-compact-q-v1-20260912
   - autorole-p1r-indoor-spatial-observed-residual-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-burst-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
@@ -171,6 +181,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  compact_artifact_review: Independent_readonly_saved_result_check_old5arms_2rosters_2phases_exact_metrics_daily_losses_finalstates_work;effects_match;not_independent_native_reproduction.
   compact_panel: Fresh58passed_in2.54s;old5_evaluator_rows_exact;masked_source_cut;rank_and_mode_guards;readiness_no_source_output;not_yet_native_reproduction.
   compact_checkpoint: Fresh39passed_in9.45s_compact_Q_observed_primitive_panel_and_index;no_native_reexecution;Makefile_unit_entry_added.
   compact_q: Fresh21passed;root_review_RED_diag1e-20_minus1e-20_wrongly_accepted;relative_tolerance_fix_and_scale1e-20_1_1e20_tests_pass;PSD_marginals_rank_limits_complex_empty_inputs_checked.
@@ -180,7 +191,7 @@ latest_validation:
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Fresh_requirelocal_check412records_360config_identifiers_768verified_local_artifacts;zero_missing_on2026-09-12.
+  evidence_integrity: Fresh_requirelocal_check413records_361config_identifiers_769verified_local_artifacts;zero_missing_on2026-09-12.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -204,9 +215,10 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_compact_q.py --allow-source-check
-  after_scoped_commit;single_allarm_costgate_then_Sample00_01_panel;register_raw_result_and_review.
+  Use_saved_artifact_channel_node_review_of_compact_q_v1_to_predeclare_compact_belief
+  or_shared_node_feature_successor_using_existing_rankreduced_filter_source;preserve_fullQ_and_bank.
+  No_rank_sweep_on_consumed_replication;Q_compression_alone_is_not_a_resource_or_role_claim.
+  Do_not_reexecute_compact_q_v1.
   retain_all_received_reports_and_strongbank_reference;compressed_Q_is_not_a_lowrank_filter.
   Do_not_reexecute_observed_residual_v1_burst_v1_or_adaptation_v1.
   Preserve_four_untracked_packaging_files_and_weekly_ZIPs.
