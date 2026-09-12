@@ -109,3 +109,48 @@ def test_utility_cost_refusal_prevents_native_access(monkeypatch,tmp_path):
     assert m.main(['--allow-source-check'])==0
     result=json.loads((tmp_path/'indoor_local_utility_diagnostic_v1.json').read_text())['result']
     assert result['status']=='SOURCEFREE_COST_EXCEEDED' and not result['rows']
+
+
+def test_rank_control_shared_fit_pools_all_contexts_without_calibration_labels(monkeypatch):
+    runner(monkeypatch)
+    import run_indoor_local_rank_control as m
+    cfg,*_=m.load_config();rng=np.random.default_rng(2);arrays={};rows={}
+    for i in range(4):
+        arrays[f'x{i}']=rng.normal(size=(858,13,11))
+        models={}
+        for j in range(2):
+            key=f'y{i}_{j}';arrays[key]=rng.normal(size=(858,13,13,2))
+            models[str(j)]={'effects':{'array_key':key}}
+        rows[str(i)]={'features':{'array_key':f'x{i}'},'models':models}
+    parent={'result':{'rows':rows}}
+    first,threshold,summary=m.fit_shared(parent,arrays,cfg)
+    assert summary['fit_rows']==33800 and summary['calibration_rows']==10816
+    for key in arrays:
+        if key.startswith('y'): arrays[key][650:]+=100
+    second,threshold2,_=m.fit_shared(parent,arrays,cfg)
+    assert first.to_dict()==second.to_dict() and threshold==threshold2
+
+
+def test_rank_control_sourcefree_costs_and_no_native_readiness(monkeypatch):
+    import torch
+    from autorole.data.local_risk import fit_signed_utility
+    from autorole.data.local_set_decoder import LocalSetDecoder
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    runner(monkeypatch)
+    import run_indoor_local_rank_control as m
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    monkeypatch.setattr(loader,'load_development_campaign',lambda *_:pytest.fail('native opened'))
+    assert m.main([])==0
+    cfg,tc,pc,_,_=m.load_config()
+    model=fit_signed_utility(np.zeros((2,77)),np.zeros(2),alpha=.001)
+    torch.manual_seed(1)
+    decoder=LocalSetDecoder(2,4,mode='direct',prediction_mode='hold_residual').eval()
+    models={'direct_peer_seed1':decoder,'direct_nopeer_seed1':decoder}
+    mesh,_=geometry_connected_radius(np.eye(13))
+    values=np.random.default_rng(3).normal(size=(27,13,2))
+    result=m.evaluate(values,mesh,models,model,0.,pc['roster_seeds'][0],pc,tc)
+    a=result['arms']['quota_utility']
+    np.testing.assert_array_equal(a['sensing_actions'][1:].sum(0),6)
+    assert a['costs']['sense_count']==91 and a['score_calls']>0
+    assert set(result['comparisons'])=={'static_pair','periodic_staggered'}
+    assert m.projected_seconds(2,cfg)==pytest.approx(1.25*2*858/104)
