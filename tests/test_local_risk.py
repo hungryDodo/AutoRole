@@ -212,7 +212,8 @@ def test_quadratic_capacity_manual_terms_and_fit_only_transform(monkeypatch):
 def test_fixed_exchange_audit_separates_hindsight_and_temporal_failure(monkeypatch):
     from pathlib import Path
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
-    from audit_indoor_exchange_static import analyze
+    from audit_indoor_exchange_static import analyze, main
+    assert main([]) == 0
     rows = [dict(step=step, masks=[[True, False, False], [False, True, False], [False, False, True]],
                  feasible=[True, True, True], cumulative_mse=[10., a, b])
             for step, a, b in [(1, 0., 9.), (10, 0., 9.), (20, 20., 0.), (30, 20., 0.)]]
