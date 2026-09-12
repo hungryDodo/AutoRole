@@ -110,6 +110,7 @@ UNIT_TESTS := \
 	tests/test_local_observer_sequence.py \
 	tests/test_local_sequence_training.py \
 	tests/test_indoor_local_student_runner.py \
+	tests/test_indoor_local_student_validation.py \
 	tests/test_indoor_spatial_finitehop_validation_runner.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
