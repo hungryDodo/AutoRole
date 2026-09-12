@@ -5,6 +5,22 @@ import numpy as np
 from autorole.data.local_pair_prediction import fit_pair_score
 
 
+def test_context_failure_decomposition_keeps_harm_help_and_ties(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import audit_indoor_context_failure as m
+    assert m.main([]) == 0
+    panel = dict(decisions=[dict(step=i, losses=dict(context=x, pair=2., retain=2.))
+                           for i, x in enumerate((4., 1., 2.))],
+                 means=dict(context=7/3, pair=2.),
+                 errors=[dict(donor=0, recipient=1, prediction=p, target=t)
+                         for p,t in ((1.,-1.), (0.,-2.), (-1.,1.))])
+    r = m.analyze({'result': {'calibration': {'test': panel}}})['test']
+    assert (r['harmed'], r['helped'], r['tied']) == (1,1,1)
+    assert r['gross_harm'] == 2 and r['gross_help'] == 1
+    assert r['positive_prediction_negative_target'] == 1 and r['predicted_positive'] == 1
+    assert r['largest_harm_fraction'] == 1 and r['candidates'] == 3
+
+
 def test_shared_score_fits_difference_and_reverses_without_pair_intercept():
     rng=np.random.default_rng(3);a=rng.normal(size=(200,11));b=rng.normal(size=(200,11))
     target=2*(b[:,0]-a[:,0])

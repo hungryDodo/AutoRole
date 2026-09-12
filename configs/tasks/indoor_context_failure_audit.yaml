@@ -1,0 +1,11 @@
+schema: autorole.indoor_context_failure_audit.v1
+id: indoor_context_failure_audit_v1
+parent: outputs/p1r_indoor/indoor_pair_context_audit_v1.json
+parent_sha256: 893495fce46313bf5531c49171c570814f77f17a22a68369698d7e67c73e3675
+output_json: outputs/p1r_indoor/indoor_context_failure_audit_v1.json
+hypothesis: Context-table failure may reflect concentrated window harm or reversed expected transfer gains, rather than unseen contexts alone.
+design: Retained441 only. For all eight panels decompose context-minus-pair loss into positive and negative window sums; retain every window. Summarize all candidate predictions and realized targets by directed pair without fitting or selecting any new policy.
+metrics: Mean loss difference, harmed/helped/tied window counts, largest harm share of gross harm, candidate predicted-positive actual-negative counts, per-pair mean predicted and realized gains.
+decision: Concentrated harm motivates a causal state diagnostic; broad sign reversals motivate temporal conditional predictability research. Neither descriptive pattern proves temporal drift or licenses a calibration-selected threshold.
+boundary: Posthoc exploratory dependent overlapping windows, pooled candidate counts are not independent samples; no CI, causal attribution, new policy or confirmation. Pair grouping mixes co-reporter contexts. No native read or model fitting.
+maximum_cost: Retained JSON arithmetic under10seconds singleCPU.
