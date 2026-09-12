@@ -64,3 +64,18 @@ def persistent_losses(histories, step, values, full_actions, adjacency, predict,
     losses=[_schedule_losses(histories,step,v,b[step:step+len(v)],g,predict) if ok else None
             for b,ok in zip(branches,feasible)]
     return pairs,feasible,losses
+
+
+def guarded_transfer(working_actions, adjacency, donor, recipient, start, stop, **budget):
+    """Commit one block against the actual prefix and reserved future plan.
+
+    The caller carries the returned schedule into the next decision. Recreating
+    the original baseline would discard spent credits. This is a centralized
+    feasibility primitive, not a free distributed negotiation protocol.
+    """
+    from .local_action_utility import report_schedule_feasible
+    candidate=transfer_reporting(working_actions,adjacency,donor,recipient,start,stop)
+    if not report_schedule_feasible(working_actions,**budget):
+        raise ValueError('working prefix/reserved plan is already infeasible')
+    accepted=report_schedule_feasible(candidate,**budget)
+    return (candidate if accepted else np.asarray(working_actions).copy()),accepted

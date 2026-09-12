@@ -219,3 +219,17 @@ def test_persistent_static_choice_uses_training_blocks_only(monkeypatch):
     out=summarize(deepcopy(p),[1]);assert all(x['static_choice']==1 for x in out.values())
     for x in p.values():x['samples'][1]['means']=[100.,0.]
     other=summarize(p,[1]);assert all(x['static_choice']==1 for x in other.values())
+def test_sequential_guard_keeps_spent_credits_and_rejects_second_block():
+    import numpy as np
+    from autorole.data.persistent_reporting import guarded_transfer,transfer_reporting,reporting_budget_audit
+    base=np.zeros((105,2),bool);base[0]=True;offsets=[0,4,8,13,17,21]
+    for n in range(2):base[1:,n]=np.isin((np.arange(104)-2*n)%26,offsets)
+    graph=~np.eye(2,dtype=bool);budget=dict(credit_period=13,credit_refill=3,credit_capacity=123)
+    first,ok=guarded_transfer(base,graph,0,1,27,53,**budget);assert ok
+    alone,ok=guarded_transfer(base,graph,0,1,53,79,**budget);assert ok
+    unsafe=transfer_reporting(first,graph,0,1,53,79)
+    assert reporting_budget_audit(unsafe,**budget)['first_node_failure']==61
+    safe,ok=guarded_transfer(first,graph,0,1,53,79,**budget)
+    assert not ok and reporting_budget_audit(safe,**budget)['per_node_feasible']
+    np.testing.assert_array_equal(safe,first)
+    np.testing.assert_array_equal(first[:27],base[:27])

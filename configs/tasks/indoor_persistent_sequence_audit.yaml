@@ -1,0 +1,10 @@
+schema: autorole.indoor_persistent_sequence_audit.v1
+id: indoor_persistent_sequence_audit_v1
+parent: outputs/p1r_indoor/indoor_persistent_opportunity_v1.json
+parent_sha256: 0ffb5b2178d27d5c04042c30b393eb2fbdaccdb5024f5f6aa78cd18f544f07a3
+output_json: outputs/p1r_indoor/indoor_persistent_sequence_audit_v1.json
+hypothesis: Independently feasible persistent assignments can overdraw a node when accumulated, reducing usable opportunity.
+design: Use four calibration block requests from447, separately train-selected fixedrule and illegal perblock oracle. Reconstruct verified baseline tapes and retain training-period baseline. Apply requests chronologically to actual working tape;reject transfers that violate original full-prefix-and-reserved-suffix credit semantics. Compare unguarded request composition. Retain all decisions and pernode budget summaries, no quality scores.
+decision: Any rejected requests require closedloop credit state and new decoder history before evaluating a learned slow assignment. Never sum447window losses after composition or infer oracle quality from budget-only acceptance.
+boundary: No native values, fitting, held data or hardware. Oracle requests remain illegal label-derived diagnostics. This centralized schedule checker consumes no observation values but does not implement distributed reservation/coordination.
+maximum_cost: Retained metadata arithmetic under10seconds_oneCPU.
