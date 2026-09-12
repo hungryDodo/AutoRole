@@ -560,3 +560,29 @@ def test_reserved_runner_cost_refusal_stops_before_native(monkeypatch,tmp_path):
     assert m.main(['--allow-source-check'])==0
     r=json.loads((tmp_path/'indoor_local_reserved_control_v1.json').read_text())['result']
     assert r['status']=='SOURCEFREE_COST_EXCEEDED' and not r['rosters']
+
+
+def test_reporter_exchange_runner_sourcefree_replay_and_readiness(monkeypatch):
+    import json
+    import torch
+    from autorole.data.local_set_decoder import LocalSetDecoder
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    runner(monkeypatch)
+    import run_indoor_reporter_exchange as m
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    monkeypatch.setattr(loader, 'load_development_campaign', lambda *_: pytest.fail('native opened'))
+    assert m.main([]) == 0
+    cfg, tc, pc, _, _ = m.load_config()
+    torch.manual_seed(8)
+    model = LocalSetDecoder(2, 4, mode='direct', prediction_mode='hold_residual').eval()
+    mesh, _ = geometry_connected_radius(np.eye(13))
+    values = np.random.default_rng(8).normal(size=(105, 13, 2))
+    actions = m.schedules(105, pc['roster_seeds'][0], pc, tc)['static_pair']
+    result = m.collect(values, actions, mesh, model, cfg, tc)
+    assert result['count'] == 4 and result['relative_gain_percent'] >= 0
+    assert result['feasible_count'] <= result['candidate_count']
+    for row in result['samples']:
+        assert row['baseline_exact_control_replay'] and row['feasible'][0]
+        assert row['switching_delta'][0] == 0
+        assert row['feasible'][row['best_candidate']]
+    json.dumps(result, allow_nan=False)

@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 08d09bc
+head_at_state_update: 6bd07a1
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -234,22 +234,22 @@ ranked_hypotheses:
     smallest_test: Only_after_action_opportunity_compare_update_rate_capacity_and_reset_swap_freeze_interventions_with_allcosts.
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
-  id: indoor_local_history_ladder_v1
-  stage: COMPLETE_MATCHED_HISTORY_NO_STABLE_GAIN
-  execution_handle: exec_session_45304_exited0;12.250735s;4models_restored8736decisions_checked;do_not_restart.
-  implementation: scripts/data/run_indoor_local_history_ladder.py
-  config: configs/tasks/indoor_local_history_ladder.yaml
-  parent_evidence: autorole-p1r-indoor-local-window-prediction-v1-20260912
-  hypothesis: Remote_or_temporal_paid_history_predicts_cumulative_value;no_stable_gain_in_this_bounded_probe.
-  information_set: Last26steps_local_own_and_onehop_or_global_paid_observations;no_current_unselected_future_truth.
-  mechanism: Matched4770param_setMLP_2seeds300updates;time651split_8stepembargo;sharedmodel2rosters.
-  primary_metrics: Fixedcontext_calibration_MSE_and_offset_decisions;peroffset_signed_target_MSE_against_trainingmean.
-  matched_baselines: Earliest_latest_and_widthmatched_trainingselected_constant;all4roster_decoder_panels_frozen.
-  decision_criterion: Local2of8_global1of8staticpass;no_seed_passesall4;global_not_consistently_better_local.
-  maximum_pilot_cost: Fullshape4fit_sourcefree8.469498under120;native_total12.250735seconds.
-  next_step: Regime_audit_complete_index435_highchange_oraclegain2.48to2.97x_low_but_learnedsigns_unstable;next_actionspace_responsibility_budget_audit.
-  experiment_scope: Sample00_consumed_training0through858_resetbootstrap;no_decoder_refit_newheld_or_hardware.
-  method_boundary: Overlapping_unilateral_losses_not_jointoracle_or_independent_samples;no_energy_switching_or_radio_claim.
+  id: indoor_reporter_exchange_v1
+  stage: PREDECLARED_READY_FOR_COST_PROBE
+  execution_handle: None_started;old_history434_and_regime435_complete_do_not_restart.
+  implementation: scripts/data/run_indoor_reporter_exchange.py
+  config: configs/tasks/indoor_reporter_exchange.yaml
+  parent_evidence: autorole-p1r-indoor-local-student-peer-control-v1-20260912
+  hypothesis: Unequal_reporter_allocation_has_cumulative_opportunity_beyond_fixed_pernode_timing.
+  information_set: Frozen_local_paid_receipt_decoder;current_future_truth_illegal_offline_labels_only.
+  mechanism: Equal_fanout_current_reporter_swap_full105step_credit_feasibility;four_prespecified_times_8step_horizon.
+  primary_metrics: All_candidate_time_node_channel_losses;perpanel_absolute_relative_gain_and_switching_delta.
+  matched_baselines: Unchanged_static_pair_and_periodic_staggered;two_rosters_two_frozen_peer_decoders_eight_panels.
+  decision_criterion: All8mean_unilateral_gains_above1percent_motivate_causal_allocation_probe_not_policyacceptance;else_diagnose_arm_channel_candidate_scarcity.
+  maximum_pilot_cost: SingleCPU_fullshape_synthetic_probe_projection120seconds_before_native;no_training.
+  next_step: Run_singlethread_runner_allow_source_check_then_verify_raw_rows_and_index_result.
+  experiment_scope: Sample00_consumed_training1718to1822_resetbootstrap;no_decoder_refit_newheld_or_hardware.
+  method_boundary: Four_samples_not_representative_or_independent;not_jointoracle;no_energy_sleep_role_or_coordination_claim.
 next_sourcefree_check:
   status: REPORTER_EXCHANGE_HORIZON_CREDIT_VALIDATED
   implementation: src/autorole/data/local_action_utility.py

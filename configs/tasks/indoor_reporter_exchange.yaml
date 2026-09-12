@@ -1,0 +1,19 @@
+schema: autorole.indoor_reporter_exchange.v1
+id: indoor_reporter_exchange_v1
+date: "2026-09-12"
+segment_start: 1718
+segment_steps: 105
+cycles: [1, 2]
+sample_steps: [27, 40, 53, 66]
+horizon: 8
+arms: [static_pair, periodic_staggered]
+maximum_projection_seconds: 120
+completion_status: OFFLINE_REPORTER_EXCHANGE_COMPLETE
+output_json: outputs/p1r_indoor/indoor_reporter_exchange_v1.json
+hypothesis: Unequal reporter responsibility has cumulative opportunity beyond fixed per-node timing.
+design: Two frozen peer decoder seeds and two retained rosters; four prescribed steps for both static arms. Equal-fanout one-reporter swaps including unchanged baseline; all subsequent actions fixed.
+metric: Eight-step full-field normalized squared error per candidate/time/node/channel; baseline minus feasible minimum, absolute and relative per panel. Retain infeasible flags and switching deltas.
+decision: If mean unilateral gain exceeds 1 percent in all eight panels, investigate a causal shared allocation learner with strong train-selected static allocation controls; otherwise diagnose per-arm, channel and candidate scarcity before redesign. This is an opportunity screen, not policy acceptance.
+information: Native LAB1 coordinates; all-listen ideal onehop broadcast. Past own-only bootstrap then paid receipts. Frozen decoder and normalization; current/future truth used only for illegal offline scoring.
+budget: Sense/report credits period13 refill3 capacity123 from segment reset; require feasibility through full105-step continuation. Equal report/TX/RX/listening counts at each swap; switching recorded, coordination and computation not matched.
+boundary: Consumed Sample00 training1718:1823 only; no refit/newheld/hardware. Four hand-prespecified samples are exploratory, not representative or independent; no CI, joint achieved gain, role necessity, energy or sleep claim.

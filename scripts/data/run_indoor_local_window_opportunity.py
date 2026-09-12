@@ -130,7 +130,7 @@ def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None
         if len(segment) != cfg['segment_steps']: raise ValueError('segment incomplete')
         norm = parent['result']['normalization']
         values = (segment - norm['shared_channel_mean']) / norm['shared_channel_scale']
-        result.update(status='OFFLINE_WINDOW_OPPORTUNITY_COMPLETE', geometry=geometry, normalization=norm,
+        result.update(status=cfg.get('completion_status', 'OFFLINE_WINDOW_OPPORTUNITY_COMPLETE'), geometry=geometry, normalization=norm,
                       panels=evaluator(values, graph, models, cfg, tc, pc))
         if finalize is not None:
             result['prediction'] = finalize(result['panels'], cfg)
