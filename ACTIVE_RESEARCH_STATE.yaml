@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5b2361f
+head_at_state_update: 9a30bd2
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,16 +25,16 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: JOINT_PAIR_NO_ALL_PANEL_GATE_PASS
-  evidence_id: autorole-p1r-indoor-joint-pair-prediction-v1-20260912
-  raw: outputs/p1r_indoor/indoor_joint_pair_prediction_v1.json
-  execution_commit: 5b2361f
+  status: MATCHED_DECISION_LOSS_NO_ALL_PANEL_GATE_PASS
+  evidence_id: autorole-p1r-indoor-decision-loss-v2-20260912
+  raw: outputs/p1r_indoor/indoor_decision_loss_v2.json
+  execution_commit: 9a30bd2
   exchange_findings:
     - Failure442_0802static_each14harm3help11tie;33of45positive_predictions_negative;step671_missed6to9gain_accounts55.7476_55.8778percent_grossharm;remaining_excess.002614_.002718.
     - Context441_1082fitrows224contexts_support3to14_zero_unseen;beats_both4of8_allstaggered;staticpair0802_vs_pair_minus4.300375_4.451767percent.
     - Context441_independent224means224choices_match;sourcefree_other_reporter_reverses_gain_plus1.5_to_minus1.5_with_endpoint_histories_unchanged;native_cause_unproven.
     - Joint443_linear22_additive154_joint275_gate0_2_3of8;0802static_joint_vsretain_plus.286359_.555564_vs_pair_minus3.401565_3.223645;2040predictions672choices_reconstructed.
-    - Prediction440_linear_gate1of8_quadratic0of8;trainR2_.0749543_.2141056;caloracle2.419to5.120percent;score_separability_and_missing_local_state_unresolved.
+    - Decision444_MSEgate0_SPOgate1of8;SPOsurrogate.01521198lower_MSE.01633640_but_regret.00567948higher_.00530388;0802staticSPO_vs_pair_minus5.62529_5.55936percent.
   rank_control_findings:
     - PeerMSE_vs_pair_minus39.15433to42.34423percent_vs_staggered_minus26.02460to29.32004;24to26of26cellsworse;allgatesfail.
     - Shared78coefficient33800fit10816cal_threshold0.02834112573;allcountsbytesmatched;twoadaptive_rosters_identical_not_independent.
@@ -234,20 +234,20 @@ ranked_hypotheses:
     smallest_test: Only_after_action_opportunity_compare_update_rate_capacity_and_reset_swap_freeze_interventions_with_allcosts.
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
-  id: indoor_joint_pair_prediction_v1
-  stage: COMPLETE_NEGATIVE_ALL_PANEL_GATE
-  execution_handle: Completed_raw1060299bytes;.411526seconds;no_live_job.
-  implementation: scripts/data/run_indoor_joint_pair_prediction.py
-  config: configs/tasks/indoor_joint_pair_prediction.yaml
+  id: indoor_decision_loss_v2
+  stage: COMPLETE_NEGATIVE_MATCHED_LOSS_NO_RETRY
+  execution_handle: Completed_raw702184bytes;.873770seconds;v1deviation_retained;no_live_job.
+  implementation: scripts/data/run_indoor_decision_loss.py
+  config: configs/tasks/indoor_decision_loss.yaml
   parent_evidence: autorole-p1r-indoor-local-pair-prediction-v2-20260912
-  hypothesis: Shared_joint_endpoint_information_predicts_transfers_better_than_separable_scalar_difference.
+  hypothesis: Decisionaware_training_improves_action_choices_with_same_model_information_and_parameter_constraints.
   information_set: Retained440_paidpast11features_perendpoint_float32;no_new_native_data.
-  mechanism: Linear22_additive154_joint275_fixedridge.001;trainnormalization_intercept;23_155_276coefficients.
+  mechanism: MSE_boundedLS_vs_SPOplus_LP;sharedlinear22_23coefficients_boxminus1plus1;no_regularizer;356equalweighted_windows.
   primary_metrics: TargetMSE_and_original_perwindow_actionloss_all8panels.
   matched_baselines: Original_retain_pair_age_always_transfer_oracle_means_unchanged;not_capacity_or_commcost_matched.
-  decision_criterion: Passcounts0_2_3of8_none_ready_for_paidloop;no_polynomial_or_regularization_sweep.
-  maximum_pilot_cost: Timeout30seconds_oneCPU;actual.411526;1082fitrows2040cal_predictions.
-  next_step: Focused_primary_literature_on_decisionfocused_or_costsensitive_ranking;predeclare_trainonly_actionregret_successor_with_static_controls_no_heldopening.
+  decision_criterion: MSE0_SPO1of8_none_ready_for_paidloop;solver_success_not_scientific_success;no_loss_or_box_sweep.
+  maximum_pilot_cost: Timeout30seconds_LP10seconds_oneCPU;actual.873770;1082fitrows356windows;scipy1.16.2_optional_host_dependency.
+  next_step: Rank_information_compression_temporal_state_and_causal_opportunity_explanations;predeclare_stronger_causal_reference_not_another_samefeature_loss_swap.
   experiment_scope: Sample00_consumed_training0to858;118windows_all26phases;89fit28cal1embargo;decodertraining_overlap_explicit.
   method_boundary: Independent_window_bestpair_is_not_paid_jointmatching_or_deployed_policy;no_role_energy_sleep_claim.
 next_sourcefree_check:
@@ -419,7 +419,7 @@ next_action: >-
   Focused_survey_Ni2022_POMDP_and_Chiariotti2022_read_register_updated;summary_pairing_collision_sourcefree;
   Recovery_complete_local_window_utility.recover_window_receipts;legacy_bootstrap_receipts_true_required_for_exact_slot_order;
   History434_and_regimes435_complete_no_retry;matched_reporter_exchanges_sourcefree_budget_primitive_complete;
-  Pair439to443_complete;next_focused_decisionfocused_costsensitive_ranking_sources_and_trainonly_actionregret_design;no_polynomial_sweep;
+  Pair439to444_complete;SPO_Donti_calibration_sources_registered;next_stronger_causal_reference_information_vs_temporal_state_diagnostic;no_polynomial_loss_sweep;
   Currenttraining_through2576_consumed_exploratory;reserve_later_trainingsegment_before_next
   policydecision_and_keep_decoderdata_overlap_explicit;no_held_opening_or_decoder_refit.
   Keep_original_RL_CTDE_fastslowgoal_but_no_roleclaim_before_adaptive_control_value.
