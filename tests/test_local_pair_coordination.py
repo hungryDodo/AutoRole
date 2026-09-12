@@ -161,3 +161,32 @@ def test_minimum_reserved_credit_matches_exhaustive_suffix_simulation():
                 minimum_schedule_credits(actions,period=3,refill=1,capacity=4)
         else:
             np.testing.assert_array_equal(minimum_schedule_credits(actions,period=3,refill=1,capacity=4)[:,0],expected)
+def test_persistent_reporting_preserves_system_counts_not_individual_budget():
+    import numpy as np
+    from autorole.data.persistent_reporting import transfer_reporting, reporting_budget_audit
+    graph=~np.eye(2,dtype=bool)
+    base=np.zeros((7,2),bool);base[0]=True
+    for t in range(1,7):base[t,t%2]=True
+    out=transfer_reporting(base,graph,0,1,1,7)
+    np.testing.assert_array_equal(out.sum(1),base.sum(1))
+    np.testing.assert_array_equal(base.sum(0),[4,4])
+    np.testing.assert_array_equal(out.sum(0),[1,7])
+    budget=dict(credit_period=1,credit_refill=0,credit_capacity=4)
+    assert reporting_budget_audit(base,**budget)['per_node_feasible']
+    changed=reporting_budget_audit(out,**budget)
+    assert not changed['per_node_feasible'] and changed['pooled_feasible']
+    np.testing.assert_array_equal(out[0],base[0])
+
+
+def test_persistent_budget_matches_existing_per_node_credit_engine():
+    import numpy as np
+    from autorole.data.persistent_reporting import reporting_budget_audit
+    from autorole.data.local_action_utility import report_schedule_feasible
+    rng=np.random.default_rng(56)
+    budget=dict(credit_period=13,credit_refill=3,credit_capacity=123)
+    for probability in (.05,.2,.5,1.):
+        for _ in range(5):
+            a=rng.random((105,4))<probability
+            audit=reporting_budget_audit(a,**budget)
+            assert audit['per_node_feasible']==report_schedule_feasible(a,**budget)
+            if audit['per_node_feasible']:assert audit['pooled_feasible']

@@ -1,0 +1,15 @@
+schema: autorole.indoor_persistent_budget_audit.v1
+id: indoor_persistent_budget_audit_v1
+parent: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+parent_sha256: 1ae15eab1e95810578162f5abff3f0056480a3c8bb07af9b7d84ac7ad7764f68
+output_json: outputs/p1r_indoor/indoor_persistent_budget_audit_v1.json
+durations: [26, 52, 104]
+starts: [27, 287, 547]
+credit_period: 13
+credit_refill: 3
+credit_capacity: 123
+hypothesis: Persistent neighbor responsibility transfers preserve system report and receipt counts but can redistribute per-node workload and violate retained individual credit constraints.
+design: Rebuild859step schedules using hash-verified parent configs;verify every retained baseline mask. Both rosters and both arms, all directed mutual equal-fanout pairs, three predeclared starts and durations. Transfer only donor-on recipient-off steps, retain simultaneous reports. Full859step per-node and pooled credit replay, no data or decoder evaluation.
+decision: If duration26 is feasible under existing individual caps, test persistent opportunity without budget relaxation. Longer transfers requiring pooled credit must remain separately labeled and include per-node peak constraints before quality comparison. Pooled success alone is not energy feasibility.
+boundary: Credits refill3 each step and reporting costs13, not3tokens once per13steps. Aggregate pool is a separate normative budget, not transferable batteries. All-listen reliable equal-packet radio counts only;no coordination,energy,quality or role claim. No native reads or held opening.
+maximum_cost: OneCPU timeout30seconds, schedule arithmetic only.
