@@ -107,6 +107,7 @@ UNIT_TESTS := \
 	tests/test_finitehop_source_history.py \
 	tests/test_local_receipt_history.py \
 	tests/test_local_control_loop.py \
+	tests/test_local_pair_coordination.py \
 	tests/test_local_risk.py \
 	tests/test_indoor_local_control_runner.py \
 	tests/test_indoor_local_timing.py \
