@@ -18,6 +18,75 @@ def decoder(s):
     return s.own_prior_value
 
 
+def test_window_timing_cumulative_reversal_and_branch_restoration():
+    from autorole.data.local_action_utility import window_timing_losses
+    h = [LocalReceiptHistory(1, 0)]
+    h[0].advance(0, [0.])
+    values = np.array([1., 10., 10., 10.]).reshape(4, 1, 1)
+    actions = np.array([[1], [0], [0], [0]], dtype=bool)
+    def batch(rows): return np.array([decoder(s) for s in rows])
+    losses = window_timing_losses(h, 1, values, actions, np.zeros((1, 1), bool),
+                                 0, 3, batch)
+    # Earliest wins the first step; waiting one step wins cumulative loss.
+    np.testing.assert_array_equal(losses[:, :, 0, 0],
+                                  [[0, 81, 81, 81], [1, 0, 0, 0], [1, 100, 0, 0]])
+    assert losses[:, 0].sum((1, 2)).argmin() == 0
+    assert losses.sum((1, 2, 3)).argmin() == 1
+    assert h[0].decision_view(1).own_age == 1
+    np.testing.assert_array_equal(h[0].decision_view(1).own_value, [0.])
+    changed = values.copy(); changed[3] = -100
+    other = window_timing_losses(h, 1, changed, actions, np.zeros((1, 1), bool),
+                                0, 3, batch)
+    np.testing.assert_array_equal(losses[:, :3], other[:, :3])
+
+
+def test_window_timing_fixes_other_actions_and_outside_window():
+    from autorole.data.local_action_utility import window_timing_losses
+    h, g = setup()
+    values = np.arange(12.).reshape(4, 3, 1)
+    actions = np.array([[1, 0, 1], [0, 1, 0], [0, 0, 1], [1, 1, 0]], bool)
+    seen = []
+    def batch(rows):
+        seen.append([s.own_current_known for s in rows])
+        return np.array([decoder(s) for s in rows])
+    window_timing_losses(h, 1, values, actions, g, 0, 3, batch)
+    for offset, branch in enumerate(np.array(seen).reshape(3, 4, 3)):
+        np.testing.assert_array_equal(branch[:, 1:], actions[:, 1:])
+        np.testing.assert_array_equal(branch[3:], actions[3:])
+        assert branch[:3, 0].sum() == 1 and branch[offset, 0]
+    with pytest.raises(ValueError):
+        window_timing_losses(h, 1, values, np.zeros_like(actions), g, 0, 3, batch)
+    with pytest.raises(ValueError):
+        window_timing_losses(h, 1, values, actions, g, 0, 5, batch)
+
+
+def test_window_baseline_matches_independent_replay_and_node_permutation():
+    from copy import deepcopy
+    from autorole.data.local_action_utility import window_timing_losses
+    h, g = setup()
+    values = np.arange(15.).reshape(5, 3, 1)
+    actions = np.array([[0, 1, 0], [1, 0, 0], [0, 0, 1],
+                        [1, 1, 0], [0, 0, 1]], bool)
+    def batch(rows): return np.array([decoder(s) for s in rows])
+    losses = window_timing_losses(h, 1, values, actions, g, 0, 3, batch)
+    replay = deepcopy(h)
+    expected = []
+    for t in range(5):
+        predictions = []
+        for receiver in range(3):
+            receipts = [(s, values[t, s]) for s in range(3)
+                        if g[receiver, s] and actions[t, s]]
+            snap = replay[receiver].advance(t + 1,
+                values[t, receiver] if actions[t, receiver] else None, receipts)
+            predictions.append(decoder(snap))
+        expected.append((np.array(predictions) - values[t]) ** 2)
+    np.testing.assert_array_equal(losses[1], expected)
+    p = np.array([2, 0, 1])
+    permuted = window_timing_losses([h[i] for i in p], 1, values[:, p],
+        actions[:, p], g[np.ix_(p, p)], 1, 3, batch)
+    np.testing.assert_array_equal(permuted, losses[:, :, p])
+
+
 def test_own_error_reduction_can_harm_team_and_branches_leave_history_unchanged():
     h, g = setup(); values = np.array([[10.], [-10.], [0.]])
     effect = immediate_action_effects(h, 1, values, np.zeros(3, bool), g, decoder)

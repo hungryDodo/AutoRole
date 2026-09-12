@@ -12,6 +12,60 @@ import numpy as np
 from .local_receipt_history import LocalReceiptHistory
 
 
+def window_timing_losses(histories, step, values, selected, adjacency,
+                         actor, window_width, predict_batch):
+    """Offline unilateral timing losses [offset,time,node,channel].
+
+    Replace exactly one actor report in the initial window by each possible
+    timing. Hold every other action (including later actor actions) fixed.
+    Horizon is exactly the supplied values' length; all nodes listen throughout.
+    Each branch restores pre-step histories and advances them causally. Decoder
+    must be frozen, stateless and row-independent, as for immediate effects.
+
+    Future labels select an ILLEGAL outcome ceiling, never a causal teacher.
+    Unilateral improvements cannot be summed as a jointly achievable schedule.
+    Report count is matched, not switching cost, TDMA feasibility or energy.
+    """
+    raw, actions, graph = map(np.asarray, (values, selected, adjacency))
+    ints = (step, actor, window_width)
+    if (any(isinstance(x, (bool, np.bool_)) or not isinstance(x, Integral) for x in ints)
+            or raw.ndim != 3 or not raw.size or raw.dtype.kind not in 'fiu'
+            or not np.isfinite(raw).all()):
+        raise ValueError('finite horizon labels and integer window coordinates required')
+    horizon, n, channels = raw.shape
+    if (step < 1 or not 0 <= actor < n or not 1 <= window_width <= horizon
+            or actions.dtype != bool or actions.shape != (horizon, n)
+            or graph.dtype != bool or graph.shape != (n, n) or np.diag(graph).any()
+            or len(histories) != n or not callable(predict_batch)):
+        raise ValueError('invalid timing window inputs')
+    if actions[:window_width, actor].sum() != 1:
+        raise ValueError('baseline must have exactly one actor report in window')
+    for history in histories:
+        if not isinstance(history, LocalReceiptHistory) or history.payload_dim != channels:
+            raise ValueError('history channel mismatch')
+        history.decision_view(step)
+    labels = raw.astype(float)
+    losses = np.empty((window_width, horizon, n, channels), dtype=float)
+    for offset in range(window_width):
+        branch_histories = deepcopy(histories)
+        branch_actions = actions.copy()
+        branch_actions[:window_width, actor] = False
+        branch_actions[offset, actor] = True
+        for t, mask in enumerate(branch_actions):
+            snapshots = [history.advance(
+                step + t, labels[t, receiver] if mask[receiver] else None,
+                [(int(s), labels[t, s]) for s in np.flatnonzero(graph[receiver] & mask)])
+                for receiver, history in enumerate(branch_histories)]
+            output = np.asarray(predict_batch(snapshots))
+            if (output.shape != (n, channels) or output.dtype.kind not in 'fiu'
+                    or not np.isfinite(output).all()):
+                raise ValueError('invalid node-local decoder prediction')
+            losses[offset, t] = (output.astype(float) - labels[t]) ** 2
+    if not np.isfinite(losses).all():
+        raise ValueError('nonfinite timing loss')
+    return losses
+
+
 def immediate_action_effects(histories, step, values, selected, adjacency, predict=None, *, predict_batch=None):
     """Return [actor, affected node, channel] off-loss minus on-loss.
 
