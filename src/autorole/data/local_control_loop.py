@@ -112,6 +112,60 @@ class QuotaSensingPolicy:
         return LocalAction(chosen, chosen, True)
 
 
+class ReservedSensingPolicy:
+    """One causal choice in each of six nonoverlapping windows per 26 steps.
+
+    ``slots`` are preset phase anchors, not learned roles or free distributed
+    coordination. A window starts at its anchor and ends after ``width`` slots,
+    truncated at the cycle boundary. Earliest acceptance reproduces the preset
+    schedule exactly. Caller must account for phase provisioning and clock sync.
+    Fresh instance per node/run; no new sensing values enter the score function.
+    """
+
+    def __init__(self, score, *, slots, threshold=0., width=3):
+        anchors = tuple(slots)
+        if (not callable(score) or type(width) is not int or not 1 <= width <= 26
+                or len(anchors) != 6 or any(not isinstance(s, (int, np.integer))
+                    or isinstance(s, (bool, np.bool_)) or not 0 <= s < 26 for s in anchors)
+                or tuple(sorted(set(anchors))) != anchors):
+            raise ValueError('six ordered unique reservation anchors required')
+        windows = tuple((int(s), min(int(s) + width, 26)) for s in anchors)
+        if any(a[1] > b[0] for a,b in zip(windows,windows[1:])):
+            raise ValueError('reservation windows overlap')
+        self.score, self.threshold = score, _finite_score(threshold)
+        self.windows = windows
+        self._next_step, self._window, self._used = 0, None, False
+        self.score_calls = self.forced_count = 0
+
+    def __call__(self, view, sensing_available, reporting_available):
+        if view.step != self._next_step:
+            raise ValueError('reservation policy requires consecutive steps starting at zero')
+        if view.step == 0:
+            if not sensing_available or not reporting_available:
+                raise ValueError('bootstrap exceeds credit')
+            self._next_step = 1
+            return LocalAction(True, True, False)
+        cycle, offset = divmod(view.step - 1, 26)
+        window = next(((cycle,i) for i,(start,end) in enumerate(self.windows)
+                       if start <= offset < end), None)
+        used = self._used if window == self._window else False
+        chosen = forced = False
+        if window is not None and not used:
+            forced = offset == self.windows[window[1]][1] - 1
+            if forced:
+                chosen = True
+            else:
+                value = _finite_score(self.score(view))
+                self.score_calls += 1
+                chosen = value >= self.threshold
+        if chosen and not (sensing_available and reporting_available):
+            raise ValueError('reservation action exceeds credit')
+        self._window, self._used = window, used or chosen
+        self._next_step += 1
+        self.forced_count += int(chosen and forced)
+        return LocalAction(bool(chosen), bool(chosen), True)
+
+
 def _finite_score(value: object) -> float:
     if np.ndim(value) != 0 or np.iscomplexobj(value):
         raise ValueError('quota score must be finite, real and scalar')

@@ -202,3 +202,64 @@ def test_quota_rejects_invalid_scores_clock_and_parameters():
     policy = QuotaSensingPolicy(lambda v: 0.)
     with pytest.raises(ValueError, match='consecutive'):
         policy(history.decision_view(1), True, True)
+
+
+def test_reserved_windows_match_earliest_static_and_bound_adversarial_gaps():
+    from autorole.data.local_control_loop import ReservedSensingPolicy
+    from autorole.data.local_receipt_history import LocalReceiptHistory
+    offsets=np.array([0,4,8,13,17,21])
+    for phase in range(26):
+        slots=sorted((offsets+phase)%26)
+        for mode in ('early','late','alternating'):
+            score=lambda view: 1. if mode=='early' or (mode=='alternating' and ((view.step-1)//26)%2) else -1.
+            policy=ReservedSensingPolicy(score,slots=slots,threshold=0.,width=3)
+            h=LocalReceiptHistory(1,0);actions=[]
+            for step in range(1+26*4):
+                action=policy(h.decision_view(step),True,True)
+                actions.append(action.sense)
+                h.advance(step,[0.] if action.sense else None)
+            a=np.array(actions)
+            np.testing.assert_array_equal(a[1:].reshape(4,26).sum(1),6)
+            assert np.diff(np.flatnonzero(a)).max()<=7
+            if mode=='early':
+                np.testing.assert_array_equal(np.flatnonzero(a[1:27]),slots)
+
+
+def test_reserved_windows_validate_overlap_and_preserve_credit_refusal_state():
+    from autorole.data.local_control_loop import ReservedSensingPolicy
+    from autorole.data.local_receipt_history import LocalReceiptHistory
+    slots=[0,4,8,13,17,21];h=LocalReceiptHistory(1,0)
+    with pytest.raises(ValueError):ReservedSensingPolicy(lambda _:0,slots=[0,1,8,13,17,21],width=3)
+    with pytest.raises(ValueError):ReservedSensingPolicy(lambda _:0,slots=slots,width=0)
+    p=ReservedSensingPolicy(lambda _:1,slots=slots)
+    p(h.decision_view(0),True,True)
+    with pytest.raises(ValueError):p(h.decision_view(1),False,True)
+    assert p(h.decision_view(1),True,True).sense
+
+
+def test_reserved_gap_bound_for_every_adjacent_window_choice():
+    from autorole.data.local_control_loop import ReservedSensingPolicy
+    for phase in range(26):
+        slots=sorted((np.array([0,4,8,13,17,21])+phase)%26)
+        p=ReservedSensingPolicy(lambda _:0,slots=slots)
+        windows=list(p.windows)+[(p.windows[0][0]+26,p.windows[0][1]+26)]
+        for first,second in zip(windows,windows[1:]):
+            # Latest possible next choice minus earliest current choice.
+            assert second[1]-1-first[0]<=7
+
+
+def test_reserved_live_loop_credit_and_future_blindness():
+    from autorole.data.local_control_loop import ReservedSensingPolicy
+    values=np.random.default_rng(12).normal(size=(105,3,1))
+    def execute(source):
+        policies=[ReservedSensingPolicy(lambda v:float(v.own_value[0]),
+                  slots=sorted((np.array([0,4,8,13,17,21])+2*n)%26)) for n in range(3)]
+        return run_local_control(source,policies,_line(),credit_capacity=123)
+    original=execute(values);altered=values.copy();altered[54:]+=100
+    changed=execute(altered)
+    # All decisions at t54 precede sensing at t54.
+    np.testing.assert_array_equal(original.sense[:55],changed.sense[:55])
+    np.testing.assert_array_equal(original.sense[1:].reshape(4,26,3).sum(1),6)
+    assert original.costs.sense_count==75 and original.costs.report_count==75
+    assert original.costs.coordination_frames==0  # Phase provisioning is excluded, not measured.
+    for n in range(3):assert np.diff(np.flatnonzero(original.sense[:,n])).max()<=7
