@@ -3,6 +3,18 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_dynamics_pooling_residuals_target_cut_and_node_coefficients():
+    import importlib.util
+    from pathlib import Path
+    path=Path(__file__).resolve().parents[1]/'scripts/data/audit_indoor_dynamics_pooling.py'
+    spec=importlib.util.spec_from_file_location('pooling_audit',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    values=np.array([[0,0],[1,2],[3,6],[6,12],[10,20]])
+    np.testing.assert_array_equal(module.residuals(values,[[1,0],[0,1]]),[[1,4],[1,4]])
+    np.testing.assert_array_equal(module.residuals(values,[0,0]),[[3,6],[4,8]])
+    with pytest.raises(ValueError):module.residuals(values,[1])
+
+
 def test_predictive_field_audit_excludes_mean_path_from_variance():
     import importlib.util
     from pathlib import Path

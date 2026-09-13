@@ -1,0 +1,13 @@
+schema: autorole.indoor_dynamics_pooling_audit.v1
+id: indoor_dynamics_pooling_audit_v1
+source: outputs/p1r_indoor/indoor_predictive_convergence_v1.json
+source_sha256: 035ae74d1f593f4386f2efe2a1663904d36c414e0bbf77b2eceb2dad4ecc1eb4
+output: outputs/p1r_indoor/indoor_dynamics_pooling_audit_v1.json
+fit_stop: 495
+windows: [[547, 599], [599, 651]]
+hypothesis: Pooled AR2 coefficients cause T13 residual variance inflation; alternatively node dynamics or nonstationarity remain unresolved.
+methods: [shared_ar2, node_ar2]
+metrics: Every node/channel train residual second moment and both consumed-window residual second moments; coefficients and root diagnostics.
+decision: Advance node-specific planner only if T13 temperature train residual energy falls at least50percent and both diagnostic windows improve;otherwise reject pooling as primary explanation and inspect temporal or observation semantics. This screen is not a controller quality gate.
+boundary: Reuse identical pre495 training and existing OLS implementation. Dense actual past for one-step residual diagnostics is privileged relative to paid-receipt planning;no deployable prediction or shared-model claim. No tuning,held opening,decoder fitting or role experiment.
+maximum_seconds: 30

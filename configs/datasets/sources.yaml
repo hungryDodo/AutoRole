@@ -1,4 +1,12 @@
 research_sources:
+  montero_manso_hyndman_local_global_2021:
+    title: Principles and Algorithms for Forecasting Groups of Time Series - Locality and Globality
+    url: https://www.monash.edu/business/ebs/research/publications/ebs/wp45-2020.pdf
+    verified: "2026-09-12"
+    source_status: Author_working_paper_sections4_methods_and5_complexity_passages_read
+    supported_claim: Global versus local forecasting depends on model class and complexity;least-squares autoregression is used to isolate pooling effects;heterogeneous series do not by themselves rule out global forecasting.
+    consequence: Compare same-order shared and node-specific AR2 on pre495 data before blaming T13 variance on pooling;retain shared deployment model goal and distinguish diagnostic node models from distributed policy.
+    limitation: Forecasting results do not establish paid-receipt sensing control or identical generalization for AutoRole;no theorem imported.
   malik_calibrated_model_based_rl_2019:
     title: Calibrated Model-Based Deep Reinforcement Learning
     url: https://proceedings.mlr.press/v97/malik19a/malik19a.pdf
