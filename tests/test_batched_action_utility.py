@@ -3,6 +3,20 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_predictive_field_audit_excludes_mean_path_from_variance():
+    import importlib.util
+    from pathlib import Path
+    path=Path(__file__).resolve().parents[1]/'scripts/data/audit_indoor_predictive_fields.py'
+    spec=importlib.util.spec_from_file_location('field_audit',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    result=module.field_statistics(np.array([10.,1.,3.]).reshape(3,1,1,1),np.ones((1,1,1)))
+    assert result['mean_error'].item()==9
+    assert result['squared_error'].item()==81
+    assert result['sample_variance'].item()==2
+    assert result['sample_mean_error'].item()==1
+    with pytest.raises(ValueError):module.field_statistics(np.zeros((2,1,1,1)),np.zeros((1,1,1)))
+
+
 def test_predictive_score_audit_uses_paired_gain_and_preserves_sign_reversal():
     import importlib.util
     from pathlib import Path
