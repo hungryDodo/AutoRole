@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4fdb651
+head_at_state_update: f0786df
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,10 +25,10 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: NODE_AR2_POOLING_SCREEN_REJECTED_AS_PRIMARY_T13_EXPLANATION
-  evidence_id: autorole-p1r-indoor-dynamics-pooling-audit-v1-20260912
-  raw: outputs/p1r_indoor/indoor_dynamics_pooling_audit_v1.json
-  execution_commit: 4fdb651
+  status: LEVEL_DYNAMICS_REPLACEMENT_NEGATIVE_QUALITY3OF8_STABILITY_FAIL
+  evidence_id: autorole-p1r-indoor-level-predictive-v1-20260912
+  raw: outputs/p1r_indoor/indoor_level_predictive_v1.json
+  execution_commit: f0786df
   exchange_findings:
     - Replay449_illegal_vsretain0.705349to3.578881percent_vs_guardedfixed0.232556to3.781625_vs_rotation0.416967to4.739855_all8positive;0802static_gap_harm_cancels69.79_75.80percent_assignedbenefit;not_causal.
     - Labels450_104windows_assign26evaluate52_causalrisk11pluscredit_inputs;illegal_vsretain1.980982to5.011392percent_vs_trainfixed4.065210to8.943226_all8positive;not_causalprediction.
@@ -235,8 +235,8 @@ ranked_hypotheses:
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
   id: indoor_level_predictive_v1
-  stage: READY_LEVEL_DYNAMICS_COST_PROBE
-  execution_handle: Not_started;exclusive_output_required.
+  stage: COMPLETE_NEGATIVE_INDEX456
+  execution_handle: Completed285.196897s;do_not_restart.
   implementation: scripts/data/run_indoor_level_predictive.py
   config: configs/tasks/indoor_level_predictive.yaml
   parent_evidence: autorole-p1r-indoor-predictive-convergence-v1-20260912
@@ -247,8 +247,8 @@ current_experiment:
   matched_baselines: Samepre495_16draws_seeds_39state_52horizon_26assignment_two_rosters_arms_decoders;normal_tapes_not_identical_physicalpaths.
   decision_criterion: All8_16draw_vsretain_fixed_positive_and_all16_8vs16choices_agree;class_and_prior_change_jointly_not_pureQ_ablation.
   maximum_pilot_cost: OneCPU_projectioncap360seconds_sourcefree_probe_before_native;no_newheld_or_decoder_refit.
-  next_step: OMP_NUM_THREADS=1_MKL_NUM_THREADS=1_OPENBLAS_NUM_THREADS=1_PYTHONDONTWRITEBYTECODE=1_.venv/bin/python_scripts/data/run_indoor_level_predictive.py_--allow-source-check
-  experiment_scope: Pooling455_nodeT13_T_trainratio.998012_calratios.927201_.953033;allnodeT_secondwindow1.043063_H1.088657;reject_50percent_train_reduction_gate;dense_truepast_residual_diagnostic_not_controller.
+  next_step: Read_existing_noise_moment_and_innovation_evidence_then_design_trainonly_observation_vs_process_noise_reference_without_fixed_global_trainmean_reversion;no_repeat_level_or_node_AR2_pilots.
+  experiment_scope: Level456gate3of8_vs4546of8;8to16change2of16;T_meanMSE1.135263_vs.253086_variance.851408_vs.803021;H_MSE.512272_vs.409304;stable_roots_not_forecast_or_control_quality.
   method_boundary: Independent_baselinehistory_labels_not_closedloop;no_paid_negotiation_energy_role_or_density_claim.
 next_sourcefree_check:
   status: PAID_LOCAL_PAIR_LOOP_FUTURE_RESERVATION_VALIDATED
@@ -376,7 +376,7 @@ latest_validation:
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Pooling455_455records403configids821artifacts;fresh10batch_index_tests9.04s;manual_ARlag_target_nodecoefficients_test;shared_trainQ_exact454;156rows_retained;not_independent_native_reproduction.
+  evidence_integrity: Level456_456records404configids822artifacts;fresh48tests3.55s_plus3indextests9.53s;level_offset_constantstate_R_and_receiptprior_sampler_guards;16actualmappings_equal454_nestedchoices_checked;not_independent_native_reproduction.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
