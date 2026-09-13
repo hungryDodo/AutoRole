@@ -1,0 +1,15 @@
+schema: autorole.indoor_block_predictive.v1
+id: indoor_block_predictive_v1
+completion_status: BLOCK_PREDICTIVE_PAIR_COMPLETE
+output_json: outputs/p1r_indoor/indoor_block_predictive_v1.json
+maximum_projection_seconds: 720
+sourcefree_cycles: [2]
+sourcefree_fit_cut: 53
+sourcefree_to_native_multiplier: 2
+comparator_result: outputs/p1r_indoor/indoor_predictive_convergence_v1.json
+comparator_sha256: 035ae74d1f593f4386f2efe2a1663904d36c414e0bbf77b2eceb2dad4ecc1eb4
+hypothesis: Temporal dependence of train AR2 residuals matters for reporting-action utility beyond their empirical node-vector distribution.
+design: Fit unchanged incrementAR2 pre495 and center its492 residual vectors using train residual mean only. For16draws in4draw chunks select nonwrapping51step blocks uniformly from all admissible starts. Ordered retains whole row order;shuffled permutes those same rows within each draw. Both keep initial Gaussian priors/normals,R/noise and meanpath identical454;channels independently sampled as454. All17actions,26assignment52evaluation,2windows2rosters2decoders unchanged. Retain residual matrices and row indices.
+decision: Ordered positive pilot requires16draw beats retain/fixed all8 and8vs16agreement all16;attribute temporal benefit only if ordered also beats shuffle all8. Report every failure and Gaussian454 comparison;no bestseed/count selection.
+boundary: Approximate scenario reference,not exact colored-noise posterior;initial Gaussian belief and future blocks treated independently. Centered empirical innovations change Gaussian marginals too;ordered/shuffle contrast controls this. No stationary-bootstrap CI,local actor,role,energy or freshheld claim.
+probe: Same105step sourcefree data,fitfirst53,decision53,horizon26,25residuals_per_draw;train50residualrows suffice without wrapping. Multiply paired probe projection by2 for52step native horizon. Cap720 equals two preauthorized360second model pilots;single CPU.

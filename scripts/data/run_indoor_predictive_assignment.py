@@ -42,7 +42,7 @@ def nested_forecast(beliefs,fits,step,horizon,draws,seed):
     return np.concatenate([chunks[0]]+[x[1:] for x in chunks[1:]],axis=0)
 
 
-def panel(values,mesh,models,cfg,tc,pc):
+def panel(values,mesh,models,cfg,tc,pc,*,forecast_sampler=None):
     import torch
     from autorole.data.local_set_decoder import snapshot_batch
     from autorole.data.local_action_utility import _schedule_losses
@@ -68,7 +68,7 @@ def panel(values,mesh,models,cfg,tc,pc):
             for step in range(max(starts)+1):
                 if step in starts:
                     sample=nested_forecast if cfg.get('batched') else forecast
-                    paths=sample(beliefs,fits,step,cfg['horizon'],cfg['draws'],cfg['seed']+step)
+                    paths=(forecast_sampler or sample)(beliefs,fits,step,cfg['horizon'],cfg['draws'],cfg['seed']+step)
                     # Shared physical future paths for every candidate AND decoder.
                     for name,model in models.items():
                         if '_peer_' not in name:continue
@@ -92,9 +92,10 @@ def panel(values,mesh,models,cfg,tc,pc):
                                   for n in cfg.get('prefix_draws',[]) }
                         if old is not None:
                             prior=next(r for r in old['windows'][key] if r['step']==step)
-                            np.testing.assert_array_equal(paths[:5],prior['forecast_paths'])
-                            np.testing.assert_allclose(scores[:5],prior['scores'],rtol=2e-6,atol=2e-6)
-                            if choices[0]!=prior['choices'][0] or prefixes['4']!=prior['choices'][1]:
+                            prefix=5 if forecast_sampler is None else 1
+                            np.testing.assert_array_equal(paths[:prefix],prior['forecast_paths'][:prefix])
+                            np.testing.assert_allclose(scores[:prefix],prior['scores'][:prefix],rtol=2e-6,atol=2e-6)
+                            if choices[0]!=prior['choices'][0] or (forecast_sampler is None and prefixes['4']!=prior['choices'][1]):
                                 raise ValueError('batch changed original action choices')
                         if native:
                             parent=saved[key];row=next(r for r in parent['samples'] if r['step']==step)

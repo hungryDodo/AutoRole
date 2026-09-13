@@ -3,6 +3,28 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_block_forecast_matched_initial_samples_mean_and_nested_chunks(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_block_predictive import block_forecast
+    from run_indoor_predictive_assignment import forecast
+    from autorole.data.conditional_trajectory import fit_training_dynamics,ReceivedGaussianPrior
+    rng=np.random.default_rng(11);fits=[fit_training_dynamics(rng.normal(size=(60,2))) for _ in range(2)]
+    beliefs=[ReceivedGaussianPrior(**{k:f[k] for k in ('mean','covariance','transition','process_covariance','measurement_variance')}) for f in fits]
+    residuals=[rng.normal(size=(57,2)) for _ in fits]
+    paths,indices=block_forecast(beliefs,fits,residuals,0,8,4,51)
+    shuffled,permuted=block_forecast(beliefs,fits,residuals,0,8,4,51,shuffle=True)
+    longer,_=block_forecast(beliefs,fits,residuals,0,8,8,51)
+    original=forecast(beliefs,fits,0,8,4,51)
+    np.testing.assert_array_equal(paths[0],original[0])
+    np.testing.assert_array_equal(paths[:,0],original[:,0])
+    np.testing.assert_array_equal(paths[:,0],shuffled[:,0])
+    np.testing.assert_array_equal(paths,longer[:5])
+    for a,b in zip(indices,permuted):
+        np.testing.assert_array_equal(np.sort(b['indices'],axis=1),a['indices'])
+    assert np.any(paths[1:,1:]!=shuffled[1:,1:])
+
+
 def test_residual_block_paths_preserve_order_and_match_permuted_control():
     from autorole.data.conditional_trajectory import residual_block_paths,residual_block_indices
     ordered_ix,shuffled_ix=residual_block_indices(492,51,16,77)
