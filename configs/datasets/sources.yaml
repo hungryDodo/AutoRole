@@ -1,4 +1,12 @@
 research_sources:
+  politis_romano_stationary_bootstrap_1994:
+    title: The Stationary Bootstrap
+    url: https://users.ssc.wisc.edu/~behansen/718/Politis%20Romano.pdf
+    verified: "2026-09-12"
+    source_status: Original_JASA_page1303_abstract_introduction_and_start_section2_visually_read
+    supported_claim: Block resampling preserves dependence within consecutive observations;the stationary bootstrap specifically uses random geometrically distributed block lengths for weakly dependent stationary series.
+    consequence: Test fixed training residual blocks against a paired within-block whole-row shuffle to separate temporal order from empirical residual marginals in planning.
+    limitation: Our fixed non-wrapping 51step scenario blocks are not this stationary-bootstrap algorithm;no asymptotic confidence or calibrated conditional forecasting claim. Prior-to-future dependence remains approximate.
   montero_manso_hyndman_local_global_2021:
     title: Principles and Algorithms for Forecasting Groups of Time Series - Locality and Globality
     url: https://www.monash.edu/business/ebs/research/publications/ebs/wp45-2020.pdf

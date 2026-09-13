@@ -122,6 +122,49 @@ def fit_level_dynamics(train):
         noise_assumption='R=max(train_level_variance*1e-4,1e-8);not_measured_or_calibrated')
 
 
+def residual_block_indices(count, width, draws, seed):
+    """Non-wrapping train blocks and a paired whole-row order-destruction control."""
+    if any(isinstance(v,(bool,np.bool_)) or not isinstance(v,(int,np.integer))
+           or v<1 for v in (count,width,draws)) or width>count:
+        raise ValueError('positive integer sizes and width <= training count required')
+    rng=np.random.default_rng(seed)
+    starts=rng.integers(0,count-width+1,size=draws)
+    ordered=starts[:,None]+np.arange(width)
+    shuffled=np.stack([row[rng.permutation(width)] for row in ordered])
+    return ordered,shuffled
+
+
+def residual_block_paths(mean, covariance, transition, observation, initial_normals,
+                         residuals, indices, driving):
+    """Propagate explicit train-residual row selections from a supplied prior.
+
+    Caller owns train cut, contiguous-block selection and paired shuffle controls.
+    A row contains the whole node vector: no independent node resampling occurs.
+    This is causal scenario generation, not an exact posterior under colored noise:
+    the supplied initial prior and future residual block need not be conditionally
+    independent in the real process. No bootstrap confidence theorem is implied.
+    """
+    mu=_real_array(mean,'mean',1);d=len(mu)
+    f=_real_array(transition,'transition',2);h=_real_array(observation,'observation',2)
+    z=_real_array(initial_normals,'initial_normals',2)
+    e=_real_array(residuals,'residuals',2);b=_real_array(driving,'driving',2)
+    ix=np.asarray(indices)
+    if (not d or f.shape!=(d,d) or h.shape[1:]!=(d,) or not len(h)
+            or z.shape[1:]!=(d,) or not len(z) or b.shape!=(d,e.shape[1])
+            or ix.ndim!=2 or ix.shape[0]!=len(z) or not ix.shape[1]
+            or ix.dtype.kind not in 'iu' or not len(e) or not e.shape[1]
+            or np.any(ix<0) or np.any(ix>=len(e))):
+        raise ValueError('incompatible block path dimensions or row indices')
+    state=mu+z@_root(covariance,'covariance',d).T
+    paths=[state@h.T]
+    for t in range(ix.shape[1]):
+        state=state@f.T+e[ix[:,t]]@b.T
+        paths.append(state@h.T)
+    result=np.stack(paths,axis=1)
+    if not np.isfinite(result).all():raise ValueError('nonfinite block trajectory')
+    return result
+
+
 def _root(value, name, dimension):
     covariance, _ = _symmetric_psd(value, name)
     if covariance.shape != (dimension, dimension):

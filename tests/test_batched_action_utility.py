@@ -3,6 +3,24 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_residual_block_paths_preserve_order_and_match_permuted_control():
+    from autorole.data.conditional_trajectory import residual_block_paths,residual_block_indices
+    ordered_ix,shuffled_ix=residual_block_indices(492,51,16,77)
+    np.testing.assert_array_equal(np.diff(ordered_ix,axis=1),1)
+    np.testing.assert_array_equal(np.sort(shuffled_ix,axis=1),ordered_ix)
+    assert ordered_ix.min()>=0 and ordered_ix.max()<492
+    with pytest.raises(ValueError):residual_block_indices(20,51,4,1)
+    # x'=x+e, same multiset of innovations, different intermediate path.
+    args=(np.array([2.]),np.zeros((1,1)),np.eye(1),np.eye(1),
+          np.zeros((1,1)),np.array([[1.],[3.],[-2.]]),np.array([[0,1,2]]),np.eye(1))
+    ordered=residual_block_paths(*args)
+    permuted=residual_block_paths(*args[:6],np.array([[2,0,1]]),args[7])
+    np.testing.assert_array_equal(ordered.ravel(),[2,3,6,4])
+    np.testing.assert_array_equal(permuted.ravel(),[2,0,1,4])
+    with pytest.raises(ValueError):residual_block_paths(*args[:6],np.array([[0,3,1]]),args[7])
+    with pytest.raises(ValueError):residual_block_paths(*args[:6],np.array([[0.,1.,2.]]),args[7])
+
+
 def test_level_ar_prior_preserves_offset_and_constant_coordinates():
     from autorole.data.conditional_trajectory import fit_level_dynamics, ReceivedGaussianPrior
     rng=np.random.default_rng(192);x=rng.normal(size=(60,2))+[3.,-4.]
