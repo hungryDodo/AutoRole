@@ -1,0 +1,13 @@
+schema: autorole.indoor_predictive_replay.v1
+id: indoor_predictive_replay_v1
+completion_status: CAUSAL_PREDICTIVE_REPLAY_COMPLETE
+output_json: outputs/p1r_indoor/indoor_predictive_replay_v1.json
+maximum_projection_seconds: 480
+methods: [retain, guarded_fixed, alternating_pair, gaussian]
+comparator_result: outputs/p1r_indoor/indoor_predictive_convergence_v1.json
+comparator_sha256: 035ae74d1f593f4386f2efe2a1663904d36c414e0bbf77b2eceb2dad4ecc1eb4
+hypothesis: Strongest Gaussian454 causal assignment reference retains value when its own past decisions change future receipts,beliefs and credits.
+design: Same pre495 fit,2windows547/599,26assignment52lookahead,16draws,2rosters2arms2decoders. Gaussian carries actual schedule/history/receipt belief frombootstrap;candidate feasibility includes spent prefix and reserved suffix. Controls use450 nine-fit-window static pair,retain and alternating direction. Replay all859steps;primary MSE547:859 includes assignment,gap,and234step final tail. No summing independent labels.
+decision: Positive exploratory pilot requires Gaussian full post547 MSE better retain,guarded_fixed,andalternating all8;report all failures,perchannel errors,switches,credit minima and decision work. FirstGaussian decision must reproduce454 within float tolerance;later differences expected from causal feedback.
+boundary: Central causal reference,not decentralized shared actor or role necessity. Equal data reports/receipts/listening do not include negotiation or central planner compute;record them separately as unpriced rather than claim matched deployment cost. Decoder fit overlaps consumed development;no freshheld,trainingdecoder or hardware.
+probe: Original105step sourcefree,fit20,decision27,52lookahead;two native decisions scale measured all-method work. SingleCPU cap480 includes extra continuous belief and independent replay work;no output overwrite.

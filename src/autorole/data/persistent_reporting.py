@@ -116,3 +116,27 @@ def persistent_draw_losses(histories, step, values, full_actions, adjacency, pre
     positions={i:j for j,i in enumerate(selected)}
     return pairs,valid,[[losses[d,positions[i]] if ok else None for i,ok in enumerate(valid)]
                        for d in range(draws)]
+
+
+def select_predictive_transfer(histories, step, forecast_paths, full_actions, adjacency,
+                               predict, *, assignment_steps, **budget):
+    """Choose feasible mean sample loss, excluding the deterministic first path.
+
+    Caller supplies model forecasts, never hidden outcomes. Full schedule includes
+    actual past actions and reserved future actions; no credit reset is permitted.
+    This centralized primitive does not implement or price negotiation.
+    """
+    paths=np.asarray(forecast_paths)
+    if paths.ndim!=4 or len(paths)<2:raise ValueError('mean plus stochastic paths required')
+    pairs,valid,losses=persistent_draw_losses(histories,step,paths,full_actions,adjacency,
+        predict,assignment_steps=assignment_steps,**budget)
+    scores=[[float(loss.mean()) if loss is not None else None for loss in draw] for draw in losses]
+    means=[float(np.mean([r[i] for r in scores[1:]])) if ok else None for i,ok in enumerate(valid)]
+    selected=min((i for i,ok in enumerate(valid) if ok),key=lambda i:means[i])
+    plan=np.asarray(full_actions).copy()
+    if selected:
+        plan,accepted=guarded_transfer(plan,adjacency,*pairs[selected],step,step+assignment_steps,**budget)
+        if not accepted:raise AssertionError('selected feasible action was rejected')
+    np.testing.assert_array_equal(plan[:step],np.asarray(full_actions)[:step])
+    return plan,dict(step=step,pairs=pairs,feasible=valid,scores=scores,
+                    mean_sample_losses=means,selected=selected)

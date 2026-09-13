@@ -3,6 +3,44 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_sequential_predictive_decision_cannot_see_current_or_future_values(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_predictive_replay import sequential_actions
+    from autorole.data.conditional_trajectory import fit_training_dynamics
+    rng=np.random.default_rng(913);values=rng.normal(size=(24,2,1))
+    fits=[fit_training_dynamics(values[:12,:,0])]
+    actions=np.ones((24,2),bool);graph=~np.eye(2,dtype=bool)
+    def sampler(beliefs,fits,step,horizon,draws,seed):
+        mu,_=beliefs[0].decision_view(step)
+        return np.broadcast_to(mu[:2,None],(3,horizon,2,1)).copy()
+    def predict(rows):return np.array([r.own_current_value if r.own_current_known else r.own_prior_value for r in rows])
+    args=dict(horizon=2,assignment_steps=1,draws=2,seed=1,
+        budget=dict(credit_period=1,credit_refill=1,credit_capacity=1),sampler=sampler)
+    plan,trace=sequential_actions(values,actions,graph,predict,fits,[15,18],**args)
+    changed=values.copy();changed[15:]+=100
+    other,second=sequential_actions(changed,actions,graph,predict,fits,[15,18],**args)
+    assert trace[0]==second[0]
+    assert trace[1]['forecast_paths']!=second[1]['forecast_paths']
+    np.testing.assert_array_equal(plan[:16],other[:16])
+
+
+def test_predictive_transfer_carries_prefix_and_rejects_future_credit_failure():
+    from autorole.data.persistent_reporting import select_predictive_transfer
+    histories=[LocalReceiptHistory(1,1) for _ in range(2)]
+    for n,h in enumerate(histories):h.advance(0,[10.*n],[])
+    actions=np.array([[1,1],[1,0],[1,0],[0,1],[0,1]],bool)
+    graph=~np.eye(2,dtype=bool)
+    paths=np.broadcast_to([[[0.],[10.]],[[0.],[10.]]],(3,2,2,1)).copy()
+    def predict(rows):return np.array([r.own_current_value if r.own_current_known else r.own_prior_value for r in rows])
+    plan,trace=select_predictive_transfer(histories,1,paths,actions,graph,predict,
+        assignment_steps=1,credit_period=1,credit_refill=0,credit_capacity=3)
+    assert trace['feasible']==[True,False,True]
+    assert trace['selected']==0 and trace['mean_sample_losses'][1] is None
+    np.testing.assert_array_equal(plan,actions)
+    for n,h in enumerate(histories):np.testing.assert_array_equal(h.decision_view(1).own_value,[10.*n])
+
+
 def test_block_forecast_matched_initial_samples_mean_and_nested_chunks(monkeypatch):
     from pathlib import Path
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
