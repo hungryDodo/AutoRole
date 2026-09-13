@@ -3,6 +3,24 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_level_ar_prior_preserves_offset_and_constant_coordinates():
+    from autorole.data.conditional_trajectory import fit_level_dynamics, ReceivedGaussianPrior
+    rng=np.random.default_rng(192);x=rng.normal(size=(60,2))+[3.,-4.]
+    fit=fit_level_dynamics(x);shift=fit_level_dynamics(x+[7.,-2.])
+    np.testing.assert_allclose(fit['coefficients'],shift['coefficients'],atol=1e-12)
+    np.testing.assert_allclose(fit['process_covariance'],shift['process_covariance'],atol=1e-12)
+    f=np.asarray(fit['transition']);mu=np.asarray(fit['mean'])
+    np.testing.assert_allclose(f@mu,mu,atol=1e-12)
+    prior=ReceivedGaussianPrior(**{k:fit[k] for k in ('mean','covariance','transition','process_covariance','measurement_variance')})
+    prior.advance_receipts(0,[0],[5.])
+    mean,cov=prior.decision_view(1)
+    np.testing.assert_allclose(mean[-2:],1,atol=1e-12)
+    np.testing.assert_allclose(cov[-2:],0,atol=1e-12)
+    coeff=np.asarray(fit['coefficients']);center=x-x.mean(0)
+    residual=center[2:]-coeff[0]*center[1:-1]-coeff[1]*center[:-2]
+    np.testing.assert_allclose(np.asarray(fit['process_covariance'])[:2,:2],residual.T@residual/58)
+
+
 def test_dynamics_pooling_residuals_target_cut_and_node_coefficients():
     import importlib.util
     from pathlib import Path

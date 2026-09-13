@@ -1,0 +1,12 @@
+schema: autorole.indoor_level_predictive.v1
+id: indoor_level_predictive_v1
+dynamics_model: level_ar2
+comparator_result: outputs/p1r_indoor/indoor_predictive_convergence_v1.json
+comparator_sha256: 035ae74d1f593f4386f2efe2a1663904d36c414e0bbf77b2eceb2dad4ecc1eb4
+completion_status: LEVEL_PREDICTIVE_PILOT_COMPLETE
+output_json: outputs/p1r_indoor/indoor_level_predictive_v1.json
+maximum_projection_seconds: 360
+hypothesis: Integrated increment dynamics overdiffuse finite-horizon levels;direct train-centered level AR2 changes uncertainty and useful reporting choices.
+design: Inherit454 traincut495 windows547/599,16draws,nested4/8/16,17actions,26assignment52evaluation,2rosters2arms2decoders. Fit pooled2coefficients perchannel on centered levels,full residualQ,empirical priorP and train node means. Keep same R floor,3N state dimension,numerical seeds,paid past receipts and evaluator. New state is level/previouslevel/deterministicone;not same physical trajectories across models despite same normal tapes. No root clipping or node-specific tuning.
+decision: Report all8 mean/distribution gains vs retain,fixed,and454;positive pilot requires16draw better retain/fixed all8,with8vs16agreement all16. Otherwise preserve failures and inspect model/belief mechanism,not bestseed or bestdrawcount selection.
+boundary: Central causal reference,not shared local policy. New dynamics class and prior coordinates differ jointly;not pure Q-scale ablation. Training fit2coefficients plusnode means versus2incrementcoefficients;same training span,not training-work equality. Unchanged frozen decoder overlapscal;no held opening,trainingdecoder,role or energy claim.

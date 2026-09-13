@@ -92,6 +92,36 @@ def fit_training_dynamics(train):
         noise_assumption='R=max(train_level_variance*1e-4,1e-8);not_measured_or_calibrated')
 
 
+def fit_level_dynamics(train):
+    """Pooled AR2 of train-centered levels, with deterministic affine coordinates.
+
+    State [x, previous_x, ones] has the same 3N dimension as the increment
+    reference, but different semantics. Node means, coefficients, P0 and full Q
+    use train only. Constants have exactly zero process/prior uncertainty;
+    they are not observed outcomes. No root clipping or test-fit correction.
+    """
+    from .indoor_spatial_shared_temporal import _roots
+    x=_real_array(train,'train',2)
+    if len(x)<12 or not x.shape[1]:raise ValueError('insufficient training matrix')
+    n=x.shape[1];mean=x.mean(0);center=x-mean
+    features=np.column_stack((center[1:-1].ravel(),center[:-2].ravel()))
+    coefficients=np.linalg.lstsq(features,center[2:].ravel(),rcond=None)[0]
+    a,b=coefficients;eye=np.eye(n);zero=np.zeros((n,n))
+    f=np.block([[a*eye,b*eye,np.diag((1-a-b)*mean)],
+                [eye,zero,zero],[zero,zero,eye]])
+    residual=center[2:]-a*center[1:-1]-b*center[:-2]
+    q=residual.T@residual/len(residual)
+    states=np.c_[x[1:],x[:-1],np.ones_like(x[1:])]
+    centered=states-states.mean(0);p=centered.T@centered/len(states)
+    driving=np.vstack((eye,zero,zero));variance=np.maximum(x.var(0)*1e-4,1e-8)
+    return dict(mean=np.r_[mean,mean,np.ones(n)].tolist(),covariance=p.tolist(),
+        transition=f.tolist(),process_covariance=(driving@q@driving.T).tolist(),
+        observation=np.c_[eye,zero,zero].tolist(),measurement_variance=np.tile(variance,3).tolist(),
+        observation_covariance=np.diag(variance).tolist(),coefficients=coefficients.tolist(),
+        roots=_roots(coefficients),train_rows=len(x),
+        noise_assumption='R=max(train_level_variance*1e-4,1e-8);not_measured_or_calibrated')
+
+
 def _root(value, name, dimension):
     covariance, _ = _symmetric_psd(value, name)
     if covariance.shape != (dimension, dimension):

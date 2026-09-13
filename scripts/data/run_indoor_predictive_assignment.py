@@ -6,7 +6,7 @@ import yaml
 from run_indoor_local_timing import ROOT, load_config as load_timing, schedules
 from run_indoor_local_window_opportunity import main as run
 from run_indoor_spatial_received_covariance import _sha
-from autorole.data.conditional_trajectory import ReceivedGaussianPrior, fit_training_dynamics, sample_prior_trajectories
+from autorole.data.conditional_trajectory import ReceivedGaussianPrior, fit_training_dynamics, fit_level_dynamics, sample_prior_trajectories
 from autorole.data.local_receipt_history import LocalReceiptHistory
 from autorole.data.persistent_reporting import persistent_losses, persistent_draw_losses
 
@@ -49,10 +49,13 @@ def panel(values,mesh,models,cfg,tc,pc):
     native=len(values)==cfg['segment_steps'];cut=cfg['fit_cut'] if native else cfg['sourcefree_fit_cut']
     starts={1+26*c for c in cfg['cycles']}
     if min(starts)<cut:raise ValueError('planning precedes dynamics fit boundary')
-    fits=[fit_training_dynamics(values[:cut,:,c]) for c in range(2)]
+    mode=cfg.get('dynamics_model','increment_ar2')
+    if mode not in ('increment_ar2','level_ar2'):raise ValueError('unknown dynamics model')
+    fitter=fit_level_dynamics if mode=='level_ar2' else fit_training_dynamics
+    fits=[fitter(values[:cut,:,c]) for c in range(2)]
     saved=json.loads((ROOT/cfg['label_parent']).read_text())['result']['panels'] if native else None
     old=(json.loads((ROOT/cfg['prefix_parent']).read_text())['result']['panels']
-         if native and cfg.get('batched') else None)
+         if native and cfg.get('batched') and mode=='increment_ar2' else None)
     if old is not None and fits!=old['fits']:raise ValueError('prefix dynamics fit changed')
     graph=np.array([[s!=r and s in mesh.nodes_within_hops(r,1) for s in range(13)] for r in range(13)],bool)
     result={};budget=dict(credit_period=13,credit_refill=3,credit_capacity=tc['credit_capacity'])
