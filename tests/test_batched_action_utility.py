@@ -3,6 +3,21 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_predictive_score_audit_uses_paired_gain_and_preserves_sign_reversal():
+    import importlib.util
+    from pathlib import Path
+    path=Path(__file__).resolve().parents[1]/'scripts/data/audit_indoor_predictive_scores.py'
+    spec=importlib.util.spec_from_file_location('score_audit',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    # Common-mode sample variability cancels from the paired contrast.
+    rows=module.contrasts([[10,9,12],[20,19,22]],[2,3,1])
+    assert rows[1]['predicted_gain']==1 and rows[1]['actual_gain']==-1
+    assert rows[1]['paired_sample_se']==0 and rows[1]['sign_disagrees']
+    assert rows[2]['actual_rank']==1 and rows[2]['predicted_rank']==3
+    with pytest.raises(ValueError):module.contrasts([[1,2]],[1,2])
+    with pytest.raises(ValueError):module.contrasts([[1,2],[1,np.nan]],[1,2])
+
+
 def test_batched_draw_candidates_match_scalar_and_preserve_histories():
     from autorole.data.local_action_utility import batched_schedule_losses, _schedule_losses
     rng=np.random.default_rng(41)
