@@ -95,7 +95,7 @@ The local overlay is ignored installation state; preserve it when transferring t
 
 Reference reviewed: [Astra/Luna orchestrator](https://github.com/donvito/codex-astra-luna-orchestrator)
 at `21710352ec201f8634874d8298e0eca694e298a8` (2026-09-21). It was cloned to a temporary
-directory; no installer ran. The local 38-line Skill retains bounded dispatch and ownership,
+directory; no installer ran. The compact local Skill retains bounded dispatch and ownership,
 while omitting mandatory fan-out, Luna/max defaults, compulsory review and permission changes.
 ResearchOps links, hooks and local changes remain untouched.
 Native format: [official subagents documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents).
