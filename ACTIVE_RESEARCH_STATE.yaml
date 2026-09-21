@@ -3,7 +3,7 @@ updated_at: "2026-09-21"
 status: ACTIVE
 phase: P2_CAUSAL_ACTION_RANKING_RESEARCH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: a104a7f
+head_at_state_update: e43ce66
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -242,7 +242,8 @@ ranked_hypotheses:
     consequence: Can_reduce_harm_but_cannot_exploit_staticpair_headroom;retain_as_control_not_primary_successor.
 current_experiment:
   id: indoor_conditional_analog_action_v1
-  stage: DESIGN_RECORDED_IMPLEMENTATION_NEXT
+  stage: READY_SOURCEFREE_VALIDATED_NATIVE_EXECUTION_NEXT
+  execution_handle: Not_started;exclusive_output_absent;43focused_tests_passed;sourcefree3.922911s_projects152.993515below180s.
   implementation: scripts/data/run_indoor_conditional_analog_action.py
   config: configs/tasks/indoor_conditional_analog_action.yaml
   parent_evidence: autorole-p1r-indoor-replay-action-audit-v1-20260921
@@ -253,7 +254,7 @@ current_experiment:
   matched_baselines: Same459_prefix_candidates_feasibility_decoder52step_horizon_and16trajectory_budget;Gaussian454_458_and_nochange;truth459_labels_evaluation_only.
   decision_criterion: Continue_if_predeclared_analog_method_improves_actual_rank_or_loss_over_Gaussian_in_at_least6of8_without_more_harm_panels;reject_if_no_rank_gain_or_support_degenerates.
   maximum_pilot_cost: SingleCPU180seconds_after_sourcefree_projection;consumedSample00_only;no_held_refit_training_hardware_or_policy_rollout.
-  next_step: Implement_traincut_enforced_masked_analog_sampler_and_future_invariance_tests_then_run_sourcefree_readiness.
+  next_step: OMP_NUM_THREADS=1_MKL_NUM_THREADS=1_OPENBLAS_NUM_THREADS=1_PYTHONDONTWRITEBYTECODE=1_.venv/bin/python_scripts/data/run_indoor_conditional_analog_action.py_--allow-source-check
   method_boundary: Central_fixednode_reference_only;not_local_int8_CTDE_slowrole_energy_or_generalization_claim.
 
 source_boundaries:
@@ -308,6 +309,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  conditional_analog_readiness: Fresh43passed2.54s;masked_unreported_and_post599_mutations_leave_neighbors_paths_unchanged;sourcefree8panels4paths_JSONfinite3.922911s_projects152.993515below180;native_not_started.
   replay_action_audit: Fresh39focused_checks_before_native;33.816605s_actual;selected_branch_and_loss_exact;all8_best52_equals260;459rows407contracts825artifacts_all_local_verified;not_independent_native_reproduction.
   reserved_pilot: Fresh32passed6.10s_frozen_controller_alias_costrefusal;final48NPZkeys40meansallcomparison_quota_gap_and_costchecks;not_independent_native.
   rank_control: Fresh30passed2.04s_pooled_fit_no_cal_labels_samequotacosts_readiness;final36NPZkeys30lossmeanscomparisons_quota_and1978forcedreports_verified;not_independent_native.

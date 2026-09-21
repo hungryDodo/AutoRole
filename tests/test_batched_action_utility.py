@@ -95,6 +95,66 @@ def test_residual_block_paths_preserve_order_and_match_permuted_control():
     with pytest.raises(ValueError):residual_block_paths(*args[:6],np.array([[0.,1.,2.]]),args[7])
 
 
+def test_masked_analogs_are_train_bounded_and_ignore_unreported_values():
+    from autorole.data.conditional_trajectory import masked_analog_paths
+    train=np.arange(12*2,dtype=float).reshape(12,2,1)
+    query=np.array([[[4.],[999.]],[[6.],[np.nan]]])
+    mask=np.array([[1,0],[1,0]],bool)
+    paths,meta=masked_analog_paths(train,query,mask,horizon=3,count=2)
+    changed=query.copy();changed[:,1,0]=[-1e30,1e30]
+    other,other_meta=masked_analog_paths(train,changed,mask,horizon=3,count=2)
+    np.testing.assert_array_equal(paths,other)
+    np.testing.assert_array_equal(meta['anchors'],other_meta['anchors'])
+    np.testing.assert_array_equal(paths[0],train[4:7])
+    assert meta['anchors'].max()+3<=len(train)
+    assert meta['observed_node_steps']==2 and meta['observed_cells']==2
+    assert meta['minimum_anchor_gap'] is not None and meta['nonoverlapping_interval_count']>=1
+    assert np.isclose(meta['weights'].sum(),1) and 1<=meta['effective_sample_size']<=2
+
+
+def test_masked_analogs_reject_current_future_or_unsupported_queries():
+    from autorole.data.conditional_trajectory import masked_analog_paths
+    train=np.zeros((8,2,1));query=np.ones((3,2,1));mask=np.ones((3,2),bool)
+    with pytest.raises(ValueError,match='too few'):
+        masked_analog_paths(train,query,mask,horizon=4,count=3)
+    with pytest.raises(ValueError,match='finite'):
+        masked_analog_paths(train,np.full_like(query,np.nan),mask,horizon=1,count=1)
+    with pytest.raises(ValueError,match='nonempty'):
+        masked_analog_paths(train,query,np.zeros_like(mask),horizon=1,count=1)
+    with pytest.raises(ValueError):masked_analog_paths(train,query,mask,horizon=True,count=1)
+
+
+def test_causal_analog_slice_excludes_current_and_future(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_conditional_analog_action import causal_analog_paths
+    rng=np.random.default_rng(31);values=rng.normal(size=(24,3,2));actions=rng.random((24,3))<.5
+    args=dict(cut=12,step=17,history=4,horizon=3,count=3)
+    paths,meta=causal_analog_paths(values,actions,**args)
+    changed=values.copy();changed[17:]+=1e9
+    hidden=~actions[13:17]
+    changed[13:17][hidden]+=1e8
+    other,other_meta=causal_analog_paths(changed,actions,**args)
+    np.testing.assert_array_equal(paths,other)
+    np.testing.assert_array_equal(meta['anchors'],other_meta['anchors'])
+    with pytest.raises(ValueError,match='separate'):
+        causal_analog_paths(values,actions,cut=15,step=17,history=4,horizon=2,count=1)
+
+
+def test_analog_weighted_scores_preserve_infeasible_nulls(monkeypatch):
+    import json
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_conditional_analog_action import _optional,_score
+    losses=[[np.array([3.,1.]),None,np.array([1.,1.])],
+            [np.array([1.,1.]),None,np.array([4.,2.])]]
+    scores,aggregate,selected=_score(losses,[True,False,True],[.75,.25])
+    assert selected==2 and np.isnan(aggregate[1])
+    assert _optional(scores)[0][1] is None and _optional(aggregate)[1] is None
+    json.dumps(dict(scores=_optional(scores),aggregate=_optional(aggregate)),allow_nan=False)
+    with pytest.raises(ValueError,match='weights'):_score(losses,[True,False,True],[1.,-1.])
+
+
 def test_level_ar_prior_preserves_offset_and_constant_coordinates():
     from autorole.data.conditional_trajectory import fit_level_dynamics, ReceivedGaussianPrior
     rng=np.random.default_rng(192);x=rng.normal(size=(60,2))+[3.,-4.]

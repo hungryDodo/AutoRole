@@ -1,8 +1,10 @@
-"""Conditional linear-Gaussian paths from a supplied predecision prior.
+"""Causal trajectory references from a supplied predecision information set.
 
 No data loading, fitting, bootstrap or policy decision occurs here. Callers must
 construct the prior using only authorized past receipts and train-fit parameters.
 """
+from numbers import Integral
+
 import numpy as np
 from .indoor_spatial_residual_belief import _real_array, _symmetric_psd
 from .indoor_spatial_rank_belief import rank_belief_step
@@ -163,6 +165,80 @@ def residual_block_paths(mean, covariance, transition, observation, initial_norm
     result=np.stack(paths,axis=1)
     if not np.isfinite(result).all():raise ValueError('nonfinite block trajectory')
     return result
+
+
+def masked_analog_paths(train, query_past, query_mask, *, horizon, count):
+    """Return fixed-budget train-only futures nearest to a masked causal history.
+
+    ``query_past`` contains only times before the decision. ``query_mask`` marks
+    node reports that were actually available; values behind false mask entries
+    are ignored, including nonfinite placeholders. Candidate history and future
+    windows both remain entirely inside ``train``. The returned kernel weights use
+    the farthest selected neighbor as a fixed local bandwidth; selecting an action
+    from the paths is deliberately left to the caller.
+    """
+    x = _real_array(train, 'analog training values', 3)
+    if np.iscomplexobj(query_past):
+        raise ValueError('query history must be real')
+    try:
+        q = np.asarray(query_past, dtype=np.float64)
+    except (TypeError, ValueError) as error:
+        raise ValueError('query history must be numeric') from error
+    mask = np.asarray(query_mask)
+    if (q.ndim != 3 or q.shape[1:] != x.shape[1:]
+            or not len(q) or mask.shape != q.shape[:2] or mask.dtype != bool):
+        raise ValueError('query history and boolean report mask must match training nodes')
+    if not np.isfinite(q[mask]).all() or not mask.any():
+        raise ValueError('reported query values must be finite and nonempty')
+    if any(not isinstance(v, Integral) or isinstance(v, (bool, np.bool_)) or v < 1
+           for v in (horizon, count)):
+        raise ValueError('horizon and analog count must be positive integers')
+    horizon, count = int(horizon), int(count)
+    anchors = np.arange(len(q), len(x) - horizon + 1, dtype=np.int64)
+    if len(anchors) < count:
+        raise ValueError('training cut has too few complete analog futures')
+
+    mean = x.mean(0)
+    scale = x.std(0)
+    scale = np.where(scale > np.finfo(np.float64).eps, scale, 1.0)
+    observed = np.broadcast_to(mask[..., None], q.shape)
+    safe_query = np.where(observed, q, mean)
+    distances = np.empty(len(anchors), dtype=np.float64)
+    for row, anchor in enumerate(anchors):
+        delta = (x[anchor-len(q):anchor] - safe_query) / scale
+        distances[row] = float(np.mean(np.square(delta[observed])))
+    order = np.lexsort((anchors, distances))[:count]
+    chosen = anchors[order]
+    chosen_distance = np.sqrt(distances[order])
+    bandwidth = float(chosen_distance[-1])
+    if bandwidth <= np.finfo(np.float64).eps:
+        weights = np.full(count, 1.0 / count)
+    else:
+        weights = np.exp(-0.5 * np.square(chosen_distance / bandwidth))
+        weights /= weights.sum()
+    paths = np.stack([x[a:a+horizon] for a in chosen])
+    ordered_anchors = np.sort(chosen)
+    interval_width = len(q) + horizon
+    nonoverlap = 0
+    last_stop = -1
+    for anchor in ordered_anchors:
+        start = int(anchor) - len(q)
+        if start >= last_stop:
+            nonoverlap += 1
+            last_stop = int(anchor) + horizon
+    return paths, dict(
+        anchors=chosen,
+        distances=chosen_distance,
+        weights=weights,
+        bandwidth=bandwidth,
+        effective_sample_size=float(1.0 / np.square(weights).sum()),
+        minimum_anchor_gap=(int(np.diff(ordered_anchors).min())
+                            if len(ordered_anchors) > 1 else None),
+        nonoverlapping_interval_count=nonoverlap,
+        history_future_interval_width=interval_width,
+        observed_node_steps=int(mask.sum()),
+        observed_cells=int(mask.sum() * x.shape[2]),
+    )
 
 
 def _root(value, name, dimension):

@@ -1,0 +1,24 @@
+schema: autorole.indoor_conditional_analog_action.v1
+id: indoor_conditional_analog_action_v1
+completion_status: CONDITIONAL_ANALOG_ACTION_PILOT_COMPLETE
+output_json: outputs/p1r_indoor/indoor_conditional_analog_action_v1.json
+fit_cut: 495
+decision_step: 599
+history_steps: 26
+horizon: 52
+analog_count: 16
+sourcefree_fit_cut: 20
+sourcefree_decision_step: 27
+sourcefree_history_steps: 4
+sourcefree_horizon: 8
+sourcefree_analog_count: 4
+sourcefree_assignment_steps: 4
+sourcefree_to_native_multiplier: 26
+maximum_projection_seconds: 180
+audit_parent: outputs/p1r_indoor/indoor_replay_action_audit_v1.json
+audit_parent_sha256: 53b06f3d02c67de6ed13346b929300f63bbb24b042c347c72a7975e86878f133
+hypothesis: Trainhistory conditioned analog trajectories preserve regime and joint node-channel evolution missing from Gaussian and unconditional residual draws,improving actual second-decision action rank.
+design: Fixed16 nearest complete train futures use a26step query ending at598 with values only where the actual paid prefix reported. Per-node-channel normalization uses rows0to494. Candidate anchors require both history and52step future inside rows0to494. Uniform and predeclared Gaussian-kernel weights score the same459 candidates and frozen decoders;truth losses are consulted only after both choices.
+decision: Primary kernel method must improve actual selected loss over Gaussian in at least6of8 panels and create no more nochange-harm panels than Gaussian. Uniform16 is a weighting control,not an alternate hyperparameter selection. Report actual ranks,hits,losses,neighbor support and all failures;do not tune count,history or bandwidth on these labels.
+boundary: Consumed Sample00 development only. Central fixed-node teacher reference,not local policy,shared int8 model,CTDE,slow role,energy or deployment evidence. No current599 value,future value,truth loss,new held source,decoder refit or policy rollout enters selection.
+probe: Sourcefree4analog_4history_4assignment_8horizon cost check then oneCPU180second cap. Same actual first-action prefix,spent credits,baseline suffix,feasible actions,decoder and52step truth labels as459;16 trajectories match the Gaussian draw budget.
