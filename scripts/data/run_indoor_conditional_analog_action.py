@@ -16,7 +16,8 @@ CONFIG=ROOT/'configs/tasks/indoor_conditional_analog_action.yaml'
 
 
 def _rank(losses, feasible, selected):
-    return 1+sum(ok and losses[i]<losses[selected] for i,ok in enumerate(feasible))
+    return int(1+sum(bool(ok and losses[i]<losses[selected])
+                     for i,ok in enumerate(feasible)))
 
 
 def _score(draw_losses, feasible, weights):

@@ -145,13 +145,16 @@ def test_analog_weighted_scores_preserve_infeasible_nulls(monkeypatch):
     import json
     from pathlib import Path
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
-    from run_indoor_conditional_analog_action import _optional,_score
+    from run_indoor_conditional_analog_action import _optional,_rank,_score
     losses=[[np.array([3.,1.]),None,np.array([1.,1.])],
             [np.array([1.,1.]),None,np.array([4.,2.])]]
     scores,aggregate,selected=_score(losses,[True,False,True],[.75,.25])
     assert selected==2 and np.isnan(aggregate[1])
     assert _optional(scores)[0][1] is None and _optional(aggregate)[1] is None
     json.dumps(dict(scores=_optional(scores),aggregate=_optional(aggregate)),allow_nan=False)
+    rank=_rank([3.,None,1.],[True,False,True],0)
+    assert type(rank) is int and rank==2
+    json.dumps(dict(rank=rank),allow_nan=False)
     with pytest.raises(ValueError,match='weights'):_score(losses,[True,False,True],[1.,-1.])
 
 
