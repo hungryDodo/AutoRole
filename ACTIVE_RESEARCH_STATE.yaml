@@ -1,422 +1,161 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-21"
 status: ACTIVE
-phase: P2_PERSISTENT_REPORTER_TRANSFER_LEASE_DESIGN
+phase: P1R_BATADAL_PRESSURE_SUITABILITY_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 0012341
+head_at_state_update: 449997bc6ad74c360f89812ab1d6b416e9df7e46
 
 active_goal: >-
-  Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
-  with variable density, one shared local int8 model, centralized training and distributed
-  execution, fast decisions and a slower persistent role/resource state. Evaluate accuracy,
-  sensing/communication/compute cost and inference latency with matched direct/static controls.
-  Use native topology when available; otherwise justify Gaussian-field-based multichannel
-  clustering and augmentation, and validate it against native sources. Separate physical
-  positions, radio reachability and actually consumed information flow. Iterate result review,
-  root-cause diagnosis, primary-source research, route adjustment and bounded experiments toward
-  an A-class contribution. Do not treat a diagnostic, failed mechanism or phase boundary as
-  completion, and do not claim role necessity unless interventions support it.
+  Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
+  with variable spatial density, one shared local int8 model, centralized training and distributed
+  execution, fast decisions and a slower persistent role/resource state. Evaluate task quality,
+  sensing, communication, compute and latency against matched static, direct and compiled controls.
+  Use native topology when available; otherwise use theory-grounded Gaussian-field synthesis and
+  validate it against native sources. Keep physical position, network reachability and actually
+  consumed information flow distinct. Iterate result review, root-cause diagnosis, primary-source
+  research, route adjustment and bounded experiments toward an A-class contribution.
 
 operating_method:
-  workflow: ResearchOps project-native Skills under .agents/skills; see docs/researchops.md.
-  model_policy: Host_root_and_provider;Codex_native_child_capability_tiers_per_AGENTS.md;no_ResearchOps_router.
-  parallel_mechanisms: At most three distinct hypotheses in a paired matrix with common evaluator.
-  checkpoint: Self-review, update evidence/state, run relevant checks, commit and authorized push.
-  state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
+  workflow: ResearchOps project-native Skills; Codex native agents provide bounded execution only.
+  iteration: Result -> root cause -> decision-relevant research -> at most three hypotheses -> paired pilot -> review.
+  parallelism: Run distinct mechanisms in one shared matrix when splits, causal cuts, budgets and evaluator match.
+  evidence: Update this state and EXPERIMENT_INDEX.jsonl only; preserve negative evidence and frozen boundaries.
+  checkpoint: Self-review, focused validation, coherent commit and owner-authorized fast-forward push.
 
 latest_decision:
-  status: EXACT_PAIRCOUNT_STATIC_ROLES_REJECTED__EPA_ACCESS_DEMOTED_TO_BASELINE
-  evidence_id: autorole-p1r-epa-aqs-pm25-exact-conflict-slots-v1-20260921
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_exact_conflict_slots_v1.json
-  execution_commit: 4f9c55d
-  task_conflict_findings:
-    - Exact_AP_Philadelphia22_.904874_Philadelphia23_.894540_Chicago23_.832095_Minneapolis23_.866182;unique_AP1_all4.
-    - Unique_gap_recovery84.915348_81.375985_71.796682_75.832366percent_all_below90;complete_two_control_gate0of4_required3.
-    - Event_underfill_exact39_118_291_213_vs_greedy33_110_245_261_geometry49_116_259_236_hash42_117_290_225.
-    - Exact_fit_objectives105_273_24_certified_gap0_vs_greedy123_310_34;all461fits_rows_costs_reproduced;2024_closed;runtime34.473027s.
-    - Exact_minus_greedy_AP_minus.016787_minus.039171_minus.050762_plus.073221;Philadelphia23_and_Chicago_month_intervals_strictly_negative.
-    - Reject_raw_fit_year_pair_coactivation_as_a_portable_persistent_slot_role_surrogate;collision_headroom_remains_but_not_role_evidence.
-  route_review:
-    - Sift_already_targets_firstRofN_event_reports_with_recontention_and_ACK_suppression;full_Sift_and_tree_splitting_are_generic_access_baselines_not_role_novelty.
-    - Evidence289_290_already_tested_full_Sift_binary_splitting_and_hybrids_on_consumed_Orebro_without_a_componentwise_dominant_frontier.
-    - EPA363_364_task_semantics_make_any_two_current_high_reports_exact;an_access_only_success_cannot_establish_task_aware_role_value.
-    - Demote_EPA_ephemeral_access_to_a_future_baseline;LAB1_broadcasts_to_all_listeners_so_test_a_persistent_reporter_transfer_lease_not_a_receiver_service_or_listener_saving_claim.
-  action_audit_findings:
-    - Selected_actual_feasible_ranks1_1_6_6_10_10_2_4;only2of8_true_argmin;forecast_rankSpearman0.0071to0.5750_and_gain_sign66of116.
-    - Feasible_oracle52step_gain_vs_nochange1.462096to16.051588percent_all8;selected_harms_two0802stagger_panels_minus0.377330_minus0.463252percent.
-    - Best52_equals_best_remaining260_in8of8_and_all_post52_action_deltas_exactlyzero;reject_omitted_tail_explanation_for_this_second_action.
-    - Actual_prefix_spentcredits_receipts_and_baseline_suffix_fixed;15to17feasible_actions;privileged_truth_is_diagnostic_only_not_policy_input_or_teacher.
-    - Staticpair_best_redirects_node12_in4of4_panels_but_roster0802_stagger_best_is4to6;context_matters_and_one_global_pair_is_not_enough.
-    - Stop_unconditional_sampler_AR_pooling_and_summaryloss_retries;test_trainhistory_conditioned_trajectory_distribution_with_identical_candidates_and_decoder.
-  exchange_findings:
-    - Replay449_illegal_vsretain0.705349to3.578881percent_vs_guardedfixed0.232556to3.781625_vs_rotation0.416967to4.739855_all8positive;0802static_gap_harm_cancels69.79_75.80percent_assignedbenefit;not_causal.
-    - Labels450_104windows_assign26evaluate52_causalrisk11pluscredit_inputs;illegal_vsretain1.980982to5.011392percent_vs_trainfixed4.065210to8.943226_all8positive;not_causalprediction.
-    - Conditioning452_padded_linear4_MLP4_4of8_vs_conditioned_linear4_MLP0_1of8;trainMSElower_all3_no_stablecontrol;3072numpy_predictions192choices_verified;stop_summaryregression_repair.
-    - Joint443_linear22_additive154_joint275_gate0_2_3of8;0802static_joint_vsretain_plus.286359_.555564_vs_pair_minus3.401565_3.223645;2040predictions672choices_reconstructed.
-    - Predictive454_nested4_8_16gates4_6_6of8;choices4to8change4of16_8to16zero;0802stagger_vsretain_minus1.783661_.244487_equalfixed;stableactions_not_sign_certainty_or_roleclaim.
-  rank_control_findings:
-    - PeerMSE_vs_pair_minus39.15433to42.34423percent_vs_staggered_minus26.02460to29.32004;24to26of26cellsworse;allgatesfail.
-    - Shared78coefficient33800fit10816cal_threshold0.02834112573;allcountsbytesmatched;twoadaptive_rosters_identical_not_independent.
-    - Forced1978_voluntary596_of2574steadyreports;76.84538percentforced;80.76923percentinlast6steps;445zeroreportrounds;unsensedage9_17_23.
-    - To_unsensed1816_vs5280pair4752or4884staggered;switches2893_vs6889or10317;8734scorecalls_not_boardcost.
-    - Reject_globalcalquantile_plus_endblockforcing;next_temporal_reservations_with_matched_constant_random_control;not_threshold_tuning_or_learnerclaim.
-  capacity_findings:
-    - Fixed77feature78coefficient_quadratic_ridge_all8MSEgatesfail;vslinear_MSEworse0.21368to11.78662percent;no_native_source_or_policy_run.
-    - FitR2_0.16049to0.22248_calR2_minus0.13416to_minus0.00752;outsidefitrange3.99408to5.14053percent_not_rootcause_proof.
-    - Posthoc_same_node26step_pairconcordance_quadratic52.29586to57.61538percent_linear51.35799to54.38757;quadraticbeatslinearall8;age47.36095to50.91124.
-    - Ranking_allpairs_8calblocks_excludes_labelties_counts_scoretieshalf;statictrajectory_reusedcal_no_CI_or_causalpolicy_claim;MSEgate_failure_preserved.
-    - New_opportunity_rank_based_quota_control_requires_fresh_training_boundary_and_closedloop_tests;not_modelsize_sweep_or_MSEonly_rejection.
-  utility_findings:
-    - Signed11feature_ridge_beats_trainmean_and_mappedownrisk_in0of8;loses_mappedownrisk8of8;reject_as_ready_closedloop_controller.
-    - Calibration_MSE0.00213225to0.00538172;negative_teamlabels10.83580to14.09024percent;harm_labels_real_not_clipping_artifacts.
-    - Posthoc_fitR2_0.068864to0.120157_calibrationmeanR2_minus0.029161to_minus0.001397_allnegative;shift_capacity_and_missing_history_unseparated.
-    - Neighbor_variance_comparable_own_and_positive_covariance;not_only_ownerror_target;one_step_effect_not_longterm_quota_value.
-    - Labels_current_privileged_trainonly_features_predecision;decoder_fit_largertrain_includingcal;conditional_predictability_not_independent_generalization.
-  timing_fullphase_findings:
-    - Rep_interactions0.01599565428_0.01727055483_0.01257909127_0.01429709309_all3dayCIs_positive;gate_pass.
-    - Rep_staggered_vs_pair16.61866651_15.92717369_11.43006425_11.09050698percent_all3dayCIs_positive;vs_sync16.31168to22.14716percent.
-    - Rep_temperature35.03057to37.63100percent_humidity3.70569to10.37610percent;2_2_4_5of26cellsworse;not_uniform_gain.
-    - Selection_vs_pair_plus1.01205_plus0.70759_minus6.88520_minus6.08889percent;keep_both_static_controls_despite_replication_gate_pass.
-    - Rep_counts46657senses_reports114816receipts_match;staggered186597switches_vs_pair124409;logical_counts_not_measured_energy.
-    - Full_consumed_selection5903_rep15549steps_no_refit;261.734284seconds_projection371.621304;JSON633615bytes_NPZ81704325bytes.
-    - Timing_value_not_adaptive_control_or_role_necessity;next_neighbourhood_utility_and_closedloop_calibration_with_explicit_message_costs_before_slowstate.
-  matrix: Sample00train1718to2576_859steps4arms2rosters4frozendecoders_frozen_sharedcontroller;29.453884s_projection36.973511;not_newdecoderdata.
-  timing_findings:
-    - All4rep_peer_interactions_positive_0.01082701727_0.00999115393_0.00977641099_0.00890463265;staggering_peerMSE_vs_sync_plus17.748673to21.735185percent.
-    - Rep_staggered_vs_pair_plus4.705948_plus4.151511_plus0.716164_minus0.181160percent;selectionplus7.372379to14.438546;keep_both_static_baselines.
-    - Rep_temperature_vs_pair_plus11.079715to15.871304percent;humidity0801plus3.427677_plus2.816030_but0802minus0.603285_minus1.488930;5_6_6_8of26cellsworse.
-    - Cyclic_gaps4_4_4_4_5_5_matched_sync_staggered;current_event_alignment_and_bootstrap_age_not_identical;no_shortprefix_confirmation.
-    - Counts_and_bytes_match_prior_pilot;staggered_switches10317_vs_pair6889;peak3_vs_sync13;seed0801_to_unsensed4752_vs_sync0_vs_pair5280;max_unsensed_age4_vs_pair11.
-    - Supports_temporal_message_complementarity_in_this_frozen_system_not_learned_role_necessity;complete_consumed_phase_intervals_next_before_control_redesign.
-  local_control_findings:
-    - Rep_risk_vs_static0801_minus23.907026_minus22.865415percent;0802_minus25.101967_minus24.354194;selection_minus50.629944to55.089462;declared_gate_fails.
-    - Calibration_risk_MSE0.013573909_beats_constant0.037332516_but_closedloop_quality_does_not;threshold0.164191396;no_threshold_sweep.
-    - Eacharm2587senses_reports_6336receipts_43979txbytes_107712rxbytes_142428listeningnodeslots_11167policycalls;rep_risk_switches3609_vs_static6889_not_energy.
-    - Posthoc_messages_to_unsensed_static5280_riskrep3300_riskselection2678_age0_of6336;currentown_copy_makes_simultaneous_receipts_redundant_for_current_output_not_all_future_controllers.
-    - Rep_unsensed_age_median_p90_max_static3_9_11_vs_risk6_16_20;zero_report_rounds_static0_risk207_age660;equal_total_message_count_is_not_equal_temporal_information_value.
-    - Candidate_roster_invariance_not_independent_replication;hypotheses_are_timing_coupling_closedloop_risk_shift_and_frozen_decoder_mismatch_not_causal_attribution_yet.
-  local_fullphase_findings:
-    - Rep_peer_vs_nopeer0801_15.41645632_16.96047181percent;absolute0.01326214439_0.01449906884;3dayCIs0.00900300499to0.01904267538_and0.01096200708to0.01964536135.
-    - Rep_peer_vs_nopeer0802_15.63527439_17.31908357percent;absolute0.01337872644_0.01472720228;3dayCIs0.00874776867to0.01979675956_and0.01076183793to0.02051915407.
-    - All4rep_primary_and_hold_secondary_lowerbounds_positive;holdgains15.26986to17.93344percent;selectionpeer_vs_nopeer25.45151to27.70509percent_all3daypositive.
-    - Rep_temperature_gain0.72168to2.46347percent;bothinit1217intervals_crosszero_both1218positive;humidity18.97927to21.02933percent_allpositive;nodechannel_failures7_4_8_3of26.
-    - Shared_local_float_peer_information_value_at_fixedN13_fixedK3_schedule_supported_on_consumed_development;not_adaptive_roles_or_energy_or_fresh_confirmation.
-    - Next_causal_resource_selection_interface_and_strong_coverage_analytic_direct_controls;do_not_repeat_same_decoder_quality_sweep.
-  peer_control_findings:
-    - Rep_peer_vs_trained_nopeer0801_plus19.50176510_plus21.07930527percent;0802_plus16.82545587_plus18.58493433percent;selectionplus23.50261to25.07717percent;all8pooledpairspositive.
-    - Nopeer_vs_hold_rep_plus7.05766to8.20431percent;ownhistory_correction_explains_part_not_all_of_peer_model_gain_in_this_bounded_training_regime.
-    - Rep_temperature_peer_vs_nopeer_minus2.09985_plus2.64176_minus1.65720_plus3.92417percent;humidityplus18.48177to22.82842percent;7to11of26cellsworse;notuniformbenefit.
-    - Peer_weights_trainingcurve_window_observer_tapes_and_all4perstep_loss_panels_exactly_match_residual_parent;elapsedmetadata_differs_expected.
-    - Eachpanel2587senses;peer6336_consumed_reports_nopeer0;host_eval_peer0.803to0.808s_nopeer0.439to0.442s_not_boardlatency_or_energy_or_compute_match.
-    - Next_freeze4weights_no_retraining_extend_complete_consumed_phases;current_shortprefix_no_CI_no_role_or_density_or_int8_claim.
-  residual_student_findings:
-    - Rep_directresidual_vs_hold0801_plus26.10609087_plus26.64925914percent;0802_plus23.63272584_plus24.37932149percent;selectionplus27.47330to28.53749percent.
-    - Samearchitecture_zerohead_residual_beats_absolute_all8pairs;GRUresidual_loses_to_directresidual_all8pairs;rep_minus6.83336to9.18567percent;no_GRU_necessity_or_role_claim.
-    - Rep_directresidual_temperature_gains_minus0.22626to4.82218percent;humidity_plus25.61168to29.19355percent;11of26cells_worse_all4rep_combinations.
-    - Positive_pooled_parameterization_result_not_uniform_channel_generalization;direct_has_local_receipt_history_but_no_extra_learned_recurrent_state.
-    - Next_matched_trained_nopeer_vs_peer_directresidual_control;inference_message_removal_alone_is_distribution_shift_not_fair_baseline;no_new_held_opening.
-  student_findings:
-    - Exact_trainwindow_audit_4.098731s_no_training;last20_model_to_hold_risk_direct16_1.20093330_1.55953622_direct30_0.84405629_1.09333608_GRU16_0.87411149_1.02389767.
-    - Better_training_init1217_is_weaker_on_replication_than1218;not_uniform_underfitting_or_simple_moreupdates_fix;residual_parameterization_requires_matched_initialization_control.
-    - Rep_GRU_vs_hold_roster0801_init1217_1218_plus1.56209357_plus9.04860605percent;0802_minus3.19413029_plus7.39529203percent.
-    - Rep_direct30_vs_hold0801_plus5.32325872_plus5.36829022percent;0802_plus2.58824841_plus1.65339650percent;GRUinit1217_loses_to_direct30_bothrosters.
-    - Selection_GRU_vs_hold0801_plus5.26918417_plus12.07198969percent;0802_plus4.30073047_plus12.74632716percent;shortprefix_no_CI_or_confirmation.
-    - GRU_rep14to19of26nodechannelcells_worse_than_hold;direct16_allpanels_worse;no_uniform_improvement_or_role_necessity_claim.
-    - Training_first20_to_last20_MSE_GRU1217_1.00449618_to0.15362375_GRU1218_0.67794818_to0.17342334;not_samewindow_hold_comparison_or_convergence_proof.
-    - Ownonlybootstrap_no_denseprior;all6weights_and_training_tapes_preserved;2587senses6336peer_deliveries_per859step_panel;not_measured_radio_or_energy.
-    - Next_same_training_window_hold_residual_scale_audit_before_larger_training;separate_optimization_capacity_and_received_information_value.
-  fullphase_findings:
-    - Rep_fullQ_vs_samecutbank_h1_18.91843586and17.78918579percent;absolute0.00920596117and0.00842552650;3dayCIs0.00563839882to0.01372390718and0.00492431814to0.01283538919.
-    - Rep_h2_15.44777474and14.12864560percent;absolute0.00435656129and0.00393685518;3dayCIs0.00229618226to0.00693788257and0.00195710900to0.00649814830.
-    - All_four_pooled_gates_pass;humidity_drives_gain;temperature_h1_minus3.90535andminus1.31993percent_h2plus4.05742and4.81465percent_all3dayCIs_crosszero.
-    - Rep_nodechannel_failures_h1_11and10of26_h2_10and11of26;no_uniform_improvement_or_final_confirmation_claim.
-    - Advance_toward_shared_received_only_local_learner_not_more_dense_compression;privileged_bootstrap_and_fixedN13modelprior_are_separate_transfer_gaps.
-  matched_finitehop_findings:
-    - Rep_fullQ_vs_localbank_h0_17.42002586and17.69360361percent;h1_16.38745099and13.93439342percent;h2_9.25870991and7.41077078percent.
-    - Rep_h1_absolute_gain0.00531095815and0.00435355158;h2_0.00184132872and0.00148042946;positive_prefix_not_confirmed_intervals.
-    - Remote_countmatched_worsens_h1_11.34332534and11.77450461percent;h2_8.37808715and6.46235013percent;both_channels_pooled_worse;h1_all13nodes_worse_h2_8and10nodes.
-    - Own_reports_and_observer_step_counts_exact;random_origins_also_change_history_staleness_and_persistence;not_pure_spatial_distance_causal_evidence.
-    - Local_decoder_value_survives_this_short_matched_pilot;longer_paired_development_validation_needed;single_remote_seed_not_robust_null_distribution.
-  finitehop_findings:
-    - Coordinate_only_minimum_connected_radius1.97m_16edges;simulated_radio_not_measured_BLE;global_bootstrap_and_model_prior_explicit.
-    - Replication_MSE_h0_0.0427126693_0.0409336060;h1_0.0270977316_0.0268896569;h2_0.0180462014_0.0184962977;global_0.0101883352_0.0096587087.
-    - H2_vs_globalbank_minus72.7074293_andminus87.9440763percent;12of13nodes_worse_bothrosters;humidity_dominates_increased_error.
-    - H2_reports_per_observer_step1.57988166_vs3global;zero_report_fraction0.12426036_0.12130178;h1_average0.79881657;h0_0.23076923.
-    - Global_vs_bank_prefix2.49465034and1.85619219percent;10and9of13nodes_worse_despite_pooled_gain;not_uniform_or_fullperiod_gain.
-    - Shortprefix_has_insufficient_independent3dayblocks;no_CI_claim;volume_and_origin_information_change_together;not_local_collaboration_rejection.
-  residual_findings:
-    - Diagonal_vs_bank_rep5.60484695_and2.97731307percent;both3dayCIs_crosszero;gate_fail.
-    - Nodeblock_vs_bank_rep9.87402868_and8.45361539percent;absoluteCIs_0.00019085905to0.00337345202_and_minus0.00022304931to0.00330635195;two_roster_gate_fail.
-    - Nodeblock_vs_diagonal_rep4.52267049_and5.64435236percent;absoluteCIs_0.00040151460to0.00093143765_and0.00056679033to0.00117127735;both_positive.
-    - Nodeblock_vs_sameQdense_minus7.18095040_andminus8.75429330percent;diagonal_minus12.25801030_andminus15.25997226percent;all3dayCIs_negative.
-    - Local_temporal_covariance_preservation_has_matched_task_value;restored_variance_alone_is_insufficient;crossnode_posterior_loss_not_yet_isolated.
-    - Dense_diagnostic_no_memory_speed_finitehop_sharedlocal_int8_or_role_claim;no_rank_or_noise_tuning_on_consumed_replication.
-  rank_belief_findings:
-    - Rank9_vs_strongbank_rep_absolute_gain_minus8.5325428945_andminus7.6527844220;3dayCIs_minus10.9767682643to_minus6.4935609603_andminus8.9063646603to_minus6.4576977729.
-    - Rank9_vs_sameQdense_rep_absolute_gain_minus8.5351422792_andminus7.6553128392;relative_minus62135.73575percent_andminus56911.64028percent;bothCIs_negative.
-    - All13nodes_worse_vsbank_and_fullQ_in_bothphases_bothrosters;not_a_single_outlier_only.
-    - Replication_unreported_MSE_H_T_seed01_1.29879536_20.92828891_seed02_4.32480932_15.61397725;reporter_output_error_zero_does_not_restore_hidden_state.
-    - Factor351_plus_mean39_scalars_not_usable_resource_gain_when_quality_fails;dense_setup_remains;reject_bare_rank9_default.
-  compact_findings:
-    - Rank3_vs_strongbank_rep_gain15.91232305percent_and15.82273965percent;absolute0.002599384665_and0.002528417197;3dayCIs_positive_bothrosters.
-    - Rank3_vs_diagonal_rep_gain81.85277064percent_and82.13304341percent;3dayCIs_positive_bothrosters.
-    - Rank3_vs_fullQ_rep_minus3.78580505percent_andminus3.54912825percent;absolute_minus0.000501059854_andminus0.000461038386;3dayCIs_negative_bothrosters.
-    - Q_representation52scalars_vs_dense169_or_symmetric91;dense_state_covariance1521scalars_unchanged;not_actual_memory_or_runtime_gain.
-    - Pooled_predeclared_gates_pass;retain_channel_node_failures_and_real_fullQ_loss;no_posthoc_noninferiority_or_portability_claim.
-    - Replication_node_pooled_losses_vsbank6of13_and4of13_nodes_worse;vsfullQ13of13_worse_bothrosters;pooled_gain_not_uniform_node_improvement.
-  posterior_rank_audit: Historical_terminal_covariance_only_not_prediction_subspace;details_in_Git_and_rank_belief_indexed_artifacts;not_online_rank_selection_evidence.
-  observed_residual_findings:
-    - Direct_vs_supportgated_latent_rep_gain0.18439567percent_and0.16472890percent;absolute0.000057665585_and0.000046720383;3dayCIs_positive_bothrosters.
-    - Direct_vs_allreceipt_latent_rep_minus20.70747percent_andminus24.00884percent;both3dayCIs_negative.
-    - Direct_vs_burstbank_rep_minus29.53313percent_andminus26.61052percent;both3dayCIs_negative.
-    - Direct_vs_strong_interleaved_bank_rep_minus91.09308percent_andminus77.16775percent;absolute_minus0.014880066_andminus0.012333086;both3dayCIs_negative.
-    - Supported_node_reports23244_of46488_per_rep_channel_but15494_updates_of15496_steps;not_a_large_update_frequency_reduction.
-    - Preserve_all_current_receipts_and_interleaved_reference;no_gamma_tuning_or_default_burst_switch.
-  burst_findings:
-    - Withinburst_fulladapt_vs_refitQ_rep7.11948percent_and17.19634percent;first3dayCI_crosseszero_secondpositive;two_roster_gate_fails.
-    - Schedule_by_adaptation_interaction0.001002523_and0.004137204;CIs_minus0.002959077to0.004580084_and0.000872930to0.007799105;not_jointly_positive.
-    - Burst_vs_interleaved_fulladapt_rep_absolute_gain_minus0.006474678_andminus0.003434156;all5decoders_bothrosters_crossschedule3dayCIs_negative.
-    - FullQ_crossschedule_gain_minus0.007367941_andminus0.007005977;staleness_harm_exists_without_parameter_learning.
-    - Burstfulladapt_vs_burstbank_rep_minus7.31161percent_andminus2.09797percent;T_harm30.53098and21.31768percent_H_gain13.01419and13.33942percent.
-    - Burstfulladapt_loses21of26_and22of26_nodechannelcells_vsbank;aggregateH_gain_does_not_imply_broad_node_improvement.
-    - Selectionburst_vsbank28.71408and32.44623percent_positiveCIs_do_not_replace_replication_failures.
-  adaptation_findings:
-    - Full_adapt_vs_refitQ_rep4.91077percent_and3.10695percent;absoluteCIs_minus0.001125953to0.002490077_andminus0.001236820to0.001914895;both_crosszero.
-    - Full_adapt_vs_strongbank_rep_minus18.65365percent_andminus21.30614percent;both3dayCIs_negative.
-    - Variance_adapt_vs_refitQ_rep_minus9.71468percent_andminus9.73822percent;both3dayCIs_negative.
-    - Full_adapt_vs_variance_adapt_rep13.33045percent_and11.70529percent;both3dayCIs_positive;correlation_updates_matter_but_do_not_close_strongbank_gap.
-    - Full_adapt_selection_vs_refitQ14.53488percent_and14.18252percent_positive_CIs;do_not_substitute_selection_for_failed_replication.
-    - Final_H_diagonals0.325to0.742_times_outertrain_Q;descriptive_not_proof_of_collapse_as_true_regime_can_change.
-  schedule_support_audit: >-
-    Outcome_free105step_test:104steady_K3_steps_give24reports_pernode_and4_perpair
-    in_both_interleaved_and_burst4_designs. Interleaved_has_zero_four_consecutive
-    received_level_windows_for_every_node;burst4_has10to13_pernode_including_bootstrap.
-    This_exposes_information_support_difference_not_quality_or_causal_identifiability_proof.
-  geometry_findings:
-    - Matern_vs_common_T_minus0.92777percent_H_minus2.46240percent;worse_own_refitted_wrong_coordinates_bothchannels.
-    - Quadratic_vs_common_T_minus14.01760percent_H_plus10.05036percent;beats_own_wrongcoords_but_fails_twochannel_gate.
-    - Unrecentered_train_second_moment_and_shared_AR2_allnode_fit;not_covariance_mean_separation_or_unseen_node_test.
-    - Refitted_wrongcoords_is_one_algorithmlevel_control_not_a_permutation_null_distribution;no_independent_triplet_CIs.
-  findings:
-    - FullQ_vs_commonQ_replication_gains35.07012_and35.06809percent;all13nodes_improve_bothchannels_bothrosters.
-    - FullQ_vs_fullbank_replication_gains18.97960_and18.70790percent;3day_absoluteCIs_0.00158839to0.00503194_and0.00143305to0.00513551.
-    - FullQ_vs_fullbank_selection_gains26.97684_and26.62920percent;all4pooled_and8channel_3dayCIs_positive.
-    - Replication_T_only5of13nodes_improve_vsbank_bothrosters;H11of13_and12of13;do_not_hide_losing_nodes.
-    - FullQ_top3_eigenvalue_trace_fractions_T0.53875_0.30773_0.10683;H0.83420_0.08689_0.06120.
-    - Only_Q_changed;received_only_state_and_original_four_arm_daily_losses_metrics_and_work_exactly_reproduced.
-  root_cause: >-
-    Spatial_process_covariance_structure_is_a_real_bottleneck_after_temporal_correction.
-    Empirical_fullQ_closes_the_strongbank_gap_without_changing_shared_AR2_coefficients.
-    Its_fixed_roster_N_by_N_parameters_are_not_portable;tested_coordinate_only_families
-    fail_joint_channel_gate. More_consecutive_reports_increase_statistic_support
-    but_staleness_harms_all_five_decoders_in_replication;keep_interleaved_performance_reference.
-    Matched_direct_statistic_has_tiny_gain_but_support_restriction_loses_far_more_than_it_gains.
-    This_does_not_isolate_true_noise_or_prove_identifiability;retain_partial_history_reports.
-    Fixed_rank3_plus_diagonal_preserves_enough_structure_to_beat_strongbank_but_loses_to_fullQ.
-    Compact_Q_is_not_compact_belief;next_assess_state_representation_and_shared_node_features
-    rather_than_restrict_information_or_tune_rank_on_replication.
-    Bare_rank9_prediction_truncation_severely_fails;sourcefree_null_observation_direction
-    control_shows_how_discarded_uncertainty_can_prevent_report_assimilation.
-    Saved_native_parameter_fullrank39_oracle_matches_dense_under4e-11_output_error;
-    not_full_native_independent_reproduction_or_complete_rootcause_proof.
-  interpretation: >-
-    Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
-    Preserve tiny latent-copy positives and fullbank harm;no global default switch.
-    No held-source, Gaussian-fidelity, distributed int8, role, energy or deployment claim.
+  status: OWN_AGE_ONLINE_LEASE_REJECTED_AS_COMPILEABLE__INDEPENDENT_TOPOLOGY_DOMAIN_SELECTED
+  evidence_id: autorole-p1r-indoor-own-age-compileability-audit-v1-20260921
+  raw: outputs/p1r_indoor/indoor_own_age_compileability_audit_v1.json
+  execution_commit: 449997b
+  result:
+    - All_four_parent_panels_have_one_action_hash_a6b1a0cb498c58470ba73ed240ef948049978c5aaa6568a3191eba5d90c9f53a.
+    - All_zero_and_seeded_mean1000_std250_value_streams_produce_identical_actions_receipts_and_costs.
+    - Compiled_static_trace_reproduces_parent_and_policy_exactly;2587_senses_reports_6336_receipts_43979_TX_bytes_107712_RX_bytes_142428_listener_slots_10335_switches.
+    - Audit_runtime0.716472s;artifact_SHA41105a836383bbe03481ef1fb52099ed7b2a58d560b803f4b2d56d4a6e8f9e46.
+  insight: >-
+    own_age and deterministic credits are functions only of prior public actions and time. Their
+    complete online action trace is therefore precomputable, so a paid direct or lease protocol is
+    dominated by a zero-negotiation compiled schedule at identical decoder inputs and loss.
+  claim_boundary: >-
+    Reject only own-age-only online adaptation. Persistent state remains unresolved, but any
+    successor must react to legal observation content or stochastic local outcomes and must beat
+    a compiled-schedule control. No LAB2, radio, energy, deployment, learner or role-necessity claim.
+
+route_review:
+  why_research_was_needed: >-
+    BattLeDIM already exhausted the same-source temporal calibration/persistence branch, and the
+    own-age audit removed the proposed LAB1 lease before implementation. A materially independent
+    native-topology domain is more informative than another threshold or lease variant.
+  selected_source: BATADAL_CTown_pressure_only_exploratory_development.
+  source_facts:
+    - Dataset03_has8761_hourly_attackfree_rows;Dataset04_has4177_rows_and219_positive_partial_ATT_FLAG_hours;the_official_postrelease_schedule_defines7_attack_intervals.
+    - Twelve_pressure_channels_are_the_only_homogeneous_modality;other_SCADA_modalities_are_excluded_from_the_primary_route.
+    - CTown_EPANET_connectivity_and_coordinates_are_hydraulic_and_physical_priors_not_radio_measurements.
+    - Dataset04_schema_partial_flags_and_the_official7_interval_schedule_were_already_inspected_so_it_is_consumed_development_not_fresh_validation.
+    - The_separate_test_archive_remains_out_of_route_selection;header_plus_two_leading_rows_were_accidentally_displayed_during_readiness_so_it_is_not_claimed_perfectly_blind.
+  closest_work:
+    - Housh_Kadosh_Haddad2022_already_combines_normal_only_spatial_temporal_and_between_DMA_detection.
+    - Tsiami_Makropoulos2021_already_uses_a_graph_temporal_predictor_and_Mahalanobis_score_on_BATADAL.
+    - Therefore_topology_aware_detection_pressure_residuals_alarm_persistence_and_sensor_placement_are_baselines_not_novelty.
+  route_decision: >-
+    First test task and resource opportunity with a simple shared local pressure residual and
+    matched K=4 reporting controls. Only after this gate may an observation-conditioned persistent
+    reporter mechanism be built. A pass is exploratory single-simulated-network task suitability
+    and reporting-opportunity evidence, not cross-network mechanism or field deployment evidence.
 
 supported_claims:
-  - Received-only shared variance adaptation improves the frozen common baseline on the four original legacy/ensemble panels,not all later schedules.
-  - Shared_AR2_with_full_empirical_Q_improves_strongbank_on_consumed_pair_rosters;commonQ_does_not.
-  - Current local information can have task value that receiver-only schedules lack.
-  - Source data quality, decoder matching and complete work accounting can reverse apparent gains.
-  - EPA_compressed_access_has_real_collision_headroom,but_neither_greedy_nor_exact_raw_paircount_static_roles_transfer_portably.
-rejected_claims:
-  - EPA calendar-conditioned reporter roles transfer robustly across time.
-  - Perfect threshold-event AP alone proves collaboration or persistent-role necessity.
-  - A spatial Gaussian blob or arbitrary virtual-node layout is automatically a calibrated field.
-  - Fixed16_trainhistory_masked_analogs_supply_independent_support_or_reliably_rank_indoor_second_actions.
-  - Greedy_or_exact_fit_year_pair_coactivation_assignment_beats_hash_and_geometry_robustly_at_halfN_slots.
-unresolved_claims:
-  - Native multichannel spatial residuals support a useful conditional Gaussian generator.
-  - Density/region nonstationarity creates opportunity beyond matched direct resource control.
-  - Shared-model CTDE and slow state improve causal task quality or whole-system resource cost.
-  - Short_paid_reporter_transfer_leases_amortize_coordination_and_improve_the_quality_work_frontier_beyond_static_staggering_and_perdecision_allocation.
+  - Beijing_PM25_local_self_trigger_retained90.731_to92.209percent_of_fixed_burst_benefit_at0.8101x_sensing_across8of8_seeds_but_has_no_collaboration_or_role_evidence.
+  - BattLeDIM_train_selected_pernode_robust_quantile_improved_consumed2019_AP0.697703_vs0.479823_OLS_with_lower_delay_and_FPR_but_is_not_fresh_and_did_not_transfer_to_Exathlon.
+  - LAB1_has_illegal_action_space_headroom_and_positive_static_staggered_peer_interaction_but_no_stable_legal_local_selector_or_persistent_role_mechanism.
+  - Exact_EPA_pair_assignment_and_own_age_lease_failures_are_preserved_as_mechanism_specific_negative_evidence.
 
-ranked_hypotheses:
+rejected_claims:
+  - O2_lite_failure_proves_no_causal_headroom.
+  - Own_age_or_deterministic_credit_state_is_online_adaptation.
+  - Fit_year_pair_coactivation_is_a_portable_persistent_slot_role_surrogate.
+  - Generic_residual_quantile_topology_or_alarm_persistence_is_AutoRole_novelty.
+  - Hydraulic_connectivity_implies_radio_reachability_energy_or_distributed_execution.
+  - A_positive_consumed_development_result_is_confirmation_or_role_necessity.
+
+unresolved_claims:
+  - Whether_pressure_only_CTown_has_legal_causal_detection_signal_under_K4_reporting_and_nontrivial_opportunity_over_static_or_round_robin_controls.
+  - Whether_observation_conditioned_persistent_responsibility_can_improve_delay_or_stability_after_control_messages_and_compiled_schedules_are_charged.
+  - Whether_any_positive_mechanism_transfers_to_a_fresh_topology_domain_and_later_to_shared_int8_local_execution.
+
+active_hypotheses:
   - rank: 1
-    hypothesis: A_26step_causal_reporter_transfer_lease_can_amortize_paid_pair_coordination_while_preserving_spatial_information_better_than_static_staggering_or_perdecision_reallocation.
-    smallest_test: On_consumed_LAB1_only,use_the_same_ownage_score_and_compare_peropportunity_direct_transfer_to_L26_persistence_and_L26_overheadmatched_retain_with_static_pair_staggered_and_identity_shuffle_controls.
-    consequence: Continue_only_if_persistence_not_score_identity_or_unpriced_control_moves_the_MSE_work_frontier;kill_if_static_age_or_staggering_matches_or_lease_shuffle_is_inert.
+    id: H_BATADAL_PRESSURE_SIGNAL
+    hypothesis: A_train_only_hourly_seasonal_pressure_innovation_has_real_attack_signal_and_a_resource_sensitive_gap_between_all12_and_K4_reporting.
+    falsifier: All12_fails_the_predeclared_event_false_alarm_gate_or_K4_controls_are_static_saturated.
   - rank: 2
-    hypothesis: Persistent_information_custody_can_reduce_receiver_listener_work_by_retaining_and_serving_spatial_belief_summaries_under_the_same_directed_delivery_budget.
-    smallest_test: First_run_a_consumed_LAB1_upperbound_with_fixed_rotating_and_bounded_persistent_custody_and_audit_every_consumed_edge_and_state_byte_before_any_learner.
-    consequence: Require_at_least5percent_oracle_headroom_over_equalbudget_controls_then_at_least1percent_causal_gain_with_setup_refresh_costs;kill_if_universal_listening_or_extra_receipts_explain_it.
+    id: H_OBSERVATION_CONDITIONED_PERSISTENCE
+    hypothesis: If_H1_passes_a_24hour_topology_constrained_reporter_lease_driven_by_past_local_innovation_can_reduce_detection_delay_or_switching_vs_matched_direct_and_compiled_controls.
+    falsifier: No_all12_to_K4_opportunity_or_candidate_fails_any_delay_miss_false_alarm_overhead_gate.
+  - rank: 3
+    id: H_MODALITY_ROOT_CAUSE
+    hypothesis: If_this_frozen_pressure_detector_fails_a_predeclared_all_SCADA_normal_only_diagnostic_can_test_whether_nonpressure_modalities_or_detector_capacity_explain_the_failure_without_rescuing_a_role_claim.
+    falsifier: All_SCADA_diagnostic_also_lacks_signal_or_requires_dataset04_tuning;neither_outcome_alone_proves_pressure_only_task_unsuitability.
+
 current_experiment:
-  id: indoor_persistent_reporter_lease_v1
-  stage: SOURCEFREE_DESIGN_FROZEN__RED_TESTS_NEXT
-  implementation: Reuse_the_frozen_LAB1_periodic_staggered_schedule_decoder_receipt_histories_and_paid_pair_coordination;hold_only_reporter_transfer_identity_for_one26step_native_cadence.
-  config: not_created_until_the_frozen_sourcefree_RED_contract_is_materialized
-  parent_evidence: autorole-p1r-epa-aqs-pm25-exact-conflict-slots-v1-20260921
-  hypothesis: Persistence_of_a_causal_reporter_transfer_can_amortize_paid_coordination_and_preserve_spatial_information_without_reopening_failed_analog_or_paircount_predictors.
-  failure_mechanism: EPA_paircount_optimizes_a_nonportable_static_proxy_while_firstK_access_is_known_MAC;LAB1_has_positive_staggered_peer_interaction_but_existing_adaptive_scores_pay_perdecision_or_starve_tail_coverage.
-  information_set: Consumed_LAB1_Sample00_01_past_only_local_receipt_age_coverage_credit_and_preprovided_graph;no_current_unsensed_values_global_peer_scores_or_LAB2.
-  independent_units: Consumed_development_replay_only_with_paired_time_blocks_and_two_rosters;not_fresh_datasets_or_confirmation.
-  primary_metrics: Fullfield_and_unreported_MSE_paired3day_intervals_control_TX_RX_frames_bytes_listener_slots_data_parity_switches_renewals_credit_minima_and_pernodechannel_harm.
-  matched_baselines: Frozen_static_pair_and_periodic_staggered_reproduction;ownage_direct_transfer_L26_overheadmatched_retain_and_feasible_lease_identity_shuffle;same_decoder_schedule_reports_payload_and_credits.
-  decision_criterion: Require_all4_replication_panels_lease26_lowerbounds_over_retain_positive_nonworse_than_direct_with_fewer_control_frames_and_positive_shuffle_contrast;otherwise_reject_persistence.
-  maximum_pilot_cost: Sourcefree_semantics_cost_differentials_then_one_CPU_consumed_LAB1_replay_below180seconds;no_LAB2_new_decoder_training_hardware_or_parameter_sweep.
-  next_step: Materialize_L26_ownage_staticretain_direct_lease26_and_feasible_identityshuffle_semantics_with_RED_transition_causal_cut_credit_data_parity_and_cost_tests_before_any_source_load.
-  method_boundary: Exploratory_obvious_composition_reporter_responsibility_feasibility_on_ideal_onehop_native_geometry;not_receiver_service_listener_saving_lease_novelty_radio_energy_local_int8_role_necessity_or_confirmation.
+  id: batadal_pressure_suitability_v1
+  stage: pilot
+  objective: Establish_task_signal_resource_gap_and_static_saturation_before_any_role_learner_or_lease.
+  information_set: Dataset03_train_and_normal_calibration_only_for_fit_thresholds_topology_selection_and_schedule;Dataset04_used_once_as_consumed_continuous_development_after_config_freeze;official_attack_schedule_used_only_for_frozen_scoring_not_fitting.
+  split: Dataset03_first80percent_fit_last20percent_normal_calibration;reset_only_at_dataset_boundary_never_at_attack_boundaries.
+  homogeneous_nodes: Twelve_pressure_columns_mapped_to_CTOWN_junctions.
+  topology: Full_EPANET_shortest_path_and_coordinates_for_coverage_only;no_radio_graph.
+  shared_detector: Per_node_train_fitted_hour_of_day_robust_pressure_innovation_then_arm_specific_normal_calibration_threshold_and_one_fixed_causal_persistence_refractory_rule.
+  parallel_arms:
+    - graph_kcenter_fixed_K4_zero_control_messages.
+    - deterministic_round_robin_K4_zero_control_messages.
+    - all12_pressure_information_ceiling_not_a_selectable_resource_arm.
+    - mandatory_per_official_attack_exact_hindsight_best_fixed_K4_over_all495_subsets_with_the_same_prefit_detector_and_thresholds;privileged_action_space_diagnostic_only.
+  work_boundary: All12_nodes_sense_and_compute_local_score_each_hour;K4_arms_report_exactly4_scores;logical_bytes_and_role_changes_counted;no_energy_or_latency_proxy_claim.
+  truth_source: Official_postrelease_7_interval_schedule;partial_ATT_FLAG_is_reconciled_but_not_used_as_complete_truth.
+  primary_metrics: Seven_episode_recall_censored_time_to_first_alarm_false_alarms_per1000_official_nonattack_hours_redundant_alarms_F1_S_TTD_S_CM_combined_S_report_count_report_age_role_changes_and_logical_bytes.
+  advance_gate:
+    - All12_detects_all7_official_attack_intervals_within_each_interval_and_has_no_more_than10_false_alarms_per1000_official_nonattack_hours.
+    - The_privileged_exact_K4_oracle_has_no_more_missed_episodes_at_least20percent_lower_aggregate_censored_delay_than_each_legal_K4_control_wins_at_least5of7_intervals_and_reports_exactly4_scores_per_hour.
+    - All_arm_fits_thresholds_persistence_refractory_topology_and_order_are_frozen_before_dataset04_scoring.
+  reject_or_pivot: Failure_of_all12_rejects_only_this_frozen_seasonal_detector_and_alarm_rule;absence_of_a_K4_oracle_gap_rejects_dynamic_reporter_value_for_this_task;neither_is_repaired_by_dataset04_threshold_tuning.
+  maximum_cost: One_CPU_loader_and_sourcefree_tests_then_one_full_dataset03_fit_and_dataset04_matrix_below180seconds;no_test_archive_hardware_training_sweep_or_large_dependency.
 
 source_boundaries:
+  batadal:
+    development: Dataset03_attackfree_fit_calibration_and_consumed_Dataset04_suitability_only.
+    held: Separate_test_archive_excluded_from_route_selection_and_not_perfectly_blind_as_disclosed_above.
+    modality: Twelve_pressure_channels_only_for_primary_homogeneous_node_task.
+    claims: Exploratory_single_simulated_network_task_suitability_and_reporting_opportunity_only.
   indoor_spatial_patterns:
-    native_geometry: 13 homogeneous nodes with published LAB1 metric coordinates.
-    development: Sample00 fit/calibration and already consumed Sample01 diagnosis.
-    held: Sample02-Sample05 LAB2 outcomes remain unopened.
-    radio: RSSI to collector only; no measured peer PRR/multihop trace.
-  epa_aqs: Only 2021-2023 development used; 2024 remains unopened.
-  other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
+    development: LAB1_Sample00_01_consumed;Sample02_05_LAB2_outcomes_unopened.
+    topology: 13_published_metric_coordinates;collector_RSSI_only_no_peer_PRR_or_multihop_trace.
+  battledim: 2018_and2019_consumed_for_route_selection;no_fresh_year_remains.
+  epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-own-age-compileability-audit-v1-20260921
   - autorole-p1r-epa-aqs-pm25-exact-conflict-slots-v1-20260921
   - autorole-p1r-indoor-conditional-analog-action-v1-20260921
-  - autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
-  - autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
-  - autorole-p1r-epa-aqs-pm25-pollution-event-profile-v1-20260907
-  - autorole-p1r-indoor-replay-action-audit-v1-20260921
-  - autorole-p1r-indoor-local-reserved-control-v1-20260912
-  - autorole-p1r-indoor-local-rank-control-v1-20260912
-  - autorole-p1r-indoor-local-utility-capacity-v1-20260912
-  - autorole-p1r-indoor-local-utility-diagnostic-v1-20260912
-  - autorole-p1r-indoor-local-timing-validation-v1-20260912
-  - autorole-p1r-indoor-local-timing-pilot-v1-20260912
-  - autorole-p1r-indoor-local-control-pilot-v1-20260912
-  - autorole-p1r-indoor-local-student-validation-v1-20260912
-  - autorole-p1r-indoor-local-student-peer-control-v1-20260912
-  - autorole-p1r-indoor-local-student-residual-pilot-v1-20260912
-  - autorole-p1r-indoor-local-student-pilot-v1-20260912
-  - autorole-p1r-indoor-spatial-finitehop-validation-v1-20260912
-  - autorole-p1r-indoor-spatial-finitehop-pilot-v2-20260912
-  - autorole-p1r-indoor-spatial-finitehop-pilot-v1-20260912
-  - autorole-p1r-indoor-spatial-residual-belief-v2-20260912
-  - autorole-p1r-indoor-spatial-rank-belief-v1-20260912
-  - autorole-p1r-indoor-spatial-compact-q-v1-20260912
-  - autorole-p1r-indoor-spatial-observed-residual-v1-20260908
-  - autorole-p1r-indoor-spatial-temporal-burst-v1-20260908
-  - autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
-  - autorole-p1r-indoor-spatial-geometry-moment-audit-v1-20260908
-  - autorole-p1r-indoor-spatial-temporal-fullq-attribution-v1-20260908
-  - autorole-p1r-indoor-spatial-received-temporal-state-v1-20260908
-  - autorole-p1r-indoor-spatial-shared-temporal-pilot-v1-20260908
-  - autorole-p1r-indoor-spatial-temporal-spectrum-v1-20260908
-  - autorole-p1r-indoor-spatial-noise-moments-v1-20260908
-  - autorole-p1r-indoor-spatial-received-innovation-calibration-v1-20260908
-  - autorole-p1r-indoor-spatial-latent-feedback-v1-20260908
-  - autorole-p1r-indoor-spatial-structured-correlation-v1-20260908
-  - autorole-p1r-indoor-spatial-pair-roster-validation-v1-20260908
-  - autorole-p1r-indoor-spatial-pair-observation-v1-20260908
-  - autorole-p1r-indoor-spatial-q-trajectory-cross-v1-20260908
-  - autorole-p1r-indoor-spatial-received-covariance-v1-20260908
-  - autorole-p1r-indoor-spatial-covariance-factorial-v1-20260908
-  - autorole-p1r-indoor-spatial-portable-bank-v1-20260908
-  - autorole-p1r-indoor-spatial-exact-linear-v1-20260908
-  - autorole-p1r-indoor-spatial-node-audit-v1-20260907
+  - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
+  - autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905
+
+latest_validation:
+  own_age_audit: 7_index_and_audit_tests_pass;463_rows_411_contracts_829_local_artifacts_expected_after_checkpoint.
+  harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
+  batadal_readiness: Official_URLs_hashes_sizes_license_schema_12_pressure_columns_CTown_topology_partial_ATT_FLAG_and7_official_attack_intervals_verified;no_experiment_yet.
 
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
-latest_validation:
-  exact_conflict_complete: Native34.473027s;20rows5mechanisms;all461parent_rows_and_fit_optimum_certificates_reproduced;complete_gate0of4_required3;all4_below90percent_unique_gap;artifactSHA9d2004be;2024closed;not_confirmation.
-  task_conflict_slot_complete: Fresh52passed_in10.68s;34.380843s_native;16rows4fields4mechanisms;parent_reproduced_all4;all_budget_and_close_checks_pass;2024closed;artifactSHA5b9bdc;independent_arithmetic_review_pass;greedy_exact_fit_cost_gap13.6to41.7percent;not_confirmation.
-  conditional_analog_complete: Fresh44passed;77.796697s_native;8panels16paths_exact459_parent;all_neighbors_trainbound_and_only1_nonoverlap_support;460rows408contracts826artifacts_all_local_verified;not_independent_native_reproduction.
-  replay_action_audit: Fresh39focused_checks_before_native;33.816605s_actual;selected_branch_and_loss_exact;all8_best52_equals260;459rows407contracts825artifacts_all_local_verified;not_independent_native_reproduction.
-  reserved_pilot: Fresh32passed6.10s_frozen_controller_alias_costrefusal;final48NPZkeys40meansallcomparison_quota_gap_and_costchecks;not_independent_native.
-  rank_control: Fresh30passed2.04s_pooled_fit_no_cal_labels_samequotacosts_readiness;final36NPZkeys30lossmeanscomparisons_quota_and1978forcedreports_verified;not_independent_native.
-  utility_capacity: Fresh4tests0.09s_manualquadratic_terms_calibration_not_fit_overflow;root_all8saved_models_predictions_MSE_and_pernode_errors_recomputed;posthoc_pairranking_from_parentlabels;not_independent_validation.
-  utility_predictability: Fresh27passed1.59s;RED_missing_signedfit_then_harm_preserved_oldrisk_HEAD_fit_serialization_predictions_exact;batch_scalar_allclose;cal_labels_do_not_fit_current_future_do_not_enter_features;final16NPZkeys8panels_metrics_gates_checked;not_independent_native.
-  local_action_utility: Fresh20passed1.21s_sourcefree;own_gain100_neighbor_gain_minus300_remote0_counterexample;branch_histories_unchanged_node_permutation_exact_and_input_clock_shape_nonfinite_guards;not_native_evidence.
-  team_utility_survey: COMA_sections3_4_equation4_and_Chiariotti2022_sectionsI_II_III_verified_registered;central_training_labels_local_actor_boundary_and_coordination_cost_required;do_not_claim_full_COMA_or_longterm_value_from_one_step_effects.
-  timing_fullphase: Fresh24passed8.95s_before_native;finalNPZ48keys_shapes_dtypes40means40newprefixes_costs_and144paired_intervals_rootchecked;10staticprefixes_runtimechecked;not_independent_native_reproduction.
-  timing_fullphase_preparation: RED_missing_evaluate_schedule_then21passed_in3.93s;retained_HEAD_sourcefree_differential_bothrosters_all3schedules_summaries_costs_actions_comparisons_exact_with_fake_decoder;array_mode_NPZ_roundtrip_exact;fullphase_runner_not_yet_implemented_or_executed.
-  local_timing_pilot: RED2missing_runner_then24passed_in5.98s;sourcefree_cost_guard_and_cyclic_gaps_prefix_matched;root60fullfield60unreportedmeans12audits20staticprefixes24benefits8interactions_match;not_independent_native_reproduction.
-  local_control_pilot: Fresh39passed_in4.99s_before_native;2REDmissing_risk_module_then_model_order_calibration_label_exclusion_and_cost_refusal_tests_pass;root_saved12arm_panels36fullfield36unreported_means_and_receipt_partition_match;not_independent_native_reproduction.
-  common_quota: RED2missing_QuotaSensingPolicy_failures_then_integrated57passed_in3.71s;both_retained859step_rosters_cap47fail48pass;quota6per26_boundary_cap122fail123pass;no_native_quality_run.
-  pre_sensing_survey: Soleymani_Section2_current_yk_and_delayed_transmission_rechecked;Maity2021_Section2_covariance_recursion_read_and_registered;periodic_covariance_scheduling_not_inherently_value_adaptive_under_known_linear_Gaussian_model.
-  local_closedloop_driver: Fresh66passed_in3.33s_loop_history_decoder_training_sequence_visibility_frozen_validator;manual_line_costs_credit_refill_reset_hidden_currentNaN_and_feedback_causality_pass;3topologies_x4observers_x7steps_exact_existing_receipt_and_decoder_snapshots;parent0b08dd0_has_no_driver_module;no_native_experiment.
-  pre_sensing_view: RED4missing_method_failures_then_worker28passed;root_integrated40passed_in3.11s_history_decoder_sequence_training_frozen_validator;nonmutating_peek_ages_aliases_relabel_permutation_and_prepost_observation_distinction_pass;no_native_run.
-  frozen_local_fullphase_review: Root_manual32pooled1and3day_intervals_match_within1.4e-17;all20saved_long_loss_means_and_first858prefixes_match;all16nodechannel_failure_maps_match;no_independent_native_reproduction.
-  frozen_local_validation_runner: Fresh23passed_in2.84s_runner_peercontrol_existing_intervals;strict_weight_restore_predictions_exact_nonfinite_rejected;prefix_missing_arm_shape_value_rejected;cost_multiplicity_readiness_and_native_refusal_guard_pass.
-  peer_control_arithmetic: Independent_readonly_20arms_perstep_cell_day_counts_match;root_fieldwise_peer_weights_curves_windows_observers_losses_exact_parent_all4panels;nopeer_common_tapes_and_all20unreported_masks_delivery_counts_match;not_independent_native_reproduction.
-  peer_control_sourcefree: Fresh41passed_in2.78s_and_final11runner_tests1.31s;RED_missing_nopeer_interface_then_ownhistory_hiddenother_values_sensing_identity_pass;reference_weight_metric_missingphase_rejection_pass;bothpolicy_preprocessing_costed.
-  residual_student_arithmetic: Independent_readonly_Luna_all36arms_saved_means_nodechannels_daily_counts_match;8weights200updates_same_seed_tapes_match;oldhold_all4panels_exact;repT10of13nodes_worse_H1of13worse;not_native_reproduction.
-  local_residual_sourcefree: Fresh41passed_in8.84s_models_trainer_runner_history_adapter_index;residual_zerohead_equals_ownhold_unknownzero_currentcopy;absolute_zerohead_control;parameter_counts_state_and_tapes_preserved.
-  local_student_train_audit: Fresh7runner_tests_passed1.07s_including_manual_scalar_exactwindow_burnin_exclusion_and_shape_bounds;4.098731s_trainonly_diagnostic_completed;no_optimizer_no_evaluation.
-  local_student_arithmetic: Independent_readonly_Luna_check_all28arms_saved_means_nodechannels_daily_counts_match;22308fullfield17160unreported_cells;6finite_weightsets200updates_and_same_seed_window_observer_tapes_exact;not_native_reproduction.
-  local_student_pilot: Fresh27passed_in2.03s_runner_sequence_model_history;native78.252396s_completed_all6fits24model_evalpanels;raw40.79MB_indexed;not_independent_native_reproduction.
-  local_student_runner: Sourcefree_review_fixed_sensing_factor13_and_K3_vs_persistent_capacity12;all6fits24model_evalpanels_costed;RED_metric_broadcast_guard_added;cost_refusal_test_prevents_native_open.
-  local_sequence_pipeline: Fresh21passed_in1.90s_adapter_trainer_model_history;hidden_and_future_cells_inert_phase_reset_node_permutation_same_tick_delivery_guard;contiguous_window_burnin_and_actual_deterministic_optimizer_updates_in_tiny_tests_only.
-  local_set_decoder: Fresh24passed_in1.95s_model_receipt_history_existing_bank;padding_and_unknown_NaN_slots_inert_in_values_gradients;external_GRU_reset_and_crossstep_gradients_verified;own_report_copy_not_state_bypass.
-  local_model_sizes: C2_direct_h16_834params_GRU_h16_2466params_direct_h30_2402params;counts_only_not_MAC_latency_or_energy_match;no_trained_quality_claim.
-  local_receipt_interface: Fresh18passed_in9.50s_local_interface_existing_shared_bank_and_index;RED_complex_array_silently_discarded_imaginary_part_then_rejected;actual_order_permutation_relabeling_empty_bootstrap_knownzero_atomic_validation_capacity_and_alias_tests_pass.
-  local_student_survey: DeepSets2017_sections2_2_3_1_Wagstaff2019_section4_and_privilegedPOMDP2024_section3_read_and_registered;count_emptymask_capacity_and_privilege_gap_required;not_task_specific_theoretical_guarantee.
-  learner_training_boundary: Existing_fit_residual_samples_independent_rows;reuse_optimizer_provenance_only_for_GRU_not_iid_training_clock;sequence_windows_must_preserve_local_state_and_train_split_before_windowing.
-  fullphase_artifact_review: Independent_readonly_daily_sum_and_manual_bootstrap_recompute_all8pooled_effects_CIs_exact;allcounts_match;global_saved_totals_agree_within9.1e-13;local_prefix_equality_is_runtime_assertion_only_as_local_perstep_losses_not_saved;not_independent_native_reproduction.
-  finitehop_interval_audit: Fresh7runner_tests_passed1.20s;independent_manual_draws_verify_partial_terminal_block_cell_weights_and_retained_losing_node;no_running_evaluator_or_config_change.
-  local_learner_interface_audit: SharedResidual_is_central_allnode_history_not_deployable_local;reuse_training_loop_not_global_input_contract;candidate_shared_receipt_set_plus_GRU_requires_hidden_future_permutation_tests_and_explicit_bootstrap_cost;teacher_prior_privilege_is_separate_gap_not_free_student_input.
-  finitehop_fullphase_runner: Fresh28passed_in2.63s_runner_primitives_bank_history;root_review_corrected_reversed_phase_lengths_and_factor2_cost_underestimate_before_execution;v2_prefix_exact_and_global_oracles_enforced.
-  matched_finitehop_review: Independent_readonly_v1_identity_all_horizon_records_and_reference_arrays_exact;rep_h1_losses1and4of26cells_h2_6and4of26;not_independent_native_reproduction.
-  source_history_audit: Outcome_free_v2_schedule_h1_local2to5distinct_origins_vs_random13;delivered_source_pre_receipt_age_observermeans4.31739and4.31824_vs17.45971and17.55468steps;global_age_improves_under_random_but_recurrence_worsens;not_pure_distance_effect.
-  matched_finitehop_checks: Fresh34passed_in2.68s_countmatched_prefix_order_ownreports_localbank_empty_update_and_runner;pilot87.282100022s;old4horizons_fullarrays_exact_and_globalbank_exact.
-  finitehop_pilot_review: Independent_readonly_arithmetic_all16horizon_rows_exact_MSE_gains;global_perstep_errors_exact_all4panels;received_counts_match;not_independent_native_reproduction.
-  finitehop_pilot_checks: Fresh44passed_in1.47s_before_run;sourcefree_geometry_and_global_teacher_oracles;41.311489754s_native_prefix_pilot_completed_without_held_opening.
-  finitehop_integration: Fresh47passed_in8.22s_physical_world_episode_guards_temporal_adaptation_residual_panel_index;independent_readonly_review_no_actionable_issue;no_native_quality_or_transport_claim.
-  finitehop_control: Fresh44passed_in1.28s_received_reports_mesh_graph_temporal;RED_missing_interface_then_disconnected_guard;optin_and_unreachable_sentinel_fix;alltrue_exact_allfalse_prediction_only.
-  factor_local_oracle: Fresh38passed_in9.68s_replay_residual_index_then8passed_in1.01s_after_production_F_and_Qroot_assertions;root_corrected_generic_AR_lag_test_to_actual_level_increment_coordinates;no_native_run.
-  residual_v2_review: Independent_readonly_artifact_check_old8_arms_daily_losses_and_finalstates_exact_bothrosters_bothphases;gate_failures_confirmed;not_independent_native_reproduction.
-  residual_retry: Fresh48passed_in7.73s_primitive_replay_panel_runner_index;18_differential_rank_group_scale_cases;versioned_retry_preserves_protocol_and_sourcefree_readiness.
-  residual_panel: Fresh43passed_in3.16s_residual_panel_primitive_rank_replay_rank_panel_compact_evaluator_runner_temporal;old8_exact_including_diagnostics;readiness_no_source_output.
-  residual_checkpoint: Fresh50passed_in1.35s_residual_rank_replay_rank_belief_rank_panel_dense_temporal;old_bare_path_preserved_after_shared_input_preparation_refactor.
-  residual_controls: Sourcefree_null_direction_mean_restored0to1_without_rank_change;PSD_principalblocks_fullrank_Joseph_AR2_and_hidden_future_tests;root_RED_multireporter_shape_and_overflow_no_report_R_fixes;no_native_run.
-  rank_failure_control: Fresh22passed_in1.15s_rank_primitive_adapter_panel;diagonal2state_counterexample_confirms_dropped_report_direction_cannot_update_mean;not_complete_native_causal_attribution.
-  rank_artifact_review: Independent_saved_arithmetic_confirms_severe_effects_and_old7_exact_metrics_daily_finalstates_matrixwork;not_independent_native_reproduction.
-  rank_native_parameter_oracle: Sourcefree105steps_two_rosters_both_saved_native_channel_fits_rank39_vs_dense_max_output3.814904e-11_covariance3.45557e-13;no_source_reopen.
-  rank_panel: Fresh26passed_in2.54s_rank_panel_compact_evaluator_runner_rank_replay_temporal;rank39_dense_oracle;old7_exact_sourcefree;rankonly_Q_guard;readiness_no_source_output.
-  rank_belief: Fresh54passed_in1.02s_primitive_AR2_adapter_dense_temporal_and_compact_Q;fullrank_matches_dense_Joseph_and_AR2_replay;hidden_future_cuts;overflow_rejection;no_native_run.
-  compact_artifact_review: Independent_readonly_saved_result_check_old5arms_2rosters_2phases_exact_metrics_daily_losses_finalstates_work;effects_match;not_independent_native_reproduction.
-  compact_panel: Fresh58passed_in2.54s;old5_evaluator_rows_exact;masked_source_cut;rank_and_mode_guards;readiness_no_source_output;not_yet_native_reproduction.
-  compact_checkpoint: Fresh39passed_in9.45s_compact_Q_observed_primitive_panel_and_index;no_native_reexecution;Makefile_unit_entry_added.
-  compact_q: Fresh21passed;root_review_RED_diag1e-20_minus1e-20_wrongly_accepted;relative_tolerance_fix_and_scale1e-20_1_1e20_tests_pass;PSD_marginals_rank_limits_complex_empty_inputs_checked.
-  observed_checkpoint: Fresh18passed_in7.70s_on2026-09-12_including_index_and_observed_primitive_and_panel_checks.
-  observed_arithmetic_review: Independent_readonly_Luna_check_confirms_both_roster_effects_CIs_and23244of46488_support_with15494of15496_updates;not_independent_native_reproduction.
-  observed_panel_checks: Fresh84passed_in13.26s;fullnode_permutation_REDfix;hidden_future_cuts;matched_updateclock_jointGaussian_oracle;five_parent_burst_controls_exact_sourcefree;weighted_partialday_bootstrap_matches_perstep_reference;interleaved_reference_identity_and_cost_abort.
-  burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
-  burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
-  focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Replay458_458records406configids824artifacts;38pretests2.62s_41posttests13.73s;currentfuture_hidden_but_later_feedback_test;32lossmeans_budgets_and16feasible_argmins_rootchecked;not_independent_native_reproduction.
-  observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
-  burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
-  checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
-  temporal_adaptation_checks: 71passed_in7.51s;independent_jointGaussian_oracle_future_hidden_cuts_gamma0_and_exact_fivearm_replay;cost_abort_and_readiness_no_source_checks.
-  temporal_adaptation_review: Independent_readonly_review_found_no_critical_implementation_issue_in_projected_prior_HG_identity_nextstep_update_or_frozen_controls.
-  geometry_checks: 43passed_in8.53s;exact_empirical_risk_target_exclusion_PSD_permutation_and_runner_no_raw_access_cost_abort.
-  local_hygiene_exception: Two_untracked_weekly_packaging_tests_are_not_in_Makefile_suites;preserved_outside_research_commits_per_owner_scope;do_not_claim_full_local_hygiene_pass.
-  innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
-  provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
-  latent_copy_checks: 59passed_in8.92s;independent_two_node_posterior_oracle_received_only_prefix_reporter_exactness_and_legacy_controls.
-  observed_fix: Before_native_use_root_regression_found_new_filter_unreported_output0_vs_posterior2.125;fixed_fullfield_output_and_added_received_dependence_test.
-  design_review: Batch_two_step_jointGaussian_oracle_hidden_value_prefix_partial_node_permutation_RW_equivalence_and_stationary_increment_YuleWalker_checks_pass.
-  researchops: Native_skill_workflow_and_hardware_boundaries_preserved;harness_checkpoint_committed06fc282.
-
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
-  activation: Stable task, timing, accounting and freshly confirmed performance.
+  activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Portable statistical feature bank and full-pipeline node-set invariants before new held-source evaluation.
-  - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
-  - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
+  - Implement_hash_bound_BATADAL_loader_and_sourcefree_graph_schema_tests.
+  - Freeze_the_suitability_config_detector_metrics_and_no_dataset04_tuning_guards.
+  - Run_the_three_arm_consumed_development_pilot_then_review_root_cause_before_any_lease.
 next_action: >-
-  Materialize_the_frozen_L26_ownage_reporter_transfer_config_and_sourcefree_RED_tests.
-  Prove_expiry_renewal_prefix_credit_data_action_parity_control_cost_and_noninert_feasible_shuffle,
-  then_run_a_bounded_projection_before_one_consumed_LAB1_Sample00_01_pilot.
-  Keep_LAB2_closed_and_analyze_reporter_persistence_quality_separately_from_coordination_amortization;
-  do_not_claim_receiver_service_listener_energy_radio_int8_or_role_necessity.
+  Validate_and_commit_the_own_age_evidence_source_register_and_compact_state_checkpoint;then
+  implement_src_autorole_data_batadal_py_with_tests_and_a_dry_run_refusing_the_test_archive.
+  Download_only_CTOWN_INP_dataset03_and_dataset04_to_the_external_data_root,freeze
+  batadal_pressure_suitability_v1,and_run_one_bounded_consumed_development_matrix.
