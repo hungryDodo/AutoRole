@@ -56,6 +56,7 @@ def test_dataset_source_manifest_pins_automatic_downloads():
         "fog_star",
         "wesad",
         "battledim",
+        "batadal",
         "exathlon",
     )
     for name in automatic:
@@ -91,6 +92,26 @@ def test_battledim_source_pins_development_and_held_evaluation_years():
         "b2ffe56b6c2f3b6cdb6aae9aeb30b9c425ba911fff8e3716ae543a56ff7576cd"
     )
     assert "reserved for evaluation" in dataset["rights_note"]
+
+
+def test_batadal_source_separates_development_from_sealed_test_archive():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    development = datasets["batadal"]
+    sealed = datasets["batadal_test_sealed"]
+    by_name = {source["name"]: source for source in development["files"]}
+
+    assert set(by_name) == {
+        "nominal_network",
+        "attackfree_training",
+        "partially_labeled_development",
+        "official_development_attack_intervals",
+    }
+    assert by_name["official_development_attack_intervals"]["sha256"] == (
+        "18d21b6404e0384a8e7cb32389282e92c5cf67d9d7509491332a7dc3c4b7e1f3"
+    )
+    assert "ATT_FLAG is partial" in development["rights_note"]
+    assert [source["name"] for source in sealed["files"]] == ["test_archive"]
+    assert "do not extract" in sealed["rights_note"]
 
 
 def test_exathlon_source_pins_process_failure_and_cpu_contention_rosters():
