@@ -1,0 +1,37 @@
+schema: autorole.indoor_own_age_compileability_audit.v1
+id: indoor_own_age_compileability_audit_v1
+date: "2026-09-21"
+parent_result: outputs/p1r_indoor/indoor_local_control_pilot_v1.json
+parent_sha256: a2dae6914a55eaf54ee9eb02086ce4943f23a699ac2c68fff84b8ce777f6e350
+parent_arm: quota_age
+expected_panels:
+  - 2026090801/selection
+  - 2026090801/replication
+  - 2026090802/selection
+  - 2026090802/replication
+expected_steps: 859
+expected_nodes: 13
+expected_channels: 2
+score: own_age_only
+threshold: 4.0
+block_steps: 26
+quota: 6
+credit_period: 13
+credit_refill: 3
+credit_capacity: 123
+output_json: outputs/p1r_indoor/indoor_own_age_compileability_audit_v1.json
+hypothesis: >-
+  A paid L26 reporter-transfer lease driven only by own_age could establish useful online
+  adaptation or persistent role value beyond a precomputed static schedule.
+falsification: >-
+  Reject before native replay if own_age actions are invariant to arbitrary observation values,
+  reproduce every retained panel with one trace, and an offline-compiled trace reproduces all
+  sensing, reporting, receipt and work fields. Under the retained deterministic topology,
+  timetable, credits and reliable delivery, any future own_age-only direct or lease transition is
+  then a deterministic function of public time and prior actions and can be compiled without paid
+  online negotiation.
+boundary: >-
+  Read only the indexed consumed LAB1 parent artifact and run source-free counterfactual values.
+  Do not open LAB2, fit a model, replay native measurements, or infer that every data-dependent
+  lease is impossible. This audit tests the frozen own_age proposal, not persistent state in
+  general.

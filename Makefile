@@ -116,6 +116,7 @@ UNIT_TESTS := \
 	tests/test_local_pair_prediction.py \
 	tests/test_local_risk.py \
 	tests/test_indoor_local_control_runner.py \
+	tests/test_indoor_own_age_compileability_audit.py \
 	tests/test_indoor_local_timing.py \
 	tests/test_local_action_utility.py \
 	tests/test_batched_action_utility.py \
