@@ -1,0 +1,71 @@
+schema: autorole.epa_aqs_pm25_exact_conflict_slots
+schema_version: 1
+id: epa_aqs_pm25_exact_conflict_slots_v1
+date: 2026-09-21
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_exact_conflict_slots_v1.json
+
+question: >-
+  Does exact fit-only minimum-weight capacity-two matching rescue the portable event-detection
+  value missed by the suboptimal greedy task-conflict assignment at the same compressed frame?
+
+source:
+  greedy_config: configs/tasks/epa_aqs_pm25_task_conflict_slots.yaml
+  greedy_config_sha256: 25fdfa6e665c50e384c3d1e547cf4c54944acde915e880f9268f6b77922411a1
+  greedy_result: outputs/p1r_epa_aqs/epa_aqs_pm25_task_conflict_slots_v1.json
+  greedy_result_sha256: 5b9bdcb552fe909861552c04e817956bd0d561afce0255b03e03b1e190ca720c
+  held_year: 2024
+  held_values_opened: false
+
+matrix:
+  mechanisms: [fit_exact_conflict, fit_task_conflict, geometry_far, public_hash, unique_ceiling]
+  matched_decision_controls: [geometry_far, public_hash]
+  diagnostic_control: fit_task_conflict
+  ceiling: unique_ceiling
+  expected_rows: 20
+
+role_fit:
+  fit_complete_hours_only: true
+  conflict_weight: count_hours_both_nodes_cross_semantic_threshold
+  slot_count: ceil_node_count_over_2
+  capacity: 2
+  solver: exact_minimum_weight_general_graph_matching_equivalent_bitmask_dp
+  maximum_exact_nodes: 16
+  stable_tie_identity: node_id
+  role_switches_during_evaluation: 0
+
+statistics:
+  paired_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026092141
+  minimum_onsets_per_month: 2
+  retain_month_average_precision_vectors: true
+
+cost:
+  parent_observed_wall_seconds: 34.380843128077686
+  conservative_projection_multiplier: 2.0
+  maximum_pilot_seconds: 120
+
+decision:
+  minimum_fraction_of_unique_gap_recovered: 0.90
+  minimum_fields_beating_both_controls: 3
+  require_positive_paired_month_interval: true
+  require_no_more_event_underfill_than_each_control: true
+  require_unique_ceiling_exact_all_fields: true
+  require_exact_fit_objective_all_fields: true
+  require_same_compressed_slot_count_and_loads_for_candidate_and_controls: true
+  require_same_all_node_sensing_compute_valid_hours_payload_and_close_rule: true
+  pass_action: create_fresh_boundary_before_any_role_persistence_or_update_claim
+  failure_action: reject_paircount_static_roles_and_test_observable_ephemeral_access
+
+boundaries:
+  exploratory_development_only: true
+  evaluation_boundary_already_consumed_for_route_selection: true
+  exact_matching_is_a_correctness_control_not_novelty: true
+  pair_cost_is_task_coactivation_not_physical_or_radio_interference: true
+  EPA_station_geometry_is_not_an_nRF52840_radio_deployment: true
+  no_sensing_saving_CTDE_int8_hardware_radio_energy_or_system_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {doi: 10.6028/jres.069b.013, consequence: Use exact weighted general-graph matching as the strong capacity-two baseline.}
+  - {doi: 10.4153/CJM-1965-045-4, consequence: Do not replace general-graph matching with a bipartite-only assignment assumption.}
+  - {doi: 10.1016/j.comcom.2011.05.005, consequence: Keep abstract task collisions separate from empirically validated radio compatibility.}

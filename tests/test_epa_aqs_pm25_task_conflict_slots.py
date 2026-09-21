@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 
 from autorole.data.epa_aqs_pm25_task_conflict_slots import (
+    MAX_EXACT_CONFLICT_NODES,
+    exact_conflict_slots,
     fit_conflict_slots,
     geometry_spread_slots,
     pair_conflict_weights,
@@ -14,6 +16,108 @@ from autorole.data.epa_aqs_pm25_task_conflict_slots import (
 
 def _coordinates(count: int) -> np.ndarray:
     return np.column_stack((np.arange(count, dtype=float), np.zeros(count)))
+
+
+def _assignment_cost(weights: np.ndarray, assignment: np.ndarray) -> int:
+    return int(sum(
+        weights[left, right]
+        for left in range(len(assignment)) for right in range(left + 1, len(assignment))
+        if assignment[left] == assignment[right]
+    ))
+
+
+def _brute_capacity_two_cost(weights: np.ndarray) -> int:
+    """Independent exhaustive oracle, including exactly one odd singleton."""
+    def solve(remaining: tuple[int, ...], singleton_left: int) -> int:
+        if not remaining:
+            return 0 if singleton_left == 0 else int(float("inf"))
+        first = remaining[0]
+        best = float("inf")
+        if singleton_left:
+            best = solve(remaining[1:], 0)
+        for position in range(1, len(remaining)):
+            second = remaining[position]
+            best = min(best, int(weights[first, second]) + solve(
+                remaining[1:position] + remaining[position + 1:], singleton_left
+            ))
+        return int(best)
+    return solve(tuple(range(len(weights))), len(weights) % 2)
+
+
+@pytest.mark.parametrize("nodes", (2, 3, 4, 5, 6, 7))
+def test_exact_conflict_slots_matches_independent_bruteforce_oracle(nodes: int) -> None:
+    rng = np.random.default_rng(nodes)
+    crossings = rng.random((20, nodes)) < 0.43
+    assignment = exact_conflict_slots(crossings, _coordinates(nodes), int(np.ceil(nodes / 2)))
+    weights = pair_conflict_weights(crossings)
+    assert _assignment_cost(weights, assignment) == _brute_capacity_two_cost(weights)
+    assert assignment.max() + 1 == int(np.ceil(nodes / 2))
+    assert sorted(np.bincount(assignment).tolist()) == [1] * (nodes % 2) + [2] * (nodes // 2)
+
+
+def test_exact_conflict_slots_evidence461_costs_and_stable_identity_ties(monkeypatch) -> None:
+    import autorole.data.epa_aqs_pm25_task_conflict_slots as slots_module
+
+    matrices = (
+        (np.asarray([
+            [0, 89, 76, 79, 84, 63, 149, 52], [89, 0, 88, 110, 90, 79, 79, 99],
+            [76, 88, 0, 70, 136, 81, 72, 72], [79, 110, 70, 0, 84, 87, 75, 108],
+            [84, 90, 136, 84, 0, 107, 86, 80], [63, 79, 81, 87, 107, 0, 61, 74],
+            [149, 79, 72, 75, 86, 61, 0, 59], [52, 99, 72, 108, 80, 74, 59, 0],
+        ], dtype=np.int64), 273),
+        (np.asarray([
+            [0, 17, 6, 8, 8, 8, 9], [17, 0, 9, 16, 12, 18, 15],
+            [6, 9, 0, 13, 9, 6, 14], [8, 16, 13, 0, 12, 8, 10],
+            [8, 12, 9, 12, 0, 8, 13], [8, 18, 6, 8, 8, 0, 15],
+            [9, 15, 14, 10, 13, 15, 0],
+        ], dtype=np.int64), 24),
+        (np.asarray([
+            [0, 35, 24, 42, 30, 16, 29, 32, 32, 29, 26],
+            [35, 0, 22, 27, 23, 12, 21, 27, 19, 21, 20],
+            [24, 22, 0, 23, 24, 14, 17, 28, 24, 18, 17],
+            [42, 27, 23, 0, 29, 21, 27, 39, 31, 28, 30],
+            [30, 23, 24, 29, 0, 23, 29, 37, 30, 26, 32],
+            [16, 12, 14, 21, 23, 0, 46, 34, 33, 35, 29],
+            [29, 21, 17, 27, 29, 46, 0, 45, 41, 39, 36],
+            [32, 27, 28, 39, 37, 34, 45, 0, 57, 36, 39],
+            [32, 19, 24, 31, 30, 33, 41, 57, 0, 40, 38],
+            [29, 21, 18, 28, 26, 35, 39, 36, 40, 0, 30],
+            [26, 20, 17, 30, 32, 29, 36, 39, 38, 30, 0],
+        ], dtype=np.int64), 105),
+    )
+    for matrix, expected in matrices:
+        monkeypatch.setattr(slots_module, "pair_conflict_weights", lambda _crossings, matrix=matrix: matrix)
+        assignment = exact_conflict_slots(np.zeros((1, len(matrix)), dtype=bool), _coordinates(len(matrix)), int(np.ceil(len(matrix) / 2)))
+        assert _assignment_cost(matrix, assignment) == expected
+    monkeypatch.undo()
+
+    tied = np.zeros((3, 4), dtype=bool)
+    identities = ("d", "a", "c", "b")
+    first = exact_conflict_slots(tied, _coordinates(4), 2, node_ids=identities)
+    order = np.asarray((2, 0, 3, 1))
+    second = exact_conflict_slots(tied[:, order], _coordinates(4)[order], 2,
+                                  node_ids=tuple(identities[index] for index in order))
+    assert {identities[index]: int(first[index]) for index in range(4)} == {
+        identities[index]: int(second[position]) for position, index in enumerate(order)
+    }
+
+
+def test_exact_conflict_slots_validates_capacity_bounds_and_readonly_output() -> None:
+    crossings = np.zeros((2, 3), dtype=bool)
+    assignment = exact_conflict_slots(crossings, _coordinates(3), 2)
+    np.testing.assert_array_equal(
+        assignment,
+        exact_conflict_slots(crossings, np.asarray(((9.0, 2.0), (7.0, 8.0), (3.0, 4.0))), 2),
+    )
+    with pytest.raises(ValueError):
+        assignment[0] = 9
+    with pytest.raises(ValueError, match="ceil"):
+        exact_conflict_slots(crossings, _coordinates(3), 1)
+    with pytest.raises(ValueError):
+        exact_conflict_slots(crossings, _coordinates(3), 2, node_ids=("a", "a", "b"))
+    too_many = np.zeros((1, MAX_EXACT_CONFLICT_NODES + 1), dtype=bool)
+    with pytest.raises(ValueError, match="maximum"):
+        exact_conflict_slots(too_many, _coordinates(len(too_many[0])), int(np.ceil(len(too_many[0]) / 2)))
 
 
 def test_semantic_pair_separates_a_coactive_pair_from_balanced_hash_control() -> None:

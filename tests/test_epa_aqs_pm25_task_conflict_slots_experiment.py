@@ -3,6 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -315,7 +316,7 @@ def test_gateway_close_tx_does_not_depend_on_future_high_bit() -> None:
 
 def test_runner_dry_run_is_source_parent_and_write_free(tmp_path: Path) -> None:
     output = Path("outputs/p1r_epa_aqs/epa_aqs_pm25_task_conflict_slots_v1.json")
-    assert not output.exists()
+    before = hashlib.sha256(output.read_bytes()).hexdigest() if output.exists() else None
     absent = tmp_path / "absent-data-root"
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_epa_aqs_pm25_task_conflict_slots.py",
@@ -330,4 +331,5 @@ def test_runner_dry_run_is_source_parent_and_write_free(tmp_path: Path) -> None:
     assert status["writes_output"] is False
     assert status["mechanisms"] == 4 and status["expected_rows"] == 16
     assert status["projected_upper_seconds"] < status["maximum_pilot_seconds"]
-    assert not absent.exists() and not output.exists()
+    assert not absent.exists()
+    assert (hashlib.sha256(output.read_bytes()).hexdigest() if output.exists() else None) == before

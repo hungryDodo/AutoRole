@@ -10,11 +10,16 @@ evaluation high bit and its already-fixed slot.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 import math
 from typing import Sequence
 
 import numpy as np
+
+
+# Exact bitmask matching is deliberately a small-roster baseline, not a scalable MAC.
+MAX_EXACT_CONFLICT_NODES = 22
 
 
 def _readonly(value: np.ndarray) -> np.ndarray:
@@ -131,6 +136,86 @@ def fit_conflict_slots(
         loads[chosen] += 1
     if not np.array_equal(np.bincount(result, minlength=width), caps):
         raise RuntimeError("conflict assignment did not satisfy fixed slot capacities")
+    return _readonly(result)
+
+
+def exact_conflict_slots(
+    fit_crossings: np.ndarray, coordinates: np.ndarray, slots: int,
+    *, node_ids: Sequence[str] | None = None,
+) -> np.ndarray:
+    """Return the fit-only exact capacity-two conflict assignment.
+
+    Every slot contains a pair, except for one singleton when the roster is odd.
+    The slot count is consequently fixed to ``ceil(N / 2)``.  Coordinates are
+    validated for the common pilot contract but are not an optimization input.
+    """
+    crossings, _coords, width = _fit_inputs(fit_crossings, coordinates, slots)
+    nodes = crossings.shape[1]
+    required = (nodes + 1) // 2
+    if width != required:
+        raise ValueError("capacity-two exact slots must equal ceil(node count / 2)")
+    if nodes > MAX_EXACT_CONFLICT_NODES:
+        raise ValueError("node count exceeds exact conflict-slot maximum")
+    identities = _identities(node_ids, nodes)
+    weights = pair_conflict_weights(crossings)
+    order = tuple(sorted(range(nodes), key=lambda node: identities[node]))
+    size = nodes + (nodes % 2)
+
+    @lru_cache(maxsize=None)
+    def solve(remaining: int) -> int:
+        if remaining == 0:
+            return 0
+        first_bit = remaining & -remaining
+        first = first_bit.bit_length() - 1
+        rest = remaining ^ first_bit
+        best: int | None = None
+        candidates = rest
+        while candidates:
+            second_bit = candidates & -candidates
+            second = second_bit.bit_length() - 1
+            candidate_cost = solve(rest ^ second_bit)
+            edge_cost = 0 if size > nodes and second == nodes else int(weights[order[first], order[second]])
+            candidate = edge_cost + candidate_cost
+            if best is None or candidate < best:
+                best = candidate
+            candidates ^= second_bit
+        if best is None:
+            raise RuntimeError("exact matching reached an invalid odd remainder")
+        return best
+
+    remaining = (1 << size) - 1
+    matched: list[tuple[int, int]] = []
+    while remaining:
+        first_bit = remaining & -remaining
+        first = first_bit.bit_length() - 1
+        rest = remaining ^ first_bit
+        choices: list[tuple[int, int, int]] = []
+        candidates = rest
+        while candidates:
+            second_bit = candidates & -candidates
+            second = second_bit.bit_length() - 1
+            edge_cost = 0 if size > nodes and second == nodes else int(weights[order[first], order[second]])
+            choices.append((edge_cost + solve(rest ^ second_bit), second, second_bit))
+            candidates ^= second_bit
+        _cost, second, second_bit = min(choices)
+        matched.append((first, second))
+        remaining = rest ^ second_bit
+    result = np.full(nodes, -1, dtype=np.int64)
+    slot = 0
+    singleton = -1
+    for first, second in matched:
+        if size > nodes and second == nodes:
+            singleton = order[first]
+        else:
+            result[order[first]] = result[order[second]] = slot
+            slot += 1
+    if singleton >= 0:
+        result[singleton] = slot
+    if (
+        np.any(result < 0) or slot + int(singleton >= 0) != width
+        or not np.array_equal(np.bincount(result, minlength=width), _capacities(nodes, width))
+    ):
+        raise RuntimeError("exact conflict assignment did not satisfy capacity-two slots")
     return _readonly(result)
 
 
@@ -309,6 +394,6 @@ def replay_fixed_slots(
 
 
 __all__ = [
-    "FixedSlotReplay", "fit_conflict_slots", "geometry_spread_slots",
+    "FixedSlotReplay", "MAX_EXACT_CONFLICT_NODES", "exact_conflict_slots", "fit_conflict_slots", "geometry_spread_slots",
     "pair_conflict_weights", "public_hash_slots", "replay_fixed_slots",
 ]

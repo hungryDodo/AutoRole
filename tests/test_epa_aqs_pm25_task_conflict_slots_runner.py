@@ -118,8 +118,29 @@ def test_deadline_helper_returns_only_successful_child_result():
     assert context.queue.closed and context.queue.joined
 
 
-def test_timeout_prevents_main_from_publishing(monkeypatch):
+def test_timeout_prevents_main_from_publishing(monkeypatch, tmp_path):
     runner = _runner_module()
+    import autorole.data.epa_aqs_pm25_task_conflict_slots_experiment as experiment
+
+    config_path = tmp_path / "configs/tasks/epa_aqs_pm25_task_conflict_slots.yaml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text("canonical fixture\n", encoding="utf-8")
+    parent = tmp_path / "outputs/parent.json"
+    parent.parent.mkdir(parents=True)
+    parent.write_text("parent fixture", encoding="utf-8")
+    config = {
+        "cost": {
+            "parent_observed_wall_seconds": 1.0,
+            "conservative_projection_multiplier": 1.0,
+            "maximum_pilot_seconds": 2.0,
+        },
+        "matrix": {"mechanisms": ["candidate"], "expected_rows": 1},
+        "output_json": "outputs/result.json",
+    }
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(experiment, "DEFAULT_CONFIG", config_path)
+    monkeypatch.setattr(experiment, "PARENT_RESULT", parent)
+    monkeypatch.setattr(experiment, "load_task_conflict_slots_config", lambda path: config)
     for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         monkeypatch.setenv(name, "1")
     monkeypatch.setattr(runner, "_repository_state", lambda: ("commit", (), ()))
@@ -138,4 +159,4 @@ def test_timeout_prevents_main_from_publishing(monkeypatch):
     )
 
     with pytest.raises(TimeoutError, match="deadline"):
-        runner.main(["--actual", "--data-root", str(ROOT / "absent-native-data")])
+        runner.main(["--actual", "--data-root", str(tmp_path / "absent-native-data")])
