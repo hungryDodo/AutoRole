@@ -1,4 +1,33 @@
 research_sources:
+  bates_candes_lei_romano_sesia_conformal_outliers_2023:
+    title: Testing for Outliers with Conformal p-values
+    url: https://doi.org/10.1214/22-AOS2244
+    doi: 10.1214/22-AOS2244
+    verified: "2026-09-21"
+    source_status: Primary_Annals_of_Statistics_article_problem_setup_marginal_validity_dependence_and_normal_reference_calibration_read.
+    supported_claim: Split_or_conformal_calibration_can_turn_heterogeneous_nonparametric_outlier_scores_into_marginally_valid_p_values_but_repeated_test_p_values_are_not_automatically_independent.
+    limitation: Assumes_exchangeability_or_the_articles_stated_conditions;does_not_supply_a_BATADAL_fusion_rule_Kreport_protocol_or_role_mechanism.
+    consequence: Split_Dataset03_normal_calibration_again_before_nodewise_tail_mapping_and_endtoend_fusion_thresholding;do_not_treat_empirical_p_values_as_independent_or_use_analytic_false_alarm_claims_without_checks.
+    search_scope: All12_raw_max_failed_while_low_threshold_K4_oracles_hit6of7;separate_node_tail_calibration_from_fusion_and_modality.
+  liu_xie_cauchy_combination_2020:
+    title: Cauchy Combination Test - A Powerful Test With Analytic p-Value Calculation Under Arbitrary Dependency Structures
+    url: https://doi.org/10.1080/01621459.2018.1554485
+    doi: 10.1080/01621459.2018.1554485
+    verified: "2026-09-21"
+    source_status: Primary_JASA_manuscript_statistic_tail_approximation_dependence_conditions_sparse_power_and_computation_passages_read.
+    supported_claim: A_weighted_sum_of_Cauchy_transformed_p_values_is_a_low_cost_global_statistic_whose_tail_is_relatively_insensitive_to_the_papers_stated_dependence_structures_and_has_strong_sparse_alternative_power.
+    limitation: AutoRole_empirical_local_scores_are_discrete_nonGaussian_and_spatially_dependent_so_the_analytic_Cauchy_p_value_is_not_assumed_valid_here.
+    consequence: Use_equal_weight_Cauchy_only_as_a_preregistered_fusion_statistic_and_calibrate_its_operational_threshold_endtoend_on_disjoint_Dataset03_normal_hours.
+    search_scope: Replace_unfair_raw_max_all12_ceiling_with_common_nodewise_evidence_scale_and_dependence_robust_sparse_fusion.
+  mcfowland_speakman_neill_fgss_2013:
+    title: Fast Generalized Subset Scan for Anomalous Pattern Detection
+    url: https://www.jmlr.org/papers/v14/mcfowland13a.html
+    verified: "2026-09-21"
+    source_status: Primary_JMLR_article_problem_definition_nonparametric_scan_statistic_and_linear_time_subset_scanning_property_read.
+    supported_claim: Nonparametric_scan_statistics_can_search_record_and_attribute_subsets_for_anomalous_patterns_without_exhaustive_enumeration_when_the_linear_time_subset_scanning_property_holds.
+    limitation: General_categorical_pattern_detection_not_a_causal_distributed_K4_report_protocol_and_the_relevant_null_and_selection_statistic_must_be_calibrated_for_this_task.
+    consequence: Treat_Berk_Jones_or_prefix_subset_scan_as_a_later_preregistered_selector_upper_bound_after_nodewise_tail_calibration_not_as_an_immediate_deployable_AutoRole_policy.
+    search_scope: Determine_whether_calibrated_sparse_subset_fusion_recovers_pressure_signal_before_persistent_reporter_mechanisms.
   batadal_official_challenge_and_data:
     title: BATADAL Rules and Datasets
     url: https://www.batadal.net/data.html
