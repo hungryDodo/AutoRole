@@ -1,4 +1,33 @@
 research_sources:
+  zhao_giannakis_kernel_analog_2016:
+    title: Analog Forecasting with Dynamics-Adapted Kernels
+    url: https://arxiv.org/abs/1412.3831
+    verified: "2026-09-21"
+    source_status: Primary_arXiv_manuscript_sections2_2_2_3_delay_coordinates_finite_data_discussion_and_examples_read.
+    supported_claim: Kernel_weighted_ensembles_of_historical_analogs_can_replace_single_nearest_analog_forecasts;delay_coordinates_can_recover_predictive_information_hidden by partial observations.
+    limitation: Assumes_a_representative_historical_record_of_related_dynamics;finite_sample_bandwidth_and_out_of_sample_bias_remain;does_not_cover_policy_dependent_missingness_or_sensor_action_ranking.
+    consequence: Test_a_traincut_enforced_fixed16_analog_trajectory_distribution_conditioned_only_on_paid_masked_past;retain_Gaussian_and_uniform_neighbor_controls.
+    search_scope: Evidence459_found_real_seconddecision_headroom_but_Gaussian_action_ranking_failed6of8;seek_materially_different_conditional_future_distribution_not_sampler_tuning.
+  alexander_giannakis_kaf_2020:
+    title: Operator-theoretic framework for forecasting nonlinear time series with kernel analog techniques
+    url: https://arxiv.org/abs/1906.00464
+    doi: 10.1016/j.physd.2020.132520
+    verified: "2026-09-21"
+    source_status: Primary_author_arXiv_manuscript_conditional_expectation_variance_probability_and_asymptotic_assumption_sections_read.
+    supported_claim: Kernel_analog_forecasting_estimates_conditional_expectations_of_future_observables_and_can_extend_to_conditional_variance_or_event_probabilities.
+    limitation: Consistency_and_optimality_are_asymptotic_under_measure_preserving_ergodic_assumptions;not_a_finite_sample_guarantee_for_masked_control_or_action_rank.
+    consequence: Treat_neighbor_trajectory_scores_as_an_exploratory_central_reference_and_report_support_effective_sample_size;do_not_claim_theory_guarantees_AutoRole_policy_quality.
+    search_scope: Formal_basis_and_failure_conditions_for_conditional_analog_successor_after459.
+  delle_monache_analog_ensemble_2013:
+    title: Probabilistic Weather Prediction with an Analog Ensemble
+    url: https://doi.org/10.1175/MWR-D-12-00281.1
+    doi: 10.1175/MWR-D-12-00281.1
+    verified: "2026-09-21"
+    source_status: Primary_AMS_record_and_manuscript_method_summary_verified;publisher_fulltext_access_limited.
+    supported_claim: Analog_ensemble_prediction_uses_outcomes_associated_with_historical_deterministic_forecasts_similar_to_the_current_forecast_to_form_a_predictive_distribution.
+    limitation: Reported_weather_results_use_long_representative_archives_and_comparable_forecast_configurations;not_evidence_of_gain_with495_sensor_steps_or_policy_changed_observations.
+    consequence: Keep_training_future_windows_exact_and_predecision;match_trajectory_budget_to_Gaussian_and reject_if_neighbor support is weak.
+    search_scope: Adjacent_probabilistic_analog_ensemble_design_for_empirical_joint_future_paths.
   politis_romano_stationary_bootstrap_1994:
     title: The Stationary Bootstrap
     url: https://users.ssc.wisc.edu/~behansen/718/Politis%20Romano.pdf
