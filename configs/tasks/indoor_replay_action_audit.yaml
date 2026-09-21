@@ -1,0 +1,15 @@
+schema: autorole.indoor_replay_action_audit.v1
+id: indoor_replay_action_audit_v1
+completion_status: REPLAY_ACTION_AUDIT_COMPLETE
+output_json: outputs/p1r_indoor/indoor_replay_action_audit_v1.json
+cycles: [23]
+sourcefree_cycles: [1]
+sourcefree_to_native_multiplier: 3.3333333333333335
+maximum_projection_seconds: 180
+replay_parent: outputs/p1r_indoor/indoor_predictive_replay_v1.json
+replay_parent_sha256: 2d64dbf332e058cb6f6fa93ae44b88590ff300152221b61eae4b61a3163d1be1
+hypothesis: Weak continuous results arise from wrong predicted action rankings,restricted feasible actions,or omitted post52step consequences;these require distinct successors.
+design: At599 reconstruct actual Gaussian prefix0:599 then restore original baseline suffix599:859 BEFORE enumerating second actions. Rebuild local receipt histories only from this prefix. Evaluate all feasible26step transfers through remaining260steps with true outcomes offline;report first52 and full260 losses separately. Selected action must reconstruct458 final actions and selected loss trace. Keep infeasible entries as null;no waived budget oracle.
+decision: Distinguish forecast ranking errors if selected loses to52step feasible minimum;horizon mismatch if52 and260 minima differ;report remaining opportunity vs no second transfer and selected. No causal claim from offline minima;cannot diagnose first action optimality or best joint sequence.
+boundary: Existing consumed outcomes only,no policy training,newheld or changed original decisions. Every raw candidate loss retained. The26step transfer ends625 but actual history persists through859. Prior first action fixed;no claim this optimizes complete policy.
+probe: Same105step sourcefree geometry/models at27;full78step remaining horizon,multiplier260/78. OneCPU180second projected limit;no native source if exceeded.

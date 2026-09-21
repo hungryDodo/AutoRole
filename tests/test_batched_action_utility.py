@@ -3,6 +3,20 @@ import pytest
 from autorole.data.local_receipt_history import LocalReceiptHistory
 
 
+def test_action_audit_discards_future_policy_actions_but_preserves_spent_prefix(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_replay_action_audit import prefix_reserved_plan
+    baseline=np.array([[1,1],[1,0],[0,1],[1,0]],bool)
+    actual=np.array([[1,1],[0,1],[1,0],[0,1]],bool)
+    work=prefix_reserved_plan(actual,baseline,2)
+    np.testing.assert_array_equal(work[:2],actual[:2])
+    np.testing.assert_array_equal(work[2:],baseline[2:])
+    work[0]=False
+    assert actual[0].all() and baseline[0].all()
+    with pytest.raises(ValueError):prefix_reserved_plan(actual,baseline,True)
+
+
 def test_sequential_predictive_decision_cannot_see_current_or_future_values(monkeypatch):
     from pathlib import Path
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
