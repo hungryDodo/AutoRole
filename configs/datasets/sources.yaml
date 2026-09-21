@@ -1,4 +1,51 @@
 research_sources:
+  jamieson_balakrishnan_tay_sift_2003_2006:
+    title: Sift - A MAC Protocol for Event-Driven Wireless Sensor Networks
+    url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
+    doi: 10.1007/11669463_20
+    verified: "2026-09-21"
+    source_status: Primary_MIT_technical_report_problem_statement_protocol_suppression_and_tree_splitting_comparison_passages_read.
+    supported_claim: Sift_already_targets_low_latency_delivery_of_the_first_R_of_N_spatially_correlated_event_reports_with_a_fixed32slot_increasing_geometric_contention_window_recontention_after_busy_or_collision_and_suppression_after_R_sink_ACKs.
+    limitation: Single_radio_range_CSMA_abstraction_and_main_simulations;last_hop_ACK_suppression_is_easy_but_general_suppression_is_left_open;does_not_choose_reports_by_AutoRole_task_value_or_validate_nRF52840_radio_energy.
+    consequence: Full_Sift_with_ACK_and_recontention_is_a_required_generic_access_baseline;improving_firstK_delivery_by_retries_or_window_choice_is_MAC_not_role_novelty,and_the_controller_must_show_task_value_with_the_resolver_held_fixed.
+    search_scope: Exact_fit_pair_assignment_failed0of4_and_the_recorded_successor_was_observable_ephemeral_K2_access;check_whether_that_successor_is_already_known.
+  capetanakis_tree_collision_resolution_1979:
+    title: Tree Algorithms for Packet Broadcast Channels
+    url: https://doi.org/10.1109/TIT.1979.1056093
+    doi: 10.1109/TIT.1979.1056093
+    verified: "2026-09-21"
+    source_status: Primary_IEEE_record_and_tree_collision_resolution_problem_assumptions_verified_in_focused_closest_work_review.
+    supported_claim: Collision_feedback_can_recursively_split_contending_sources_on_a_slotted_broadcast_channel_until_singleton_packets_are_delivered.
+    limitation: Requires_reliable_idle_singleton_collision_feedback_and_is_not_a_hidden_terminal_loss_task_value_or_wireless_energy_model.
+    consequence: Binary_tree_splitting_is_a_strong_generic_recontention_control_with_explicit_feedback_cost_not_a_novel_AutoRole_mechanism;existing_Orebro_consumed_data_already_exercised_this_control_abstractly.
+    search_scope: Distinguish_collision_resolution_gain_from_task_aware_spatial_role_or_reporter_selection_after_evidence462.
+  wang_persistent_query_service_composition_2009:
+    title: Service Composition in Service-Oriented Wireless Sensor Networks with Persistent Queries
+    url: https://arxiv.org/abs/1202.3254
+    verified: "2026-09-21"
+    source_status: Primary_author_manuscript_abstract_problem_and_persistence_objectives_verified;IEEE_CCNC2009_venue_recorded_by_authors.
+    supported_claim: Selecting_service_compositions_that_remain_valid_longer_can_minimize_energy_costly_routing_updates_for_repeated_queries_before_minimizing_transmission_cost.
+    limitation: Central_sink_knows_service_availability_and_sleep_schedules;multihop_service_composition_feasibility_not_local_receipt_state_or_spatial_reconstruction.
+    consequence: Persistence_for_amortizing_reconfiguration_is_prior_art;AutoRole_must_compare_to_switching_cost_controls_and_show_paid_local_information_task_value_not_claim_the_lease_primitive.
+    search_scope: Closest_work_for_persistent_service_lease_route_after_EPA_access_was_demoted_to_a_generic_baseline.
+  maity_baras_switching_cost_scheduling_2015:
+    title: Dynamic, Optimal Sensor Scheduling and Value of Information
+    url: https://c4i.gmu.edu/~pcosta/F15/data/fileserver/file/472293/filename/Paper_1570113871.pdf
+    verified: "2026-09-21"
+    source_status: Primary_FUSION2015_PDF_abstract_problem_formulation_equations3to5_and_finite_switching_argument_read.
+    supported_claim: Sensor_scheduling_can_jointly_price_estimation_error_running_cost_and_explicit_on_off_switching_cost;positive_switching_cost_yields_piecewise_constant_schedules_with_finitely_many_switches.
+    limitation: Central_continuous_time_linear_Gaussian_model_and_known_covariance;not_paid_distributed_renewal_messages_local_receipt_histories_or_shared_int8_execution.
+    consequence: A_fixed_duration_lease_is_only_a_switching_penalty_or_minimum_dwell_baseline_unless_legal_paid_renewal_state_changes_the_quality_coordination_frontier.
+    search_scope: Fatal_flaw_check_for_persistent_service_commitments_and_required_switching_cost_comparator.
+  frank_romer_generic_role_assignment_2005:
+    title: Algorithms for Generic Role Assignment in Wireless Sensor Networks
+    url: https://vs.inf.ethz.ch/publ/papers/sensys05.roleassignment.pdf
+    verified: "2026-09-21"
+    source_status: Primary_SenSys2005_PDF_abstract_sections1_2_role_properties_dynamic_reconfiguration_and_distributed_assignment_read.
+    supported_claim: Homogeneous_nodes_can_run_distributed_rules_over_local_and_neighborhood_properties_to_assign_and_update_roles;the_framework_assumes_configurations_remain_valid_for_a_minimum_interval.
+    limitation: Generic_configuration_abstraction_with_accessible_neighbor_properties;does_not_optimize_native_field_reconstruction_or_charge_each_receipt_request_and_renewal.
+    consequence: Generic_dynamic_role_assignment_and_persistence_are_not_novel;the_experiment_must_isolate_a_task_specific_paid_information_advantage_and_test_role_identity_interventions.
+    search_scope: Closest_role_work_for_the_service_lease_successor_and_claim_boundary.
   edmonds_weighted_matching_1965:
     title: Maximum Matching and a Polyhedron with 0,1-Vertices
     url: https://nvlpubs.nist.gov/nistpubs/jres/69B/jresv69Bn1-2p125_A1b.pdf
