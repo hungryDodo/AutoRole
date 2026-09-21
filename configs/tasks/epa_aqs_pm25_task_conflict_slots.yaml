@@ -1,0 +1,101 @@
+schema: autorole.epa_aqs_pm25_task_conflict_slots
+schema_version: 1
+id: epa_aqs_pm25_task_conflict_slots_v1
+date: 2026-09-21
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_task_conflict_slots_v1.json
+
+question: >-
+  Can fit-year semantic coactivation define persistent access-slot roles that preserve two-report
+  pollution-event detection better than value-blind hash or coordinate-only assignments at the
+  same compressed frame size?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  parent_result: outputs/p1r_epa_aqs/epa_aqs_pm25_threshold_priority_access_v1.json
+  parent_result_sha256: dbdf14e42318fc92043d79f78fdfa7e94cf50374acdb37ee1c121abc95dfe8e6
+  held_year: 2024
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022, role: mechanism_selection}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023, role: temporal_replication}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023, role: cross_geometry_replication}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023, role: cross_geometry_replication}
+
+task:
+  label: fit_ar95_spatial_change
+  local_priority: fit_normalized_absolute_AR1_residual
+  semantic_crossing_threshold: 1.0
+  field_event: at_least_two_local_threshold_crossings
+  maximum_useful_reports: 2
+  all_nodes_sense_and_compute_local_priority: true
+  score_and_value_payload_bytes: 4
+  actor_runtime_information: own_threshold_bit_and_persistent_slot_only
+
+matrix:
+  mechanisms: [fit_task_conflict, geometry_far, public_hash, unique_ceiling]
+  expected_rows: 16
+  matched_controls: [geometry_far, public_hash]
+  ceiling: unique_ceiling
+  parent_control: receiver_uncertainty_age_pair__fit_logistic_order_statistics
+
+role_fit:
+  fit_complete_hours_only: true
+  conflict_weight: count_hours_both_nodes_cross_semantic_threshold
+  slot_count: ceil_node_count_over_2
+  maximum_nodes_per_slot: ceil_node_count_over_slot_count
+  task_assignment: descending_weighted_degree_then_minimum_added_conflict_then_load_then_slot
+  geometry_assignment: deterministic_farthest_grouping_coordinates_only
+  public_hash_key: autorole-epa-aqs-task-conflict-slots-v1
+  role_switches_during_evaluation: 0
+  setup_role_bytes: ceil_node_count_times_ceil_log2_slot_count_bits_over_8
+
+access:
+  public_hourly_round_start: true
+  frame_overhead_bytes: 9
+  close_winner_bitmap_payload_bytes: ceil_node_count_over_8
+  singleton_delivery_only: true
+  early_close_after_two_singleton_deliveries: true
+  no_link_loss_capture_retry_queue_or_hidden_terminal_model: true
+  listener_semantics: high_node_listens_until_own_attempt_or_early_close
+  gateway_listens_every_elapsed_minislot: true
+  low_priority_nodes_sleep_after_local_score: true
+
+statistics:
+  paired_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026092141
+  minimum_onsets_per_month: 2
+  onset_detection_hours: [0, 3, 6]
+  episode_delay_population: observed_onset_and_observed_end_without_internal_gap
+  gap_or_right_edge_episode: right_censored_and_excluded_from_delay_failure
+
+cost:
+  parent_observed_wall_seconds: 70.97176265111193
+  conservative_projection_multiplier: 1.5
+  maximum_pilot_seconds: 180
+
+decision:
+  minimum_fraction_of_unique_gap_recovered: 0.90
+  minimum_fields_beating_both_controls: 3
+  require_positive_paired_month_interval: true
+  require_no_more_event_underfill_than_each_control: true
+  require_unique_ceiling_exact_all_fields: true
+  require_same_compressed_slot_count_and_loads_for_candidate_and_controls: true
+  require_same_all_node_sensing_compute_valid_hours_payload_and_close_rule: true
+  pass_action: test_role_persistence_and_update_under_regime_change_before_local_shared_model
+  failure_action: reject_persistent_task_conflict_slots_and_reassess_distinct_route
+
+boundaries:
+  exploratory_development_only: true
+  task_conflict_graph_not_physical_or_radio_graph: true
+  persistent_slot_is_a_slow_role_feasibility_test_not_role_necessity: true
+  unique_assignment_is_a_ceiling_not_a_matched_cost_control: true
+  minislots_have_no_measured_duration_or_energy_conversion: true
+  EPA_station_geometry_is_not_an_nRF52840_radio_deployment: true
+  no_sensing_saving_CTDE_int8_hardware_radio_energy_or_system_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {doi: 10.1007/s11276-009-0183-0, consequence: Separate interference scheduling from connectivity and account for slots, delay, and setup.}
+  - {doi: 10.1016/j.comcom.2008.01.001, consequence: Treat generic measurement-cooccurrence scheduling as closest work; test task-semantic rather than raw-correlation conflict.}
+  - {doi: 10.1145/2140522.2140525, consequence: Evaluate access delay and false alarms jointly with event detection quality.}
