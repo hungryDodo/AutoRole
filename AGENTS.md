@@ -27,16 +27,11 @@ plans. ResearchOps owns research workflow, evidence and safety; Codex owns nativ
 Reuse the existing state/register/index; no managed bootstrap, extra ledgers or provider router.
 Installation, current capability mapping and recovery: `docs/researchops.md` (on demand).
 
-Keep global root model/provider/effort; root owns research judgment, architecture and synthesis.
-Child overrides are authorized: configured lightweight default for routine work, `bounded_worker`
-for medium execution; escalate only for demonstrated difficulty. No mandatory max/reviewer chain.
-Delegate substantial independent work, not known command batches, fast tests, tiny or coupled edits.
-Use at most three concurrent children, no recursive fan-out; no duplicate work except a scoped
-comparison/reproduction. Give objective, read/write scope, minimal context and acceptance checks
-with `fork_turns="none"`; assign disjoint writers and integrate centrally.
-Return conclusions, exact artifacts/symbols, checks and risks, not logs. Numeric claims need
-source fields, units and comparator direction; check decisive claims against artifacts.
-Review proportionately to risk. Read-only assignments are behavioral, not enforced isolation.
+Use `astra-orchestrator` for substantial independent execution; keep simple/coupled work local.
+The project pins Astra/medium for decisions and synthesis; the Skill maps bounded work to
+lower-cost roles and reserves strong review for consequential risk. It adds no research or
+approval authority.
+Numeric claims need source fields, units and comparator direction, checked against artifacts.
 
 ## Engineering and safety
 

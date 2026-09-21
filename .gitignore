@@ -33,7 +33,8 @@ logs/
 wandb/
 checkpoints/
 .researchops/
-.agents/skills/
+.agents/skills/*
+!.agents/skills/astra-orchestrator/
 /datasets/
 /data/
 AutoRole_expert_progress_*.zip

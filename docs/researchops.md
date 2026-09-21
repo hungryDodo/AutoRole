@@ -12,25 +12,29 @@ Adaptation base: `71d4c86`; local working-tree changes take precedence over this
 Workflow: `docs/project-native-workflow.md` in that checkout.
 
 The personal-marketplace checkout under `projects/researchops/researchops-toolkit-github/`
-is independently maintained (`4f5b501` at inspection); the enabled plugin cache is
+is independently maintained (`4f5b501` at inspection); the globally enabled plugin cache is
 `2.1.0+codex.20260908084806`. Both and global settings are preserved; neither supplies
 the project Skill links. The project overlay disables this duplicate plugin only in AutoRole;
 its cached Skill catalog otherwise duplicates seven local entries and advertises the old router.
-Its native hook also respects the local `.researchops/runtime/behavior/config.json` off-switch
-(`{"mode":"off","audit":"none"}`), which prevents duplicate prompt injection and audit writes.
-This is an ignored installation setting, not a research state or additional evidence ledger.
+The local `.researchops/runtime/behavior/config.json` requests `{"mode":"off","audit":"none"}`.
+Do not treat it as a version-independent no-write guarantee: the adapted checkout has emitted
+metadata-only audit lines in a temporary-project check. The project plugin exclusion prevents
+that duplicate runtime from running here. This installation setting is not an evidence ledger.
 
 ## Install or repair
 
-From the adaptation checkout, run:
+This project is already enabled. Start with the read-only doctor; do not reinstall to activate
+dispatch. Only repair missing links from the adaptation checkout when actually needed:
 
 ```bash
-python3 -m rops install --target codex --scope project --project /home/dodo/projects/AutoRole \
-  --mode link --skills research-program-orchestrator,research-discovery,research-route-evaluator,experimental-research,research-engineering,research-validation,research-writing,research-communication,software-development,project-hygiene,hardware-experiment-loop
 python3 -m rops doctor --target codex --project /home/dodo/projects/AutoRole
 ```
 
-Explicit Skill selection avoids the default routed preset and its automatic Behavior Runtime.
+Run `rops` from `/home/dodo/projects/researchops-toolkit`, not AutoRole:
+the project uses linked Skills, not a globally installed Python module.
+
+For link repair, use the existing `.agents/skills/.researchops-install.json` selection,
+not a default routed preset that enables the automatic Behavior Runtime.
 Keep the source checkout available for the links. A new Codex session can discover these Skills;
 the current session can read the installed paths directly and follow them immediately.
 On repair, preserve the project plugin exclusion and hook off-switch; do not reinstall upstream
@@ -40,8 +44,8 @@ over the adapted checkout. Other projects' plugin behavior remains unchanged.
 
 - Reuse scoped user authority; internal software checkpoints use self-review and continue.
 - Preserve independent-reproduction labels, frozen data boundaries and physical safeguards.
-- Root model/provider/effort remain global. The owner now authorizes native child capability
-  tiers; this supersedes the earlier prohibition on child overrides. ResearchOps's
+- The project pins Astra/medium as its control tier. Provider, approvals and permissions remain
+  host-owned; child capability tiers are project-local. ResearchOps's
   `adaptive-agent-orchestration`, Model Intelligence and provider gateways remain outside this
   project's execution path. Their shared source and user provider profiles are not deleted.
 - Read only the Skill/reference needed for the active task. Its outputs go into current project
@@ -54,58 +58,70 @@ force-push/deletion, paid services and physical actions keep their specific appr
 
 ## Native capability overlay
 
-Current catalog mappings (2026-09-08), not permanent role identities:
+Current catalog mappings (2026-09-21), not permanent role identities:
 
 | Capability | Current selection | Work |
 |---|---|---|
-| High-value reasoning | Host root: Astra/high | Research validity, architecture, hard diagnosis, synthesis |
-| Medium execution | `bounded_worker`: Terra/medium | Bounded implementation/debugging, risk-driven review |
-| Routine execution | Child default: Luna/low | Repository mapping, tests, logs, bounded collection |
+| High-value reasoning | Project root: Astra/medium | Research validity, architecture, hard diagnosis and synthesis; high/max only when needed |
+| Read-only routine | `readonly_scout`: Luna/low | Exploration, evidence/log inspection and focused research |
+| Routine execution | Child default: Luna/low | Small bounded work and test execution |
+| Medium execution | `bounded_worker`: Terra/medium | Bounded implementation and local debugging |
+| Consequential review | `critical_reviewer`: Astra/high | Difficult/high-risk review only; never a routine gate |
 
-`.codex/config.toml` sets the routine default, three concurrent children, depth one, and the
-project-only duplicate-plugin exclusion. It does not override root model or permissions.
-`.codex/agents/bounded_worker.toml` is an on-demand native role, not an always-running agent.
-On hosts exposing only model overrides (including this session's collaboration wrapper), pass
-the mapped model/effort explicitly with `fork_turns="none"`; role files are not selected by name
-through that wrapper. New sessions load the defaults; this existing session uses explicit
-overrides, not a hot-reloaded tool schema. Children still receive host/system/project instructions.
-The global root remains unchanged; neither model prices nor Codex quota savings are guaranteed.
+`.codex/config.toml` pins the control model/effort, lightweight defaults, three concurrent
+children, depth one and the duplicate-plugin exclusion. It does not override provider, approval
+or write permissions. Three capability roles consolidate the upstream explorer/worker/tester/
+researcher/reviewer personas: a read-only scout, one bounded writer and an exceptional reviewer.
+Task labels remain scopes, not more role files. Wrapper dispatch passes the mapped model/effort
+explicitly because its API has no native role selector.
 
-On a model-availability error, inspect `codex debug models` (filter the JSON; do not dump its
-large embedded prompts) and intersect visible models with the host's spawn choices. Retry once
-with the least-cost adequate available model/effort; disclose fallback. If none is suitable,
-continue locally. Do not switch provider, install a router, or block independent work.
-Refresh these mappings when availability changes, not on every task. Keep trivial work local.
-The role inherits host permissions; file ownership is procedural, not a security sandbox.
-Untrusted-code execution needs an actually enforced isolation boundary, not a reviewer persona.
+Quick recheck (no install, research run or global configuration change):
+
+```bash
+codex --version
+codex debug models | python3 -c 'import json,sys; print([(m["slug"], m.get("default_reasoning_level")) for m in json.load(sys.stdin)["models"]])'
+codex debug prompt-input '$astra-orchestrator: inspect one bounded scope without editing'
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider \
+  tests/test_repository_hygiene.py -k native_codex
+```
+
+The rendered prompt confirms discovery, not execution. Verify a bounded spawn through host
+model/effort metadata, not worker self-report. For strict App Server `config/read`, pass
+`{"cwd":"/home/dodo/projects/AutoRole","includeLayers":true}`: without `cwd`, the response
+can omit the project overlay even when the server was launched from the project directory.
+The local overlay is ignored installation state; preserve it when transferring the project.
 
 Reference reviewed: [Astra/Luna orchestrator](https://github.com/donvito/codex-astra-luna-orchestrator)
-at `f1de1b8729c8ccfb7978321b4764c58bd34c8493`; no setup script was run. Adopted bounded
-context/ownership, not its mandatory fan-out, fixed Astra reviewer or copied root configuration.
+at `21710352ec201f8634874d8298e0eca694e298a8` (2026-09-21). It was cloned to a temporary
+directory; no installer ran. The local 38-line Skill retains bounded dispatch and ownership,
+while omitting mandatory fan-out, Luna/max defaults, compulsory review and permission changes.
+ResearchOps links, hooks and local changes remain untouched.
 Native format: [official subagents documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
-## Initial bounded verification (2026-09-08)
+## Validation and cost boundary
 
-CLI and running App Server: `0.153.4`. `app-server --stdio --strict-config` plus `config/read`
-loads the project layer without warnings and retains global Astra/high. Native multi-agent
-is enabled; wrapper children actually used Luna/low, Astra/high and Terra/medium (session
-`turn_context`, not self-report). All inherited `danger-full-access` in this host session.
-ResearchOps doctor: 11 links healthy; `rops validate --smoke` passes. Its four native hook
-events return only event envelopes, with no injected instructions, denials or audit writes.
-The duplicate plugin is now excluded, avoiding those no-op calls in fresh project sessions.
-Project-native install smoke and temporary package build pass; the packaging command's generated
-release report was restored, not added to this change. Project focused checks: 23 passed in
-1.23 s (hygiene, causal mesh, runtime accounting and covariance-factorial unit checks).
-`codex doctor` loads config successfully; its `TERM=dumb` terminal failure and 4.92 GB shared
-rollout-store note are host conditions, not configuration errors. No shared sessions were deleted.
+Validate with strict App Server `config/read` using project `cwd`, model-catalog inspection,
+the native-overlay hygiene tests, ResearchOps doctor/smoke and one bounded lightweight child.
+Verify child model/effort from session metadata, not self-report. `readonly_scout` and
+`critical_reviewer` enforce read-only sandboxes; the writer inherits the host write boundary.
+Existing sessions do not hot-reload project settings, so start a fresh root session to receive
+the new control model. No runtime reinstall, research run or global configuration change is needed.
 
-Entry size: AGENTS 79 → 77 lines; guide plus current state is 249 lines. With identical current
-guide/prompt, `codex debug prompt-input` renders 24,083 → 21,126 text characters after suppressing
-the duplicate catalog (−12.3%; characters, not billed tokens). ResearchOps catalog entries fall
-15 → 7; all 11 local Skill links remain healthy (four are explicit/on-demand). No Skill body grew.
+2026-09-21 result: Codex 0.153.4 strict `config/read` resolved Astra/medium, all three roles,
+Luna/low defaults, depth one and three child slots without warnings; the local catalog contains
+all configured models. ResearchOps doctor found all 11 links healthy and its full smoke passed;
+the project plugin exclusion and behavior off-switch are unchanged. Prompt rendering discovers
+both the dispatcher and ResearchOps Skills. Seven relevant hygiene checks passed (one unrelated
+suite-assignment check was omitted because pre-existing weekly-package tests are unclassified).
+An existing idle native child was reused because three completed research threads already occupy
+this session's child slots; its latest session metadata confirms Luna/low and its bounded read-only
+review passed 3 tests with no edits. The wrapper inherited the parent full-access sandbox, so its
+read-only boundary was procedural; fresh native `readonly_scout` sessions use the enforced role
+sandbox. This proves capability use, not an end-to-end quota saving.
 
-Identical bounded suite-mapping/5-test audit before catalog deduplication, fresh child contexts,
-both correct:
+## Historical bounded cost comparison (2026-09-08)
+
+One 2026-09-08 suite-mapping/5-test comparison found both paths correct:
 
 | Execution component | Input / cached input tokens | Output | Total tokens | Wall time |
 |---|---:|---:|---:|---:|
@@ -114,44 +130,7 @@ both correct:
 
 Source: local Codex rollouts `01a08141-f28b-7d21-b3a4-45f90401b1a0` (Astra) and
 `01a08142-287a-7ac3-94e7-18cf07292f76` (Luna), last cumulative token event and session timestamps.
-Cached input is a subset of input, not an additional charge here. This compares execution
-components, NOT an end-to-end savings benchmark: root coordination is excluded, cache states
-differ, one sample cannot predict quota. Luna used 40.2% more total tokens and 17.0% more time.
-Its execution displaced strong-model work, but total/quota savings are unproven. Consequently
-AGENTS keeps single fast tests/known command batches local and delegates substantial independent
-work, batching routine checks. No compulsory fan-out or duplicate review was introduced.
-
-## Local-first recheck (2026-09-08, baseline `6a8e977`)
-
-The existing overlay already meets the capability split; it was retained, not reinstalled.
-The current public orchestrator HEAD is still `f1de1b8`; its mandatory delegation gates,
-fixed reviewer and 400+ line Skill are not adopted. Public ResearchOps HEAD `c13ebac` is a
-reference, not a replacement for the local adaptation or its pre-existing dirty files.
-
-This pass removes the discovery Skill's unconditional parent-model inheritance and the
-program Skill's inline managed-proposal states (already covered by its on-demand reference).
-AGENTS now makes scoped maintenance take precedence over research continuation and requires
-artifact fields/units/comparator direction for delegated numeric claims. Existing regression
-tests also check that every role file is registered under its actual name and resolved path.
-No new role, router, runtime, hook, ledger, dependency or permission grant was added.
-
-Fresh strict `config/read` and ephemeral `thread/start`: no warnings; Astra/high and the native
-overlay load correctly. ResearchOps doctor: 11 healthy links; full offline smoke validation,
-project-native repeat-install preservation and both changed Skill validators pass. All four
-cached hook events return event envelopes only, as configured. Project checks: 24 passed
-in 1.36 s (hygiene, pair-observation and trajectory-cross runner), plus 8 causal-mesh tests
-in 0.15 s; no native data/hardware run. Running daemon binary also reports version 0.153.4.
-
-Fresh bounded worker `01a08192-74c6-7ac0-8fe8-8db43850eb40` ran 7 hygiene tests successfully.
-Its recorded turn context confirms Luna/low, approval `never`, and inherited full-access
-permissions; the read-only assignment was procedural. Root checked its findings against code
-and rejected redundant test suggestions. Usage: 61,013 input (56,576 cached), 650 output,
-61,663 total tokens. This is not an end-to-end savings comparison; retain the earlier A/B
-result and its negative total-token finding rather than repeat a costly tiny-task benchmark.
-
-AGENTS: 77/5,362 → 76/5,240 lines/characters; guide plus unchanged state: 257 → 256 lines.
-Program Skill: 52 → 41 lines; discovery Skill: 39 → 40 lines, with shorter corrected wording.
-Rendered prompt snapshots were 21,102 → 20,277 characters, but only the guide's 122-character
-reduction is directly attributable here; runtime/catalog variation is not proven token saving.
-Fresh sessions pick up discovery changes; existing injected catalogs are not hot-reloaded.
-Lower high-tier execution share is enabled; total token, quota and latency savings remain unproven.
+Cached input is a subset of input. This is not an end-to-end savings benchmark: root coordination
+is excluded and cache states differ. Luna used 40.2% more total tokens and 17.0% more time in
+that sample, so quota savings remain unproven. The policy therefore keeps tiny work local,
+batches routine delegation and avoids compulsory fan-out or duplicate review.

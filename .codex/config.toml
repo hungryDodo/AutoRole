@@ -1,4 +1,7 @@
-# Native execution only; root model, provider and permissions remain host-owned.
+# Project control tier; provider and permissions remain host-owned.
+model = "gpt-6-astra"
+model_reasoning_effort = "medium"
+
 [agents]
 enabled = true
 max_concurrent_threads_per_session = 3
@@ -6,9 +9,17 @@ max_depth = 1
 default_subagent_model = "gpt-5.6-luna"
 default_subagent_reasoning_effort = "low"
 
+[agents.readonly_scout]
+description = "Read-only repository exploration, evidence collection, test/log inspection or documentation research."
+config_file = "agents/readonly_scout.toml"
+
 [agents.bounded_worker]
 description = "Bounded medium-complexity execution or review."
 config_file = "agents/bounded_worker.toml"
+
+[agents.critical_reviewer]
+description = "Read-only independent review for consequential, difficult or high-risk changes only."
+config_file = "agents/critical_reviewer.toml"
 
 # Project Skill links are authoritative; suppress the duplicate cached plugin here only.
 [plugins."researchops-toolkit@personal"]
