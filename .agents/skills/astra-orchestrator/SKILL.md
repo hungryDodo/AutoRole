@@ -19,6 +19,8 @@ permissions, hooks, provider or root configuration through this Skill.
   change or availability failure; do not scan upstream, global settings or hooks per dispatch.
 - Spawn only when independent execution saves meaningful root work. Batch related checks;
   keep tiny tasks local. Respect configured concurrency/depth; assign one writer per scope.
+- Track each dispatch to a result or explicit failure. Retry or reassign once only when the
+  expected information justifies it; root resolves conflicting findings before synthesis.
 - Give objective, scope/ownership, necessary context, constraints and acceptance checks.
   Use `fork_turns="none"`, not the main conversation or historical ledger.
 - Prefer the host's native role selection. With the collaboration wrapper, which has no role
@@ -32,6 +34,8 @@ permissions, hooks, provider or root configuration through this Skill.
 
 Workers return conclusion, files/symbols, changes, commands/results and risks—not raw logs.
 Root checks decisive evidence without rerunning an entire validated worker task by default.
+Before completion, root inspects the final diff, material findings and highest-value checks;
+do not infer completion from a worker summary alone.
 Role instructions bound ownership; no recursive spawn, commit or push unless assigned.
 Read-only scope is procedural unless sandbox-enforced; a role grants no wider permissions.
 

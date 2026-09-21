@@ -178,6 +178,8 @@ def test_native_codex_skill_discovery_preserves_researchops_links() -> None:
     # Dispatch is on demand, not a copy of the model catalog or research workflow.
     assert len(text.splitlines()) <= 60
     assert not re.search(r"gpt-\d", text)
+    assert "explicit failure" in text
+    assert "final diff" in text
     assert "astra-orchestrator" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     for name in ("experimental-research", "research-engineering", "software-development"):
         link = skills / name

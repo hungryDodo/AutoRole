@@ -19,7 +19,9 @@ its cached Skill catalog otherwise duplicates seven local entries and advertises
 The local `.researchops/runtime/behavior/config.json` requests `{"mode":"off","audit":"none"}`.
 Do not treat it as a version-independent no-write guarantee: the adapted checkout has emitted
 metadata-only audit lines in a temporary-project check. The project plugin exclusion prevents
-that duplicate runtime from running here. This installation setting is not an evidence ledger.
+the duplicate project plugin path from loading. Host-installed hooks can still emit metadata;
+off/audit-none is non-enforcing, not a no-execution or no-write guarantee. This installation
+setting is not an evidence ledger.
 
 ## Install or repair
 
@@ -111,13 +113,12 @@ the new control model. No runtime reinstall, research run or global configuratio
 Luna/low defaults, depth one and three child slots without warnings; the local catalog contains
 all configured models. ResearchOps doctor found all 11 links healthy and its full smoke passed;
 the project plugin exclusion and behavior off-switch are unchanged. Prompt rendering discovers
-both the dispatcher and ResearchOps Skills. Seven relevant hygiene checks passed (one unrelated
-suite-assignment check was omitted because pre-existing weekly-package tests are unclassified).
-An existing idle native child was reused because three completed research threads already occupy
-this session's child slots; its latest session metadata confirms Luna/low and its bounded read-only
-review passed 3 tests with no edits. The wrapper inherited the parent full-access sandbox, so its
-read-only boundary was procedural; fresh native `readonly_scout` sessions use the enforced role
-sandbox. This proves capability use, not an end-to-end quota saving.
+both the dispatcher and ResearchOps Skills. Fresh bounded probes recorded Luna/low for upstream
+exploration and Terra/medium for two local audits in their session metadata. This already-running
+root remains on its launch-time model because project config is not hot-reloaded; a new root
+resolves to the project's Astra/medium control tier. The collaboration wrapper inherits the
+parent sandbox, so read-only scope there is procedural; native `readonly_scout` uses the enforced
+role sandbox. This proves capability use, not an end-to-end quota saving.
 
 ## Historical bounded cost comparison (2026-09-08)
 
