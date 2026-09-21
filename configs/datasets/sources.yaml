@@ -1,4 +1,34 @@
 research_sources:
+  ergen_varaiya_tdma_2010:
+    title: TDMA Scheduling Algorithms for Wireless Sensor Networks
+    url: https://link.springer.com/article/10.1007/s11276-009-0183-0
+    doi: 10.1007/s11276-009-0183-0
+    verified: "2026-09-21"
+    source_status: Primary_publisher_PDF_abstract_system_model_interference_graph_and_schedule_length_passages_read.
+    supported_claim: Conflict_free_TDMA_depends_on_an_interference_graph_that_can_differ_from_connectivity;slot_count_setup_and_end_to_end_delay_are_part_of_the_schedule_cost.
+    limitation: Many_to_one_tree_scheduling_with_given_interference_topology;not_semantic_event_detection_or_measured_AutoRole_radio_behavior.
+    consequence: Keep_physical_network_and_information_graphs_separate;report_frame_slots_access_delay_and_setup_metadata_and_never_call_an_abstract_unique_assignment_a_radio_result.
+    search_scope: EPA_priority_access_passed_only_with_unique_abstract_slots;check_whether_task_weighted_persistent_slots_are_more_than_generic_coloring.
+  kalpakis_tang_measurement_cooccurrence_2008:
+    title: Collaborative data gathering in wireless sensor networks using measurement co-occurrence
+    url: https://doi.org/10.1016/j.comcom.2008.01.001
+    doi: 10.1016/j.comcom.2008.01.001
+    verified: "2026-09-21"
+    source_status: Primary_DOI_metadata_and_original_method_assumption_passages_verified_in_focused_closest_work_review.
+    supported_claim: Measurement_cooccurrence_can_drive_collaborative_alternating_report_assignments_when_the_task_is_reconstructing_measurements.
+    limitation: Assumes_lossless_links_and_a_different_all_measurement_reconstruction_objective;does_not_establish_event_onset_AP_or_fit_to_future_transfer.
+    consequence: Plain_data_correlation_aware_slotting_is_not_novel;the_probe_must_use_a_task_conflict_graph_tied_to_K2_event_semantics_and_beat_geometry_and_public_hash_at_equal_slots.
+    search_scope: Closest_work_for_fit_year_semantic_coactivation_slot_roles_after_randomized_EPA_access_underfill.
+  karumbu_delay_optimal_event_detection_2012:
+    title: Delay Optimal Event Detection on Ad Hoc Wireless Sensor Networks
+    url: https://arxiv.org/abs/1105.6065
+    doi: 10.1145/2140522.2140525
+    verified: "2026-09-21"
+    source_status: Primary_author_manuscript_sampling_random_access_delay_and_network_aware_detection_sections_read.
+    supported_claim: Event_detection_quality_must_account_jointly_for_sampling_and_access_delay;network_state_can change optimal detection timing.
+    limitation: Central_Bayesian_fusion_and_random_access_not_local_threshold_K2_arbitration_or_persistent_role_learning.
+    consequence: Report_onset_to_alert_delay_and_false_alarms_with_AP_and_underfill;do_not_treat_transport_as_zero_time_when judging the mechanism.
+    search_scope: Detection_and_access_coupling_for_the_bounded_EPA_task_conflict_slot_probe.
   zhao_giannakis_kernel_analog_2016:
     title: Analog Forecasting with Dynamics-Adapted Kernels
     url: https://arxiv.org/abs/1412.3831
