@@ -1,4 +1,22 @@
 research_sources:
+  gotovos_casati_hitz_krause_lse_2013:
+    title: Active Learning for Level Set Estimation
+    url: https://www.ijcai.org/Proceedings/13/Papers/202.pdf
+    verified: "2026-09-22"
+    source_status: Primary_IJCAI2013_PDF_problem_setup_Algorithm1_confidence_regions_ambiguity_and_GP_assumptions_read.
+    supported_claim: LSE_selects_ambiguous_unclassified_points_using_GP_confidence_bounds_and_supports_batch_sampling_for_threshold_classification.
+    limitation: Fixed_function_known_GP_theory_and_monotone_classification_do_not_establish_coverage_or_calibrated_confidence_for_nonstationary_EPA_rolling_means.
+    consequence: Treat_uncertainty_aware_threshold_sampling_as_prior_art;first_measure_confidence_and_coverage_failure_before_replacing_Brier_with_another_threshold_utility;do_not_permanently_retire_lowrisk_nodes_in_a_drifting_stream.
+    search_scope: LSE_confidence_sampling_and_negative_model_mismatch_after_paid_history_risk_lost_to_periodic_coverage;exclude_secondary_summaries_from_claim_support.
+  bogunovic_scarlett_krause_cevher_truvar_2016:
+    title: "Truncated Variance Reduction: A Unified Approach to Bayesian Optimization and Level-Set Estimation"
+    url: https://proceedings.neurips.cc/paper/2016/file/ce78d1da254c0843eb23951ae077ff5f-Paper.pdf
+    verified: "2026-09-22"
+    source_status: Primary_NIPS2016_PDF_Sections1to2_Algorithms1to2_cost_normalization_and_explicit_model_mismatch_limitation_read.
+    supported_claim: TruVAR_greedily_reduces_truncated_uncertainty_over_unclassified_points_with_pointwise_cost_and_heteroscedastic_noise_support.
+    limitation: Known_kernel_theory_explicitly_excludes_characterizing_model_mismatch;static_classification_is_not_continuous_paid_history_monitoring_or_a_shared_local_role_controller.
+    consequence: Keep_periodic_and_variance_controls;diagnose_native_utility_scale_and_calibration_before_a_material_coverage_safe_or_cost_adaptive_successor;no_inherited_guarantee_or_claim_that_generic_GP_sampling_is_novel.
+    search_scope: Whether_cost_aware_confidence_sampling_changes_the_next_experiment_after_K4_periodic_nearly_saturates_episode_detection;not_a_new_survey_or_router.
   bates_candes_lei_romano_sesia_conformal_outliers_2023:
     title: Testing for Outliers with Conformal p-values
     url: https://doi.org/10.1214/22-AOS2244

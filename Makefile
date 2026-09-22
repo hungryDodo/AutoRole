@@ -70,6 +70,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_partial_history.py \
 	tests/test_epa_aqs_pm25_partial_history_evaluation.py \
 	tests/test_epa_aqs_pm25_partial_history_runner.py \
+	tests/test_epa_aqs_pm25_partial_history_result_audit.py \
 	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_contract.py \
 	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_metrics.py \
 	tests/test_indoor_spatial_patterns_source.py \
