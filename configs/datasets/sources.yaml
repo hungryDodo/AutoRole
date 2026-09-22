@@ -127,6 +127,37 @@ research_sources:
     limitation: Central_known_linear_Gaussian_model_and_precomputed_schedule;not_causal_event_acquisition_private_local_histories_role_persistence_packet_loss_or_measured_radio_energy.
     consequence: Predictive_covariance_aware_sensor_scheduling_is_an_established_privileged_control_family_not_AutoRole_novelty;keep_it_separate_from_the_legal_local_trigger_mechanism.
     search_scope: Strong_sensor_scheduling_capacity_control_for_the_EPA_fixed_budget_acquisition_route.
+  osborne_roberts_rogers_jennings_environmental_gp_2012:
+    title: Real-Time Information Processing of Environmental Sensor Network Data Using Bayesian Gaussian Processes
+    url: https://ora.ox.ac.uk/objects/uuid:f42c5288-9f03-42f9-b0f8-3b885ab362f9
+    method_pdf: https://www.robots.ox.ac.uk/~mosb/public/pdf/5841/Osborne%20et%20al_2012_Real-Time%20Information%20Processing%20of%20Environmental%20Sensor%20Network%20Data.pdf
+    doi: 10.1145/2379799.2379800
+    verified: "2026-09-21"
+    source_status: Oxford_repository_metadata_and_primary_author_PDF_environmental_prediction_missing_delayed_correlated_data_online_update_and_active_sampling_sections_verified.
+    supported_claim: A_multioutput_Gaussian_process_can_update_online_predict_missing_or_near_future_environmental_measurements_and_choose_when_and_from_which_sensor_to_sample_under_its_central_probabilistic_model.
+    limitation: Central_GP_inference_on_weather_networks_without_the_EPA_two_consecutive_sample_score_delay_equal_attempt_budget_or_homogeneous_local_execution_constraint.
+    consequence: A_fit_only_past_observation_predictive_scheduler_is_a_strong_causal_capability_control;its_posterior_must_exclude_current_unsensed_values_and_target_tplus2_utility_before_any_local_role_claim.
+    search_scope: Predictive_successor_after_delayed_reactive_EPA_acquisition_lost_to_fit_static_in_all_four_development_fields.
+  halme_nitzan_koivunen_propagating_events_2022:
+    title: Bayesian Quickest Detection of Propagating Spatial Events
+    url: https://aaltodoc.aalto.fi/items/c0454432-e80a-491d-9465-6f9dadf2c755
+    doi: 10.1109/TSP.2022.3230334
+    verified: "2026-09-21"
+    source_status: Aalto_open_published_version_metadata_abstract_recursive_posterior_spatial_propagation_model_mismatch_and_simulation_sections_verified.
+    supported_claim: Under_an_explicit_spatial_propagation_model_a_recursive_change_point_posterior_can_reduce_detection_delay_relative_to_nonspatial_procedures_in_the_reported_simulations_including_model_mismatch_cases.
+    limitation: Central_access_identifiable_propagation_law_and_quickest_detection_objective;native_EPA_coordinates_alone_do_not_establish_direction_speed_or_two_hour_predictive_information.
+    consequence: Kill_a_propagation_selector_before_full_implementation_unless_fit_only_EPA_histories_show_repeatable_sentinel_to_responder_tplus2_predictive_lift_beyond_nonspatial_forecasters.
+    search_scope: Spatial_predictive_route_fatal_flaw_check_after_one_hour_EPA_events_falsified_reactive_wake_up.
+  badia_zancanaro_cisotto_munari_delay_aoi_2024:
+    title: Status update scheduling in remote sensing under variable activation and propagation delays
+    url: https://www.research.unipd.it/handle/11577/3527694
+    doi: 10.1016/j.adhoc.2024.103583
+    verified: "2026-09-21"
+    source_status: University_repository_publisher_metadata_abstract_finite_horizon_offline_schedule_activation_propagation_delay_and_AoI_results_verified.
+    supported_claim: Variable_activation_and_propagation_delays_change_remote_sensing_freshness_and_delivery_completion;the_paper_derives_finite_horizon_AoI_expressions_and_evaluates_delay_effects_numerically.
+    limitation: Offline_AoI_scheduling_without_event_value_selection_onset_AP_or_distributed_role_learning.
+    consequence: Include_an_equal_budget_age_only_scheduler_and_keep_wake_or_propagation_delay_explicit;age_is_a_freshness_control_not_evidence_of_event_value.
+    search_scope: Delay_and_age_baselines_for_a_predictive_EPA_acquisition_successor.
   wang_persistent_query_service_composition_2009:
     title: Service Composition in Service-Oriented Wireless Sensor Networks with Persistent Queries
     url: https://arxiv.org/abs/1202.3254
