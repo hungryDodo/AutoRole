@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_epa_aqs_pm25_task_loss_factorial as guard
 
 CONFIG_SHA256 = '23ff7656e18f7cfe3d6e2a7f95835c7c765b751c4a9db0d79b4718d420d8f714'
-LIMITS = {'benchmark': (120, 1024 ** 3), 'actual': (360, 1024 ** 3)}
+LIMITS = {'benchmark': (120, 1024 ** 3), 'actual': (360, 1024 ** 3), 'support': (60, 1024 ** 3)}
 
 
 def _config():
@@ -83,6 +83,44 @@ def _actual(data_root):
     return result
 
 
+def _training_support(data_root):
+    """Availability-only diagnosis: no model, labels, or evaluation-year metrics."""
+    import numpy as np
+    from autorole.data.epa_aqs_pm25_development import load_boundary, load_development_fields
+    from autorole.data.epa_aqs_pm25_partial_history import _local_times
+    from autorole.data.epa_aqs_pm25_partial_history_evaluator import field_specs
+    available = load_development_fields(load_boundary(), root=data_root, years=(2021, 2022))
+    needed = sorted({(row['fit_deployment'], row['fit_year']) for row in field_specs()})
+    offsets = {'philadelphia': -5, 'chicago': -6, 'minneapolis': -6}
+    fields = {}
+    for key in needed:
+        trace = available[key]
+        times = _local_times(trace, offsets[key[0]])
+        month = np.array([time.month for time in times])
+        rows = []
+        for index, node in enumerate(trace.node_ids):
+            seen = np.flatnonzero(trace.observed[:, index])
+            rows.append({'node': node, 'annual_observed': len(seen),
+                'Jan_Aug_observed': int(trace.observed[month <= 8, index].sum()),
+                'Sep_Dec_observed': int(trace.observed[month >= 9, index].sum()),
+                'first_observed': times[int(seen[0])].isoformat() if len(seen) else None,
+                'last_observed': times[int(seen[-1])].isoformat() if len(seen) else None,
+                'monthly_observed': {str(m): int(trace.observed[month == m, index].sum()) for m in range(1, 13)}})
+        cuts = []
+        for m in range(9, 13):
+            known = trace.observed[month < m]
+            common = known.astype(int).T @ known.astype(int)
+            pairs = (known[:-1] & known[1:]).sum(axis=0)
+            cuts.append({'calibration_start_month': m, 'minimum_node_observed': int(known.sum(axis=0).min()),
+                'minimum_pair_common': int(common.min()), 'minimum_node_consecutive_pairs': int(pairs.min()),
+                'calibration_calendar_hours': int((month >= m).sum()),
+                'fit_support_pass': bool(known.sum(axis=0).min() >= 48 and common.min() >= 24 and pairs.min() >= 24)})
+        fields[f'{key[0]}_{key[1]}'] = {'archive_sha256': trace.audit['archive_sha256'],
+                                      'nodes': rows, 'availability_only_calendar_cuts': cuts}
+    return {'scope': 'FIT_YEAR_AVAILABILITY_ONLY_NOT_MODEL_PERFORMANCE', 'fields': fields,
+            'held_values_opened': False, 'models_fitted': False, 'evaluation_metrics_computed': False}
+
+
 def _worker(mode, data_root, result_path):
     seconds, memory = LIMITS[mode]
     resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
@@ -91,7 +129,8 @@ def _worker(mode, data_root, result_path):
     if any(os.environ.get(name) != '1' for name in guard.THREADS):
         raise RuntimeError('paid-history worker requires one numerical thread')
     _config()
-    result = _benchmark() if mode == 'benchmark' else _actual(data_root)
+    result = (_benchmark() if mode == 'benchmark' else
+              _training_support(data_root) if mode == 'support' else _actual(data_root))
     result['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
     guard._exclusive(Path(result_path), result)
 
@@ -127,6 +166,7 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--actual', action='store_true')
     mode.add_argument('--benchmark', action='store_true')
+    mode.add_argument('--support-audit', action='store_true')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker', choices=tuple(LIMITS), help=argparse.SUPPRESS)
     parser.add_argument('--worker-result', help=argparse.SUPPRESS)
@@ -139,16 +179,27 @@ def main(argv=None):
     for name in guard.THREADS:
         os.environ[name] = '1'
     config = _config()
-    if not args.actual and not args.benchmark:
+    if not args.actual and not args.benchmark and not args.support_audit:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
                           'rows': 24, 'comparisons': 16, 'limits': LIMITS}))
         return 0
     launch = guard._state()
     if launch['tracked_diff']:
         raise RuntimeError('commit tracked implementation changes before a timed run')
+    if args.support_audit:
+        support_config = {**config, 'output_json': 'outputs/p1r_epa_aqs/epa_aqs_pm25_partial_history_fit_support_audit_v1.json'}
+        output = guard._output_path(support_config)
+        guard._machine_ready()
+        result, cost = _bounded_worker('support', args.data_root)
+        if guard._state() != launch:
+            raise RuntimeError('repository changed during availability audit')
+        result['provenance'] = {**cost, 'commit': launch['commit'], 'config_sha256': CONFIG_SHA256}
+        guard._exclusive(output, result)
+        print(json.dumps({'output': str(output), 'resources': cost}))
+        return 0
     output = guard._output_path(config) if args.actual else None
     guard._machine_ready()
-    benchmark, cost, result, phase = None, None, None, 'benchmark'
+    benchmark, benchmark_cost, cost, result, phase = None, None, None, None, 'benchmark'
     try:
         benchmark, benchmark_cost = _bounded_worker('benchmark', args.data_root)
         if not _gate_valid(benchmark):
@@ -181,6 +232,7 @@ def main(argv=None):
             'phase': phase, 'error_type': type(error).__name__, 'error': str(error),
             'commit': launch['commit'], 'config_sha256': CONFIG_SHA256,
             'native_worker_started': phase == 'actual', 'benchmark': benchmark,
+            'benchmark_resources_if_available': benchmark_cost,
             'computed_result_if_available': result, 'resources_if_available': cost})
         print(json.dumps({'failure_artifact': str(failure), 'phase': phase}), file=sys.stderr)
         raise

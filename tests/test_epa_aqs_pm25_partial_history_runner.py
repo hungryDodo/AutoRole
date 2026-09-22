@@ -24,7 +24,7 @@ def test_dryrun_never_opens_nonexistent_sources_or_writes(tmp_path):
     info = json.loads(result.stdout)
     assert info['rows'] == 24 and info['comparisons'] == 16
     assert not info['opens_source'] and not info['writes_output']
-    assert info['limits'] == {'benchmark': [120, 1073741824], 'actual': [360, 1073741824]}
+    assert info['limits'] == {'benchmark': [120, 1073741824], 'actual': [360, 1073741824], 'support': [60, 1073741824]}
     assert not list(tmp_path.iterdir())
 
 
@@ -102,3 +102,29 @@ def test_runner_and_config_resource_bounds_match():
     config = runner._config()['resources']
     assert runner.LIMITS['benchmark'] == (config['annual_sourcefree_gate_seconds'], config['annual_sourcefree_gate_address_space_bytes'])
     assert runner.LIMITS['actual'] == (config['actual_matrix_seconds'], config['actual_matrix_address_space_bytes'])
+
+
+def test_support_audit_reads_only_fit_availability_not_values(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    import numpy as np
+    from autorole.data import epa_aqs_pm25_development as development
+    traces = {}
+    for deployment, year, offset in [('philadelphia', 2021, 5), ('chicago', 2022, 6), ('minneapolis', 2022, 6)]:
+        observed = np.ones((8760, 2), dtype=bool)
+        observed[:5832, 1] = False  # Second sensor appears on September 1.
+        start = datetime(year, 1, 1, tzinfo=timezone.utc) + timedelta(hours=offset)
+        traces[deployment, year] = SimpleNamespace(year=year, node_ids=('early', 'late'),
+            timestamps_gmt=tuple(start + timedelta(hours=h) for h in range(8760)),
+            observed=observed, audit={'archive_sha256': '0' * 64})
+    def load(boundary, *, root, years):
+        assert years == (2021, 2022)
+        return traces
+    monkeypatch.setattr(development, 'load_development_fields', load)
+    result = runner._training_support('unused')
+    assert not result['models_fitted'] and not result['evaluation_metrics_computed']
+    for field in result['fields'].values():
+        assert field['nodes'][1]['Jan_Aug_observed'] == 0
+        cuts = field['availability_only_calendar_cuts']
+        assert not cuts[0]['fit_support_pass'] and cuts[1]['fit_support_pass']
+        assert cuts[1]['minimum_node_observed'] == 720
