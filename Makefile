@@ -57,6 +57,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_task_conflict_slots_runner.py \
 	tests/test_epa_aqs_pm25_exact_conflict_slots_experiment.py \
 	tests/test_epa_aqs_pm25_exact_conflict_slots_runner.py \
+	tests/test_epa_aqs_pm25_causal_acquisition.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_gaussian_calibration.py \
 	tests/test_indoor_spatial_node_audit.py \
