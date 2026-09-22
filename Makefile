@@ -158,6 +158,7 @@ UNIT_TESTS := \
 	tests/test_p1_analysis.py \
 	tests/test_batadal.py \
 	tests/test_batadal_pressure_suitability.py \
+	tests/test_batadal_tail_calibrated_fusion.py \
 	tests/test_battledim.py \
 	tests/test_battledim_continuous_evaluation.py \
 	tests/test_battledim_continuous_false_alarm.py \

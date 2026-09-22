@@ -147,7 +147,7 @@ def exact_graph_kcenter_subset(distances: np.ndarray, k: int) -> tuple[int, ...]
     )
 
 
-def _sensor_to_network_distances(data: BatadalData) -> np.ndarray:
+def sensor_to_network_distances(data: BatadalData) -> np.ndarray:
     node_order = tuple(data.hydraulic_nodes)
     graph = {node: set() for node in node_order}
     for link in data.hydraulic_links:
@@ -466,7 +466,7 @@ def run_batadal_pressure_suitability(
     cal_scores = normal_scores[calibration]
     nodes = development_scores.shape[1]
     k = int(config["reporting"]["reports_per_hour_k4"])
-    graph_subset = exact_graph_kcenter_subset(_sensor_to_network_distances(data), k)
+    graph_subset = exact_graph_kcenter_subset(sensor_to_network_distances(data), k)
     masks = {
         "graph_kcenter_fixed_k4": (
             fixed_mask(len(cal_scores), nodes, graph_subset),
