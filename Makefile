@@ -74,6 +74,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_native_window_audit.py \
 	tests/test_epa_aqs_pm25_periodic_frontier.py \
 	tests/test_epa_aqs_pm25_periodic_frontier_runner.py \
+	tests/test_epa_aqs_pm25_periodic_threshold_audit.py \
 	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_contract.py \
 	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_metrics.py \
 	tests/test_indoor_spatial_patterns_source.py \
