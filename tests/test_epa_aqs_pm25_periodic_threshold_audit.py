@@ -103,6 +103,24 @@ def test_uninformative_score_cannot_be_rescued_by_privileged_threshold():
     assert result['decision'] == 'FIXED_THRESHOLD_RECALIBRATION_ALONE_INSUFFICIENT_FOR_ALL_FIELDS'
 
 
+def test_matching_frozen_K4_does_not_imply_matching_privileged_K4():
+    frontier, parent = fixture()
+    field = audit.FIELD_IDS[0]
+    one, _, four = frontier['fields'][field]['rows']
+    one['field_scores'][20:28] = [.2]*8
+    four['field_scores'][4:10] = [.6]*6
+    meta = parent['fields'][field]
+    truth = SimpleNamespace(field_event=np.array(meta['field_event']), field_valid=np.array(meta['field_valid']))
+    four['episodes'] = episode_table(truth, np.array(four['field_scores']) >= four['threshold'], ['2023-01']*40)
+    reference = {key: value for key, value in four.items() if key != 'budget'}
+    reference['policy'] = 'public_periodic'
+    parent['rows'][0] = reference
+    result = audit.audit_result(frontier, parent)
+    comparison = next(r for r in result['comparisons'] if r['field'] == field and r['budget'] == 1)
+    assert comparison['matches_frozen_K4_detection']
+    assert not comparison['matches_oracle_K4_detection']
+
+
 def test_dirty_tree_refuses_publication_before_reading_artifacts(monkeypatch, tmp_path):
     monkeypatch.setattr(audit.guard, '_state', lambda: {'tracked_diff': 'uncommitted'})
     monkeypatch.setattr(audit, 'ROOT', tmp_path)
