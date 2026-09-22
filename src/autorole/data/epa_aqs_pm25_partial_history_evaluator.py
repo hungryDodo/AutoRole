@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import yaml
+from autorole.data.epa_aqs_pm25_event_profile import sha256_path
 
 from autorole.data.epa_aqs_pm25_paid_history import PaidView
 from autorole.data.epa_aqs_pm25_partial_history import (
@@ -22,7 +23,23 @@ FIELDS_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_causal_acquisition_feasibilit
 CONTROLS = ('fit_static', 'public_periodic', 'fit_periodic', 'variance')
 
 
+def load_config():
+    config = yaml.safe_load(CONFIG.read_text())
+    source = config['source']
+    for key in ('development_boundary', 'reuse_fields_from'):
+        relative = Path(source[key])
+        if relative.is_absolute() or '..' in relative.parts:
+            raise ValueError('invalid source configuration path')
+        if sha256_path(ROOT / relative) != source[key + '_sha256']:
+            raise ValueError('source configuration identity changed')
+    if (source['allowed_years'] != [2021, 2022, 2023] or source['excluded_year'] != 2024
+            or source['excluded_deployment'] != 'detroit'):
+        raise ValueError('held source boundary changed')
+    return config
+
+
 def field_specs():
+    load_config()
     return yaml.safe_load(FIELDS_CONFIG.read_text())['source']['fields']
 
 
@@ -110,6 +127,36 @@ def mechanism_checks(trace, plan, original):
             'scope': '96hour_prefix_and_8_fixed_paid_history_views_not_exhaustive'}
 
 
+def evaluate_window_field(trace, plan, *, field):
+    """The same full per-field pipeline is used by production and resource gate."""
+    local = _local_times(trace, plan['offset'])
+    months = tuple(stamp.strftime('%Y-%m') for stamp in local)
+    truth = rolling_truth(trace)
+    by_policy, replays, rows = {}, {}, []
+    for policy in POLICIES:
+        budget = len(trace.node_ids) if policy == 'all_nodes' else 4
+        replay = replay_window_policy(trace.values, plan['model'], policy=policy, budget=budget,
+                                       **plan_kwargs(plan, policy))
+        if not np.all(replay.attempted.sum(axis=1) == budget):
+            raise ValueError('per-hour acquisition budget mismatch')
+        row = metric_row(trace, truth, replay, threshold=plan['thresholds'][policy],
+                         months=months, policy=policy)
+        row.update({'field': field, 'budget_matched': policy != 'all_nodes',
+                     'fit_id': f'{plan["deployment"]}_{plan["fit_year"]}'})
+        rows.append(row)
+        by_policy[policy] = row
+        if policy in ('public_periodic', 'threshold_brier'):
+            replays[policy] = replay
+    comparisons = [paired_episode_comparison(by_policy['threshold_brier'], by_policy[control], field=field)
+                   for control in CONTROLS]
+    checks = mechanism_checks(trace, plan, replays['threshold_brier'])
+    details = {'node_ids': trace.node_ids, 'coordinates_lat_lon': trace.coordinates_lat_lon,
+               'hours': len(local), 'local_start': local[0].isoformat(), 'offset': plan['offset'],
+               'field_event': truth.field_event, 'field_valid': truth.field_valid,
+               'sampled_oracle': sampled_current_oracle(trace, plan['model'], replays['public_periodic'])}
+    return rows, comparisons, checks, details
+
+
 def evaluate_window_matrix(prepared, *, require_annual=True):
     specs = field_specs()
     if set(prepared) != {spec['id'] for spec in specs}:
@@ -134,7 +181,7 @@ def evaluate_window_matrix(prepared, *, require_annual=True):
         if fit_key in previous_plans and previous_plans[fit_key] != serialized:
             raise ValueError('repeated fit identity must reuse complete plan including thresholds')
         previous_plans[fit_key] = serialized
-    config = yaml.safe_load(CONFIG.read_text())
+    config = load_config()
     if require_annual and not config['resources']['native_replay_authorized_by_this_design_stage']:
         raise ValueError('native replay disabled until production resource gate is ready')
     fits = {f'{key[0]}_{key[1]}': value for key, value in previous_plans.items()}
@@ -142,32 +189,9 @@ def evaluate_window_matrix(prepared, *, require_annual=True):
     for spec in specs:
         field = spec['id']
         trace, plan = prepared[field]
-        local = _local_times(trace, plan['offset'])
-        months = tuple(stamp.strftime('%Y-%m') for stamp in local)
-        truth = rolling_truth(trace)
-        by_policy, replays = {}, {}
-        for policy in POLICIES:
-            budget = len(trace.node_ids) if policy == 'all_nodes' else 4
-            replay = replay_window_policy(trace.values, plan['model'], policy=policy, budget=budget,
-                                           **plan_kwargs(plan, policy))
-            if not np.all(replay.attempted.sum(axis=1) == budget):
-                raise ValueError('per-hour acquisition budget mismatch')
-            row = metric_row(trace, truth, replay, threshold=plan['thresholds'][policy],
-                             months=months, policy=policy)
-            row.update({'field': field, 'budget_matched': policy != 'all_nodes',
-                         'fit_id': f'{plan["deployment"]}_{plan["fit_year"]}'})
-            rows.append(row)
-            by_policy[policy] = row
-            # Retain only the two action traces needed by diagnostics.
-            if policy in ('public_periodic', 'threshold_brier'):
-                replays[policy] = replay
-        for control in CONTROLS:
-            comparisons.append(paired_episode_comparison(by_policy['threshold_brier'], by_policy[control], field=field))
-        checks[field] = mechanism_checks(trace, plan, replays['threshold_brier'])
-        fields[field] = {'node_ids': trace.node_ids, 'coordinates_lat_lon': trace.coordinates_lat_lon,
-                          'hours': len(local), 'local_start': local[0].isoformat(), 'offset': plan['offset'],
-                          'field_event': truth.field_event, 'field_valid': truth.field_valid,
-                          'sampled_oracle': sampled_current_oracle(trace, plan['model'], replays['public_periodic'])}
+        field_rows, field_comparisons, checks[field], fields[field] = evaluate_window_field(trace, plan, field=field)
+        rows.extend(field_rows)
+        comparisons.extend(field_comparisons)
     mechanisms_pass = all(all(row[key] for key in (
         'hidden_value_and_missingness_prefix_invariance', 'future_value_action_prefix_invariance',
         'observation_conditioned_action_difference')) for row in checks.values())

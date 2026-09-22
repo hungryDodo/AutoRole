@@ -2,7 +2,8 @@ schema: autorole.epa_aqs_pm25_partial_history_feasibility
 schema_version: 1
 id: epa_aqs_pm25_partial_history_feasibility_v1
 date: 2026-09-22
-stage: full_synthetic_matrix_tested__guarded_annual_runner_pending
+stage: guarded_production_pilot_ready_after_sourcefree_annual_gate
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_partial_history_feasibility_v1.json
 exploratory: true
 
 question: >-
@@ -14,7 +15,9 @@ parent_evidence:
   - autorole-p1r-epa-aqs-pm25-event-timing-artifact-audit-v1-20260922
 source:
   development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
   reuse_fields_from: configs/tasks/epa_aqs_pm25_causal_acquisition_feasibility.yaml
+  reuse_fields_from_sha256: 079b7cfc1407b8d6e0029e3b54b189eca253e328f2808a12aa25440f86933b16
   allowed_years: [2021, 2022, 2023]
   excluded_year: 2024
   excluded_deployment: detroit
@@ -232,10 +235,8 @@ implementation_preflight:
     paid hourly window or failed attempts; retain it unchanged for local protocols.
 
 before_any_native_replay:
-  unresolved:
-    - integrate_native_cached_source_provenance_and_guarded_runner
-    - complete_annual_production_resource_gate_and_record_exact_execution_envelope
-  action: reuse_existing_hard_resource_guard_then_enable_one_consumed_development_run
+  unresolved: []
+  action: runner_must_pass_same_commit_annual11node_gate_before_one_consumed_development_run
   no_pass_or_reject_research_claim_from_semantic_tests: true
 resources:
   workers: 1
@@ -243,6 +244,14 @@ resources:
   nice: 10
   sourcefree_timeout_seconds: 25
   sourcefree_address_space_bytes: 1073741824
-  native_replay_authorized_by_this_design_stage: false
+  native_replay_authorized_by_this_design_stage: true
+  annual_sourcefree_gate_seconds: 120
+  annual_sourcefree_gate_address_space_bytes: 1073741824
+  annual_gate_scope: one_full_8760hour11node_fit_and_calibration_plus_one_full_evaluation_six_arm_field_using_production_pipeline
+  actual_matrix_seconds: 360
+  actual_matrix_address_space_bytes: 1073741824
+  whole_invocation_limit_seconds: 480
+  machine_minimum_available_memory_bytes: 3221225472
+  failed_execution_is_not_scientific_rejection: true
   no_parallel_agents_or_experiments_while_desktop_stall_constraint_active: true
   no_new_dependencies: true
