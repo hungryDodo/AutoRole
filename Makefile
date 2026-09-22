@@ -61,6 +61,9 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_tplus2_predictive_utility.py \
 	tests/test_epa_aqs_pm25_tplus2_predictive_utility_contract.py \
 	tests/test_epa_aqs_pm25_tplus2_predictive_utility_runner_contract.py \
+	tests/test_epa_aqs_pm25_task_loss_decoder.py \
+	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_contract.py \
+	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_metrics.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_gaussian_calibration.py \
 	tests/test_indoor_spatial_node_audit.py \
