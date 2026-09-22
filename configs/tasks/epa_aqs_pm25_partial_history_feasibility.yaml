@@ -2,7 +2,7 @@ schema: autorole.epa_aqs_pm25_partial_history_feasibility
 schema_version: 1
 id: epa_aqs_pm25_partial_history_feasibility_v1
 date: 2026-09-22
-stage: semantic_preflight__estimator_and_comparator_specification_pending
+stage: design_specified__shared_estimator_and_replay_tested__full_evaluator_pending
 exploratory: true
 
 question: >-
@@ -65,10 +65,11 @@ decision_deadline:
   split_left_censored_episodes: report_separately_not_as_known_onsets
 
 required_comparison:
-  common_estimator: fit_only_causal_partial_history_estimator_shared_byte_identically
+  common_estimator: separable_Gaussian_paid_window_posterior_shared_byte_identically
   matched_controls:
     - fit_selected_static_K4
     - public_periodic_K4
+    - fit_selected_periodic_K4
     - observation_independent_age_or_covariance_schedule
   candidate: one_observation_conditioned_information_based_K4_controller
   static_selection: fit_and_validation_only_with_exact_same_decoder_and_target
@@ -79,24 +80,137 @@ required_comparison:
     observed values. Classify it as an open-loop or availability-conditioned
     control, not automatic roles or evidence of outcome-responsive adaptation.
   opportunity_diagnostic: >-
-    A separately labeled privileged action reference may reject a saturated task;
-    never admit it as causal evidence or train an actor on evaluation outcomes.
+    Exhaustive current-subset search at sampled periodic-history states is an
+    illegal one-step diagnostic, not a full trajectory ceiling. A small sampled
+    gap cannot reject all causal opportunity. Never train on evaluation outcomes.
+
+estimator:
+  implementation: src/autorole/data/epa_aqs_pm25_window_gaussian.py
+  kernel: Cov_X_t_i_X_s_j_equals_rho_power_abs_t_minus_s_times_C_i_j
+  prior_mean: per_node_training_observed_mean
+  covariance_fit: >-
+    Population variance floor 1e-6; standardized pairwise observed products;
+    set correlation diagonal to one; eigenvalue floor 1e-6, renormalize diagonal,
+    then shrink 10 percent to identity. Require 48 observations per node and
+    24 common observations per pair. Reject insufficient training support.
+  temporal_fit: >-
+    Pooled standardized consecutive-pair least squares, clipped to [-0.99,0.99];
+    require 24 consecutive pairs per node; all-constant inputs use rho zero.
+  observation_nugget: 1e-6_times_each_node_training_variance_numerical_not_physical_noise
+  prediction: joint_posterior_of_N_full_calendar_window_means_and_N_current_values
+  conditioning: only_successfully_paid_samples_inside_target_24h_window
+  before_action: drop_expiring_oldest_hour_and_append_unknown_current_row
+  after_acquisition: condition_same_prior_on_successful_current_selected_values_only
+  missingness: unknown_unsampled_native_availability_is_never_used
+  target_mismatch: >-
+    The Gaussian prior models a complete latent calendar-window mean; the native
+    label averages at least 18 observed samples. This surrogate mismatch is NOT
+    removed by acquiring 18 values. Report complete versus incomplete native
+    windows separately; never relabel the raw truth or call posterior means exact.
+  node_score: Normal_CDF_of_posterior_mean_minus15_div_posterior_standard_deviation
+  field_score: second_largest_node_score_not_a_joint_field_event_probability
+  fit_period: January_through_August_of_each_inherited_fit_year_local_standard_time
+  calibration_period: September_through_December_of_same_fit_year_reset_cold_on_September1
+  no_post_calibration_refit: true
+  philadelphia_fit_reused_for_both_evaluation_years: true
+
+policies:
+  fit_selection_grid: >-
+    Exactly 96 distinct integer hours from floor(linspace(23, last August hour,96)).
+    For each sampled endpoint replay that policy's paid 24h window; no free history.
+    All candidates use identical evaluator field-valid rows. Fail selection if
+    fewer than two positives or two negatives remain; do not change the grid.
+  fit_selected_static_K4: >-
+    Enumerate every N-choose-4 subset. Rank grid field-event AP, then lower mean
+    squared field-score error, then lexicographic node indices. This is exhaustive
+    on a sparse training grid, not proof of the globally best static subset.
+  public_periodic_K4: selected_nodes_are_4t_plus_j_mod_N_for_j0to3
+  fit_selected_periodic_K4: >-
+    Enumerate strides 1 and 4 and phases 0 to N-1; nodes are (stride*t+phase+j)%N
+    for j=0..3. Rank on the same training grid/objectives, then stride and phase.
+  observation_independent_age_or_covariance_schedule: >-
+    Greedily maximize summed posterior rolling-mean variance reduction from K
+    prospective current measurements. Missing paid values may change covariance;
+    observed values cannot. This is an availability-conditioned analytic control.
+  one_observation_conditioned_information_based_K4_controller: >-
+    Greedily maximize summed expected reduction in node exceedance Brier risk.
+    For each proposed subset use JOINT conditional covariance, not a sum of
+    independent sensor gains. With z=(mean-15)/sqrt(variance), r=reduction/variance,
+    gain per node is integral from 0 to asin(r) of exp(-z^2/(1+sin(theta)))
+    divided by 2*pi, evaluated using 32-point Gauss-Legendre quadrature.
+  candidate_limitations: >-
+    The objective is marginal latent node risk, not exact field-event risk or
+    role intelligence. It assumes prospective samples succeed, then handles failed
+    acquisition causally. No native future availability is given to any policy.
+  greedy_ties: ascending_node_index_with_absolute_utility_tolerance1e-12
+  actor_hyperparameter_sweep: none
+
+alarm_calibration:
+  algorithm_shared_by_every_policy: true
+  threshold_may_differ_by_policy: equal_calibration_false_alarm_budget_not_equal_raw_threshold
+  maximum_negative_hour_alarm_fraction: 0.01
+  rule: >-
+    Replay each policy on September-December from empty history, score valid
+    native negatives after the first 23 hours. Let a=floor(.01*n_negatives).
+    Threshold is nextafter(descending_negative_scores[a], positive infinity).
+    This is the most permissive threshold consistent with the budget and ties.
+    Require at least 100 negative hours; alarm when score >= threshold.
+  evaluation: freeze_threshold_and_policy_before_evaluation_no_threshold_tuning
+  performance_claim: no_false_alarm_guarantee_outside_calibration
+
+opportunity_checks:
+  all_node_reference: same_model_decoder_cold_start_and_truth_but_N_attempts_per_hour_not_budget_matched
+  sampled_current_oracle: >-
+    At 96 fixed linspace endpoints from hour23 to the end of each evaluation year,
+    use public-periodic paid history before the current action and enumerate every
+    K4 subset with its actual current values. Select maximum field score if the
+    hidden field label is positive, minimum otherwise. Report squared-score-loss
+    improvement versus periodic at those fixed states; exclude invalid native
+    labels identically. These are NOT a causal replay or detection-rate rows.
 
 analysis_requirements:
   primary_metric: episode_detection_fraction_within_6h_at_fit_frozen_alarm_rule
   false_alarm_constraint: fit_frozen_alarm_budget_and_nonworse_evaluation_false_alarm_rate
   full_tables: per_field_policy_month_and_native_episode_not_only_averages
   secondary_metrics:
-    - event_state_Brier_and_average_precision
+    - event_state_average_precision
+    - node_exceedance_Brier_calibration_on_complete_and_incomplete_native_windows
     - full_field_rolling_mean_error_and_unselected_node_error
     - missed_episodes_and_delay_distribution_including_never
     - paid_attempts_successes_history_counts_switches_and_dwell
   uncertainty: paired_local_calendar_month_blocks_no_IID_hour_bootstrap
   claims: consumed_development_task_feasibility_only
 
+decision_rule:
+  episode_onset: current_field_valid_event_and_previous_field_valid_nonevent
+  unknown_gap_or_left_boundary_positive: censored_not_a_known_onset_report_separately
+  right_censoring: stop_at_first_invalid_or_nonevent_hour_report_censoring_keep_known_onset_in_denominator
+  deadline: count_alarm_at_elapsed0through6_inclusive_only_during_observed_active_episode
+  comparison_unit: local_calendar_month_of_known_episode_onset
+  interval: >-
+    Paired month bootstrap, 4000 shared draws, base seed 2026092203 plus stable
+    field/control identity. Resample eligible month tuples (candidate successes,
+    control successes, common episode count), and divide total success difference
+    by total episodes. Percentile two-sided 95 percent interval; require at least
+    three nonempty months and five known episodes per field, otherwise inconclusive.
+  advance: >-
+    Candidate must improve full-field 6h episode detection and have a positive
+    paired interval lower bound versus every matched control in every field, with
+    nonworse negative-hour alarm fraction, exact K4 attempts and causal mechanism
+    checks. Advancement means justify a stronger/fresh validation design only,
+    not automatically open 2024/Detroit or claim local roles.
+  failure: >-
+    Reject this specified Gaussian-risk controller or mark low-support fields
+    inconclusive. Diagnose estimator calibration, target mismatch, static
+    saturation and sampled action opportunity; do not retune inspected thresholds
+    or call a failed surrogate proof that sustained-event sensing has no value.
+
 implementation_preflight:
   module: src/autorole/data/epa_aqs_pm25_paid_history.py
   tests: tests/test_epa_aqs_pm25_paid_history.py
+  shared_replay: src/autorole/data/epa_aqs_pm25_partial_history.py
+  estimator_tests: tests/test_epa_aqs_pm25_window_gaussian.py
+  replay_tests: tests/test_epa_aqs_pm25_partial_history.py
   mechanism_checks:
     - hidden_unselected_value_and_missingness_poisoning_invariance
     - current_value_changes_cannot_change_current_action
@@ -111,13 +225,10 @@ implementation_preflight:
 
 before_any_native_replay:
   unresolved:
-    - exact_common_estimator_model_missingness_fit_and_calibration
-    - static_search_and_periodic_validation_budget_and_tie_breaks
-    - outcome_conditioned_candidate_utility_and_acquisition_cost
-    - fit_frozen_alarm_budget_and_threshold_selection
-    - privileged_opportunity_reference_without_metric_or_information_mismatch
-    - paired_interval_rule_and_advance_or_reject_criteria
-  action: resolve_in_this_file_and_add_sourcefree_shared_pipeline_tests_before_replay
+    - implement_exact_shared_selection_calibration_evaluator_and_censoring_rules
+    - test_full_matrix_and_fit_reuse_with_synthetic_calendar_fields
+    - benchmark_production_path_under_hard_resource_guard_before_native_run
+  action: implement_and_test_recorded_design_then_enable_one_guarded_development_run
   no_pass_or_reject_research_claim_from_semantic_tests: true
 resources:
   workers: 1
