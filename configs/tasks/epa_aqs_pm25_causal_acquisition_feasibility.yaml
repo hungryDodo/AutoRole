@@ -1,0 +1,187 @@
+schema: autorole.epa_aqs_pm25_causal_acquisition_feasibility
+schema_version: 1
+id: epa_aqs_pm25_causal_acquisition_feasibility_v1
+date: 2026-09-21
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_causal_acquisition_feasibility_v1.json
+
+question: >-
+  Can two continuously sampled fit-selected sentinels use only their causal local AR95 scores to
+  redirect two fixed flex sensing slots toward future PM2.5 change onsets, after the two-sample
+  acquisition delay, and beat strong equal-sensing-attempt schedules in every consumed field?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  parent_profile: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
+  parent_profile_sha256: 9b055690a68f63f350c9bd4ecd921bac93c133d2a924ca72d46d77a18b12d741
+  parent_sentinel_factorial: outputs/p1r_epa_aqs/epa_aqs_pm25_sentinel_role_factorial_v1.json
+  parent_sentinel_factorial_sha256: 4e9fbc5bbc690cc249780600fea782589b7fc08587dc6f1dad2caee674ea86dd
+  development_years: [2021, 2022, 2023]
+  held_year: 2024
+  held_deployment: detroit
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023}
+
+task:
+  label: fit_ar95_spatial_change
+  fit_label_recipe_reused_exactly: true
+  sentinel_count: 2
+  flex_sensing_slots_per_hour: 2
+  attempted_senses_per_hour: 4
+  calendar_hours_per_field: 8760
+  attempted_senses_per_budgeted_arm: 35040
+  charge_attempt_when_source_value_missing: true
+  sentinel_scores_observed_at_end_of_hour_t: true
+  trigger_at_t_may_change_only_tplus1_and_tplus2: true
+  responder_pair_must_repeat_at_tplus1_and_tplus2: true
+  first_new_responder_guaranteed_ar95_score_available_at_tplus2: true
+  already_consecutively_sampled_responder_may_score_at_tplus1: true
+  no_initial_token_credit_or_borrowing: true
+  event_label_and_unselected_values_evaluator_only: true
+
+trigger:
+  score: maximum_of_two_fit_selected_sentinel_ar95_severities
+  threshold: fit_sentinel_pair_negative_p95_method_higher
+  negative_population: fit_onset_risk_nononset_hours_with_missing_pair_score_zero
+  minimum_negative_calibration_rows: 48
+  fail_if_negative_calibration_is_empty_or_nonfinite: true
+  request_when_score_strictly_exceeds_threshold: true
+  state: identity_of_larger_sentinel_severity
+  exact_tie_break: lower_node_index
+  unavailable_sentinel_severity: 0.0
+  lease_hours_after_trigger: [1, 2]
+  overlap_resolution: earliest_nonpreemptive_request_wins_later_request_denied
+  final_two_hours_without_complete_future_lease: deny_request_and_keep_fallback
+
+fit:
+  sentinels: maximize_fit_year_same_cut_onset_AP_on_fixed_field_risk_mask_with_missing_score_zero_then_ascending_lexicographic_node_indices
+  responder_candidates: all_unordered_pairs_excluding_sentinels
+  static_pair_objective: maximize_fit_onset_AP_then_event_AP_then_positive_mean_score_then_lexicographic
+  state_pair_objective: maximize_fit_tplus2_onset_AP_on_accepted_trigger_rows_then_positive_mean_score_then_lexicographic
+  common_fit_denominator: fit_label_onset_risk_rows_missing_acquired_severity_floored_to_zero
+  state_pair_target_eligibility: label_onset_risk_at_tplus2_state_observed_at_request_t
+  minimum_state_trigger_rows: 48
+  minimum_state_onset_positives: 4
+  minimum_state_onset_negatives: 4
+  insufficient_state_fallback: fit_static_responder_pair
+  no_evaluation_refit_or_reselection: true
+
+matrix:
+  candidates:
+    - sentinel_identity_conditioned_responder_pair
+    - sentinel_geometry_nearest_responder_pair
+  matched_controls:
+    - fit_static_responder_pair
+    - public_staggered_responder_pairs
+    - sentinel_trigger_static_responder_pair
+    - public_periodic_static_responder_pair
+    - fit_weekhour_compiled_static_responder_pair
+  ceilings:
+    - all_node_sensing_ceiling
+    - same_cut_privileged_responder_top2_ceiling
+  public_staggered_schedule: lexicographic_non_sentinel_pairs_floor_elapsed_local_year_hour_div2_mod_pair_count
+  adaptive_fallback_schedule: public_staggered_responder_pairs
+  geometry_mapping: two_nearest_non_sentinels_to_trigger_state_sentinel_by_haversine_then_node_index
+  periodic_request_period: >-
+    Fit-frozen max(2, floor(fit eligible request hours divided by fit accepted trigger leases
+    plus 0.5)) elapsed local-year hours, phase zero; fail if no fit accepted lease.
+  compiled_cells: >-
+    Rank 168 local-standard weekday-hour cells by descending accepted-trigger fraction, then
+    descending accepted-trigger count, then ascending weekday and hour; retain max(1,
+    min(168, floor(168 times fit accepted-trigger leases divided by fit eligible request hours
+    plus 0.5))) cells and apply the same nonpreemptive resolver during evaluation.
+  compiled_pair: fit_static_responder_pair
+  all_budgeted_arms_share_sentinels_score_rule_and_exact_attempt_budget: true
+
+scoring:
+  acquired_score: second_largest_ar95_severity_among_legally_acquired_nodes
+  legal_node_score_requires_attempted_and_source_observed_at_current_and_previous_hour: true
+  unavailable_or_unscheduled_node_score: 0.0
+  event_state_denominator: all_label_field_valid_hours
+  onset_denominator: current_and_previous_label_field_valid_and_previous_not_event
+  semantic_event_threshold: 1.0
+  semantic_threshold_comparison: score_greater_than_or_equal_to_1
+  event_false_alarm_denominator: label_field_valid_and_not_field_event
+  onset_false_alarm_denominator: onset_denominator_and_not_onset
+  never_drop_hour_for_sleeping_or_unscheduled_node: true
+  report_scores_from_same_acquired_trace_used_by_metrics: true
+  fixed_evaluator_masks_computed_once_and_shared_by_every_arm: true
+  forbid_legacy_all_node_complete_risk_or_pair_specific_row_filtering: true
+  forbid_GMT_month_or_weekhour_grouping: true
+
+work_accounting:
+  sensing_attempts_and_source_successes_separate: true
+  four_logical_score_status_reports_per_budgeted_hour: true
+  all_node_ceiling_reports_every_attempted_node: true
+  adaptive_assignment_control_frame_per_accepted_lease: 1
+  adaptive_potential_responder_listener_hours: all_non_sentinels_each_calendar_hour
+  record_requests_accepts_denials_pair_changes_and_per_node_attempts: true
+  precompiled_controls_need_no_runtime_assignment_frame: true
+  logical_counts_only_no_byte_latency_radio_or_energy_conversion: true
+
+statistics:
+  local_month_clock: deployment_local_standard_time_no_DST
+  local_offsets_from_development_boundary: true
+  paired_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026092101
+  minimum_onsets_per_month: 2
+  minimum_comparable_months: 3
+  paired_month_statistic: arithmetic_mean_of_candidate_minus_control_monthly_onset_AP
+  paired_month_resampling: sample_shared_local_month_keys_with_replacement
+  paired_month_interval: percentile_95_two_sided
+  comparison_seed: sha256_of_base_seed_field_candidate_control_first8bytes
+  episode_detection_hours: [0, 2, 3, 6]
+  metrics:
+    - onset_average_precision
+    - event_state_average_precision
+    - semantic_threshold_precision_recall_false_alarm
+    - episode_coverage_and_first_detection_delay_including_never
+    - attempted_and_successful_sensing
+    - trigger_request_accept_and_denial_counts
+    - control_frames_listener_hours_and_score_reports
+    - pair_changes_dwell_and_per_node_work_spread
+
+mechanism_checks:
+  action_input_is_computed_sentinel_score_not_raw_PM25_value: true
+  full_replay_score_intervention_at_t_preserves_actions_through_t: true
+  full_replay_may_propagate_after_tplus2_only_through_recorded_lease_accept_deny_state: true
+  isolated_single_request_test_disables_later_triggers_and_changes_only_tplus1_tplus2: true
+  future_sentinel_score_intervention_never_changes_action_prefix: true
+  unsensed_non_sentinel_value_intervention_never_changes_actions: true
+  candidate_must_have_observation_conditioned_action_difference: true
+  action_interventions_are_not_task_metric_rows: true
+
+decision:
+  development_only_exploratory_route_gate: true
+  selected_candidate: maximize_minimum_full_onset_AP_gain_over_all_field_control_pairs_then_mean_gain_then_candidate_id
+  require_exact_35040_attempts_in_every_budgeted_arm: true
+  require_less_sensing_than_all_node_ceiling: true
+  require_full_onset_AP_above_every_matched_control_in_every_field: true
+  require_paired_month_bootstrap_lower_above_zero_vs_every_matched_control: true
+  require_onset_and_event_false_alarm_not_worse_than_every_matched_control: true
+  require_episode_coverage_not_worse_at_each_0_2_3_6h_horizon_than_every_matched_control: true
+  require_observation_conditioned_action_difference_in_every_field: true
+  undefined_metric_or_insufficient_months_fails_closed: true
+  pass_action: freeze_mechanism_then_open_2024_plus_Detroit_once_as_one_indivisible_boundary
+  failure_action: reject_delayed_sentinel_acquisition_without_opening_held_boundary_and_research_next_task_or_source
+
+boundaries:
+  consumed_development_not_confirmation: true
+  same_cut_ceiling_is_illegal_and_admission_ineligible: true
+  all_node_ceiling_is_not_budget_matched: true
+  centralized_ideal_score_transport_is_task_factorization_only: true
+  no_role_necessity_learning_message_loss_radio_energy_int8_hardware_or_deployment_claim: true
+  no_synthetic_event_or_fault: true
+  no_2024_or_Detroit_access: true
+  maximum_single_thread_wall_seconds: 180
+  maximum_peak_rss_bytes: 2147483648
+
+literature_basis:
+  - {doi: 10.1145/2575788, consequence: Compare against fixed sentinel-reinforcement acquisition and do not claim generic two-stage wake-up as novel.}
+  - {doi: 10.1002/stc.1934, consequence: Make trigger-to-future-acquisition latency and listening work explicit.}
+  - {doi: 10.1145/2644820, consequence: Treat correlation-conditioned representative sampling and slow sleep schedules as prior art.}
+  - {doi: 10.1016/j.automatica.2011.02.001, consequence: Treat predictive sensor scheduling as prior-art context for a later state-space task; this event pilot implements no Kalman comparator.}
