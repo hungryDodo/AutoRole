@@ -1,0 +1,171 @@
+schema: autorole.epa_aqs_pm25_tplus2_predictive_utility_preflight
+schema_version: 1
+id: epa_aqs_pm25_tplus2_predictive_utility_preflight_v1
+date: 2026-09-21
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_predictive_utility_preflight_v1.json
+
+question: >-
+  Does fit-only sentinel history available through hour t predict which responder pair will provide
+  useful AR95 evidence at t+2, strongly enough to beat static, calendar, sentinel-state, age-only and
+  public schedules under the same four-attempt hourly budget and nonoverlapping two-hour leases?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  parent_profile: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
+  parent_profile_sha256: 9b055690a68f63f350c9bd4ecd921bac93c133d2a924ca72d46d77a18b12d741
+  parent_causal_result: outputs/p1r_epa_aqs/epa_aqs_pm25_causal_acquisition_feasibility_v1.json
+  parent_causal_result_sha256: f9ef1d468454eddc82cfd434c49cbc1e3704f4eafc6bac84de6d61a77b7cdbc3
+  held_year: 2024
+  held_deployment: detroit
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023}
+
+task:
+  label: fit_ar95_spatial_change
+  sentinel_count: 2
+  flex_sensing_slots_per_hour: 2
+  attempted_senses_per_hour: 4
+  calendar_hours_per_field: 8760
+  attempted_senses_per_budgeted_arm: 35040
+  charge_attempt_when_source_value_missing: true
+  decision_cut: end_of_hour_t_after_sentinel_AR95_scores
+  lease_action_hours: [1, 2]
+  first_new_responder_guaranteed_score_hour: 2
+  nonoverlap: decisions_of_one_phase_are_two_hours_apart_and_leases_do_not_overlap
+  uncovered_boundary_hours: fit_static_pair
+  event_label_and_unselected_values_evaluator_only: true
+
+features:
+  runtime_sources: [two_continuously_attempted_sentinel_AR95_scores, sentinel_validity, local_standard_calendar]
+  sentinel_history_lags_hours: [0, 1, 2, 3, 6, 12, 24]
+  missing_history_value: 0.0
+  explicit_validity_bit_per_sentinel_lag: true
+  calendar_one_hot: [month, weekday, hour]
+  intercept: true
+  standardization: train_rows_only_during_alpha_selection_then_all_fit_rows_for_refit_mean_and_population_std_zero_variance_scale_one
+  forbid_responder_values_current_unselected_values_future_values_and_evaluation_refit: true
+
+fit:
+  sentinel_identity: reuse_parent_fit_selected_pair_per_field
+  inherited_fit_consumption: parent_AR95_calibration_and_sentinel_selection_already_use_the_whole_fit_year_so_the_month_split_is_conditional_model_selection_not_untouched_generalization
+  responder_pairs: all_unordered_pairs_excluding_sentinels
+  target_horizon_hours: 2
+  pair_utility_target: second_largest_AR95_severity_among_sentinels_plus_pair_at_tplus2_with_invalid_zero
+  node_target: each_node_AR95_severity_at_tplus2_with_invalid_zero
+  ridge_alphas: [0.1, 1.0, 10.0, 100.0, 1000.0]
+  ridge_objective: sum_over_training_rows_squared_multioutput_error_plus_alpha_times_squared_standardized_feature_weights
+  ridge_solver: centered_targets_unpenalized_intercept_and_numpy_solve_with_positive_L2_on_every_standardized_feature
+  prediction_postprocess: nonfinite_fails_and_finite_pair_utility_or_node_severity_predictions_clip_at_zero_before_pair_ranking
+  alpha_selection_train_local_months: [1, 2, 3, 4, 5, 6, 7, 8]
+  alpha_selection_train_row_rule: decision_t_and_target_tplus2_must_both_be_in_train_months
+  alpha_selection_validation_local_months: [9, 10, 11, 12]
+  alpha_selection_validation_rule: replay_from_January1_with_frozen_train_model_carry_causal_action_and_age_state_without_reset_then_score_only_fixed_September_to_December_masks
+  regression_rows: every_eligible_hour_t_not_phase_filtered
+  replay_phases: [0, 1]
+  phase_definition: decision_hour_modulo_2
+  phase_handling: both_phases_are_separate_predeclared_strata_for_every_policy_and_neither_is_selected
+  selection_metric: mean_fixed_mask_validation_onset_average_precision_across_the_two_phase_strata
+  tie_break: higher_mean_validation_AP_then_lower_alpha
+  refit_after_selection: selected_alpha_on_all_fit_year_rows
+  shared_fit_reuse: Philadelphia_2022_and_2023_evaluations_must_use_the_identical_2021_fitted_models_coefficients_alpha_tables_sentinels_and_static_pair
+  static_pair_objective: fit_full_onset_AP_then_event_AP_then_positive_mean_score_then_pair_indices
+  pair_utility_decoder: choose_pair_with_largest_clipped_predicted_tplus2_pair_utility_tie_ascending_pair_indices
+  node_severity_decoder: use_clipped_predicted_tplus2_severity_for_both_sentinels_and_each_responder_then_choose_pair_with_largest_predicted_second_largest_score_tie_ascending_pair_indices
+  sentinel_state_table: mean_tplus2_pair_utility_over_all_eligible_fit_rows_by_identity_of_larger_current_sentinel;missing_is_zero_exact_tie_uses_lower_sentinel_index_empty_state_falls_back_to_static_pair
+  no_evaluation_refit_reselection_or_threshold_tuning: true
+
+matrix:
+  candidates:
+    - sentinel_history_pair_utility_ridge
+    - sentinel_history_node_severity_ridge
+  matched_controls:
+    - fit_static_responder_pair
+    - calendar_only_pair_utility_ridge
+    - calendar_only_node_severity_ridge
+    - fit_sentinel_state_pair_table
+    - age_oldest_responder_pair
+    - public_staggered_responder_pairs
+  privileged_references:
+    - tplus2_future_utility_pair_reference
+  ceilings:
+    - all_node_sensing_ceiling
+  expected_rows: 80
+  expected_candidate_control_comparisons: 96
+  decision_times: each_phase_every_two_elapsed_local_year_hours_with_complete_tplus2_target
+  calendar_ablation: same_target_decoder_alpha_grid_split_refit_and_month_weekday_hour_features_as_its_sentinel_history_candidate_but_no_sentinel_scores_or_validity
+  public_staggered_schedule: lexicographic_responder_pairs_by_decision_ordinal
+  age_control: at_decision_end_after_attempts_through_t_choose_two_largest_integer_hours_since_last_attempt;never_attempted_age_tplus1;tie_lower_node_index
+  future_reference: evaluator_only_pair_maximizing_actual_tplus2_pair_utility_tie_ascending_pair_indices
+  all_budgeted_arms_share_sentinels_exact_attempt_budget_lease_timing_and_boundary_fallback: true
+
+scoring:
+  acquired_score: second_largest_AR95_severity_among_legally_acquired_nodes
+  legal_node_score: attempted_at_tminus1_and_t_and_parent_label_node_valid_at_t;label_node_valid_already_requires_raw_source_observed_at_tminus1_and_t_so_do_not_add_a_tminus2_check
+  unavailable_or_unscheduled_node_score: 0.0
+  event_state_denominator: all_label_field_valid_hours
+  onset_denominator: current_and_previous_label_field_valid_and_previous_not_event
+  semantic_event_threshold: 1.0
+  semantic_threshold_comparison: score_greater_than_or_equal_to_1
+  fixed_evaluator_masks_shared_by_every_arm: true
+  never_drop_sleeping_missing_or_first_sample_hours: true
+  local_standard_months_only: true
+
+statistics:
+  paired_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026092102
+  minimum_onsets_per_month: 2
+  minimum_comparable_months: 3
+  paired_month_statistic: arithmetic_mean_candidate_minus_control_monthly_onset_AP
+  paired_month_keys: intersection_of_shared_local_months_with_at_least_two_onsets_and_one_negative_under_the_arm_independent_fixed_mask
+  paired_month_resampling: sample_shared_month_keys_with_replacement_and_recompute_the_arithmetic_mean
+  comparison_seed: sha256_of_base_seed_field_phase_candidate_control_first8bytes
+  paired_month_interval: percentile_95_two_sided
+  reject_nonfinite_scores_metrics_or_intervals: true
+  episode_detection_hours: [0, 2, 3, 6]
+  future_reference_gap_recovery: full_onset_AP_candidate_minus_best_control_divided_by_full_onset_AP_future_reference_minus_best_control;undefined_unless_denominator_is_finite_and_strictly_positive
+  decision_target_regret: actual_tplus2_pair_utility_of_future_reference_minus_selected_pair_in_native_utility_units_reported_separately_from_AP
+  report_fit_validation_AP_full_onset_AP_event_AP_false_alarms_episode_coverage_pair_regret_switches_dwell_age_attempts_source_successes_coefficients_and_prediction_MACs: true
+
+mechanism_checks:
+  sentinel_history_intervention: for_each_field_phase_and_candidate_with_fitted_parameters_and_calendar_frozen_find_an_evaluation_decision_t_where_adding_ten_times_max_one_or_fit_feature_std_to_one_available_current_sentinel_score_changes_the_selected_pair;actions_through_t_must_be_identical_and_first_possible_change_is_tplus1
+  future_feature_intervention: alter_one_sentinel_score_at_a_future_decision_without_refit_and_require_all_actions_through_that_decision_unchanged
+  unsensed_responder_value_intervention: add1000_to_every_evaluation_non_sentinel_severity_with_fitted_parameters_frozen_and_require_candidate_actions_identical
+  intervention_replays_are_not_metric_rows: true
+  candidate_feature_rows_use_only_lags_at_or_before_decision_t: true
+  each_candidate_gate_requires_its_own_action_changing_history_intervention_in_every_field_and_phase: true
+  future_reference_is_marked_privileged_and_admission_ineligible: true
+  all_budgeted_arms_exactly_35040_attempts: true
+
+decision:
+  development_only_predictive_prerequisite_gate: true
+  selected_candidate: maximize_minimum_full_onset_AP_gain_over_all_field_control_pairs_then_mean_gain_then_candidate_id
+  require_full_onset_AP_above_every_matched_control_in_every_field: true
+  require_paired_month_bootstrap_lower_above_zero_vs_every_matched_control: true
+  require_positive_future_reference_gap_recovery_in_every_field_and_phase: true
+  require_onset_and_event_false_alarm_not_worse_than_every_matched_control: true
+  require_episode_coverage_not_worse_at_each_0_2_3_6h_horizon_than_every_matched_control: true
+  require_all_mechanism_checks_and_exact_attempt_budgets: true
+  undefined_metric_or_insufficient_months_fails_closed: true
+  pass_action: implement_a_full_past_only_predictive_scheduler_and_persistent_state_ablation_on_consumed_development
+  failure_action: reject_only_this_frozen_linear_sentinel_history_preflight_under_this_budget_timing_and_feature_set_without_opening_held_boundary_then_pivot_task_source_or_materially_distinct_predictor_if_evidence_justifies
+
+boundaries:
+  consumed_development_not_confirmation: true
+  preflight_is_not_a_role_learner_or_deployment_policy: true
+  future_reference_is_illegal_and_not_a_full_metric_upper_bound_or_admission_candidate: true
+  no_GP_RL_NAS_radio_energy_int8_hardware_or_deployment_claim: true
+  no_2024_or_Detroit_access: true
+  maximum_single_thread_wall_seconds: 180
+  maximum_peak_rss_bytes: 2147483648
+
+literature_basis:
+  - {doi: 10.1145/2575788, consequence: Keep sentinel reinforcement as failed mandatory prior-art baseline rather than a novelty claim.}
+  - {doi: 10.1016/j.automatica.2011.02.001, consequence: Treat predictive state-space scheduling as a later capability control if this preflight finds signal.}
+  - {doi: 10.1145/2379799.2379800, consequence: Near-future environmental prediction and active sampling are established; keep the current pilot small and leakage-auditable.}
+  - {doi: 10.1109/TSP.2022.3230334, consequence: Require fit evidence before assuming spatial propagation from coordinates.}
+  - {doi: 10.1016/j.adhoc.2024.103583, consequence: Include delay and age controls without treating freshness as event value.}
