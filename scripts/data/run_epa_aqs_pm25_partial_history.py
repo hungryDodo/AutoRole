@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_epa_aqs_pm25_task_loss_factorial as guard
 
-CONFIG_SHA256 = '23ff7656e18f7cfe3d6e2a7f95835c7c765b751c4a9db0d79b4718d420d8f714'
+CONFIG_SHA256 = 'd7ad2a16c630161ac5a44a058c5d979b424b21cd44b1dba444145dc1b1493a88'
 LIMITS = {'benchmark': (120, 1024 ** 3), 'actual': (360, 1024 ** 3), 'support': (60, 1024 ** 3)}
 
 

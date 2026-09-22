@@ -14,6 +14,7 @@ from autorole.data.epa_aqs_pm25_partial_history import (
     fit_annual_window_plan, fit_window_plan, fixed_grid, rolling_truth,
     replay_window_policy, sampled_current_oracle, select_fixed_plans, posterior_scores,
     _local_times,
+    choose_calibration_start,
 )
 from autorole.data.epa_aqs_pm25_window_gaussian import fit_window_model
 from autorole.data.epa_aqs_pm25_partial_history_metrics import (
@@ -59,6 +60,23 @@ def test_local_standard_clock_reports_true_offset_not_relabelled_UTC():
     naive = replace(trace, timestamps_gmt=tuple(stamp.replace(tzinfo=None) for stamp in trace.timestamps_gmt))
     with pytest.raises(ValueError, match='timezone-aware'):
         _local_times(naive, -5)
+
+
+@pytest.mark.parametrize('first_month, first_day, expected_cut', [(1, 1, 9), (10, 1, 11), (11, 16, 12)])
+def test_availability_only_cut_never_reads_values_or_labels(first_month, first_day, expected_cut):
+    from types import SimpleNamespace
+    start = datetime(2021, 1, 1, tzinfo=timezone.utc)
+    late = datetime(2021, first_month, first_day, tzinfo=timezone.utc)
+    observed = np.ones((8760, 5), dtype=bool)
+    observed[:int((late - start).total_seconds() / 3600), 0] = False
+    trace = SimpleNamespace(year=2021, observed=observed,
+                            timestamps_gmt=tuple(start + timedelta(hours=h) for h in range(8760)))
+    cut, checks = choose_calibration_start(trace, offset=0)
+    assert cut == expected_cut and checks[-1]['fit_support_pass']
+    assert not any(row['fit_support_pass'] for row in checks[:-1])
+    observed[:, 0] = False
+    with pytest.raises(ValueError, match='no fit-supported'):
+        choose_calibration_start(trace, offset=0)
 
 
 def test_fit_plan_calibration_changes_cannot_refit_the_prior_or_selectors():

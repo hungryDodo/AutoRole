@@ -3,7 +3,7 @@ updated_at: "2026-09-22"
 status: ACTIVE
 phase: P1R_EPA_EVENT_TIMING_AND_HISTORY_FEASIBILITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 9edad59
+head_at_state_update: e953806
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -24,30 +24,25 @@ operating_method:
   resource_mode: Desktop_stall_constraint_remains_active;one_worker_one_numerical_thread_low_priority;small_checks_under25s_and1GiB_address_space;no_parallel_agents;no_native_successor_replay_until_estimator_comparators_and_resource_checks_are_complete.
 
 latest_decision:
-  status: EPA_TPLUS2_TASK_LOSS_DECODER_AND_ALL_NODE_PAST_FACTORIAL_REJECTED__AUDIT_EVENT_TIMING
-  evidence_id: autorole-p1r-epa-aqs-pm25-tplus2-task-loss-factorial-v1-20260922
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_task_loss_factorial_v1.json
-  execution_commit: d2f93baadbb3a16d2c650ef77a45dea566689ff8
+  status: PAID_HISTORY_V1_FIT_SUPPORT_FAILURE__EXPLICIT_AVAILABILITY_ONLY_SPLIT_V2
+  evidence_id: autorole-p1r-epa-aqs-pm25-partial-history-fit-support-audit-v1-20260922
+  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_partial_history_fit_support_audit_v1.json
+  execution_commit: e953806e2902047071bd8b37bbc13e7c0dfb23a1
   result:
-    - All_four_selector_decoder_cells_failed;best_task_loss_masked_candidate_lost_to_the_strongest_same_decoder_control_in_all8_field_phase_strata_by0.005567to0.031082_onset_AP.
-    - Best_candidate_paired_month_CIs_vs_strongest_controls_cross_zero_in6strata_and_are_negative_in_both_Minneapolis_phases;positive_mean_gain0.019445_over_all_controls_does_not_establish_an_adaptive_advantage.
-    - Masked_static_is_below_inherited_static_by0.067184to0.082722_AP_in_all8strata;decoder_only_gate_fails.
-    - All_node_past_diagnostic_beats_the_strongest_masked_control_only_in1of8_by0.000757_and_fails_its_paired_all_field_gate;future_masked_AP0.666683to0.778367_retains_privileged_opportunity.
-    - All24_causal_checks_pass;160rows256comparisons;actual59.551546s_and299376640B_peak;artifact_SHA266a8b9d;2024_and_Detroit_closed.
+    - Annual8760h11node_synthetic_gate_passed_but_v1_native_fit_stopped_before_policy_evaluation;failure9362ab08_preserved_not_scientific_negative.
+    - Philadelphia2021_node42_101_0004_and_Minneapolis2022_node27_123_0871_have_zero_Jan_Aug_samples;accepted_series_start_onOctober1_andNovember16_respectively.
+    - Availability_only_audit20.237517s_70053888B_finds_earliest_supported_month_cuts_November_Philadelphia_September_Chicago_December_Minneapolis.
+    - Philadelphia_November_cut_has_min731_node_samples619_pair_common729_consecutive_pairs;Minneapolis_December_cut336_333_334;no_roster_deletion_or_evaluation_outcome_selection.
   insight: >-
-    Neither task-loss alignment, the masked linear decoder, nor extra all-node past information
-    rescued this frozen forecast family. Post-hoc event durations have median one hour, 50.19–56.51%
-    single-hour episodes and only 25.86–28.85% lasting at least three hours. Acquisition latency
-    and the transient AR-innovation target therefore warrant task-design diagnosis; this is not
-    proof of unforecastability. Existing consumed WHO rolling-label profiles have 19–32h median
-    episodes, but require 18 acquired samples in a 24h window: simply switching labels would hide
-    a much longer cold-start cost unless history acquisition and estimation are explicitly charged.
+    The proposed fixed calendar split was incompatible with accepted-series coverage, not with
+    demonstrated controller performance. v2 changes only the fit-year cut using observed-mask
+    support, keeping all nodes and evaluation years. First accepted samples do not establish
+    installation dates. Shorter, seasonal calibration and late-series availability are confounders
+    to diagnose before interpreting a future positive result as adaptation or roles.
   claim_boundary: >-
-    Preserve this completed exploratory negative and the two earlier parents. Reject the frozen
-    linear tplus2 selector/decoder family, not causal sensing in general. No role, local deployment,
-    energy, radio, int8, hardware or confirmation result follows. Duration interpretation and any
-    revised task are exploratory. Do not open EPA2024 or Detroit or silently grant sleeping nodes
-    raw/rolling history.
+    Preserve the prior tplus2 negatives, v1 execution failure and availability audit. There is no
+    native paid-history performance result yet. The existing18of24 versus paid-history boundary
+    remains unchanged. Keep2024/Detroit closed; no role, radio, energy, int8 or confirmation claim.
 
 route_review:
   why_research_was_needed: >-
@@ -68,10 +63,10 @@ route_review:
     - EPA_Enhanced_Air_Sensor_Guidebook_requires_the_monitoring_question_and_measurement_interpretation_to_be_defined_before_study_design.
     - Corrected_the_Sangnier2016_source_title_to_Early_and_Reliable_Event_Detection_Using_Proximity_Space_Representation;previous_nonmyopic_title_was_misattributed.
   route_decision: >-
-    The artifact-only timing audit rules out a naive rolling-label substitution that grants free
-    history, and distinguishes recipe eligibility from reconstructing full raw truth. Next freeze
-    a causal partial-history estimation task, with explicit cold-start, retained observations,
-    decision deadline, attempt cost and matched static/periodic controls before any new replay.
+    Keep the paid-history task and tested estimator/control matrix. Its v1 fixed calendar split
+    failed before policy evaluation, so v2 chooses the earliest fit-supported month cut using
+    only fit-year availability. No new method or literature claim is needed for this data-boundary
+    correction; inspect the actual matched results before deciding the next research question.
 
 supported_claims:
   - The_frozen_EPA_task_loss_selector_decoder_factorial_fails_all_legal_cells_and_the_all_node_past_and_decoder_only_gates_despite24passing_causal_checks_and_privileged_future_headroom.
@@ -126,8 +121,8 @@ ranked_hypotheses:
     falsifier: A_matched_direct_recurrent_or_analytic_history_aware_controller_reproduces_the_gain_without_the_explicit_role_state.
 
 current_experiment:
-  id: epa_aqs_pm25_partial_history_feasibility_v1
-  stage: guarded_runner_tested__annual_gate_then_one_native_pilot_ready
+  id: epa_aqs_pm25_partial_history_feasibility_v2
+  stage: explicit_availability_only_split_revision_ready_for_guarded_pilot
   config: configs/tasks/epa_aqs_pm25_partial_history_feasibility.yaml
   objective: Test_sustained_native_monitoring_under_paid_history_and_explicit_early_detection_deadline_before_any_persistent_role_claim.
   information_set: Only_paid_observations_through_previous_hour_for_action;current_selected_values_delivered_after_action;native_labels_and_unselected_missingness_evaluator_only.
@@ -151,6 +146,8 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-partial-history-v1-fit-support-failure-20260922
+  - autorole-p1r-epa-aqs-pm25-partial-history-fit-support-audit-v1-20260922
   - autorole-p1r-epa-aqs-pm25-event-timing-artifact-audit-v1-20260922
   - autorole-p1r-epa-aqs-pm25-tplus2-task-loss-factorial-v1-20260922
   - autorole-p1r-epa-aqs-pm25-tplus2-predictive-utility-preflight-v1-20260922
@@ -169,7 +166,7 @@ latest_validation:
   batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
   all_scada_result: 50_preflight_tests_pass;actual0.537383s_and92442624B_peak;independent_trace_audit_exact;6of7_zero_evaluable_false_emissions;sealed_test_closed.
   temporal_result: 50_preflight_tests_and16_postregistration_tests_pass;actual0.477859s_and91348992B_peak;independent_trace_audit_exact;count_and_EWMA_both7of7_below_false_ceiling;sealed_test_closed.
-  evidence: 471rows418contracts837local_artifacts_hash_verified_after_task_loss_negative_and_timing_audit_registration;zero_missing_artifacts;83focused_state_and_index_tests_pass_in11.24s.
+  evidence: 473rows419contracts839local_artifacts_hash_verified_after_paid_history_failure_and_support_audit;zero_missing_artifacts;29_changed_pipeline_state_index_and_startup_checks_pass_in15.24s.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
   batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
   epa_acquisition_design: Independent_Astra_review_SAFE_TO_FREEZE;11_state_index_hygiene_checks_pass_with_the_known_protected_weekly_suite_classification_test_excluded.
@@ -191,6 +188,7 @@ latest_validation:
   epa_partial_history_evaluator: 62_checks_pass_in9.36s_wall9.50s_peakRSS82400KiB;full24row16comparison4field_synthetic_matrix_passes;self_review_added_failing_corrupted_oracle_score_case_then_fixed_exact_reference_reproduction_and_local_clock_timezone;no_native_source_opened.
   epa_partial_history_resource_sample: One_worker_one_thread_25s1GiB_guard;11nodes192training384calibration192evaluation_hours352selection_candidates;fit_calibration10.730429s_six_arm_replay0.936950s_oracle1.572697s_wall13.43s_peakRSS60308KiB;not_an_annual_gate_or_native_result.
   epa_partial_history_runner: 70_checks_pass_in9.21s_wall9.34s_peakRSS65472KiB;reuses_tested_kernel_AS_CPU_wall_RSS_and_thread_guard;dirty_tree_existing_output_held_source_and_bad_gate_paths_fail_closed;failed_attempts_retained_separately;config23ff7656_frozen_before_native_access.
+  epa_partial_history_v2: Calendar_cut_tests_use_objects_without_values_or_labels_and_confirm_September_November_December_selection;no_threshold_relaxation_or_node_deletion;configd7ad2a16_frozen_for_next_guarded_run;v1_artifacts_unchanged.
 
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml

@@ -212,7 +212,7 @@ def _local_times(trace, offset):
     return local
 
 
-def fit_window_plan(training_trace, calibration_trace, *, offset):
+def fit_window_plan(training_trace, calibration_trace, *, offset, calibration_start_month=9):
     """Shared core for full native splits and short source-free split fixtures."""
     training_local = _local_times(training_trace, offset)
     calibration_local = _local_times(calibration_trace, offset)
@@ -220,14 +220,16 @@ def fit_window_plan(training_trace, calibration_trace, *, offset):
             or training_trace.deployment != calibration_trace.deployment
             or training_trace.node_ids != calibration_trace.node_ids
             or not np.array_equal(training_trace.coordinates_lat_lon, calibration_trace.coordinates_lat_lon)
-            or any(stamp.month > 8 for stamp in training_local)
-            or any(stamp.month < 9 for stamp in calibration_local)):
+            or calibration_start_month not in (9, 10, 11, 12)
+            or any(stamp.month >= calibration_start_month for stamp in training_local)
+            or any(stamp.month < calibration_start_month for stamp in calibration_local)):
         raise ValueError('fit/calibration split or roster mismatch')
     model = fit_window_model(training_trace.values)
     selection = select_fixed_plans(training_trace, model)
     plan = {'model': model, 'selection': selection, 'offset': offset,
             'deployment': training_trace.deployment, 'fit_year': training_trace.year,
             'node_ids': training_trace.node_ids, 'coordinates_lat_lon': training_trace.coordinates_lat_lon,
+            'calibration_start_month': calibration_start_month,
             'thresholds': {}, 'calibration': {},
             'training_hours': len(training_local), 'calibration_hours': len(calibration_local)}
     truth = rolling_truth(calibration_trace)
@@ -247,16 +249,39 @@ def fit_window_plan(training_trace, calibration_trace, *, offset):
     return plan
 
 
+def choose_calibration_start(trace, *, offset):
+    """v2 split decision uses FIT-YEAR AVAILABILITY ONLY, never values or labels."""
+    local = _local_times(trace, offset)
+    month = np.array([stamp.month for stamp in local])
+    checks = []
+    for cut in (9, 10, 11, 12):
+        known = trace.observed[month < cut]
+        common = known.astype(int).T @ known.astype(int)
+        consecutive = (known[:-1] & known[1:]).sum(axis=0)
+        counts = known.sum(axis=0)
+        enough = bool(counts.min() >= 48 and common.min() >= 24 and consecutive.min() >= 24)
+        checks.append({'calibration_start_month': cut, 'minimum_node_observed': int(counts.min()),
+                       'minimum_pair_common': int(common.min()),
+                       'minimum_node_consecutive_pairs': int(consecutive.min()), 'fit_support_pass': enough})
+        if enough:
+            return cut, checks
+    raise ValueError('no fit-supported calendar cut leaving at least December for calibration')
+
+
 def fit_annual_window_plan(trace, *, offset):
     local = _local_times(trace, offset)
     if len(local) != 8760 or (local[0].month, local[0].day, local[0].hour) != (1, 1, 0):
         raise ValueError('native plan requires a complete non-leap local-standard year')
-    split = next(index for index, stamp in enumerate(local) if stamp.month == 9)
+    cut, support = choose_calibration_start(trace, offset=offset)
+    split = next(index for index, stamp in enumerate(local) if stamp.month == cut)
     def segment(start, stop):
         return replace(trace, timestamps_gmt=trace.timestamps_gmt[start:stop],
                        values=_readonly(trace.values[start:stop]), observed=_readonly(trace.observed[start:stop]),
                        qualifiers=_readonly(trace.qualifiers[start:stop]))
-    return fit_window_plan(segment(0, split), segment(split, len(local)), offset=offset)
+    plan = fit_window_plan(segment(0, split), segment(split, len(local)), offset=offset,
+                           calibration_start_month=cut)
+    plan['availability_only_split_checks'] = support
+    return plan
 
 
 def sampled_current_oracle(trace, model, periodic_run, *, budget=4):

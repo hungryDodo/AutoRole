@@ -1,9 +1,9 @@
 schema: autorole.epa_aqs_pm25_partial_history_feasibility
 schema_version: 1
-id: epa_aqs_pm25_partial_history_feasibility_v1
+id: epa_aqs_pm25_partial_history_feasibility_v2
 date: 2026-09-22
 stage: guarded_production_pilot_ready_after_sourcefree_annual_gate
-output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_partial_history_feasibility_v1.json
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_partial_history_feasibility_v2.json
 exploratory: true
 
 question: >-
@@ -13,6 +13,17 @@ question: >-
 parent_evidence:
   - autorole-p1r-epa-aqs-pm25-tplus2-task-loss-factorial-v1-20260922
   - autorole-p1r-epa-aqs-pm25-event-timing-artifact-audit-v1-20260922
+  - autorole-p1r-epa-aqs-pm25-partial-history-v1-fit-support-failure-20260922
+  - autorole-p1r-epa-aqs-pm25-partial-history-fit-support-audit-v1-20260922
+revision:
+  replaces: v1_failed_before_native_policy_evaluation
+  reason: >-
+    Native fit-year availability audit found Philadelphia 42-101-0004 first valid
+    adjusted-T640 sample on 2021-10-01 and Minneapolis 27-123-0871 on 2022-11-16;
+    neither has January-August samples. This is accepted-series availability, not
+    proof of physical installation dates. Preserve v1 failure and all nodes.
+  only_design_change: fit_year_availability_only_calendar_split
+  unchanged: model_thresholds_node_rosters_K4_policies_evaluation_years_metrics_and_advance_rule
 source:
   development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
   development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
@@ -112,14 +123,25 @@ estimator:
     windows separately; never relabel the raw truth or call posterior means exact.
   node_score: Normal_CDF_of_posterior_mean_minus15_div_posterior_standard_deviation
   field_score: second_largest_node_score_not_a_joint_field_event_probability
-  fit_period: January_through_August_of_each_inherited_fit_year_local_standard_time
-  calibration_period: September_through_December_of_same_fit_year_reset_cold_on_September1
+  fit_period: January1_until_the_availability_selected_calibration_cut_exclusive
+  calibration_period: selected_month_start_through_December31_same_fit_year_reset_cold_at_cut
+  calibration_cut: >-
+    Scan September1, October1, November1, December1 in order, using ONLY the
+    fit-year native observation mask. Choose the earliest cut with >=48 prior
+    observations per node, >=24 prior common observations per pair, and >=24 prior
+    consecutive pairs per node. No value, label, metric or evaluation-year access
+    enters this choice. If none passes, record unsupported fit; never drop nodes.
+  audit_predicted_cuts: {philadelphia_2021: 11, chicago_2022: 9, minneapolis_2022: 12}
+  limitation: >-
+    Late accepted-series onset reduces calibration-season coverage, especially
+    Minneapolis December-only calibration. Any positive result requires stronger
+    static-baseline and season/availability attribution before fresh confirmation.
   no_post_calibration_refit: true
   philadelphia_fit_reused_for_both_evaluation_years: true
 
 policies:
   fit_selection_grid: >-
-    Exactly 96 distinct integer hours from floor(linspace(23, last August hour,96)).
+    Exactly 96 distinct integer hours from floor(linspace(23, final training hour,96)).
     For each sampled endpoint replay that policy's paid 24h window; no free history.
     All candidates use identical evaluator field-valid rows. Fail selection if
     fewer than two positives or two negatives remain; do not change the grid.
@@ -153,7 +175,7 @@ alarm_calibration:
   threshold_may_differ_by_policy: equal_calibration_false_alarm_budget_not_equal_raw_threshold
   maximum_negative_hour_alarm_fraction: 0.01
   rule: >-
-    Replay each policy on September-December from empty history, score valid
+    Replay each policy on its declared calibration segment from empty history, score valid
     native negatives after the first 23 hours. Let a=floor(.01*n_negatives).
     Threshold is nextafter(descending_negative_scores[a], positive infinity).
     This is the most permissive threshold consistent with the budget and ties.
