@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-21"
 status: ACTIVE
-phase: P1R_BATADAL_TEMPORAL_ACCUMULATION_ROOT_CAUSE
+phase: P1R_EPA_CAUSAL_ACQUISITION_FEASIBILITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d2ee30e73ddbd8254f5a6f985dc35e137eef1241
+head_at_state_update: 852832106ba2e01f79bb0aa7f14deabdda7e5a21
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -23,62 +23,61 @@ operating_method:
   checkpoint: Self-review, focused validation, coherent commit and owner-authorized fast-forward push.
 
 latest_decision:
-  status: BATADAL_ALL_SCADA_PREDICTIVE_NEAR_SIGNAL__TEMPORAL_INTEGRATION_SELECTED
-  evidence_id: autorole-p1r-batadal-all-scada-modality-capacity-rootcause-v1-20260921
-  raw: outputs/p1r_batadal/batadal_all_scada_modality_capacity_rootcause_v1.json
-  execution_commit: 21d006aaeeee0689eceddfc61c0782f1971d0205
+  status: BATADAL_TEMPORAL_RULES_PASS_CONSUMED__PIVOT_TO_EPA_CAUSAL_ACQUISITION
+  evidence_id: autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921
+  raw: outputs/p1r_batadal/batadal_all_scada_temporal_accumulation_rootcause_v1.json
+  execution_commit: 313fde6a8d9354277ebbf4bc60af184f88e480aa
   result:
-    - AllSCADA_predictive_hit6of7_with_delays2_1_48_42_14_29_110h_zero_emitted_false_alarms_over3661_evaluable_safe_hours_and_F1_0.181146.
-    - AllSCADA_seasonal_hit2of7_at0.546299_false_per1000h;pressure_predictive_hit2of7_at0;pressure_seasonal_hit3of7_at1.092598.
-    - Predictive_allSCADA_gained4_hits_and23.285714h_mean_censored_delay_over_predictive_pressure;seasonal_allSCADA_lost1_hit;normalized_difference_in_differences_was0.440360.
-    - Event7_had6_strict_crossings_at_offsets0_25_45_67_87_91_but_no_adjacent_pair;refractory_was_irrelevant_because_the_previous_emission_was120h_before_onset.
-    - Persistence1_posthoc_hit7of7_but_emitted40_false_alarms_or10.854817_per1000h_so_removing_persistence_does_not_pass_the_gate.
-    - Runtime0.537383s;peak_RSS92442624;artifact_SHAe9eef90e;parent_replay_and_hashes_exact;sealed_test_closed.
+    - Exact_parent_and_split_recalibrated_consecutive2_both_hit6of7_with_zero_evaluable_false_emissions_so_threshold_recalibration_alone_did_not_repair_event7.
+    - Persistence1_hit7of7_but_failed_at40_false_emissions_or10.925977_per1000_evaluable_safe_hours.
+    - Count_W24_hit7of7_with12.428571h_mean_delay_308of492_attack_active_hours_F1_0.578404_and15_false_emissions_or4.097241_per1000_evaluable_safe_hours.
+    - EWMA_lambda0.08_hit7of7_with20.857143h_mean_delay_206of492_attack_active_hours_F1_0.547872_and5_false_emissions_or1.365747_per1000_evaluable_safe_hours.
+    - Count_and_EWMA_had_zero_disjoint_monitor_emissions;count_is_primary_for_the_current_episode_delay_objective_while_EWMA_is_the_specificity_comparator.
+    - Runtime0.477859s;peak_RSS91348992;artifact_SHA0c476460;parent_replay_exact;sealed_test_closed.
   insight: >-
-    Modality expansion alone and prediction on pressure alone both fail, while their combination
-    recovers six episodes with zero operational false emissions. This is conditional evidence for a
-    multimodal-by-temporal-model interaction, not attribution to a channel group or generic model
-    capacity. The remaining miss is created at the adjacency qualifier: real multimodal evidence is
-    temporally sparse, but that qualifier also removes 55 safe-hour raw crossings. The next question
-    is therefore whether a normal-only calibrated finite-memory integrator preserves specificity while
-    collecting nonadjacent evidence; it is not another threshold-only retry.
+    Two frozen finite-memory alarm rules pass the consumed BATADAL task while matched threshold
+    recalibration does not. Count gives the stronger delay and attack coverage; EWMA gives fewer false
+    emissions. This establishes an alarm-rule tradeoff, but not the stronger story that individually
+    insufficient evidence must be accumulated: event7 count uses one pre-onset crossing and EWMA
+    impulses can individually exceed its threshold. The all43 detector is centralized and heterogeneous,
+    so further BATADAL tuning cannot establish homogeneous distributed roles. The useful next question is
+    whether causal future acquisition can move sensing effort toward events under an explicit budget.
   claim_boundary: >-
-    Reject the current consecutive-two all-SCADA task rule because it misses one predeclared episode,
-    but retain the 6/7 result as consumed-development task signal. Episode coverage is not sustained
-    attack tracking: only49of492 attack hours are active. Any temporal successor is post-inspection
-    exploratory evidence on Dataset04 and cannot be confirmation. No reporter learner, channel-group
-    causality, role, topology, radio, energy, int8, hardware or deployment claim.
+    Retain both temporal successors as positive consumed-development alarm-rule evidence and count as
+    the objective-preferred arm. Do not claim optimal W24 because every candidate window tied at zero
+    selector alarms, pure accumulation necessity, novelty, ARL control, confirmation or transfer. The
+    result has no reporter learner, homogeneous role, topology, radio, energy, int8, hardware or
+    deployment implication.
 
 route_review:
   why_research_was_needed: >-
-    The matched matrix isolated a sparse-in-time alarm-stage failure after establishing a usable
-    multimodal predictive score. Primary sequential-detection work shows finite moving-average,
-    window-limited and cumulative rules are established approaches for intermittent changes, while
-    e-process guarantees require conditions the current empirical p-scores do not satisfy. This
-    supports one bounded empirical temporal-integration comparison, not a novelty or ARL claim.
-  selected_source: BATADAL_CTown_consumed_multimodal_temporal_accumulation_rootcause.
+    The temporal result is positive but cannot connect to the project's distributed sensing claim.
+    Focused primary-source research shows uncertainty-triggered reinforcement sensing, physical
+    sentinel wake-up, distributed correlation-based representative selection and predictive sensor
+    scheduling are established. The decision-relevant gap is therefore not generic wake-up or MAC:
+    it is a strictly causal, charged, homogeneous-node acquisition mechanism tested against equal-work
+    static and periodic controls. EPA has native coordinates and an unopened 2024 boundary, while its
+    consumed development trace exposes the timing risk before any held data are opened.
+  selected_source: EPA_AQS_2021_2023_consumed_development_causal_future_acquisition_feasibility.
   source_facts:
-    - Dataset03_has8761_hourly_attackfree_rows;Dataset04_has4177_rows_and219_positive_partial_ATT_FLAG_hours;the_official_postrelease_schedule_defines7_attack_intervals.
-    - Forty_three_SCADA_channels_comprise7_levels_12_flows_12_binary_statuses_and12_pressures;statuses_require_categorical_not_MAD_scoring.
-    - AllSCADA_predictive_has6of7_episode_coverage_but_only49of492_active_attack_hours_and_zero_evaluable_false_emissions.
-    - Event7_crossings_are_nonadjacent_and_persistence1_exceeds_the_false_alarm_gate_so_temporal_shape_not_threshold_presence_is_the_decisive_mechanism_question.
-    - Dataset04_schema_partial_flags_and_the_official7_interval_schedule_were_already_inspected_so_it_is_consumed_development_not_fresh_validation.
-    - The_separate_test_archive_remains_out_of_route_selection;header_plus_two_leading_rows_were_accidentally_displayed_during_readiness_so_it_is_not_claimed_perfectly_blind.
+    - EPA_2021_to2023_is_consumed_development_and_2024_plus_Detroit_remains_an_indivisible_unopened_evaluation_boundary.
+    - EPA_provides_native_station_coordinates_for_G_sense_but_no_peer_radio_or_multihop_measurements.
+    - The_fit_ar95_change_score_requires_exact_own_values_at_tminus1_and_t;after_a_sentinel_trigger_at_end_t_a_sleeping_node_first_has_a_legal_consecutive_pair_at_tplus2.
+    - Median_development_event_duration_is1h_in_all_four_fields_so_delayed_wake_up_is_a_real_falsification_seam_not_an_implementation_detail.
+    - Same_cut_non_sentinel_queries_are_a_privileged_ceiling_only;missing_or_sleeping_hours_must_remain_in_the_evaluator_denominator.
   closest_work:
-    - Housh_Kadosh_Haddad2022_already_combines_normal_only_spatial_temporal_and_between_DMA_detection.
-    - Tsiami_Makropoulos2021_already_uses_a_graph_temporal_predictor_and_Mahalanobis_score_on_BATADAL.
-    - Therefore_topology_aware_detection_pressure_residuals_alarm_persistence_and_sensor_placement_are_baselines_not_novelty.
-    - Housh2022_reports_a_strong_centralized_normalonly_allSCADA_capacity_reference_but_requires_DMA_structure_MCCA_SVDD_and_retrospective_smoothing.
-    - Tsiami2021_is_a_useful_graph_temporal_capacity_reference_but_its_published_operational_window_and_threshold_use_attack_data_so_it_must_be_refrozen_for_this_protocol.
-    - Sokolov_Spivak_Tartakovsky2023_relates_FMA_windowlimited_CUSUM_and_CUSUM_to_intermittent_change_detection;these_are_prior_art_not_AutoRole_novelty.
-    - Page1954_is_the_classical_CUSUM_reference;Shin_Ramdas_Rinaldo2024_requires_valid_e_processes_that_current_empirical_scores_do_not_establish.
-    - Cobb_VanLooveren_Klaise2022_supports_endtoend_null_calibration_but_its_constant_false_detection_claim_does_not_transfer_to_this_dependent_trace.
+    - Keally_Zhou_Nguyen_Qi_Xing2014_establishes_uncertainty_conditioned_sentinel_then_reinforcement_sensing_but_uses_heterogeneous_modalities_and_a_central_aggregator.
+    - Popovic_Feltrin_Jalsan_Wojtera2017_establishes_physical_trigger_then_wake_acquisition_and_makes_wake_latency_and_listening_cost_material_but_uses_specialized_fixed_roles.
+    - Lee_Viswanathan_Pompili2015_establishes_distributed_spatiotemporal_representative_selection_and_slow_associate_state_for_field_reconstruction.
+    - Mo_Ambrosino_Sinopoli2011_establishes_central_predictive_sensor_scheduling_under_energy_and_channel_constraints_as_a_privileged_control_family.
+    - Sift_and_Capetanakis_already_cover_firstR_event_reporting_and_feedback_collision_resolution_so_contention_alone_is_not_the_selected_contribution.
   route_decision: >-
-    Freeze one bounded temporal matrix on the unchanged allSCADA predictive statistic: exact
-    consecutive-two control, diagnostic persistence-one, a normal-only selected two-of-window rule,
-    and a separately thresholded EWMA normalized-excess rule. Split the existing Dataset03 aggregate
-    block into selector and prospective monitor halves for successors; do not use Dataset04 labels or
-    metrics to select any parameter. Run both successor mechanisms together and stop threshold tuning.
+    Freeze one development-only EPA matrix with an explicit hourly acquisition timeline. Sentinels
+    observed at t may request non-sentinel acquisition only at tplus1 and tplus2; the first exact AR95
+    score is available at tplus2. Compare it with equal-average-work static, public staggered, periodic
+    burst and fit-only compiled schedules plus an all-sensing ceiling and same-cut privileged ceiling.
+    Keep the resolver fixed, charge sensing wake listening and control work, include a value-intervention
+    mechanism check, and keep 2024 closed unless the legal arm passes every field.
 
 supported_claims:
   - Beijing_PM25_local_self_trigger_retained90.731_to92.209percent_of_fixed_burst_benefit_at0.8101x_sensing_across8of8_seeds_but_has_no_collaboration_or_role_evidence.
@@ -88,6 +87,7 @@ supported_claims:
   - BATADAL_rawmax_has_a_privileged_K4_actionspace_gap_but_not_a_valid_all12_ceiling_or_causal_selector.
   - BATADAL_tail_calibration_recovers2of7_Cauchy_and4of7_minP_pressure_events_but_the_task_gate_fails_and_the_K4_gap_is_not_unusual_under4176_shifts.
   - BATADAL_allSCADA_predictive_recovers6of7_consumed_development_episodes_with_zero_evaluable_false_emissions_but_only49of492_active_attack_hours.
+  - BATADAL_countW24_and_EWMA_both_recover7of7_consumed_episodes_below_the10_per1000h_false_emission_ceiling_but_only_as_centralized_alarm_rule_evidence.
 
 rejected_claims:
   - O2_lite_failure_proves_no_causal_headroom.
@@ -100,37 +100,41 @@ rejected_claims:
   - Failure_of_the_frozen_rawmax_rule_proves_pressure_modality_or_dynamic_reporting_has_no_value.
   - Frozen_Cauchy_or_minP_pressure_fusion_supports_a_reporter_learner_or_nonchance_K4_opportunity.
   - Six_of_seven_episode_coverage_or_a_posthoc_persistence1_replay_is_a_passing_task_or_confirmation.
+  - Passing_BATADAL_temporal_rules_proves_pure_accumulation_is_necessary_or_supports_a_homogeneous_role_claim.
+  - Generic_two_stage_wake_up_predictive_sensor_scheduling_or_feedback_contention_is_AutoRole_novelty.
 
 unresolved_claims:
-  - Whether_a_Dataset03_only_calibrated_finite_memory_integrator_collects_sparse_multimodal_predictive_evidence_without_exceeding_the_false_alarm_gate.
-  - Whether_the_multimodal_predictive_signal_transfers_beyond_consumed_Dataset04_to_a_fresh_or_independent_domain.
+  - Whether_a_strictly_causal_sentinel_trigger_can_shift_future_sensing_toward_PM25_events_and_beat_equal_average_work_static_and_periodic_schedules_in_every_development_field.
+  - Whether_any_EPA_gain_survives_the_two_sample_acquisition_delay_for_a_task_whose_median_event_duration_is1h.
+  - Whether_a_passing_development_mechanism_transfers_without_refit_to_the_unopened_2024_plus_Detroit_boundary.
   - Whether_observation_conditioned_persistent_responsibility_can_improve_delay_or_stability_after_control_messages_and_compiled_schedules_are_charged.
   - Whether_any_positive_mechanism_transfers_to_a_fresh_topology_domain_and_later_to_shared_int8_local_execution.
 
-active_hypotheses:
+ranked_hypotheses:
   - rank: 1
-    id: H_INTERMITTENT_TEMPORAL_EVIDENCE
-    hypothesis: A_normalonly_calibrated_finite_memory_rule_over_the_frozen_allSCADA_predictive_statistic_preserves_the_existing6_events_recovers_event7_and_stays_at_or_below10_emitted_false_alarms_per1000_evaluable_safe_hours.
-    falsifier: Neither_predeclared_twoofwindow_nor_EWMA_arm_meets_all_three_conditions_or_the_prospective_Dataset03_monitor_exposes_unacceptable_normal_alarm_behavior.
+    id: H_EPA_CAUSAL_FUTURE_ACQUISITION
+    hypothesis: Fit_selected_sentinel_events_can_reallocate_a_fixed_average_sensing_budget_to_future_tplus1_tplus2_acquisition_and_improve_paired_month_onset_AP_over_equal_work_static_staggered_and_periodic_controls_in_all_four_consumed_development_fields.
+    falsifier: The_legal_timing_arm_fails_any_field_or_only_the_same_cut_privileged_ceiling_improves_task_quality.
   - rank: 2
-    id: H_NORMAL_SPECIFICITY
-    hypothesis: A_disjoint_Dataset03_monitor_will_show_that_the_temporal_rule_is_not_merely_an_insample_zero_alarm_construction.
-    falsifier: The_monitor_alarm_rate_exceeds_the_same10_per1000h_ceiling_or_only_a_maxcalibration_diagnostic_appears_successful.
+    id: H_EPA_TRIGGER_VALUE_NOT_SCHEDULE_SHAPE
+    hypothesis: Holding_average_sensing_burst_length_and_resolver_fixed_the_observation_conditioned_trigger_outperforms_a_public_periodic_burst_and_fit_only_compiled_timetable_and_changes_actions_under_legal_value_intervention.
+    falsifier: Equal_work_public_or_compiled_schedules_match_the_candidate_or_value_intervention_does_not_change_adaptive_actions.
 
 current_experiment:
-  id: batadal_all_scada_temporal_accumulation_rootcause_v1
-  stage: frozen_implementation_and_independent_prerun_review_complete
-  objective: Test_whether_finite_memory_integration_repairs_sparse_nonadjacent_evidence_without_trading_away_specificity.
-  information_set: Frozen_allSCADA_predictive_model_and_node_tail_map;Dataset03_selector_and_disjoint_monitor_only_for_temporal_parameters;consumed_Dataset04_scored_once.
+  id: epa_aqs_pm25_causal_acquisition_feasibility_v1
+  stage: route_selected_design_not_yet_frozen
+  objective: Test_whether_legal_trigger_then_future_acquisition_has_task_value_under_a_matched_average_sensing_budget_before_any_role_learner_or_held_boundary.
+  information_set: Consumed_2021to2023_development_fields_fit_selected_sentinels_and_fit_ar95_calibration_only;2024_and_Detroit_values_closed.
   parallel_mechanisms:
-    - exact_parent_consecutive2_control_and_nonselectable_persistence1_diagnostic.
-    - selector_threshold_consecutive2_control_to_separate_recalibration_from_temporal_integration.
-    - normalonly_selected_twoofW_count_from_a_fixed_window_roster.
-    - normalonly_calibrated_EWMA_of_threshold_normalized_positive_excess.
-  reporting_matrix: Selector_and_monitor_alarm_counts_full_action_traces_episode_hits_delays_evaluable_false_alarm_rates_pointwise_recall_and_exact_parent_reproduction.
-  advance_gate: A_predeclared_successor_preserves_all6_prior_hits_recovers_event7_stays_at_or_below10_false_emissions_per1000_evaluable_safe_hours_and_does_not_fail_the_disjoint_normal_monitor.
-  reject_or_pivot: If_both_temporal_mechanisms_fail_stop_reworking_this_score_on_Dataset04_and_seek_an_independent_domain_or_materially_different_task;no_threshold_window_or_group_tuning.
-  maximum_cost: Sourcefree_tests_then_one_CPU_consumed_development_factorial_below180seconds_and1GiB;no_sealed_test_sweep_hardware_or_new_dependency.
+    - legal_sentinel_trigger_at_t_then_non_sentinel_acquisition_at_tplus1_and_tplus2.
+    - equal_average_work_fit_static_and_public_staggered_consecutive_pair_controls.
+    - equal_average_work_periodic_bursts_and_fit_only_compiled_timetable.
+    - all_sensing_and_same_cut_privileged_information_ceilings.
+    - local_observation_conditioned_lease_as_an_ablation_only_if_it_reuses_the_same_budget_and_timing.
+  reporting_matrix: Per_field_and_paired_month_onset_AP_episode_coverage_delay_false_alarms_sensed_node_hours_wake_requests_control_frames_listening_and_value_intervention_action_changes.
+  advance_gate: Legal_arm_uses_less_sensing_than_all_node_acquisition_and_improves_paired_month_onset_AP_over_static_staggered_and_periodic_controls_in_every_field_without_worse_false_alarms_or_episode_coverage_and_with_all_work_charged.
+  reject_or_pivot: If_only_same_cut_queries_pass_or_the_two_sample_delay_erases_value_reject_this_event_triggered_acquisition_route_without_opening2024;do_not_tune_on_held_data.
+  maximum_cost: Sourcefree_tests_then_one_single_thread_consumed_development_matrix_below180seconds_and2GiB;no_2024_Detroit_hardware_or_new_dependency.
 
 source_boundaries:
   batadal:
@@ -145,6 +149,7 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921
   - autorole-p1r-batadal-all-scada-modality-capacity-rootcause-v1-20260921
   - autorole-p1r-batadal-tail-calibrated-fusion-rootcause-v1-20260921
   - autorole-p1r-batadal-pressure-suitability-v1-20260921
@@ -157,8 +162,8 @@ latest_decisive_evidence_ids:
 latest_validation:
   batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
   all_scada_result: 50_preflight_tests_pass;actual0.537383s_and92442624B_peak;independent_trace_audit_exact;6of7_zero_evaluable_false_emissions;sealed_test_closed.
-  temporal_preflight: 50_focused_parent_loader_index_source_and_new_tests_pass;dry_runner_and_compile_pass;independent_Astra_and_quantitative_reviews_GO_after_gate_semantics_fix;no_actual_data_opened.
-  evidence: 466_rows_414_contracts_832_local_artifacts_verified_after_checkpoint.
+  temporal_result: 50_preflight_tests_and16_postregistration_tests_pass;actual0.477859s_and91348992B_peak;independent_trace_audit_exact;count_and_EWMA_both7of7_below_false_ceiling;sealed_test_closed.
+  evidence: 467_rows_415_contracts_833_local_artifacts_verified_after_temporal_registration.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
   batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
 
@@ -169,9 +174,10 @@ deferred_visual_demo:
   activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Freeze_the_count_and_EWMA_temporal_contract_with_disjoint_Dataset03_monitoring.
-  - Implement_both_mechanisms_in_one_sourcefree_tested_runner_without_mutating_parent_artifacts.
-  - Run_once_then_either_identify_an_independent_evaluation_boundary_or_leave_this_consumed_route.
+  - Freeze_the_EPA_hourly_acquisition_timeline_budget_denominator_controls_metrics_and_gate_using_only_consumed_development_evidence.
+  - Implement_the_legal_candidate_and_equal_work_controls_in_one_sourcefree_tested_matrix_with_one_writer.
+  - Run_once_then_either_freeze_the_2024_plus_Detroit_boundary_or_reject_the_route_without_opening_it.
 next_action: >-
-  Commit_and_push_the_frozen_temporal_successor_then_run_exactly_once_from_the_clean_commit. Review
-  split_calibration_count_and_EWMA_results_without_any_Dataset04_reselection_or_threshold_tuning.
+  Register_and_commit_the_completed_BATADAL_temporal_result_then_freeze_the_EPA_development_only
+  acquisition_design. Keep_2024_and_Detroit_closed;implement_sourcefree_tests_and_run_one_consumed
+  pilot_only_after_the_hourly_information_cut_average_budget_and_equal_work_controls_are_explicit.
