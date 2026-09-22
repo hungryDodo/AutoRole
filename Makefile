@@ -159,6 +159,7 @@ UNIT_TESTS := \
 	tests/test_batadal.py \
 	tests/test_batadal_all_scada_loader.py \
 	tests/test_batadal_all_scada_rootcause.py \
+	tests/test_batadal_all_scada_temporal.py \
 	tests/test_batadal_pressure_suitability.py \
 	tests/test_batadal_tail_calibrated_fusion.py \
 	tests/test_battledim.py \
