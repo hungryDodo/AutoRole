@@ -774,6 +774,43 @@ research_sources:
     followup_consequence: Test separable node-by-channel covariance from equation5 against full empirical covariance; hide all target-node channels together.
     followup_limit: Separable moment fitting is a bounded baseline choice here, not a claimed estimator from this paper or validation at unseen locations.
     analytic_consequence: For pure S tensor R and whole-node masks, channel R cancels from C_to C_oo^-1; derived here from equation5, regression-tested, not an empirical cross-channel gain.
+  sokolov_spivak_tartakovsky_intermittent_change_2023:
+    title: Detecting an Intermittent Change of Unknown Duration
+    url: https://doi.org/10.1080/07474946.2023.2211126
+    doi: 10.1080/07474946.2023.2211126
+    arxiv: https://arxiv.org/abs/2210.17342
+    verified: "2026-09-21"
+    source_status: Primary_Sequential_Analysis_article_and_author_arXiv_record_abstract_and_method_summary_read.
+    supported_claim: Intermittent_or_transient_changes_require_unknown_duration_handling;the_paper_relates_CUSUM_window_limited_CUSUM_and_FMA_rules_to_maximum_likelihood_over_change_duration_and_prioritizes_local_conditional_false_alarm_and_detection_probabilities.
+    limitation: Its_change_detection_rules_and_simulations_are_not_a_distributed_homogeneous_node_protocol_or_a_normal_only_calibration_result;no_AutoRole_resource_or_radio_claim_transfers.
+    consequence: Accumulation_and_window_limited_temporal_methods_are_prior_art_not_AutoRole_novelty;use_this_source_to_specify_one_normal_only_calibrated_temporal_successor_and_report_local_conditional_error_behavior.
+  page_continuous_inspection_schemes_1954:
+    title: Continuous Inspection Schemes
+    url: https://doi.org/10.1093/biomet/41.1-2.100
+    doi: 10.1093/biomet/41.1-2.100
+    verified: "2026-09-21"
+    source_status: Primary_Biometrika_article_OUP_record_author_and_pages_verified.
+    supported_claim: Page_establishes_the_classical_continuous_inspection_CUSUM_scheme_for_accumulating_sequential_evidence_against_a_shift.
+    limitation: The_1954_quality_control_setting_does_not_provide_AutoRole_nodewise_p_scores_distributed_reporting_or_a_normal_only_calibrated_temporal_successor;its_operating_characteristics_require_their_model_assumptions.
+    consequence: CUSUM_style_accumulation_is_established_prior_art_not_AutoRole_novelty;retain_it_as_a_temporal_baseline_and_calibrate_any_successor_on_normal_data_before_claiming_false_alarm_control.
+  shin_ramdas_rinaldo_e_detectors_2024:
+    title: "E-detectors: A Nonparametric Framework for Sequential Change Detection"
+    url: https://doi.org/10.51387/23-NEJSDS51
+    doi: 10.51387/23-NEJSDS51
+    arxiv: https://arxiv.org/abs/2203.03532
+    verified: "2026-09-21"
+    source_status: Primary_NEJSDS_article_and_author_arXiv_record_abstract_and_e_detector_guarantee_summary_read.
+    supported_claim: E_detectors_sum_e_processes_started_at_consecutive_times_and_provide_nonasymptotic_average_run_length_false_alarm_bounds_under_their_nonparametric_assumptions.
+    limitation: AutoRole_empirical_p_scores_are_not_automatically_e_values_or_e_processes;without_a_valid_nonnegative_supermartingale_construction_the_source_does_not_supply_an_ARL_or_e_process_guarantee_for_this_detector.
+    consequence: Use_e_detectors_as_the_formal_validity_reference_for_a_possible_temporal_successor;do_not_label_current_p_score_accumulation_an_e_process_or_import_its_guarantees_without_proving_the_required_null_and_filtration_conditions.
+  cobb_van_looveren_klaise_calibrated_thresholds_2022:
+    title: Sequential Multivariate Change Detection with Calibrated and Memoryless False Detection Rates
+    url: https://proceedings.mlr.press/v151/cobb22a.html
+    verified: "2026-09-21"
+    source_status: Primary_PMLR_AISTATS2022_article_and_method_sections_simulation_based_time_varying_threshold_calibration_read.
+    supported_claim: Simulation_based_time_varying_thresholds_can_target_an_expected_runtime_and_constant_conditional_false_detection_rate_over_sequential_test_times_under_the_calibration_null.
+    limitation: The_calibration_assumptions_and_simulated_reference_distribution_do_not_transfer_to_AutoRole_as_a_constant_FPR_claim;it_is_not_an_e_process_construction_and_does_not_validate_policy_induced_missingness_or_nodewise_p_scores.
+    consequence: Inform_one_normal_only_calibrated_temporal_successor_with_disjoint_null_calibration_and_explicit_window_memory;report_empirical_operating_characteristics_without_claiming_constant_FPR_outside_the_checked_null.
 datasets:
   intel:
     title: Intel Berkeley Research Lab Sensor Data
