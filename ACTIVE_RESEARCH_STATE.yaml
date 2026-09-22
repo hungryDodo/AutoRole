@@ -3,7 +3,7 @@ updated_at: "2026-09-22"
 status: ACTIVE
 phase: P1R_EPA_EVENT_TIMING_AND_HISTORY_FEASIBILITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d46ff8d
+head_at_state_update: e06a84d
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -21,44 +21,44 @@ operating_method:
   parallelism: Run distinct mechanisms in one shared matrix when splits, causal cuts, budgets and evaluator match.
   evidence: Update this state and EXPERIMENT_INDEX.jsonl only; preserve negative evidence and frozen boundaries.
   checkpoint: Self-review, focused validation, coherent commit and owner-authorized fast-forward push.
-  resource_mode: Desktop_stall_constraint_remains_active;one_worker_one_numerical_thread_low_priority;small_checks_under25s_and1GiB_address_space;no_parallel_agents;no_native_successor_replay_until_estimator_comparators_and_resource_checks_are_complete.
+  resource_mode: Desktop_stall_constraint_remains_active;one_worker_one_numerical_thread_nice19_idleIO;small_checks_under25s_and1GiB_address_space;no_parallel_agents;current_continuation_is_artifact_only_review_and_network_literature_no_new_native_replay_or_training.
 
 latest_decision:
-  status: NATIVE_INDEX_EFFECT_CONFIRMED_AT_SAMPLED_VIEWS__CONFIDENCE_AND_COST_FRONTIER_REMAIN
-  evidence_id: autorole-p1r-epa-aqs-pm25-native-window-attribution-v1-20260922
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_native_window_attribution_v1.json
-  execution_commit: d4238f5bbcf9d58d1695f302cfdd7a5ada028e1e
+  status: LOWER_PERIODIC_RATES_SHOW_QUALITY_COST_TRADEOFF__ADAPTIVE_GAIN_NOT_ESTABLISHED
+  evidence_id: autorole-p1r-epa-aqs-pm25-periodic-cost-frontier-v1-20260922
+  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_periodic_cost_frontier_v1.json
+  execution_commit: e06a84d8c18b0b8cb433587c099206288486b2ef
   result:
-    - All64_saved_action_score_views_reproduced_at32_fixed_times;maximum_score_error1.69e-96;native_audit_SHA8eb61b5f.
-    - Reversing_joint_model_posterior_node_order_changes_physical_risk_choices13of32_times;12of32_have_all_greedy_utility_ranges_at_most1e-12;perfield_order_sensitivity4of8_1of8_4of8_4of8.
-    - Complete_raw_windows_have272_node_cells_perpolicy;70_risk_and58_periodic_residuals_exceed1.96posterior_SD;correlated_fixed_samples_are_not_population_coverage_estimates.
-    - Four_field24policy16comparison_matrix_completed;all12_bounded_causal_checks_pass;all16_candidate_comparison_gates_fail;raw_SHAd9105730.
-    - Field_order_Philadelphia2022_Philadelphia2023_Chicago2023_Minneapolis2023;K4_periodic_detects18of21_53of53_34of34_36of36_vs_risk20of21_50of53_33of34_35of36_within6hours.
-    - Risk_false_alarm_fraction0.005402_0.006134_0.015133_0.007377_exceeds_periodic0.003438_0.004937_0.010551_0.005958_in_all4fields;each_budgeted_arm_has35040attempts.
-    - Risk_node_reconstruction_MSE_is10.4167_15.4473_66.3775_43.0214_times_periodic;complete_native_window_Brier_is_also_worse_so_missing_window_truth_mismatch_is_not_the_only_explanation.
-    - Availability_only_calibration_cuts_remain_November2021_Philadelphia_September2022_Chicago_December2022_Minneapolis;short_seasonal_calibration_is_a_limitation_not_silently_retuned.
+    - Twelve_field_budget_rows_eight_paired_comparisons;all_three_K4_calibrations_and_four_complete_K4_metric_rows_exactly_reproduce_parentd9105730;raw_SHA94778075.
+    - Field_order_Philadelphia2022_Philadelphia2023_Chicago2023_Minneapolis2023;nodes11_11_8_7;known_onsets21_53_34_36;K1_K2_K4_attempts8760_17520_35040_perfield.
+    - Sixhour_detected_K1_is11_27_29_31;K2_is15_46_33_36;K4_is18_53_34_36;neither_lower_rate_passes_observed_primary_preservation_in_any_field.
+    - FPR_percent_K1_is0.159607_0.329144_1.138415_0.524897;K2_is0.122775_0.388989_1.527141_1.418641;K4_is0.343769_0.493716_1.055116_0.595829.
+    - Node_MSE_ug_m3_squared_K1_is1.050097_4.304490_1.662412_1.553082;K2_is0.387102_1.894188_0.462782_0.382364;K4_is0.127767_0.518610_0.051453_0.102450;all_lower_rate_cells_are_worse.
+    - Philadelphia2023_K2_minus_K4_sixhour_detection_is_minus13.2075_percentage_points_with_month_bootstrap95CI_minus20_to_minus6.25;AP0.992832_vs0.997893_is_not_deadline_quality_equivalence.
+    - Minneapolis_K2_keeps36of36_detections_but_FPR1.418641percent_vs0.595829percent_and_nodeMSE0.382364_vs0.102450;do_not_report_detection_alone_as_preserved_quality.
+    - Calibrations_keep_prior_fit_year_suffixes_and_one_percent_negative_hour_rule;no_evaluation_threshold_changes_or_refits;the1percent_calibration_rule_is_not_an_evaluation_FPR_guarantee.
   insight: >-
-    Native node-relabeling now confirms an index effect, not just a synthetic witness. The same
-    risk utility is index-sensitive on18of32 periodic histories, so an already concentrated path
-    is not necessary for collapse. Confidence undercoverage also appears under periodic sampling.
-    Neither tolerance-only rescue nor generic time decay answers the research question. Before
-    adding adaptive cost or role state, establish whether cheaper fixed-rate coverage already
-    preserves the K4 task quality. Keep model calibration separate from acquisition benefit.
-  artifact_diagnosis: Audit62e1e85e_recomputes24_action_alarm_episode_rows_and16_paired_intervals;all9_synthetic_probes_retained;6_far_from_threshold_probes_collapse_to_first4_indices;not_native_causal_attribution.
+    Fixed-rate cost reduction has a real observed operating-point tradeoff, not a free K4
+    replacement. It does not prove an adaptive controller can close the gap. High full-stream
+    AP can coexist with missed six-hour deadlines; distinguish score ranking, calibrated alarm
+    threshold and paid-history reconstruction before choosing a controller. Generic sentinel
+    wakeup and likelihood-driven sleep already have close prior art, so a later role claim needs
+    a paid-information or handover mechanism beyond those strong direct controls.
+  artifact_diagnosis: Self_review_recounts_all12_action_AP_month_alarm_episode_rows_and8_paired_intervals;K4_fit3_and_evaluation4_parent_identity_exact;nodeMSE_Brier_successes_copied_not_independently_recomputed;lower_budget_calibration_truth_not_reloaded.
+  prior_negative: Native_audit8eb61b5f_confirms13of32_risk_history_physical_choices_change_on_node_relabeling_and12of32_have_tiny_greedy_utilities;all16_v2_risk_comparison_gates_fail;preserved_not_reopened.
   claim_boundary: >-
-    Preserve v1 execution failure and all prior negatives. v2 is consumed-development evidence,
-    not no-headroom proof. Known-onset censoring excludes left-censored segments. The96window
-    fixed-history illegal oracle is not a trajectory ceiling. Keep2024/Detroit closed; no role,
-    radio, energy, int8 or confirmation claim. A manual desktop-responsiveness SIGSTOP/SIGCONT
-    pause is included in235.989571s native wall time; pause duration was not separately measured.
+    Consumed development, not confirmation, causal adaptive headroom or role intelligence.
+    Lower rates are unequal-cost controls; attempts are not energy, radio or latency. Preserve
+    v1 failure and all prior negatives, known-onset censoring and held2024/Detroit boundaries.
+    The completed frontier took72.272411s total with11 serial stages, longest11.768061s and
+    peak92110848B. It finished before this artifact-only continuation; do not rerun it.
 
 route_review:
   why_research_was_needed: >-
-    A complete target/decoder/information factorial failed while privileged future action value
-    persisted. The failure now points to information timing and task value rather than an immediate
-    larger model. Inspect event duration, raw observation requirements, static saturation and the
-    decision deadline before choosing the next controller.
-  selected_source: Native_fixed_window_audit8eb61b5f_plus_LSE_TruVAR_time_varying_GP2016_and_misspecified_GP2021_primary_sources.
+    Lower-rate periodic schedules lose deadline detection or false-alarm quality even when
+    full-stream AP is high. Check established observation-control and sentinel-triggered
+    monitoring methods before mistaking a fixed-rate tradeoff for novel adaptive role headroom.
+  selected_source: Periodic_frontier94778075_plus_Banerjee_Veeravalli_DE_CuSum2013_and_Lu_et_al_sentinel_sampling2026_primary_methods;existing_confidence_and_timing_sources_retained.
   source_facts:
     - AR95_event_median_duration_is1h_in_all4fields;ideal_two_hour_reactive_new_acquisition_can_overlap_only25.86to28.85percent_of_episodes.
     - This_overlap_bound_concerns_newly_woken_nodes_not_total_system_detection_or_all_possible_predictors.
@@ -66,6 +66,8 @@ route_review:
     - Exact_current_rolling_values_cannot_be_given_to_a_cold_sensor_after_only_one_or_two_new_measurements.
     - Artifact_audit0559905b_verifies18hours_to_recipe_eligibility_but24_to_complete_raw_history;K4_offers96attempts_per24h_vs126to198_for_all_nodes_at18samples;at_most5eligible_windows_or4with_two_continuous_anchors.
   closest_work:
+    - DE_CuSum2013_controls_next_observation_and_sleep_from_acquired_history_but_its_iid_singlechange_prechange_duty_cycle_guarantee_does_not_transfer_to_annual_recurrent_EPA_events.
+    - Lu_et_al2026_already_combines_continuous_sentinels_KF_sparse_sensing_GLR_onehop_wakeup_recovery_latching_and_separate_spatial_communication_graphs;injected_Intel54node_evidence_not_native_EPA_or_role_necessity.
     - Time_varying_GP2016_already_has_Markov_power_time_kernel_forgetting;our_rho_power_kernel_is_not_missing_this_generic_mechanism.
     - Misspecified_GP2021_uses_enlarged_bounds_or_phased_uncertainty_sampling_under_explicit_function_class_assumptions;do_not_import_bounds_into_EPA_or_fit_confidence_on_consumed_evaluation_residuals.
     - LSE2013_and_TruVAR2016_use_GP_confidence_for_threshold_sampling;fixed_function_known_kernel_guarantees_do_not_transfer_to_nonstationary_EPA_or_an_empirically_overconfident_prior.
@@ -74,14 +76,21 @@ route_review:
     - EPA_Enhanced_Air_Sensor_Guidebook_requires_the_monitoring_question_and_measurement_interpretation_to_be_defined_before_study_design.
     - Corrected_the_Sangnier2016_source_title_to_Early_and_Reliable_Event_Detection_Using_Proximity_Space_Representation;previous_nonmyopic_title_was_misattributed.
   route_decision: >-
-    Prefer a lower-rate quality-cost baseline pilot before any adaptive-rate learner: it can
-    falsify the premise cheaply and preserves the paid-history task. Defer a robust confidence
-    model to fit-only calibration, not inflation from inspected evaluation residuals. A strict
-    coverage guard alone is neither role novelty nor a convincing successor: in N8/K4 every
-    two-hour full-coverage constraint forces the next action once the previous action is fixed.
+    Retain the completed K1/K2/K4 frontier as required controls. Next use saved scores only to
+    distinguish alarm-operating-point loss from rate-specific score limitations before native
+    execution: an evaluator-only optimal threshold is a diagnostic ceiling, never a replacement
+    policy. Only then specify a material adaptive/history successor with fixed-sentinel and
+    direct stateful controls; do not revive failed risk selection by threshold-only tuning.
+  next_diagnostic: >-
+    All4fields_all3budgets_no_exclusions;for_each_fixed_score_trace_find_the_lowest_threshold
+    whose_negative_hour_alarm_count_is_at_most_that_field_frozen_K4_count;preserve_ties_with
+    nextafter_and_recount_all_known_onset_deadlines;compare_oracle_K1_K2_to_oracle_K4_as_well
+    as_frozen_K4. Uses_evaluation_truth_so_label_illegal_non_deployable_posthoc;no_policy_replay
+    no_retuning_no_new_data. Report_reconstruction_unchanged_and_never_call_this_an_action_oracle.
   coverage_feasibility_probe: Exact_enumeration_on_mature_periodic_histories_at_N11_8_7_K4_gives_minimum_max_gaps3_2_2_and_admissible_next_subsets8_1_4_of330_70_35;C(N_due_complement,K_due_complement);attempt_coverage_only_not_successful_observation_or_performance.
 
 supported_claims:
+  - Neither_K1_nor_K2_public_periodic_preserves_frozen_K4_sixhour_detection_and_FPR_in_any_of_four_consumed_fields;all8_lower_rate_nodeMSE_cells_worsen;this_is_not_proof_of_adaptive_headroom.
   - Paid_history_K4_periodic_temporal_coverage_beats_the_tested_Gaussian_Brier_risk_controller_in3of4_sixhour_detection_counts_and_all4_FPR_and_nodeMSE_comparisons_on_consumed_development.
   - The_frozen_EPA_task_loss_selector_decoder_factorial_fails_all_legal_cells_and_the_all_node_past_and_decoder_only_gates_despite24passing_causal_checks_and_privileged_future_headroom.
   - Beijing_PM25_local_self_trigger_retained90.731_to92.209percent_of_fixed_burst_benefit_at0.8101x_sensing_across8of8_seeds_but_has_no_collaboration_or_role_evidence.
@@ -122,10 +131,10 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    id: H_COST_QUALITY_FRONTIER
-    hypothesis: Paid_sustained_event_monitoring_may_have_useful_quality_cost_headroom_below_K4_but_it_must_survive_strong_K1_K2_periodic_controls_before_an_adaptive_rate_or_role_claim.
-    falsifier: Lower_rate_periodic_sampling_already_preserves_K4_detection_false_alarm_and_reconstruction_quality;then_generic_adaptation_is_not_needed_for_that_operating_point.
-    next_probe: Freeze_a_K1_K2_K4_public_periodic_quality_cost_matrix_with_reused_frozen_priors_and_separate_fit_year_calibration_per_budget;no_evaluation_based_parameter_selection.
+    id: H_CALIBRATION_VS_RATE_INFORMATION
+    hypothesis: A_material_part_of_lower_rate_deadline_loss_may_be_an_alarm_operating_point_problem_rather_than_only_insufficient_paid_measurements;full_stream_AP_alone_cannot_distinguish_them.
+    falsifier: Even_the_illegal_best_fixed_threshold_at_the_same_false_alarm_count_cannot_match_K4_deadline_detection;then_alarm_recalibration_alone_is_insufficient_for_this_score_family.
+    next_probe: Artifact_only_all12_saved_score_threshold_ceilings_with_K4_FPR_count_cap_and_tie_exact_actions_unchanged;compare_both_budgets_under_the_same_oracle_privilege.
   - rank: 2
     id: H_GAUSSIAN_CONFIDENCE_MISSPECIFICATION
     hypothesis: Stationary_empirical_posterior_confidence_is_too_narrow_for_native_drift_and_paid_history_gaps_so_myopic_risk_underprices_unobserved_regions.
@@ -137,14 +146,14 @@ ranked_hypotheses:
 
 current_experiment:
   id: epa_aqs_pm25_periodic_cost_frontier_v1
-  stage: frozen_design_and48_sourcefree_checks_pass_ready_for_guarded_pilot
+  stage: completed_native_pilot_and_artifact_only_self_review;no_rerun
   config: configs/tasks/epa_aqs_pm25_periodic_cost_frontier.yaml
   config_sha256: 115b49bd0c569511d371565bdb6309401e5b2159d0c286cb824506087c454538
   objective: Determine_whether_cheaper_public_periodic_K1_K2_controls_already_preserve_the_observed_K4_event_task_before_adaptive_rate_or_role_learning.
   information_set: Frozen_v2_priors;separate_cold_fit_year_suffix_calibration_per_budget;current_selected_values_only_after_action;2021to2023_consumed_sources_only.
   implemented: Shared_original_decoder_and_metric_functions;12_field_budget_rows8comparisons;exact_K4_calibration_and_full_metric_row_parent_reproduction;private_lossless_temporary_trace_transport.
   primary_metric: Sixhour_known_onset_detection_and_negative_hour_FPR;report_all_AP_delay_MSE_Brier_missingness_and_attempt_cost_results.
-  expected_decision: Observed_primary_preservation_requires_at_least_K4_detection_and_at_most_K4_FPR_in_every_field;this_is_not_statistical_noninferiority_or_preserved_reconstruction_quality;otherwise_quantify_the_tradeoff.
+  expected_decision: Completed_result_is_LOWER_PERIODIC_RATES_SHOW_QUALITY_COST_TRADEOFF;0of8_field_budget_primary_preservation_checks_pass;separate_alarm_calibration_from_score_and_history_loss_before_any_adaptive_design.
   model_boundary: Unchanged_latent_calendar_mean_vs_native_observed_window_and_marginal_vs_joint_probability_limits;lower_rates_are_quality_cost_controls_not_equal_budget_superiority_or_AutoRole_gains.
   maximum_cost: Annual11node_sourcefree_gate_then_serial_extract_calibrate_evaluate_stages;25s_and1GiB_perstage100s_total;one_worker_thread_nice19_idleIO;memory_PSI_avg10_above0.1percent_defers_launch;no_automatic_retry_or_cap_increase.
 
@@ -161,6 +170,7 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-periodic-cost-frontier-v1-20260922
   - autorole-p1r-epa-aqs-pm25-native-window-attribution-v1-20260922
   - autorole-p1r-epa-aqs-pm25-partial-history-result-audit-v1-20260922
   - autorole-p1r-epa-aqs-pm25-partial-history-v2-20260922
@@ -184,7 +194,7 @@ latest_validation:
   batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
   all_scada_result: 50_preflight_tests_pass;actual0.537383s_and92442624B_peak;independent_trace_audit_exact;6of7_zero_evaluable_false_emissions;sealed_test_closed.
   temporal_result: 50_preflight_tests_and16_postregistration_tests_pass;actual0.477859s_and91348992B_peak;independent_trace_audit_exact;count_and_EWMA_both7of7_below_false_ceiling;sealed_test_closed.
-  evidence: 476rows420contracts842local_artifacts_hash_verified_zero_missing;19_native_audit_artifact_audit_state_index_checks_pass_in11.73s.
+  evidence: 477rows421contracts843local_artifacts_hash_verified_zero_missing;14_frontier_runner_state_index_checks_pass_in15.49s_process_wall15.62s_peak67108KiB_singlethread25s1GiB_guard.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
   batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
   epa_acquisition_design: Independent_Astra_review_SAFE_TO_FREEZE;11_state_index_hygiene_checks_pass_with_the_known_protected_weekly_suite_classification_test_excluded.
@@ -211,7 +221,10 @@ latest_validation:
   epa_result_artifact_audit: At170c0ed_parentd9105730_derived62e1e85e_26099B;24_trace_rows_and16_bootstraps_recomputed;all9_synthetic_probes_retained;wall0.31s_peak79276KiB;--check_reproduces_bytes;self_review_only_no_native_replay.
   epa_native_window_preflight: 44_checks_pass_in0.71s;frozen_replay_action_score_reconstruction_failed_attempts_hidden_future_invariance_nontied_physical_relabeling_tie_witness_default_no_source_access_and_pressure_deferral_verified;pre_run_checks_not_performance_evidence.
   epa_native_window_result: One_run_atd4238f5_completed23.456538s_peak104878080B_under25s1GiB;32times64views_all_action_score_identity_checks_pass;artifact8eb61b5f_404371B;no_refit_held_access_or_annual_policy_replay;observed_memory_PSI_avg10_0.
-  epa_periodic_frontier_preflight: 48_checks_pass_in3.70s;rate_specific_calibration_missing_attempt_charging_training_value_poisoning_K4_reference_corruption_detection_lossless_readonly_trace_transport_held_year_rejection_and_remaining_CPU_cap_inheritance_checked;no_native_frontier_result_yet.
+  epa_periodic_frontier_preflight: 48_checks_pass_in3.70s;rate_specific_calibration_missing_attempt_charging_training_value_poisoning_K4_reference_corruption_detection_lossless_readonly_trace_transport_held_year_rejection_and_remaining_CPU_cap_inheritance_checked.
+  epa_periodic_frontier_result: Artifact94778075_7419001B_at_e06a84d;native72.272411s_longest_stage11.768061s_peak92110848B;12rows8comparisons;K4_parent3fits4fields_exact;all8_lower_rate_preservation_checks_fail.
+  epa_periodic_frontier_self_review: Artifact_only0.48s_peak96024KiB;12full_saved_actions_AP_episodes_months_FPR_recomputed_and8monthly_intervals_exact;no_native_source_or_policy_replay;node_error_and_success_counts_not_independently_recomputed;first_review_script_needed_None_AP_handling_for_noevent_months_not_a_production_bug.
+  desktop_check: After_owner_stall_report_CPU98to100percent_idle_MemAvailable8.7GiB_memory_PSI_avg10_zero_and_no_active_experiment;swap8GiB_nearly_full_is_not_proof_of_current_thrashing;AutoRole_CLI31threads_nice19_idleIO;shared_Codex_and_other_projects_not_restarted.
 
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
@@ -220,9 +233,10 @@ deferred_visual_demo:
   activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Artifact_only_result_and_rootcause_analysis;focused_primary_source_research;no_heavy_replay_needed_to_preserve_and_interpret_completed_v2.
+  - Implement_and_test_the_saved_score_threshold_ceiling_diagnostic_under25s1GiB_singlethread;no_native_replay_or_parallel_agents_needed.
 next_action: >-
-  Commit_the_frozen_frontier_implementation_then_run_.venv/bin/python
-  scripts/data/run_epa_aqs_pm25_periodic_frontier.py_--actual_once_under_low_desktop_pressure;
-  the_same_production_path_sourcefree_gate_precedes_native_sources;preserve_result_or_failure
-  and_review_all12rows_before_any_adaptive_rate_design;do_not_repeat_old_audits_or_open_held_sources.
+  Implement_and_sourcefree_test_an_artifact_only_threshold_ceiling_diagnostic_on94778075
+  and_parentd9105730_as_specified_in_route_review.next_diagnostic;run_once_under25s1GiB
+  nice19_idleIO_singlethread;register_derived_evidence_under_the_existing_frontier_contract
+  and_review_whether_alarm_calibration_alone_could_close_deadline_gaps_before_selecting_one
+  material_adaptive_successor;do_not_replay_native_sources_or_open2024_Detroit.

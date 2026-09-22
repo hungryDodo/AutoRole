@@ -1,4 +1,25 @@
 research_sources:
+  banerjee_veeravalli_data_efficient_minimax_2013:
+    title: Data-Efficient Quickest Change Detection in Minimax Settings
+    url: https://vvv.ece.illinois.edu/papers/journal/bane-veer-tit-2013.pdf
+    doi: 10.1109/TIT.2013.2272313
+    verified: "2026-09-22"
+    source_status: Primary_author_hosted_IEEE_TIT2013_published_PDF_iid_setup_SectionsIII_IV_and_conclusion_read;metadata_crosschecked_against_Illinois_record.
+    supported_claim: DE_CuSum_uses_acquired_history_to_control_future_observations_and_sleep_duration;it_jointly_addresses_detection_delay_false_alarms_and_prechange_observation_fraction_under_its_minimax_model.
+    limitation: Known_pre_post_change_distributions_and_iid_single_change_theory_do_not_establish_guarantees_for_recurrent_correlated_EPA_rolling_events;prechange_duty_cycle_is_not_annual_sensing_attempts.
+    consequence: Observation_control_and_likelihood_driven_sleep_are_required_analytic_prior_art_not_role_novelty;separate_acquisition_cost_from_alarm_calibration_and_reconstruction_before_any_adaptive_rate_pilot.
+    search_scope: Observation_control_baselines_after_K1_K2_periodic_frontier_failed_to_preserve_all_four_K4_event_operating_points.
+  lu_sun_jiang_butler_sentinel_adaptive_sampling_2026:
+    title: Adaptive Sampling for Spatiotemporal Anomaly Monitoring in Wireless Sensor Networks
+    url: https://arxiv.org/abs/2607.15235
+    method: https://arxiv.org/html/2607.15235v1
+    verified: "2026-09-22"
+    source_status: Author_preprint_v1_20260716_full_method_and_experiment_sections_read;authors_report_IEEE_ISSC2026_acceptance_not_independently_verified_here.
+    supported_claim: Fixed_continuous_sentinels_hybrid_GLR_onehop_wakeup_and_recovery_latching_complement_KF_sparse_sensing;spatial_and_communication_graphs_are_explicitly_distinct.
+    reported_evidence: Intel54nodes_four_hours_31second_steps_10_injected_events;TableII_AWSR0.439_to0.933_and_GSR0.434_to0.758_vs_pure_KF;these_are_authors_results_not_AutoRole_reproduction.
+    limitation: Injected_abrupt_anomalies_and_energy_proxy_not_native_EPA_events_or_measured_energy;authors_defer_more_seeds_drift_faults_overlap_and_communication_loss.
+    consequence: A_generic_sentinel_neighbor_wakeup_or_latched_recovery_pipeline_is_not_new;require_fixed_sentinel_and_matched_direct_stateful_controls_and_paid_history_handover_ablation_before_a_persistent_role_claim.
+    search_scope: Closest_mechanism_and_counterexample_to_generic_adaptive_wakeup_novelty_after_native_fixed_rate_quality_cost_tradeoffs;no_new_injected_task_selected_from_this_paper.
   bogunovic_scarlett_cevher_time_varying_gp_2016:
     title: Time-Varying Gaussian Process Bandit Optimization
     url: https://proceedings.mlr.press/v51/bogunovic16.pdf
