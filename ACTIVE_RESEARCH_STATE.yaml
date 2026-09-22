@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-21"
 status: ACTIVE
-phase: P1R_BATADAL_CALIBRATED_FUSION_ROOT_CAUSE
+phase: P1R_BATADAL_ALL_SCADA_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 1ec39a42f9191ccb36ae6746e9b5767005583557
+head_at_state_update: 98ea12d8a5714b7ff23aa19d5de26205dd9ac60b
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -23,37 +23,41 @@ operating_method:
   checkpoint: Self-review, focused validation, coherent commit and owner-authorized fast-forward push.
 
 latest_decision:
-  status: BATADAL_RAW_MAX_TASK_GATE_FAILED__CALIBRATION_FUSION_ROOT_CAUSE_SELECTED
-  evidence_id: autorole-p1r-batadal-pressure-suitability-v1-20260921
-  raw: outputs/p1r_batadal/batadal_pressure_suitability_v1.json
-  execution_commit: 1ec39a42f9191ccb36ae6746e9b5767005583557
+  status: BATADAL_CALIBRATED_PRESSURE_TASK_AND_K4_OPPORTUNITY_GATES_FAILED__ALL_SCADA_ATTRIBUTION_SELECTED
+  evidence_id: autorole-p1r-batadal-tail-calibrated-fusion-rootcause-v1-20260921
+  raw: outputs/p1r_batadal/batadal_tail_calibrated_fusion_rootcause_v1.json
+  execution_commit: 98ea12d8a5714b7ff23aa19d5de26205dd9ac60b
   result:
-    - All12_rawmax_threshold25.846808_hit0of7_with_delays50_24_60_94_60_94_110_and0.542741_emitted_false_alarms_per1000_safe_hours.
-    - RoundrobinK4_threshold24.876493_and_graphK4_threshold24.889002_also_hit0of7;graphK4_emitted0_safe_alarms.
-    - Privileged_perattack_exact495subset_K4_hit6of7_mean_delay24h;bestglobal_fixed_K4_hit4of7_mean41.142857h;actionspace_gate_passed_but_task_gate_failed.
-    - All_arms_sense_compute12_nodes_per_hour;K4_reports16708_scores33416_logical_bytes_vs_all12_50124_scores100248_bytes;not_energy_or_runtime.
-    - Official_truth492_attack_hours;partial_ATT_FLAG219_all_inside_truth;runtime0.504396s;artifact_SHA3b5bb4fb.
+    - Primary_Cauchy_all12_hit2of7_at1.085482_emitted_false_alarms_per1000_safe_hours;graphK4_hit4of7_roundrobin1of7_and_unpriced_ideal_current_topK4_2of7.
+    - Sensitivity_minP_all12_hit4of7_at2.713704_false_alarms_per1000h;its_threshold_equals_the_attainable_log10_877_cap.
+    - Primary_exact_perattack_K4_oracle_hit6of7_mean36.428571h_but_bestglobal_hit4of7_mean41.285714h_only2_episode_wins_and_delay_ratio0.882353.
+    - Observed_normalized_oracle_gap0.091565_is_below_circular_shift_null_p95_0.211145_with_p0.386641;twofusion_familywise_p0.422313.
+    - All12_Cauchy_dilutes_one_minimum_p_to23.263048_below_threshold32.371760;all12_later_calibration_q99_exceeds_reference_q99_for_all12_nodes_by1.176to37.854percent.
+    - Runtime6.718114s;artifact_SHAdbd92de8;parent_and_config_hashes_exact;sealed_test_closed.
   insight: >-
-    Raw hour-stratified MAD scores are not comparable across nodes: per-node calibration q99 values
-    range about2.94to24.89, and the all12 max threshold is set by J256/J415 normal tails. Thus the
-    arm-dependent raw max statistic makes all12 worse than selected subsets and is not a valid
-    information ceiling. The 6of7 hindsight result may also exploit posthoc subset choice or chance
-    alarm alignment; it is opportunity evidence only until a frozen time-shift null rejects that cause.
+    Tail calibration recovers some pressure attack signal but the frozen local statistic and fusion
+    still miss the operational task gate. Sparse-evidence dilution and empirical-tail resolution are
+    real mechanism limits, yet neither explains every miss; E1 E2 and E5 remain absent under all12
+    and privileged current topK. The old K4 opportunity is not unusual under the frozen anti-alignment
+    null. All-node chronological tail shifts expose a distribution difference but do not prove that
+    drift caused misses. Official attack mechanisms directly involve levels flows and statuses, so a
+    matched pressure-versus-all-SCADA diagnostic plus an all-SCADA capacity guardrail is now required.
   claim_boundary: >-
-    Reject this seasonal raw-z/max alarm rule, not pressure-only detection or within-episode dynamic
-    reporting. Do not build a persistent lease yet. No sealed test, fresh validation, radio, energy,
-    int8, learner, deployment or role-necessity claim.
+    Reject the frozen hour-of-day absolute-MAD plus empirical-tail Cauchy/minP pressure route and its
+    apparent K4 headroom. Do not infer intrinsic pressure insufficiency or general BATADAL failure.
+    No sealed test, fresh validation, reporter learner, radio, energy, int8, deployment or role claim.
 
 route_review:
   why_research_was_needed: >-
-    The new result separates failure of a raw heterogeneous max aggregator from absence of task
-    signal. Primary work on conformal outlier p-values, Cauchy p-value fusion and nonparametric
-    subset scans supplies a materially different calibrated-evidence route rather than threshold
-    tuning on Dataset04.
-  selected_source: BATADAL_CTown_pressure_only_exploratory_development.
+    Calibrated pressure fusion failed after removing raw-node scale confounding, so the next question
+    is not another threshold. Primary BATADAL evidence shows attacks directly manipulate or replay
+    tank levels pump or valve flows and binary statuses; strong normal-only comparators exploit
+    multimodal spatial temporal and cross-DMA relations. This motivates a factorial that changes
+    information modality and detector capacity separately.
+  selected_source: BATADAL_CTown_multimodal_exploratory_rootcause.
   source_facts:
     - Dataset03_has8761_hourly_attackfree_rows;Dataset04_has4177_rows_and219_positive_partial_ATT_FLAG_hours;the_official_postrelease_schedule_defines7_attack_intervals.
-    - Twelve_pressure_channels_are_the_only_homogeneous_modality;other_SCADA_modalities_are_excluded_from_the_primary_route.
+    - Forty_three_SCADA_channels_comprise7_levels_12_flows_12_binary_statuses_and12_pressures;statuses_require_categorical_not_MAD_scoring.
     - CTown_EPANET_connectivity_and_coordinates_are_hydraulic_and_physical_priors_not_radio_measurements.
     - Dataset04_schema_partial_flags_and_the_official7_interval_schedule_were_already_inspected_so_it_is_consumed_development_not_fresh_validation.
     - The_separate_test_archive_remains_out_of_route_selection;header_plus_two_leading_rows_were_accidentally_displayed_during_readiness_so_it_is_not_claimed_perfectly_blind.
@@ -61,15 +65,14 @@ route_review:
     - Housh_Kadosh_Haddad2022_already_combines_normal_only_spatial_temporal_and_between_DMA_detection.
     - Tsiami_Makropoulos2021_already_uses_a_graph_temporal_predictor_and_Mahalanobis_score_on_BATADAL.
     - Therefore_topology_aware_detection_pressure_residuals_alarm_persistence_and_sensor_placement_are_baselines_not_novelty.
-    - Bates_et_al2023_support_normalonly_conformal_pvalues_but_warn_testpoint_dependence.
-    - Liu_Xie2020_support_Cauchy_fusion_for_sparse_dependent_evidence_under_stated_conditions;AutoRole_will_calibrate_the_whole_statistic_on_disjoint_normal_hours.
-    - McFowland_et_al2013_support_nonparametric_subset_scan_as_a_future_upperbound_not_a_free_distributed_protocol.
+    - Housh2022_reports_a_strong_centralized_normalonly_allSCADA_capacity_reference_but_requires_DMA_structure_MCCA_SVDD_and_retrospective_smoothing.
+    - Tsiami2021_is_a_useful_graph_temporal_capacity_reference_but_its_published_operational_window_and_threshold_use_attack_data_so_it_must_be_refrozen_for_this_protocol.
   route_decision: >-
-    Split the unused normal calibration tail in advance, map each local score to an empirical
-    add-one upper-tail p-value, and compare preregistered min-p and equal-weight Cauchy fusion with
-    the exact raw-max reproduction. Calibrate every deployed aggregate end-to-end on separate
-    normal hours. Pair the K4 opportunity diagnostic with frozen circular time-shift null windows.
-    Only task signal plus nonchance K4 headroom permits an observation-conditioned reporter pilot.
+    Freeze one bounded normal-only factorial with matched pressure and all-SCADA information under
+    the same detector, plus a stronger all-SCADA capacity arm and a no-refit alarm-stage decomposition.
+    Fit and calibrate only on chronological Dataset03 partitions; score consumed Dataset04 once under
+    fixed rules. Do not enumerate 43-choose-4 subsets or repeat shift nulls, and do not build a role
+    learner unless task signal and a distinct causal reporting opportunity are established later.
 
 supported_claims:
   - Beijing_PM25_local_self_trigger_retained90.731_to92.209percent_of_fixed_burst_benefit_at0.8101x_sensing_across8of8_seeds_but_has_no_collaboration_or_role_evidence.
@@ -77,6 +80,7 @@ supported_claims:
   - LAB1_has_illegal_action_space_headroom_and_positive_static_staggered_peer_interaction_but_no_stable_legal_local_selector_or_persistent_role_mechanism.
   - Exact_EPA_pair_assignment_and_own_age_lease_failures_are_preserved_as_mechanism_specific_negative_evidence.
   - BATADAL_rawmax_has_a_privileged_K4_actionspace_gap_but_not_a_valid_all12_ceiling_or_causal_selector.
+  - BATADAL_tail_calibration_recovers2of7_Cauchy_and4of7_minP_pressure_events_but_the_task_gate_fails_and_the_K4_gap_is_not_unusual_under4176_shifts.
 
 rejected_claims:
   - O2_lite_failure_proves_no_causal_headroom.
@@ -87,48 +91,49 @@ rejected_claims:
   - A_positive_consumed_development_result_is_confirmation_or_role_necessity.
   - Raw_heterogeneous_node_zscore_max_is_a_fair_allpressure_information_ceiling.
   - Failure_of_the_frozen_rawmax_rule_proves_pressure_modality_or_dynamic_reporting_has_no_value.
+  - Frozen_Cauchy_or_minP_pressure_fusion_supports_a_reporter_learner_or_nonchance_K4_opportunity.
 
 unresolved_claims:
-  - Whether_nodewise_normalonly_tail_calibration_and_endtoend_fusion_recover_pressure_only_CTown_task_signal.
-  - Whether_the_6of7_perattack_K4_oracle_gap_exceeds_frozen_time_shift_nulls_and_can_be_approached_by_a_legal_causal_report_protocol.
+  - Whether_missing_level_flow_and_status_modalities_explain_pressure_only_misses_under_a_matched_new_normalonly_detector.
+  - Whether_a_stronger_allSCADA_normalonly_capacity_guardrail_recovers7of7_without_attack_tuning.
+  - Whether_old_pressure_misses_arise_before_threshold_at_persistence_or_at_refractory_emission.
   - Whether_observation_conditioned_persistent_responsibility_can_improve_delay_or_stability_after_control_messages_and_compiled_schedules_are_charged.
   - Whether_any_positive_mechanism_transfers_to_a_fresh_topology_domain_and_later_to_shared_int8_local_execution.
 
 active_hypotheses:
   - rank: 1
-    id: H_CALIBRATED_SPARSE_FUSION
-    hypothesis: Disjoint_normal_empirical_tail_mapping_plus_minP_or_Cauchy_fusion_removes_node_tail_scale_confounding_and_recovers_all12_pressure_attack_signal.
-    falsifier: Both_frozen_fusions_fail_the7of7_and10per1000_operational_gate_without_Dataset04_tuning.
+    id: H_MODALITY_LOSS
+    hypothesis: Under_one_new_detector_and_identical_normal_splits_allSCADA_recovers_events_missed_by_pressure_only_because_levels_flows_or_statuses_carry_direct_attack_signal.
+    falsifier: Matched_allSCADA_does_not_materially_exceed_matched_pressure_or_still_fails_the7of7_and10per1000h_task_gate.
   - rank: 2
-    id: H_NONCHANCE_K4_OPPORTUNITY
-    hypothesis: The_observed_K4_subset_gap_is_larger_than_predeclared_circular_time_shift_nulls_and_survives_common_calibrated_evidence_semantics.
-    falsifier: Observed_oracle_recall_or_delay_is_at_or_below_the95th_percentile_null_or_bestglobal_static_saturates_it.
+    id: H_DETECTOR_CAPACITY
+    hypothesis: A_stronger_normalonly_multivariate_predictive_guardrail_recovers_allSCADA_signal_that_a_matched_lightweight_detector_discards.
+    falsifier: The_guardrail_does_not_exceed_the_lightweight_allSCADA_arm_under_identical_splits_and_alarm_budget.
   - rank: 3
-    id: H_MODALITY_ROOT_CAUSE
-    hypothesis: If_calibrated_pressure_fusion_fails_a_predeclared_all_SCADA_normalonly_diagnostic_can_test_modality_loss_vs_detector_capacity_without_rescuing_a_role_claim.
-    falsifier: All_SCADA_also_lacks_signal_or_requires_Dataset04_tuning;neither_outcome_alone_proves_general_task_unsuitability.
+    id: H_ALARM_STAGE
+    hypothesis: Pressure_misses_are_created_by_persistence_or_refractory_after_raw_threshold_evidence_exists.
+    falsifier: Missed_events_have_max_fused_score_below_threshold_and_no_raw_exceedance_hours.
 
 current_experiment:
-  id: batadal_tail_calibrated_fusion_rootcause_v1
-  stage: design_sourcefree_tests_next
-  objective: Separate_node_tail_calibration_fusion_and_pressure_modality_then_test_whether_K4_headroom_exceeds_chance.
-  information_set: Dataset03_first80_detector_fit;last20_split_in_order_into_tail_calibration_then_aggregate_threshold_calibration;Dataset04_scoring_only_under_frozen_rules.
+  id: batadal_all_scada_modality_capacity_rootcause_v1
+  stage: freeze_design_and_sourcefree_tests
+  objective: Separate_pressure_modality_loss_detector_capacity_and_alarm_stage_without_attack_tuning.
+  information_set: Dataset03_chronological_fit_tail_reference_and_aggregate_calibration_only;consumed_Dataset04_fixed_scoring_only.
   parallel_mechanisms:
-    - exact_rawmax_parent_reproduction.
-    - nodewise_addone_empirical_tail_then_minP_maxlog_fusion.
-    - nodewise_addone_empirical_tail_then_equalweight_Cauchy_fusion_with_endtoend_normal_threshold.
-  reporting_matrix: All12_ceiling_graphK4_roundrobinK4_and_ideal_current_topK4_diagnostic;the_ideal_selector_is_not_deployable_or_free.
-  chance_control: Predeclared_circular_shifts_of_all7_attack_windows_using_the_same495subset_oracle_and_no_source_refit.
-  advance_gate: At_least_one_all12_calibrated_fusion_hits7of7_with_at_most10_emitted_false_alarms_per1000_safe_hours_and_K4_observed_gap_beats_each_control_bestglobal_static_and95th_percentile_shift_null.
-  reject_or_pivot: If_both_calibrated_fusions_fail_run_only_the_predeclared_allSCADA_modality_diagnostic;do_not_tune_on_Dataset04_or_build_a_role_learner.
-  maximum_cost: Sourcefree_tests_then_one_CPU_consumed_development_matrix_below180seconds;no_sealed_test_training_sweep_hardware_or_new_dependency.
+    - matched_new_detector_on_pressure12_and_all43_with_binary_status_scoring.
+    - stronger_normalonly_allSCADA_predictive_or_multivariate_capacity_guardrail.
+    - exact_no_refit_old_Cauchy_alarm_stage_decomposition.
+  reporting_matrix: Episode_hits_delays_false_alarm_episodes_per1000_safe_hours_pointwise_F1_group_ablations_and_stage_counts;no_K4_or_role_arm.
+  advance_gate: A_predeclared_allSCADA_arm_hits7of7_with_at_most10_emitted_false_alarms_per1000_safe_hours_and_attribution_survives_the_matched_pressure_and_capacity_controls.
+  reject_or_pivot: If_allSCADA_task_signal_fails_under_both_detector_capacities_stop_BATADAL_role_work_and_return_to_the_highest_information_adjacent_route;do_not_tune_on_Dataset04.
+  maximum_cost: Sourcefree_tests_then_one_CPU_consumed_development_factorial_below180seconds_and1GiB;no_sealed_test_sweep_hardware_or_new_dependency.
 
 source_boundaries:
   batadal:
     development: Dataset03_attackfree_fit_calibration_and_consumed_Dataset04_suitability_only.
     held: Separate_test_archive_excluded_from_route_selection_and_not_perfectly_blind_as_disclosed_above.
-    modality: Twelve_pressure_channels_only_for_primary_homogeneous_node_task.
-    claims: Exploratory_single_simulated_network_task_suitability_and_reporting_opportunity_only.
+    modality: All43_for_centralized_rootcause_only;pressure12_remains_the_homogeneous_node_control.
+    claims: Exploratory_consumed_single_simulated_network_modality_detector_and_alarm_stage_attribution_only.
   indoor_spatial_patterns:
     development: LAB1_Sample00_01_consumed;Sample02_05_LAB2_outcomes_unopened.
     topology: 13_published_metric_coordinates;collector_RSSI_only_no_peer_PRR_or_multihop_trace.
@@ -136,6 +141,7 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-batadal-tail-calibrated-fusion-rootcause-v1-20260921
   - autorole-p1r-batadal-pressure-suitability-v1-20260921
   - autorole-p1r-indoor-own-age-compileability-audit-v1-20260921
   - autorole-p1r-epa-aqs-pm25-exact-conflict-slots-v1-20260921
@@ -144,10 +150,10 @@ latest_decisive_evidence_ids:
   - autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905
 
 latest_validation:
-  batadal_pilot: 2510_full_unit_tests_pass_before_freeze;42_focused_tests_after_reviewer_fixes;source_files_hash_verified;runtime0.504396s;sealed_test_closed.
-  evidence: 464_rows_412_contracts_830_local_artifacts_expected_after_checkpoint.
+  batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
+  evidence: 465_rows_413_contracts_831_local_artifacts_expected_after_checkpoint.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
-  batadal_review: Independent_Astra_review_fixed_emitted_alarm_TTD_static_saturation_and_common_compute_accounting_before_run.
+  batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
 
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
@@ -156,11 +162,11 @@ deferred_visual_demo:
   activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Implement_disjoint_normal_tail_calibration_minP_Cauchy_and_parent_reproduction_tests.
-  - Freeze_and_test_circular_shift_null_offsets_without_reading_new_outcomes.
-  - Run_one_paired_rootcause_matrix_then_decide_calibrated_pressure_vs_allSCADA_diagnostic.
+  - Freeze_matched_pressure_allSCADA_and_capacity_factorial_with_binary_status_semantics.
+  - Add_sourcefree_tests_and_old_Cauchy_alarm_stage_decomposition_without_mutating_frozen_artifacts.
+  - Run_one_bounded_consumed_development_matrix_then_review_modality_capacity_and_task_suitability.
 next_action: >-
-  Validate_and_commit_the_BATADAL_negative_evidence_and_new_primary_sources;then freeze
-  batadal_tail_calibrated_fusion_rootcause_v1 with disjoint Dataset03 normal calibration,
-  exact parent reproduction and sourcefree pvalue fusion tests. Run one bounded matrix and review
-  task signal fusion attribution and time shift significance before any persistent reporter design.
+  Validate commit and push the calibrated pressure negative checkpoint. Then freeze and implement
+  batadal_all_scada_modality_capacity_rootcause_v1 with a matched pressure control categorical status
+  semantics a stronger normalonly capacity guardrail and no-refit alarm-stage decomposition. Run one
+  bounded consumed-development factorial and self-review before any reporting or role mechanism.
