@@ -224,7 +224,10 @@ def _fit_plan_core(trace, label, sentinels, offset):
     loss_train = masked.nested_loss_targets(
         decoder_train, label, train, sentinels, pairs, static, months, weekdays, hours,
     )
-    plan = {"sentinels": sentinels, "pairs": pairs, "static_pair": static,
+    plan = {"fit_deployment": trace.deployment, "fit_year": trace.year,
+            "node_ids": trace.node_ids, "alpha_selection_train_rows": int(len(train)),
+            "refit_rows": int(len(decisions)),
+            "sentinels": sentinels, "pairs": pairs, "static_pair": static,
             "state_pairs": states, "offset": offset, "decoder_train": decoder_train}
     matrices = {family: selector_matrix(label, sentinels, family, months, weekdays, hours)
                 for family in ("sentinel", "calendar", "all_node")}
