@@ -40,6 +40,43 @@ ATTACK_SOURCE_SIZE_BYTES = 188_613
 EXPECTED_TRAIN_ROWS = 8_761
 EXPECTED_DEVELOPMENT_ROWS = 4_177
 EXPECTED_PARTIAL_POSITIVE_HOURS = 219
+LEVEL_COLUMNS = (
+    "L_T1",
+    "L_T2",
+    "L_T3",
+    "L_T4",
+    "L_T5",
+    "L_T6",
+    "L_T7",
+)
+FLOW_COLUMNS = (
+    "F_PU1",
+    "F_PU2",
+    "F_PU3",
+    "F_PU4",
+    "F_PU5",
+    "F_PU6",
+    "F_PU7",
+    "F_PU8",
+    "F_PU9",
+    "F_PU10",
+    "F_PU11",
+    "F_V2",
+)
+STATUS_COLUMNS = (
+    "S_PU1",
+    "S_PU2",
+    "S_PU3",
+    "S_PU4",
+    "S_PU5",
+    "S_PU6",
+    "S_PU7",
+    "S_PU8",
+    "S_PU9",
+    "S_PU10",
+    "S_PU11",
+    "S_V2",
+)
 PRESSURE_COLUMNS = (
     "P_J280",
     "P_J269",
@@ -53,6 +90,15 @@ PRESSURE_COLUMNS = (
     "P_J317",
     "P_J14",
     "P_J422",
+)
+ALL_SCADA_COLUMNS = (
+    LEVEL_COLUMNS
+    + tuple(
+        column
+        for flow, status in zip(FLOW_COLUMNS, STATUS_COLUMNS)
+        for column in (flow, status)
+    )
+    + PRESSURE_COLUMNS
 )
 
 # Inclusive endpoints copied from the hash-bound official post-release image.
@@ -72,6 +118,14 @@ EXPECTED_ATTACK_DURATIONS_HOURS = (50, 24, 60, 94, 60, 94, 110)
 class BatadalTable:
     columns: tuple[str, ...]
     timestamps: np.ndarray
+    all_scada_columns: tuple[str, ...]
+    all_scada: np.ndarray
+    level_columns: tuple[str, ...]
+    level_m: np.ndarray
+    flow_columns: tuple[str, ...]
+    flow_lps: np.ndarray
+    status_columns: tuple[str, ...]
+    status: np.ndarray
     pressure_columns: tuple[str, ...]
     pressure_m: np.ndarray
     attack_flag: np.ndarray
@@ -93,11 +147,25 @@ class BatadalAttackInterval:
 @dataclass(frozen=True)
 class BatadalData:
     normal: SensorGraphData
+    train_timestamps: np.ndarray
+    train_all_scada: np.ndarray
+    train_level_m: np.ndarray
+    train_flow_lps: np.ndarray
+    train_status: np.ndarray
+    train_pressure_m: np.ndarray
     development_timestamps: np.ndarray
+    development_all_scada: np.ndarray
+    development_level_m: np.ndarray
+    development_flow_lps: np.ndarray
+    development_status: np.ndarray
     development_pressure_m: np.ndarray
     partial_attack_flag: np.ndarray
     official_attack_mask: np.ndarray
     attack_intervals: tuple[BatadalAttackInterval, ...]
+    all_scada_columns: tuple[str, ...]
+    level_columns: tuple[str, ...]
+    flow_columns: tuple[str, ...]
+    status_columns: tuple[str, ...]
     pressure_columns: tuple[str, ...]
     hydraulic_nodes: tuple[str, ...]
     hydraulic_links: tuple[HydraulicLink, ...]
@@ -145,13 +213,37 @@ def parse_batadal_table(payload: str) -> BatadalTable:
         or len(set(header)) != len(header)
     ):
         raise ValueError("BATADAL table header is unsupported")
-    pressure_columns = tuple(value for value in header if value.startswith("P_"))
+    scada_columns = tuple(header[1:-1])
+    # Keep the original pressure-only parser surface available for focused users,
+    # while the dataset loader below requires the complete frozen SCADA roster.
+    if scada_columns not in {PRESSURE_COLUMNS, ALL_SCADA_COLUMNS}:
+        if tuple(value for value in header if value.startswith("P_")) != PRESSURE_COLUMNS:
+            raise ValueError("BATADAL pressure roster or ordering changed")
+        raise ValueError("BATADAL SCADA roster or ordering changed")
+    pressure_columns = tuple(value for value in scada_columns if value.startswith("P_"))
     if pressure_columns != PRESSURE_COLUMNS:
         raise ValueError("BATADAL pressure roster or ordering changed")
+    level_columns = tuple(value for value in scada_columns if value.startswith("L_"))
+    flow_columns = tuple(value for value in scada_columns if value.startswith("F_"))
+    status_columns = tuple(value for value in scada_columns if value.startswith("S_"))
+    if scada_columns == ALL_SCADA_COLUMNS and (
+        level_columns != LEVEL_COLUMNS
+        or flow_columns != FLOW_COLUMNS
+        or status_columns != STATUS_COLUMNS
+    ):
+        raise ValueError("BATADAL SCADA roster or ordering changed")
+    scada_indices = [header.index(value) for value in scada_columns]
+    level_indices = [header.index(value) for value in level_columns]
+    flow_indices = [header.index(value) for value in flow_columns]
+    status_indices = [header.index(value) for value in status_columns]
     pressure_indices = [header.index(value) for value in pressure_columns]
     flag_index = header.index("ATT_FLAG")
 
     timestamps: list[np.datetime64] = []
+    all_scada: list[list[float]] = []
+    levels: list[list[float]] = []
+    flows: list[list[float]] = []
+    statuses: list[list[int]] = []
     pressures: list[list[float]] = []
     flags: list[int] = []
     for row_number, row in enumerate(reader, start=2):
@@ -160,13 +252,25 @@ def parse_batadal_table(payload: str) -> BatadalTable:
         fields = [value.strip() for value in row]
         try:
             moment = datetime.strptime(fields[0], "%d/%m/%y %H")
+            scada_values = [float(fields[index]) for index in scada_indices]
+            level_values = [float(fields[index]) for index in level_indices]
+            flow_values = [float(fields[index]) for index in flow_indices]
+            status_values = [float(fields[index]) for index in status_indices]
             values = [float(fields[index]) for index in pressure_indices]
             flag = int(fields[flag_index])
         except (TypeError, ValueError) as exc:
             raise ValueError(f"BATADAL row {row_number} is malformed") from exc
-        if not np.all(np.isfinite(values)) or flag not in {-999, 0, 1}:
+        if not np.all(np.isfinite(scada_values)):
+            raise ValueError(f"BATADAL row {row_number} has invalid pressure or flag data")
+        if not set(status_values) <= {0.0, 1.0}:
+            raise ValueError(f"BATADAL row {row_number} has invalid SCADA status data")
+        if flag not in {-999, 0, 1}:
             raise ValueError(f"BATADAL row {row_number} has invalid pressure or flag data")
         timestamps.append(np.datetime64(moment, "s"))
+        all_scada.append(scada_values)
+        levels.append(level_values)
+        flows.append(flow_values)
+        statuses.append([int(value) for value in status_values])
         pressures.append(values)
         flags.append(flag)
     if not timestamps:
@@ -179,6 +283,14 @@ def parse_batadal_table(payload: str) -> BatadalTable:
     return BatadalTable(
         columns=tuple(header),
         timestamps=timestamp_array,
+        all_scada_columns=scada_columns,
+        all_scada=np.asarray(all_scada, dtype=np.float32),
+        level_columns=level_columns,
+        level_m=np.asarray(levels, dtype=np.float32),
+        flow_columns=flow_columns,
+        flow_lps=np.asarray(flows, dtype=np.float32),
+        status_columns=status_columns,
+        status=np.asarray(statuses, dtype=np.int8),
         pressure_columns=pressure_columns,
         pressure_m=np.asarray(pressures, dtype=np.float32),
         attack_flag=np.asarray(flags, dtype=np.int16),
@@ -289,7 +401,26 @@ def load_batadal_dataset(data_root: str | Path | None = None) -> BatadalData:
     )
     if (
         train.columns != development.columns
+        or train.all_scada_columns != ALL_SCADA_COLUMNS
+        or development.all_scada_columns != ALL_SCADA_COLUMNS
+        or train.level_columns != LEVEL_COLUMNS
+        or development.level_columns != LEVEL_COLUMNS
+        or train.flow_columns != FLOW_COLUMNS
+        or development.flow_columns != FLOW_COLUMNS
+        or train.status_columns != STATUS_COLUMNS
+        or development.status_columns != STATUS_COLUMNS
         or train.pressure_columns != development.pressure_columns
+        or train.all_scada.shape != (EXPECTED_TRAIN_ROWS, len(ALL_SCADA_COLUMNS))
+        or development.all_scada.shape
+        != (EXPECTED_DEVELOPMENT_ROWS, len(ALL_SCADA_COLUMNS))
+        or train.level_m.shape != (EXPECTED_TRAIN_ROWS, len(LEVEL_COLUMNS))
+        or development.level_m.shape != (EXPECTED_DEVELOPMENT_ROWS, len(LEVEL_COLUMNS))
+        or train.flow_lps.shape != (EXPECTED_TRAIN_ROWS, len(FLOW_COLUMNS))
+        or development.flow_lps.shape
+        != (EXPECTED_DEVELOPMENT_ROWS, len(FLOW_COLUMNS))
+        or train.status.shape != (EXPECTED_TRAIN_ROWS, len(STATUS_COLUMNS))
+        or development.status.shape
+        != (EXPECTED_DEVELOPMENT_ROWS, len(STATUS_COLUMNS))
         or train.pressure_m.shape != (EXPECTED_TRAIN_ROWS, len(PRESSURE_COLUMNS))
         or development.pressure_m.shape
         != (EXPECTED_DEVELOPMENT_ROWS, len(PRESSURE_COLUMNS))
@@ -358,11 +489,25 @@ def load_batadal_dataset(data_root: str | Path | None = None) -> BatadalData:
     normal.fit_normalization(method="q7_robust_symmetric")
     return BatadalData(
         normal=normal,
+        train_timestamps=train.timestamps,
+        train_all_scada=train.all_scada,
+        train_level_m=train.level_m,
+        train_flow_lps=train.flow_lps,
+        train_status=train.status,
+        train_pressure_m=train.pressure_m,
         development_timestamps=development.timestamps,
+        development_all_scada=development.all_scada,
+        development_level_m=development.level_m,
+        development_flow_lps=development.flow_lps,
+        development_status=development.status,
         development_pressure_m=development.pressure_m,
         partial_attack_flag=development.attack_flag,
         official_attack_mask=official_mask,
         attack_intervals=intervals,
+        all_scada_columns=ALL_SCADA_COLUMNS,
+        level_columns=LEVEL_COLUMNS,
+        flow_columns=FLOW_COLUMNS,
+        status_columns=STATUS_COLUMNS,
         pressure_columns=PRESSURE_COLUMNS,
         hydraulic_nodes=nodes,
         hydraulic_links=links,
@@ -372,14 +517,18 @@ def load_batadal_dataset(data_root: str | Path | None = None) -> BatadalData:
 
 
 __all__ = [
+    "ALL_SCADA_COLUMNS",
     "ATTACK_SOURCE_SHA256",
     "BatadalAttackInterval",
     "BatadalData",
     "BatadalTable",
     "DEVELOPMENT_SHA256",
     "EXPECTED_ATTACK_DURATIONS_HOURS",
+    "FLOW_COLUMNS",
+    "LEVEL_COLUMNS",
     "OFFICIAL_ATTACK_TIMES",
     "PRESSURE_COLUMNS",
+    "STATUS_COLUMNS",
     "TRAIN_SHA256",
     "batadal_root",
     "load_batadal_dataset",

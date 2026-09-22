@@ -3,7 +3,7 @@ updated_at: "2026-09-21"
 status: ACTIVE
 phase: P1R_BATADAL_ALL_SCADA_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 98ea12d8a5714b7ff23aa19d5de26205dd9ac60b
+head_at_state_update: 81c77ddffedd38d340b0be433d33013d7ce24ac3
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -41,7 +41,8 @@ latest_decision:
     and privileged current topK. The old K4 opportunity is not unusual under the frozen anti-alignment
     null. All-node chronological tail shifts expose a distribution difference but do not prove that
     drift caused misses. Official attack mechanisms directly involve levels flows and statuses, so a
-    matched pressure-versus-all-SCADA diagnostic plus an all-SCADA capacity guardrail is now required.
+    matched pressure-versus-all-SCADA diagnostic plus a distinct higher-parameter causal predictive
+    detector family is now required.
   claim_boundary: >-
     Reject the frozen hour-of-day absolute-MAD plus empirical-tail Cauchy/minP pressure route and its
     apparent K4 headroom. Do not infer intrinsic pressure insufficiency or general BATADAL failure.
@@ -69,7 +70,7 @@ route_review:
     - Tsiami2021_is_a_useful_graph_temporal_capacity_reference_but_its_published_operational_window_and_threshold_use_attack_data_so_it_must_be_refrozen_for_this_protocol.
   route_decision: >-
     Freeze one bounded normal-only factorial with matched pressure and all-SCADA information under
-    the same detector, plus a stronger all-SCADA capacity arm and a no-refit alarm-stage decomposition.
+    the same detector, plus a distinct causal predictive family and a no-refit alarm-stage decomposition.
     Fit and calibrate only on chronological Dataset03 partitions; score consumed Dataset04 once under
     fixed rules. Do not enumerate 43-choose-4 subsets or repeat shift nulls, and do not build a role
     learner unless task signal and a distinct causal reporting opportunity are established later.
@@ -95,7 +96,7 @@ rejected_claims:
 
 unresolved_claims:
   - Whether_missing_level_flow_and_status_modalities_explain_pressure_only_misses_under_a_matched_new_normalonly_detector.
-  - Whether_a_stronger_allSCADA_normalonly_capacity_guardrail_recovers7of7_without_attack_tuning.
+  - Whether_the_higher_parameter_causal_predictive_family_recovers_allSCADA_signal_without_attack_tuning.
   - Whether_old_pressure_misses_arise_before_threshold_at_persistence_or_at_refractory_emission.
   - Whether_observation_conditioned_persistent_responsibility_can_improve_delay_or_stability_after_control_messages_and_compiled_schedules_are_charged.
   - Whether_any_positive_mechanism_transfers_to_a_fresh_topology_domain_and_later_to_shared_int8_local_execution.
@@ -103,11 +104,11 @@ unresolved_claims:
 active_hypotheses:
   - rank: 1
     id: H_MODALITY_LOSS
-    hypothesis: Under_one_new_detector_and_identical_normal_splits_allSCADA_recovers_events_missed_by_pressure_only_because_levels_flows_or_statuses_carry_direct_attack_signal.
+    hypothesis: Within_a_fixed_detector_family_and_identical_normal_splits_allSCADA_passes_when_pressure_only_fails_supporting_a_conditional_information_set_effect_without_assigning_causality_to_one_group.
     falsifier: Matched_allSCADA_does_not_materially_exceed_matched_pressure_or_still_fails_the7of7_and10per1000h_task_gate.
   - rank: 2
     id: H_DETECTOR_CAPACITY
-    hypothesis: A_stronger_normalonly_multivariate_predictive_guardrail_recovers_allSCADA_signal_that_a_matched_lightweight_detector_discards.
+    hypothesis: Within_a_fixed_information_set_the_causal_ridge_family_passes_when_the_seasonal_marginal_family_fails_supporting_a_detector_family_effect_not_abstract_capacity_necessity.
     falsifier: The_guardrail_does_not_exceed_the_lightweight_allSCADA_arm_under_identical_splits_and_alarm_budget.
   - rank: 3
     id: H_ALARM_STAGE
@@ -116,14 +117,14 @@ active_hypotheses:
 
 current_experiment:
   id: batadal_all_scada_modality_capacity_rootcause_v1
-  stage: freeze_design_and_sourcefree_tests
-  objective: Separate_pressure_modality_loss_detector_capacity_and_alarm_stage_without_attack_tuning.
+  stage: frozen_implementation_and_sourcefree_tests_complete_next_actual
+  objective: Diagnose_conditional_information_set_detector_family_and_alarm_stage_effects_without_attack_tuning.
   information_set: Dataset03_chronological_fit_tail_reference_and_aggregate_calibration_only;consumed_Dataset04_fixed_scoring_only.
   parallel_mechanisms:
     - matched_new_detector_on_pressure12_and_all43_with_binary_status_scoring.
-    - stronger_normalonly_allSCADA_predictive_or_multivariate_capacity_guardrail.
+    - higher_parameter_normalonly_causal_predictive_detector_family_under_both_information_sets.
     - exact_no_refit_old_Cauchy_alarm_stage_decomposition.
-  reporting_matrix: Episode_hits_delays_false_alarm_episodes_per1000_safe_hours_pointwise_F1_group_ablations_and_stage_counts;no_K4_or_role_arm.
+  reporting_matrix: Episode_hits_delays_official_and_evaluable_false_alarm_rates_pointwise_F1_explanatory_group_contributions_and_stage_counts;no_group_causal_K4_or_role_claim.
   advance_gate: A_predeclared_allSCADA_arm_hits7of7_with_at_most10_emitted_false_alarms_per1000_safe_hours_and_attribution_survives_the_matched_pressure_and_capacity_controls.
   reject_or_pivot: If_allSCADA_task_signal_fails_under_both_detector_capacities_stop_BATADAL_role_work_and_return_to_the_highest_information_adjacent_route;do_not_tune_on_Dataset04.
   maximum_cost: Sourcefree_tests_then_one_CPU_consumed_development_factorial_below180seconds_and1GiB;no_sealed_test_sweep_hardware_or_new_dependency.
@@ -151,6 +152,7 @@ latest_decisive_evidence_ids:
 
 latest_validation:
   batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
+  all_scada_preflight: 50_focused_sourcefree_and_index_tests_pass;exact_config_loader_and_dry_runner_pass;independent_Astra_review_no_blockers;Dataset04_scoring_not_yet_run;sealed_test_closed.
   evidence: 465_rows_413_contracts_831_local_artifacts_expected_after_checkpoint.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
   batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
@@ -166,7 +168,6 @@ independent_work_available:
   - Add_sourcefree_tests_and_old_Cauchy_alarm_stage_decomposition_without_mutating_frozen_artifacts.
   - Run_one_bounded_consumed_development_matrix_then_review_modality_capacity_and_task_suitability.
 next_action: >-
-  Validate commit and push the calibrated pressure negative checkpoint. Then freeze and implement
-  batadal_all_scada_modality_capacity_rootcause_v1 with a matched pressure control categorical status
-  semantics a stronger normalonly capacity guardrail and no-refit alarm-stage decomposition. Run one
-  bounded consumed-development factorial and self-review before any reporting or role mechanism.
+  Complete_independent_pre_run_review_then_commit_and_push_the_frozen_allSCADA_implementation.
+  Run_exactly_one_bounded_consumed_development_factorial_from_the_clean_commit_then_self_review
+  conditional_information_set_detector_family_and_alarm_stage_evidence_before_any_role_mechanism.
