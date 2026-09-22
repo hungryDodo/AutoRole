@@ -1,0 +1,246 @@
+schema: autorole.epa_aqs_pm25_tplus2_task_loss_factorial
+schema_version: 1
+id: epa_aqs_pm25_tplus2_task_loss_factorial_v1
+date: 2026-09-22
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_task_loss_factorial_v1.json
+
+question: >-
+  Does a selector trained on fit-only reduction in a frozen downstream detection loss use legal
+  sentinel history through t to choose a t+2 responder pair that beats matched static and causal
+  schedules, and are the results consistent with target or decoder mismatch versus restricted
+  sentinel information within these fitted model families?
+
+parents:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  event_profile: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
+  event_profile_sha256: 9b055690a68f63f350c9bd4ecd921bac93c133d2a924ca72d46d77a18b12d741
+  acquisition_result: outputs/p1r_epa_aqs/epa_aqs_pm25_causal_acquisition_feasibility_v1.json
+  acquisition_result_sha256: f9ef1d468454eddc82cfd434c49cbc1e3704f4eafc6bac84de6d61a77b7cdbc3
+  predictive_result: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_predictive_utility_preflight_v1.json
+  predictive_result_sha256: 9e2abfecd8c24a3997febaf992e7c2d4cdbc9304403be782415028afbb78a3cd
+  predictive_result_decision: EPA_AQS_PREDICTIVE_UTILITY_DEVELOPMENT_GATE_FAIL__REJECT_WITHOUT_OPENING_HELD_BOUNDARY
+
+source:
+  consumed_development_only: true
+  held_year: 2024
+  held_deployment: detroit
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023}
+
+task:
+  label: fit_ar95_spatial_change
+  event_truth: at_least_two_fit_ar95_node_severities_greater_than_or_equal_to_one
+  sentinel_count: 2
+  flex_sensing_slots_per_hour: 2
+  attempted_senses_per_hour: 4
+  calendar_hours_per_field: 8760
+  attempted_senses_per_budgeted_arm: 35040
+  charge_attempt_when_source_value_missing: true
+  decision_cut: end_of_hour_t_after_sentinel_AR95_scores
+  target_hour: t_plus_2
+  lease_action_hours: [1, 2]
+  first_new_responder_guaranteed_score_hour: 2
+  replay_phases: [0, 1]
+  phase_definition: elapsed_local_hour_t_modulo_2
+  boundary_fallback: phase0_uses_static_at_hours0_and8759;phase1_uses_static_at_hours0_and1
+  event_labels_and_unselected_values_are_fit_targets_or_evaluator_only: true
+
+selector_features:
+  legal_runtime_nodes: two_parent_fit_selected_sentinels
+  diagnostic_runtime_nodes: every_node_through_t_only
+  history_lags_hours: [0, 1, 2, 3, 6, 12, 24]
+  per_node_features: [fit_ar95_severity_with_invalid_zero, validity_bit]
+  calendar_one_hot: [month, weekday, hour]
+  intercept: true
+  standardization: fit_rows_only_for_each_fit;population_std;zero_variance_scale_one
+  forbid_tplus1_tplus2_event_labels_hidden_outcomes_and_evaluation_refit: true
+
+masked_decoder:
+  name: fit_masked_event_probability_ridge
+  objective: regularized_linear_probability_model_for_field_event_with_Brier_loss
+  input_at_scored_hour:
+    - severity_for_exactly_the_legally_acquired_sentinels_and_selected_pair_with_other_nodes_zero
+    - node_validity_for_exactly_the_acquired_nodes_with_other_nodes_zero
+    - explicit_attempt_mask_for_every_node
+    - local_month_weekday_and_hour_one_hot
+  output_clip: [0.0, 1.0]
+  ridge_alphas: [0.1, 1.0, 10.0, 100.0, 1000.0]
+  weighted_training_distribution:
+    lease_positions_have_equal_total_weight: true
+    second_lease_hour: every_current_responder_pair_uniform_with_both_responders_consecutively_attempted
+    first_lease_hour: every_ordered_previous_and_current_pair_uniform_collapsed_to_equivalent_overlap_masks_with_exact_multiplicity_weights
+    attempted_but_score_unavailable: attempt_mask_one_severity_zero_validity_zero
+    source_missing_after_consecutive_attempts: attempt_mask_one_severity_zero_validity_zero
+    continuously_attempted_sentinels: use_actual_fit_severity_and_validity
+    previous_pair_information: represented_only_by_which_current_responders_have_a_consecutive_attempt_and_never_exposed_as_a_selector_feature
+  weighted_ridge: coefficient_standardization_and_normal_equations_use_the_declared_row_weights_without_materializing_duplicate_rows
+  train_month_folds: [[1, 2], [3, 4], [5, 6], [7, 8]]
+  refit_month_folds: [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]
+  nested_target_generation: >-
+    For_each_outer_fold_select_decoder_alpha_by_leave_one_fold_out_weighted_Brier_on_only_the
+    other_folds_then_fit_coefficients_and_standardization_on_that_outer_complement_and_predict
+    the_held_fold;the_outer_fold_never_affects_alpha_coefficients_or_standardization.
+  validation_decoder: >-
+    Select_alpha_by_leave_one_fold_out_weighted_Brier_across_the_four_train_folds;select_the
+    event_threshold_from_the_resulting_train_only_out_of_fold_predictions;fit_one_decoder_on_all
+    January_to_August_rows_and_transfer_coefficients_standardization_and_threshold_unchanged_to
+    the_September_to_December_selector_validation_replay.
+  final_decoder: >-
+    After_selector_choices_are_frozen_select_alpha_by_leave_one_fold_out_weighted_Brier_across
+    all_six_fit_year_folds;select_threshold_from_those_full_fit_year_out_of_fold_predictions;fit
+    one_decoder_on_all_fit_year_rows_and_transfer_it_unchanged_to_the_evaluation_year.
+  alpha_selection_tie_break: lower_alpha
+  threshold_candidates: unique_finite_out_of_fold_clipped_predictions_plus_zero_and_one
+  event_threshold: maximize_weighted_event_F1_then_choose_the_higher_threshold
+  task_loss_counterfactual: use_only_second_lease_hour_rows_with_the_same_legality_missingness_masking_and_cross_fitted_decoder
+  no_evaluation_year_decoder_fit_threshold_or_calibration: true
+
+selector_targets:
+  pair_utility:
+    target: inherited_actual_tplus2_second_largest_severity_for_each_sentinels_plus_pair
+    prediction: multioutput_ridge_clipped_at_zero
+    action: choose_maximum_predicted_pair_utility_then_lexicographic_pair
+  task_loss:
+    target: >-
+      cross_fitted_Brier_loss_of_static_pair_minus_cross_fitted_Brier_loss_of_each_pair_at_tplus2
+      under_the_same_frozen_masked_decoder
+    prediction: multioutput_ridge_without_output_clipping
+    action: choose_maximum_predicted_Brier_loss_reduction_then_lexicographic_pair
+    meaning: positive_is_predicted_improvement_over_the_parent_fit_static_pair
+  ridge_alphas: [0.1, 1.0, 10.0, 100.0, 1000.0]
+  fit_train_local_months: [1, 2, 3, 4, 5, 6, 7, 8]
+  fit_validation_local_months: [9, 10, 11, 12]
+  eligible_row_rule: decision_t_and_target_tplus2_are_both_inside_the_named_month_set
+  validation_replay: January1_start_with_frozen_train_models_and_no_state_reset_before_September
+  alpha_selection_metric:
+    pair_utility: mean_fixed_mask_validation_onset_AP_across_both_phases_using_inherited_second_largest_severity
+    task_loss: mean_fixed_mask_validation_onset_AP_across_both_phases_using_the_train_only_frozen_masked_decoder
+  alpha_tie_break: lower_alpha
+  final_refit: selected_alpha_on_all_fit_year_rows_using_all_year_cross_fitted_task_loss_targets
+  philadelphia_reuse: one_byte_identical_2021_plan_for_both_2022_and_2023_evaluations
+
+factorial:
+  selectors:
+    - sentinel_history_pair_utility_ridge
+    - sentinel_history_task_loss_ridge
+  decoders:
+    - inherited_second_largest_severity
+    - fit_masked_event_probability_ridge
+  candidates:
+    - sentinel_history_pair_utility_ridge__inherited_second_largest_severity
+    - sentinel_history_pair_utility_ridge__fit_masked_event_probability_ridge
+    - sentinel_history_task_loss_ridge__inherited_second_largest_severity
+    - sentinel_history_task_loss_ridge__fit_masked_event_probability_ridge
+  control_schedules:
+    - fit_static_responder_pair
+    - calendar_only_pair_utility_ridge
+    - calendar_only_task_loss_ridge
+    - fit_sentinel_state_pair_table
+    - age_oldest_responder_pair
+    - public_staggered_responder_pairs
+  matched_controls: each_control_schedule_crossed_with_the_candidate_decoder
+  schedule_invariance:
+    - fit_each_selector_and_each_control_schedule_once_then_replay_byte_identical_selected_pairs_under_both_decoders
+    - record_and_assert_identical_action_fingerprints_across_decoder_columns
+    - every_masked_decoder_row_within_a_fit_field_uses_one_shared_final_coefficient_standardization_alpha_and_threshold_fingerprint
+    - Philadelphia_2022_and_2023_share_the_same_complete_2021_selector_decoder_and_control_plan
+  privileged_past_diagnostic:
+    policy: privileged_all_node_past_task_loss_ridge__fit_masked_event_probability_ridge
+    admission_eligible: false
+    information: all_node_severity_and_validity_histories_only_through_decision_t
+    selector_target_and_decoder: same_as_sentinel_history_task_loss_candidate
+    budget_and_replay: same_four_attempts_two_hour_lease_phases_and_fixed_masks
+    interpretation: a_pass_is_evidence_that_this_fitted_family_can_use_more_past_information_not_that_a_specific_paid_mechanism_is_necessary
+  privileged_future_references:
+    - tplus2_future_utility_pair_reference__inherited_second_largest_severity
+    - tplus2_future_task_loss_pair_reference__fit_masked_event_probability_ridge
+  ceiling:
+    - all_node_sensing_ceiling__inherited_second_largest_severity
+  expected_rows: 160
+  expected_candidate_control_comparisons: 192
+  expected_diagnostic_comparisons: 56
+  expected_decoder_only_comparisons: 8
+  expected_total_comparisons: 256
+  expected_selector_mechanism_checks: 24
+
+scoring:
+  fixed_event_onset_and_episode_masks: inherit_parent_without_arm_dependent_drops
+  primary_metric: full_and_paired_local_month_onset_average_precision
+  inherited_decoder_threshold: 1.0
+  masked_decoder_threshold: fit_only_value_declared_above_and_shared_by_every_schedule
+  report:
+    - event_and_onset_AP_precision_recall_false_alarms_and_denominators
+    - episode_coverage_and_delay_at_0_2_3_6_hours
+    - exact_attempts_source_successes_switches_dwell_and_age
+    - native_pair_utility_regret_to_future_utility_reference
+    - Brier_loss_and_regret_to_future_task_loss_reference_for_masked_decoder_rows
+    - decoder_only_gain_for_each_identical_schedule
+    - adaptive_over_static_and_adaptive_over_calendar_gain_for_each_decoder
+    - selected_alphas_thresholds_coefficients_fingerprints_and_MACs
+    - selector_and_control_action_fingerprints_identical_across_decoder_columns
+  false_alarm_caveat: inherited_decoder_false_alarm_is_structurally_zero_under_the_current_label_and_score_definition_and_is_reported_but_not_treated_as_discriminative
+
+statistics:
+  paired_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026092201
+  minimum_onsets_per_month: 2
+  minimum_comparable_months: 3
+  paired_month_statistic: mean_candidate_minus_control_monthly_onset_AP
+  paired_month_seed: hash_of_base_field_phase_candidate_control
+  interval: percentile_95_two_sided
+  diagnostic_comparators: sentinel_history_task_loss_masked_candidate_plus_all_six_masked_decoder_controls
+  decoder_only_comparison: identical_fit_static_schedule_masked_decoder_minus_inherited_decoder_per_field_phase
+  reject_nonfinite_incomplete_or_duplicate_rows: true
+
+mechanism_checks:
+  legal_selector_intervention: alter_one_available_sentinel_history_value_without_refit_and_require_an_action_change_after_but_never_before_that_information_arrives
+  future_invariance: alter_tplus1_and_tplus2_values_and_require_actions_through_the_corresponding_decision_unchanged
+  hidden_responder_invariance: alter_unsensed_evaluation_responder_values_and_require_every_legal_selector_action_unchanged
+  privileged_information_intervention: alter_one_non_sentinel_value_at_or_before_t_and_require_only_the_all_node_past_diagnostic_to_be_capable_of_changing
+  decoder_mask_invariance: alter_unacquired_current_values_and_require_the_masked_decoder_score_unchanged
+  interventions_are_not_metric_rows: true
+
+decision:
+  admission_unit: selector_decoder_candidate
+  compare_only_to_controls_with_the_same_decoder: true
+  require_full_onset_AP_above_every_matched_control_in_every_field_and_phase: true
+  require_paired_month_bootstrap_lower_above_zero_vs_every_matched_control: true
+  require_episode_coverage_not_worse_at_each_0_2_3_6h_horizon: true
+  require_false_alarm_not_worse_than_same_decoder_controls: true
+  require_positive_matching_privileged_future_gap_recovery: true
+  require_all_mechanism_checks_and_exact_attempt_budgets: true
+  select_candidate: maximize_worst_matched_control_onset_AP_gain_then_mean_gain_then_stable_id
+  privileged_past_diagnostic_gate: >-
+    Full_onset_AP_strictly_above_the_sentinel_history_task_loss_masked_candidate_and_all_six
+    masked_controls_with_paired_month_lower_bound_above_zero_positive_future_gap_exact_budget
+    and_all_diagnostic_mechanism_checks_in_every_field_and_phase;never_admission_eligible.
+  decoder_only_finding: >-
+    The_masked_decoder_on_the_byte_identical_fit_static_schedule_has_higher_full_onset_AP_and_a
+    paired_month_bootstrap_lower_bound_above_zero_than_the_inherited_decoder_in_every_field_and
+    phase;this_supports_only_a_decoder_finding_when_no_adaptive_candidate_passes.
+  pass_action: implement_the_passing_task_aligned_selector_as_a_full_budgeted_controller_then_test_persistent_state
+  decoder_only_action: preserve_decoder_finding_but_reject_adaptive_acquisition_if_no_selector_beats_matched_static_and_calendar_controls
+  all_node_past_only_action: reject_sentinel_only_model_escalation_and_test_a_paid_information_mechanism_before_any_role_claim
+  failure_action: reject_this_bounded_EPA_tplus2_forecast_family_without_opening_held_data_then_freeze_an_independently_justified_sustained_event_task_or_pivot_source
+
+boundaries:
+  development_only_not_confirmation: true
+  privileged_all_node_past_is_information_diagnostic_not_deployable_evidence: true
+  future_references_are_label_or_outcome_privileged_and_admission_ineligible: true
+  do_not_reinterpret_the_two_completed_negative_parents: true
+  no_threshold_only_alpha_only_GP_RL_NAS_radio_energy_int8_hardware_or_role_claim: true
+  no_2024_or_Detroit_access: true
+  pre_run_source_free_benchmark: synthetic_8760_hour_11_node_largest_pair_dimension_full_nested_fit_replay_and_shape_guards_below60seconds_and1073741824bytes
+  implementation_resource_rule: use_fold_level_weighted_sufficient_statistics_or_bounded_batches_and_never_materialize_hour_by_pair_by_previous_pair_duplicates
+  maximum_single_thread_wall_seconds: 180
+  maximum_peak_rss_bytes: 2147483648
+
+literature_basis:
+  - {url: https://proceedings.mlr.press/v37/richman15.html, consequence: Optimize_acquisition_for_downstream_prediction_under_a_budget_not_measurement_magnitude_alone.}
+  - {url: https://proceedings.mlr.press/v106/yoon19a.html, consequence: Predictor_feedback_and_cost_aware_active_sensing_are_prior_art_so_this_is_a_capability_pilot_not_a_novelty_claim.}
+  - {url: https://proceedings.mlr.press/v48/sangnier16.html, consequence: Any_later_task_pivot_must_predeclare_event_duration_decision_time_and_reliability.}

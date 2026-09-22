@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-22"
 status: ACTIVE
-phase: P1R_EPA_CAUSAL_ACQUISITION_FEASIBILITY
+phase: P1R_EPA_TASK_ALIGNED_ACQUISITION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 75944818af5170f791cbc3a8d1feddc983222b07
+head_at_state_update: 5c4558094762d22b44530e81ec32d5be23766419
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -23,55 +23,52 @@ operating_method:
   checkpoint: Self-review, focused validation, coherent commit and owner-authorized fast-forward push.
 
 latest_decision:
-  status: EPA_DELAYED_REACTIVE_ACQUISITION_REJECTED__PIVOT_TO_TPLUS2_PREDICTIVE_PREFLIGHT
-  evidence_id: autorole-p1r-epa-aqs-pm25-causal-acquisition-feasibility-v1-20260921
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_causal_acquisition_feasibility_v1.json
-  execution_commit: 0517b6f67458906524a17106a341521cd46d3e9f
+  status: EPA_LINEAR_SENTINEL_HISTORY_PREDICTIVE_UTILITY_REJECTED__FREEZE_TASK_LOSS_FACTORIAL
+  evidence_id: autorole-p1r-epa-aqs-pm25-tplus2-predictive-utility-preflight-v1-20260922
+  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_predictive_utility_preflight_v1.json
+  execution_commit: 5c4558094762d22b44530e81ec32d5be23766419
   result:
-    - Geometry_onset_AP_was0.357039_0.430490_0.477806_0.701352_vs_fit_static0.459306_0.530830_0.623162_0.768299_across_the_four_fields.
-    - Paired_month_geometry_minus_static_was_minus0.074944_CIminus0.125937toMinus0.023043;minus0.094694_CIminus0.127683toMinus0.066079;minus0.149711_CIminus0.190768toMinus0.110104;minus0.066180_CIminus0.113014toMinus0.018953.
-    - Identity_and_geometry_both_passed_all_causal_action_interventions_but_failed_the_task_gate;29to35percent_of_trigger_requests_were_denied.
-    - Equal_attempt_same_cut_privileged_and_all_node_ceilings_each_reached_onset_AP1.0_but_are_not_admissible_causal_policies.
-    - Runtime34.501786s;peak_RSS140255232;artifact_SHAf9ef1d46;36rows40comparisons8mechanism_checks;2024_and_Detroit_closed.
+    - Pair_and_node_history_predictors_lost_to_the_strongest_legal_control_in_all8_field_phase_strata;paired_CIs_were_negative_or_inconclusive.
+    - Candidate_minimum_mean_full_control_gains_were_pair_minus0.112003_plus0.007853_and_node_minus0.098948_minus0.002393;every_history_fit_selected_alpha1000.
+    - The_privileged_future_reference_exceeded_the_strongest_control_by0.058to0.217_AP_in_every_stratum_and_all_node_sensing_reached1.0_so_outcome_conditioned_action_headroom_exists.
+    - All16_causal_checks_passed_but_predictors_switched1598to3371_times_per_year_with2.60to5.48h_dwell;the_failure_is_not_a_constant_action_or_future_leak_artifact.
+    - Runtime71.003824s;peak_RSS244568064;artifact_SHA9e2abfec;80rows96comparisons;2024_and_Detroit_closed.
   insight: >-
-    The mechanism is genuinely observation-conditioned, but reacting after a sentinel event cannot
-    recover short AR95 onsets when a newly woken responder needs two consecutive samples. Geometry and
-    identity mappings reverse by field and geometry only significantly beats trigger-static in Minneapolis,
-    while fit-static wins every field. Missingness and action-space opportunity are not the dominant cause.
-    The unresolved question is predictive rather than reactive: whether legal history through t contains
-    enough information to rank responder utility at tplus2 before committing the same sensing budget.
+    Linear prediction of future severity magnitude is strongly shrunk and unstable; calendar, static
+    and state controls carry most of the repeatable signal. This does not establish that past information
+    is absent because the target and inherited second-largest decoder may be mismatched to onset AP.
+    The false-alarm guard is also nondiscriminative: acquired score above one logically implies the
+    two-node field event. Primary-source review therefore supports one bounded task-loss selector times
+    decoder factorial before any larger predictor, GP, RL or persistent-role learner.
   claim_boundary: >-
-    Reject the predeclared delayed AR95-triggered two-flex-slot route and both responder mappings on
-    consumed development; do not tune its threshold or open 2024 and Detroit. This does not reject
-    pre-event prediction, persistent responsibility, PM25 sensing value or other causal scheduling.
-    Same-cut AP1 is only an illegal opportunity ceiling and supports no radio, energy, role necessity,
-    shared-int8, hardware, confirmation or deployment claim.
+    Reject only the frozen linear sentinel-history magnitude predictors under this tplus2 task and
+    budget; do not retune alpha, threshold, phase or field and do not open 2024 or Detroit. Preserve
+    future-reference opportunity as privileged evidence only. No general information-impossibility,
+    task suitability, role, radio, energy, shared-int8, hardware, confirmation or deployment claim follows.
 
 route_review:
   why_research_was_needed: >-
-    The completed matrix isolates a timing failure rather than an implementation or action-dependence
-    failure. Primary-source review confirms that sentinel wake-up, GP or Kalman predictive scheduling,
-    propagation posteriors and age-aware scheduling are established families. The next decision must
-    therefore test whether this specific EPA task has any legal tplus2 predictive signal before paying
-    for a posterior scheduler or persistent-role learner.
-  selected_source: EPA_AQS_2021_2023_consumed_development_tplus2_predictive_utility_preflight.
+    The predictive preflight preserved future action opportunity while rejecting both legal linear
+    magnitude predictors. Dynamic sensing, predictor-feedback acquisition and early detection work
+    show that acquisition should be aligned with downstream task loss, but these mechanisms are prior
+    art and do not justify jumping to RL. The smallest discriminator is a frozen selector times decoder
+    factorial with a separately marked all-node-past capability diagnostic.
+  selected_source: EPA_AQS_2021_2023_consumed_development_task_loss_selector_decoder_factorial.
   source_facts:
-    - Median_fit_AR95_event_duration_is1h_and_p90_is5h_in_all_four_fields.
-    - Every_legal_reactive_candidate_lost_to_fit_static_while_current_value_ceilings_reached_AP1.
-    - A_decision_at_t_can_guarantee_a_new_responder_score_only_at_tplus2_so_future_utility_not_current_event_value_is_the_correct_target.
-    - EPA_has_native_sensing_coordinates_but_no_measured_peer_radio_graph_wind_or_propagation_speed.
-    - The_2024_plus_Detroit_boundary_remains_unopened_and_cannot_be_used_for_route_selection.
+    - Both_linear_history_candidates_lost_to_the_strongest_legal_control_in_every_field_phase_stratum.
+    - The_future_reference_wins_every_stratum_so_action_value_exists_conditionally_but_legal_history_predictability_is_unresolved.
+    - Every_history_alpha_is1000_and_candidate_churn_is_high_consistent_with_weak_unstable_incremental_signal.
+    - The_current_false_alarm_gate_is_logically_vacuous_for_the_inherited_score_and_label_definition.
+    - EPA2024_and_Detroit_remain_unopened_and_cannot_be_used_for_route_selection.
   closest_work:
-    - Keally2014_and_Popovic2017_make_sentinel_then_wake_and_its_latency_prior_art_not_the_successor_novelty.
-    - Mo2011_and_Osborne2012_make_central_predictive_covariance_or_GP_sampling_strong_capability_controls.
-    - Halme_Nitzan_Koivunen2022_requires_an_identifiable_propagation_model_so_coordinates_alone_do_not_justify_that_route.
-    - Badia_et_al2024_makes_activation_delay_and_age_explicit_and_motivates_an_equal_budget_age_only_control.
+    - Richman_Mannor2015_makes_task_aligned_budgeted_dynamic_sensing_prior_art_and_motivates_downstream_loss_not_magnitude_as_the_target.
+    - Yoon_Jordon_van_der_Schaar2019_makes_predictor_feedback_and_cost_aware_active_sensing_prior_art_but_does_not_require_RL_for_this_diagnostic.
+    - Sangnier_et_al2016_requires_duration_timing_and_reliability_to_be_frozen_if_a_later_sustained_event_task_is_opened.
   route_decision: >-
-    Run one fit-only predictive preflight before a full controller. In parallel compare task-aligned
-    pair-utility prediction and node-severity prediction from sentinel history through t against fit-static,
-    calendar-only, sentinel-state and age-only controls, plus an illegal tplus2 future-utility ceiling.
-    Use nonoverlapping two-hour leases and the unchanged fixed denominators. Advance only if a causal
-    predictor has all-field paired lift; otherwise reject predictive EPA acquisition without opening held data.
+    Freeze and run one nested-cross-fitted task-loss acquisition factorial. Fit each selector and control
+    schedule once, replay byte-identical actions under inherited and masked decoders, compare only matched
+    decoder controls, and separately test an admission-ineligible all-node-past diagnostic. Decoder-only,
+    legal acquisition and information-capability conclusions each have independent preregistered gates.
 
 supported_claims:
   - Beijing_PM25_local_self_trigger_retained90.731_to92.209percent_of_fixed_burst_benefit_at0.8101x_sensing_across8of8_seeds_but_has_no_collaboration_or_role_evidence.
@@ -83,6 +80,7 @@ supported_claims:
   - BATADAL_allSCADA_predictive_recovers6of7_consumed_development_episodes_with_zero_evaluable_false_emissions_but_only49of492_active_attack_hours.
   - BATADAL_countW24_and_EWMA_both_recover7of7_consumed_episodes_below_the10_per1000h_false_emission_ceiling_but_only_as_centralized_alarm_rule_evidence.
   - EPA_delayed_geometry_and_identity_actions_are_causally_observation_conditioned_but_both_lose_to_fit_static_in_all_four_consumed_fields_under_exact_equal_attempt_budgets.
+  - EPA_future_tplus2_pair_choice_has_privileged_action_headroom_but_both_frozen_linear_legal_history_predictors_fail_all_field_phase_matched_control_replication.
 
 rejected_claims:
   - O2_lite_failure_proves_no_causal_headroom.
@@ -98,42 +96,46 @@ rejected_claims:
   - Passing_BATADAL_temporal_rules_proves_pure_accumulation_is_necessary_or_supports_a_homogeneous_role_claim.
   - Generic_two_stage_wake_up_predictive_sensor_scheduling_or_feedback_contention_is_AutoRole_novelty.
   - An_event_at_t_can_support_a_useful_new_responder_AR95_score_before_tplus2_or_make_the_reactive_EPA_route_competitive_with_fit_static.
+  - Linear_sentinel_history_magnitude_prediction_under_the_frozen_feature_set_is_a_sufficient_EPA_tplus2_acquisition_mechanism.
+  - Zero_false_alarms_under_the_inherited_second_largest_score_is_an_independent_safety_result_rather_than_a_logical_consequence_of_the_label.
 
 unresolved_claims:
-  - Whether_fit_only_sentinel_history_through_t_predicts_which_responder_pair_will_have_task_utility_at_tplus2_beyond_static_calendar_state_and_age_controls.
-  - Whether_a_timing_matched_illegal_tplus2_oracle_has_material_opportunity_under_nonoverlapping_two_hour_leases.
-  - Whether_any_predictive_lift_survives_a_full_budgeted_scheduler_and_then_transfers_without_refit_to_the_unopened_2024_plus_Detroit_boundary.
+  - Whether_fit_only_task_loss_targets_or_a_masked_event_decoder_reveal_legal_tplus2_acquisition_value_hidden_by_magnitude_regression_and_the_inherited_score.
+  - Whether_privileged_all_node_history_through_t_has_repeatable_predictive_value_when_selector_target_decoder_budget_and_evaluator_are_fixed.
+  - Whether_a_masked_decoder_improves_the_byte_identical_static_schedule_without_any_adaptive_acquisition_gain.
   - Whether_observation_conditioned_persistent_responsibility_can_improve_delay_or_stability_after_control_messages_and_compiled_schedules_are_charged.
   - Whether_any_positive_mechanism_transfers_to_a_fresh_topology_domain_and_later_to_shared_int8_local_execution.
 
 ranked_hypotheses:
   - rank: 1
-    id: H_EPA_TPLUS2_PREDICTIVE_UTILITY
-    hypothesis: Fit_only_sentinel_history_through_t_can_rank_responder_pair_utility_at_tplus2_and_improve_fixed_denominator_onset_AP_over_static_calendar_state_and_age_controls_in_every_consumed_field.
-    falsifier: Neither_task_aligned_pair_utility_nor_node_severity_prediction_has_positive_all_field_paired_lift_or_only_the_illegal_future_oracle_improves.
+    id: H_EPA_TASK_LOSS_ALIGNED_ACQUISITION
+    hypothesis: A_nested_cross_fitted_Brier_loss_reduction_target_with_a_shared_masked_decoder_can_turn_legal_sentinel_history_into_all_field_phase_gain_over_same_decoder_static_calendar_state_age_and_public_controls.
+    falsifier: No_selector_decoder_cell_has_positive_full_and_paired_lift_over_every_matched_control_or_only_the_decoder_changes_quality.
   - rank: 2
-    id: H_EPA_PAST_ONLY_PREDICTIVE_VOI
-    hypothesis: If_simple_forecasters_show_signal_a_fit_frozen_state_space_or_GP_posterior_can_turn_it_into_equal_budget_future_utility_beyond_age_only_scheduling.
-    falsifier: Simple_predictive_capacity_is_absent_or_a_state_space_capability_control_cannot_beat_age_static_and_periodic_schedules.
+    id: H_EPA_RESTRICTED_INFORMATION_BOTTLENECK
+    hypothesis: With_target_decoder_and_model_family_fixed_privileged_all_node_history_through_t_beats_the_legal_sentinel_task_loss_selector_and_all_masked_controls_in_every_field_phase.
+    falsifier: The_privileged_past_diagnostic_fails_its_full_and_paired_all_field_phase_gate.
   - rank: 3
-    id: H_EPA_PROPAGATION_POSTERIOR
-    hypothesis: Native_coordinates_and_fit_history_may_support_a_directed_tplus2_spatial_propagation_posterior_after_nonspatial_forecast_capacity_is_established.
-    falsifier: Fit_only_lead_lag_evidence_is_not_repeatable_across_fields_or_nonspatial_predictors_explain_the_same_lift.
+    id: H_EPA_SUSTAINED_EVENT_TASK_VALUE
+    hypothesis: If_the_tplus2_family_fails_an_independently_frozen_sustained_event_deadline_and_reliability_task_may_offer_real_causal_acquisition_value_without_relabeling_the_completed_failures.
+    falsifier: Fixed_schedules_already_saturate_the_new_task_or_useful_acquisition_arrives_after_its_predeclared_deadline.
 
 current_experiment:
-  id: epa_aqs_pm25_tplus2_predictive_utility_preflight_v1
-  stage: implementation_validated_pilot_pending
-  objective: Test_the_prerequisite_that_legal_fit_only_history_can_predict_tplus2_responder_utility_before_implementing_a_posterior_scheduler_or_persistent_role.
+  id: epa_aqs_pm25_tplus2_task_loss_factorial_v1
+  stage: design_frozen_implementation_pending
+  config: configs/tasks/epa_aqs_pm25_tplus2_task_loss_factorial.yaml
+  config_sha256: 23f053d45cdf8d1835dc33b51869cf47625747117a46ed7e9c57b0a21c23d59d
+  objective: Separate_selector_target_decoder_and_restricted_information_failures_before_any_larger_predictor_controller_or_role_mechanism.
   information_set: Consumed_2021to2023_development_fields_fit_selected_sentinels_and_fit_ar95_calibration_only;2024_and_Detroit_values_closed.
   parallel_mechanisms:
-    - fit_block_selected_ridge_prediction_of_each_responder_pair_tplus2_task_score_from_sentinel_history_and_local_calendar.
-    - fit_block_selected_ridge_prediction_of_each_node_tplus2_severity_then_pair_selection.
-    - target_and_decoder_matched_calendar_only_ridges_plus_fit_static_sentinel_state_age_oldest_and_public_staggered_controls.
-    - both_fixed_phase_strata_a_timing_matched_illegal_tplus2_future_utility_reference_and_all_node_ceiling.
-  reporting_matrix: Eighty_rows_and96_candidate_control_comparisons_covering_per_field_phase_full_and_local_month_onset_AP_event_AP_pair_regret_reference_gap_recovery_episode_coverage_false_alarms_exact_attempts_switches_dwell_age_and_fit_validation_selection.
-  advance_gate: At_least_one_causal_predictor_beats_every_nonprivileged_control_in_both_phases_and_every_field_in_full_and_paired_month_onset_AP_recovers_positive_reference_gap_and_passes_feature_cut_and_budget_interventions.
-  reject_or_pivot: If_only_future_value_references_improve_or_all_field_both_phase_lift_is_absent_reject_only_this_frozen_linear_sentinel_history_feature_and_timing_preflight_without_opening2024_then_move_to_a_different_task_source_or_evidence_justified_materially_distinct_predictor.
-  maximum_cost: Sourcefree_tests_then_one_single_thread_consumed_development_preflight_below180seconds_and2GiB;no_2024_Detroit_hardware_new_dependency_GP_or_RL.
+    - legal_sentinel_pair_utility_and_nested_cross_fitted_task_loss_selectors_each_replayed_under_inherited_and_shared_masked_decoders.
+    - six_matched_control_schedules_each_replayed_with_byte_identical_actions_under_both_decoders.
+    - admission_ineligible_all_node_past_task_loss_diagnostic_with_the_same_model_target_decoder_budget_and_replay.
+    - separate_future_utility_future_task_loss_and_all_node_references_plus_decoder_only_static_comparisons.
+  reporting_matrix: One_hundred_sixty_rows_256_predeclared_comparisons_and24_selector_checks_covering_full_and_paired_AP_Brier_loss_regret_episodes_false_alarms_work_churn_action_fingerprints_nested_fits_and_resource_use.
+  advance_gate: A_legal_selector_decoder_cell_beats_every_same_decoder_control_in_both_phases_and_every_field_in_full_and_paired_onset_AP_with_nonworse_coverage_false_alarms_positive_reference_gap_exact_budget_and_mechanism_checks.
+  reject_or_pivot: Decoder_only_gain_rejects_adaptation;all_node_past_only_gain_redirects_to_paid_information;failure_of_all_three_rejects_this_bounded_tplus2_family_and_freezes_a_new_task_or_source_without_opening2024_or_Detroit.
+  maximum_cost: Sourcefree_11node_benchmark_below60seconds1GiB_then_one_single_thread_consumed_development_run_below180seconds2GiB;no_new_dependency_GP_RL_hardware_or_held_access.
 
 source_boundaries:
   batadal:
@@ -148,6 +150,7 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-tplus2-predictive-utility-preflight-v1-20260922
   - autorole-p1r-epa-aqs-pm25-causal-acquisition-feasibility-v1-20260921
   - autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921
   - autorole-p1r-batadal-all-scada-modality-capacity-rootcause-v1-20260921
@@ -163,7 +166,7 @@ latest_validation:
   batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
   all_scada_result: 50_preflight_tests_pass;actual0.537383s_and92442624B_peak;independent_trace_audit_exact;6of7_zero_evaluable_false_emissions;sealed_test_closed.
   temporal_result: 50_preflight_tests_and16_postregistration_tests_pass;actual0.477859s_and91348992B_peak;independent_trace_audit_exact;count_and_EWMA_both7of7_below_false_ceiling;sealed_test_closed.
-  evidence: 467_rows_415_contracts_833_local_artifacts_verified_after_temporal_registration.
+  evidence: 469_rows_417_contracts_835_local_artifacts_verified_after_predictive_preflight_registration.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
   batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
   epa_acquisition_design: Independent_Astra_review_SAFE_TO_FREEZE;11_state_index_hygiene_checks_pass_with_the_known_protected_weekly_suite_classification_test_excluded.
@@ -171,6 +174,8 @@ latest_validation:
   epa_acquisition_result: Independent_quantitative_audit_INTEGRITY_PASS;artifact_SHAf9ef1d46;all40_month_comparisons_recomputed_exactly;both_candidates_rejected;2024_and_Detroit_closed.
   epa_predictive_design: Independent_Astra_review_SAFE_TO_FREEZE;80_field_phase_policy_rows_and96_candidate_control_comparisons;split_phase_calendar_decoder_statistics_and_intervention_boundaries_frozen.
   epa_predictive_implementation: 33_focused_sourcefree_tests_and204_related_EPA_state_index_hygiene_tests_pass;one_known_protected_weekly_suite_classification_test_excluded;independent_Astra_review_SAFE_TO_RUN;alpha_replay_full_gate_lagged_interventions_fit_reuse_runner_bounds_and_symlink_guards_covered;2024_and_Detroit_closed.
+  epa_predictive_result: Independent_Astra_artifact_audit_INTEGRITY_PASS;all96_bootstraps_rankings_gates_and16_mechanism_checks_recomputed;both_candidates_rejected;artifact_SHA9e2abfec;2024_and_Detroit_closed.
+  epa_task_loss_design: Independent_Astra_review_SAFE_TO_FREEZE;160rows256comparisons24selector_checks;nested_target_fits_lease_mask_distribution_action_invariance_diagnostic_and_decoder_only_gates_frozen.
 
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
@@ -179,8 +184,8 @@ deferred_visual_demo:
   activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Commit_and_push_the_validated_predictive_preflight_then_run_it_once_from_a_clean_detached_worktree.
+  - Implement_and_sourcefree_validate_the_frozen_task_loss_selector_decoder_factorial_without_accessing2024_or_Detroit.
 next_action: >-
-  Commit_and_push_the_independently_reviewed_predictive_preflight_then_execute_one_single_thread
-  consumed_development_run_below180seconds_and2GiB_from_a_clean_detached_worktree. Copy_back_only
-  the_immutable_result;keep_2024_and_Detroit_closed.
+  Commit_and_push_the_registered_predictive_negative_and_independently_frozen_task_loss_factorial;
+  then_implement_weighted_nested_decoder_targets_selector_decoder_action_invariance_256_comparisons
+  and24_mechanism_checks_with_focused_tests_before_the_required_sourcefree11node_resource_benchmark.
