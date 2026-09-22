@@ -105,7 +105,9 @@ Native format: [official subagents documentation](https://learn.chatgpt.com/docs
 Validate with strict App Server `config/read` using project `cwd`, model-catalog inspection,
 the native-overlay hygiene tests, ResearchOps doctor/smoke and one bounded lightweight child.
 Verify child model/effort from session metadata, not self-report. `readonly_scout` and
-`critical_reviewer` enforce read-only sandboxes; the writer inherits the host write boundary.
+`critical_reviewer` request read-only role defaults; live parent permission overrides can take
+precedence, so their no-edit instructions remain part of the ownership boundary. The writer
+inherits the host write boundary.
 Existing sessions do not hot-reload project settings, so start a fresh root session to receive
 the new control model. No runtime reinstall, research run or global configuration change is needed.
 
@@ -117,8 +119,9 @@ both the dispatcher and ResearchOps Skills. Fresh bounded probes recorded Luna/l
 exploration and Terra/medium for two local audits in their session metadata. This already-running
 root remains on its launch-time model because project config is not hot-reloaded; a new root
 resolves to the project's Astra/medium control tier. The collaboration wrapper inherits the
-parent sandbox, so read-only scope there is procedural; native `readonly_scout` uses the enforced
-role sandbox. This proves capability use, not an end-to-end quota saving.
+parent sandbox, so read-only scope there is procedural. Native roles request their configured
+sandbox, but a live parent permission override can still supersede that default. This proves
+capability use, not an end-to-end quota saving.
 
 ## Historical bounded cost comparison (2026-09-08)
 

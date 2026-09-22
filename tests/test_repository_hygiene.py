@@ -166,6 +166,8 @@ def test_native_codex_roles_are_registered_with_bounded_permissions() -> None:
             role["model_reasoning_effort"],
             role.get("sandbox_mode"),
         ) == expected[role["name"]]
+        if role.get("sandbox_mode") == "read-only":
+            assert "do not edit" in role["developer_instructions"].lower()
 
 
 def test_native_codex_skill_discovery_preserves_researchops_links() -> None:
