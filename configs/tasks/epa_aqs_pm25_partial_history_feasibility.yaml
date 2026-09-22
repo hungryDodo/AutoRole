@@ -1,0 +1,130 @@
+schema: autorole.epa_aqs_pm25_partial_history_feasibility
+schema_version: 1
+id: epa_aqs_pm25_partial_history_feasibility_v1
+date: 2026-09-22
+stage: semantic_preflight__estimator_and_comparator_specification_pending
+exploratory: true
+
+question: >-
+  Does retaining only actually acquired PM2.5 history permit useful adaptation in
+  sustained-event monitoring, beyond strong equal-budget static and periodic sensing?
+  This is a prerequisite to testing slow responsibility state, not evidence for it.
+parent_evidence:
+  - autorole-p1r-epa-aqs-pm25-tplus2-task-loss-factorial-v1-20260922
+  - autorole-p1r-epa-aqs-pm25-event-timing-artifact-audit-v1-20260922
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  reuse_fields_from: configs/tasks/epa_aqs_pm25_causal_acquisition_feasibility.yaml
+  allowed_years: [2021, 2022, 2023]
+  excluded_year: 2024
+  excluded_deployment: detroit
+  fit_and_evaluation_splits_reset_observation_state: true
+  native_missingness_and_coordinates_preserved: true
+  no_new_faults_events_or_synthetic_spatial_mapping: true
+
+acquisition:
+  nodes: unchanged_native_rosters
+  attempts_per_hour: 4
+  window_hours: 24
+  decision_cut: before_hour_t_observation_using_only_acquisitions_through_t_minus_1
+  observation_cut: selected_hour_t_values_delivered_at_end_of_hour_t
+  attempts_charged_even_if_native_value_missing: true
+  initially_empty_history: true
+  retained_history_while_sleeping: already_paid_values_only_until_window_expiry
+  missing_calendar_hours: advance_clock_and_charge_attempts_with_NaN_observations
+  hidden_native_missingness_not_actor_visible: true
+  selected_value_available_same_hour_without_extra_AR_score_delay: true
+  no_fixed_sentinels_required: true
+  acquisition_and_reporting_budgets_must_not_be_interchanged: true
+  transport: centralized_ideal_delivery_for_task_feasibility_only
+
+truth:
+  recipe: existing_who_24h_spatial_exceedance_from_epa_aqs_pm25_event_profile
+  window_hours: 24
+  minimum_native_observations: 18
+  threshold_ug_m3: 15
+  minimum_exceeding_nodes: 2
+  interpretation: inherited_exploratory_exposure_label_not_a_health_or_regulatory_claim
+  raw_values_native_counts_labels_and_masks: evaluator_only
+  common_evaluator_mask_for_all_policies: true
+  paid_sample_mean_is_not_raw_rolling_truth: true
+  estimator_may_predict_with_fewer_than_18_paid_samples: true
+  never_assert_prediction_is_exact_measurement: true
+  first_23_calendar_hours: acquisition_charged_but_no_complete_rolling_truth
+  no_free_pre_episode_or_pre_split_history: true
+
+decision_deadline:
+  primary_elapsed_hours_after_native_episode_onset: 6
+  rationale: >-
+    Exploratory early-within-day monitoring requirement, chosen before successor
+    replay, not an externally validated intervention deadline. Score detection
+    only while the native episode is still active; report short episodes separately.
+  secondary_elapsed_hours: [0, 2, 12, 24]
+  late_detection_does_not_count_as_primary_success: true
+  unavailable_or_never_detected_episodes_remain_in_denominator: true
+  split_left_censored_episodes: report_separately_not_as_known_onsets
+
+required_comparison:
+  common_estimator: fit_only_causal_partial_history_estimator_shared_byte_identically
+  matched_controls:
+    - fit_selected_static_K4
+    - public_periodic_K4
+    - observation_independent_age_or_covariance_schedule
+  candidate: one_observation_conditioned_information_based_K4_controller
+  static_selection: fit_and_validation_only_with_exact_same_decoder_and_target
+  paired_inputs: identical_raw_rosters_splits_masks_cold_start_and_attempt_budgets
+  timing: every_policy_chooses_before_current_measurements
+  negative_control: >-
+    Under a fixed linear Gaussian model, covariance-only scheduling can ignore
+    observed values. Classify it as an open-loop or availability-conditioned
+    control, not automatic roles or evidence of outcome-responsive adaptation.
+  opportunity_diagnostic: >-
+    A separately labeled privileged action reference may reject a saturated task;
+    never admit it as causal evidence or train an actor on evaluation outcomes.
+
+analysis_requirements:
+  primary_metric: episode_detection_fraction_within_6h_at_fit_frozen_alarm_rule
+  false_alarm_constraint: fit_frozen_alarm_budget_and_nonworse_evaluation_false_alarm_rate
+  full_tables: per_field_policy_month_and_native_episode_not_only_averages
+  secondary_metrics:
+    - event_state_Brier_and_average_precision
+    - full_field_rolling_mean_error_and_unselected_node_error
+    - missed_episodes_and_delay_distribution_including_never
+    - paid_attempts_successes_history_counts_switches_and_dwell
+  uncertainty: paired_local_calendar_month_blocks_no_IID_hour_bootstrap
+  claims: consumed_development_task_feasibility_only
+
+implementation_preflight:
+  module: src/autorole/data/epa_aqs_pm25_paid_history.py
+  tests: tests/test_epa_aqs_pm25_paid_history.py
+  mechanism_checks:
+    - hidden_unselected_value_and_missingness_poisoning_invariance
+    - current_value_changes_cannot_change_current_action
+    - future_mutation_preserves_action_prefix
+    - duplicate_or_invalid_nodes_rejected_before_state_change
+    - failed_attempts_count_and_old_history_expires
+    - snapshot_mutation_cannot_change_retained_history
+    - identical_paid_history_can_correspond_to_different_raw_rolling_truth
+  regression_note: >-
+    Existing LocalReceiptHistory stores latest delivered payloads, not a complete
+    paid hourly window or failed attempts; retain it unchanged for local protocols.
+
+before_any_native_replay:
+  unresolved:
+    - exact_common_estimator_model_missingness_fit_and_calibration
+    - static_search_and_periodic_validation_budget_and_tie_breaks
+    - outcome_conditioned_candidate_utility_and_acquisition_cost
+    - fit_frozen_alarm_budget_and_threshold_selection
+    - privileged_opportunity_reference_without_metric_or_information_mismatch
+    - paired_interval_rule_and_advance_or_reject_criteria
+  action: resolve_in_this_file_and_add_sourcefree_shared_pipeline_tests_before_replay
+  no_pass_or_reject_research_claim_from_semantic_tests: true
+resources:
+  workers: 1
+  numerical_threads: 1
+  nice: 10
+  sourcefree_timeout_seconds: 25
+  sourcefree_address_space_bytes: 1073741824
+  native_replay_authorized_by_this_design_stage: false
+  no_parallel_agents_or_experiments_while_desktop_stall_constraint_active: true
+  no_new_dependencies: true
