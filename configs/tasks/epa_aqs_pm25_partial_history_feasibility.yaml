@@ -2,7 +2,7 @@ schema: autorole.epa_aqs_pm25_partial_history_feasibility
 schema_version: 1
 id: epa_aqs_pm25_partial_history_feasibility_v1
 date: 2026-09-22
-stage: design_specified__shared_estimator_and_replay_tested__full_evaluator_pending
+stage: full_synthetic_matrix_tested__guarded_annual_runner_pending
 exploratory: true
 
 question: >-
@@ -211,6 +211,14 @@ implementation_preflight:
   shared_replay: src/autorole/data/epa_aqs_pm25_partial_history.py
   estimator_tests: tests/test_epa_aqs_pm25_window_gaussian.py
   replay_tests: tests/test_epa_aqs_pm25_partial_history.py
+  evaluator: src/autorole/data/epa_aqs_pm25_partial_history_evaluator.py
+  metrics: src/autorole/data/epa_aqs_pm25_partial_history_metrics.py
+  evaluator_tests: tests/test_epa_aqs_pm25_partial_history_evaluation.py
+  expected_fields: 4
+  expected_policy_rows: 24
+  expected_candidate_control_comparisons: 16
+  oracle_reference_score_must_reproduce_under_same_decoder: true
+  causal_check_failure_is_invalid_not_scientific_negative: true
   mechanism_checks:
     - hidden_unselected_value_and_missingness_poisoning_invariance
     - current_value_changes_cannot_change_current_action
@@ -225,10 +233,9 @@ implementation_preflight:
 
 before_any_native_replay:
   unresolved:
-    - implement_exact_shared_selection_calibration_evaluator_and_censoring_rules
-    - test_full_matrix_and_fit_reuse_with_synthetic_calendar_fields
-    - benchmark_production_path_under_hard_resource_guard_before_native_run
-  action: implement_and_test_recorded_design_then_enable_one_guarded_development_run
+    - integrate_native_cached_source_provenance_and_guarded_runner
+    - complete_annual_production_resource_gate_and_record_exact_execution_envelope
+  action: reuse_existing_hard_resource_guard_then_enable_one_consumed_development_run
   no_pass_or_reject_research_claim_from_semantic_tests: true
 resources:
   workers: 1
