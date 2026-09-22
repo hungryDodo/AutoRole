@@ -136,14 +136,43 @@ research_sources:
     consequence: Predictor_feedback_is_prior_art_and_RL_is_not_the_next_step;first_run_one_bounded_fit_only_task_loss_selector_with_a_frozen_decoder_and_matched_static_controls.
     search_scope: Decide_whether_task_aligned_acquisition_not_more_model_capacity_is_the_smallest_successor_to_the_failed_EPA_predictive_preflight.
   sangnier_gauthier_rakotomamonjy_early_event_detection_2016:
-    title: "Early Classification of Temporal Sequences Using Non Myopic Prediction"
+    title: "Early and Reliable Event Detection Using Proximity Space Representation"
     url: https://proceedings.mlr.press/v48/sangnier16.html
     verified: "2026-09-22"
-    source_status: Primary_ICML_proceedings_abstract_early_decision_accuracy_reliability_and_nonmyopic_tradeoff_verified.
-    supported_claim: Early_event_decisions_under_partial_observation_require_an_explicit_tradeoff_between_prediction_accuracy_decision_time_and_reliability.
+    source_status: Primary_ICML_proceedings_and_PDF_verified;corrected_previous_misattributed_title_and_nonmyopic_description_on20260922.
+    supported_claim: Proximity_space_event_detection_uses_partial_observations_with_a_reliability_constraint_linking_early_and_complete_sequence_decisions.
     limitation: Sequence_classification_without_spatial_sensor_selection_energy_or_EPA_event_semantics.
     consequence: If_the_task_aligned_acquisition_factorial_fails_a_new_sustained_event_task_must_freeze_duration_deadline_and_reliability_before_outcome_inspection_instead_of_rescoring_the_current_failure.
     search_scope: Conditional_task_value_pivot_after_the_EPA_false_alarm_gate_was_found_structurally_nondiscriminative.
+  achenchabe_bondu_cornuejols_lemaire_ecots_2023:
+    title: "When to Classify Events in Open Times Series?"
+    url: https://proceedings.mlr.press/v189/achenchabe23a.html
+    pdf: https://proceedings.mlr.press/v189/achenchabe23a/achenchabe23a.pdf
+    verified: "2026-09-22"
+    source_status: Primary_PMLR189_record2023_and_ACML2022_PDF_problem_formulation_Sections1and2_read.
+    supported_claim: Open_stream_events_require_explicit_decision_horizons_and_a_misclassification_delay_tradeoff;the_paper_separates_prediction_of_future_times_from_delayed_classification_of_past_times.
+    limitation: Stationary_classifier_and_trigger_setting_without_budgeted_spatial_acquisition_or_AutoRole_role_evidence.
+    consequence: Freeze_what_must_be_decided_by_which_deadline_before_switching_from_failed_tplus2_innovation_prediction_to_sustained_event_monitoring;retain_all_failed_onset_results.
+    search_scope: Event_duration_and_decision_horizon_after_all_four_EPA_task_loss_factorial_cells_failed.
+  fu_cheng_tan_stochastic_event_capture_2020:
+    title: Energy-efficient capture of stochastic events based on on-line scheduling scheme
+    url: https://doi.org/10.1186/s13638-020-01828-9
+    verified: "2026-09-22"
+    source_status: Primary_open_access_full_text_models_assumptions_Sections3to5_and_simulation_design_read.
+    supported_claim: Sleep_scheduling_event_capture_depends_on_event_duration_as_well_as_arrival_intervals_and_active_inactive_periods;online_parameter_updates_are_existing_prior_art.
+    limitation: Exponential_independent_events_Boolean_coverage_and_synchronized_simulation;does_not_validate_EPA_duration_distribution_geometry_as_radio_or_hardware_energy.
+    consequence: Include_periodic_and_duration_aware_analytic_schedules_and_charge_wakeup_history_costs;do_not_claim_generic_adaptive_duty_cycling_as_novelty_or_impose_exponential_durations_on_native_events.
+    search_scope: Adjacent_duration_aware_sensing_and_sleep_controls_for_the_EPA_event_timing_pivot.
+  epa_enhanced_air_sensor_guidebook_2022:
+    title: The Enhanced Air Sensor Guidebook
+    url: https://www.epa.gov/air-sensor-toolbox/how-use-air-sensors-air-sensor-guidebook
+    primary_record: https://cfpub.epa.gov/si/si_public_record_report.cfm?Lab=CEMM&dirEntryId=356426
+    verified: "2026-09-22"
+    source_status: Official_EPA_guidebook_overview_and_publication_record_verified.
+    supported_claim: Air_sensor_study_design_requires_a_monitoring_question_data_collection_plan_and_interpretation_with_attention_to_data_handling_and_sensor_performance.
+    limitation: General_monitoring_guidance_not_validation_of_the_AutoRole_event_label_or_a_regulatory_or_health_claim.
+    consequence: Justify_the_new_monitoring_objective_from_its_information_and_decision_requirements;do_not_replace_transient_events_by_longer_smoothed_events_merely_to_improve_a_score.
+    search_scope: Application_semantics_guard_for_the_exploratory_event_timing_redesign.
   mo_ambrosino_sinopoli_sensor_selection_2011:
     title: Sensor Selection Strategies for State Estimation in Energy Constrained Wireless Sensor Networks
     url: https://doi.org/10.1016/j.automatica.2011.02.001

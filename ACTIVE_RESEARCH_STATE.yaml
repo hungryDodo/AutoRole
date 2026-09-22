@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-22"
 status: ACTIVE
-phase: P1R_EPA_TASK_ALIGNED_ACQUISITION
+phase: P1R_EPA_EVENT_TIMING_AND_HISTORY_FEASIBILITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: b417443
+head_at_state_update: 9c79c9b
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -24,54 +24,57 @@ operating_method:
   resource_mode: Following_owner_report_of_desktop_stalls_use_one_worker_and_one_numerical_thread;small_checks_run_under25s_timeout_and1GiB_address_space_cap;no_annual_benchmark_or_real_data_run_until_resource_guard_and_evaluator_review_are_ready.
 
 latest_decision:
-  status: EPA_LINEAR_SENTINEL_HISTORY_PREDICTIVE_UTILITY_REJECTED__FREEZE_TASK_LOSS_FACTORIAL
-  evidence_id: autorole-p1r-epa-aqs-pm25-tplus2-predictive-utility-preflight-v1-20260922
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_predictive_utility_preflight_v1.json
-  execution_commit: 5c4558094762d22b44530e81ec32d5be23766419
+  status: EPA_TPLUS2_TASK_LOSS_DECODER_AND_ALL_NODE_PAST_FACTORIAL_REJECTED__AUDIT_EVENT_TIMING
+  evidence_id: autorole-p1r-epa-aqs-pm25-tplus2-task-loss-factorial-v1-20260922
+  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_tplus2_task_loss_factorial_v1.json
+  execution_commit: d2f93baadbb3a16d2c650ef77a45dea566689ff8
   result:
-    - Pair_and_node_history_predictors_lost_to_the_strongest_legal_control_in_all8_field_phase_strata;paired_CIs_were_negative_or_inconclusive.
-    - Candidate_minimum_mean_full_control_gains_were_pair_minus0.112003_plus0.007853_and_node_minus0.098948_minus0.002393;every_history_fit_selected_alpha1000.
-    - The_privileged_future_reference_exceeded_the_strongest_control_by0.058to0.217_AP_in_every_stratum_and_all_node_sensing_reached1.0_so_outcome_conditioned_action_headroom_exists.
-    - All16_causal_checks_passed_but_predictors_switched1598to3371_times_per_year_with2.60to5.48h_dwell;the_failure_is_not_a_constant_action_or_future_leak_artifact.
-    - Runtime71.003824s;peak_RSS244568064;artifact_SHA9e2abfec;80rows96comparisons;2024_and_Detroit_closed.
+    - All_four_selector_decoder_cells_failed;best_task_loss_masked_candidate_lost_to_the_strongest_same_decoder_control_in_all8_field_phase_strata_by0.005567to0.031082_onset_AP.
+    - Best_candidate_paired_month_CIs_vs_strongest_controls_cross_zero_in6strata_and_are_negative_in_both_Minneapolis_phases;positive_mean_gain0.019445_over_all_controls_does_not_establish_an_adaptive_advantage.
+    - Masked_static_is_below_inherited_static_by0.067184to0.082722_AP_in_all8strata;decoder_only_gate_fails.
+    - All_node_past_diagnostic_beats_the_strongest_masked_control_only_in1of8_by0.000757_and_fails_its_paired_all_field_gate;future_masked_AP0.666683to0.778367_retains_privileged_opportunity.
+    - All24_causal_checks_pass;160rows256comparisons;actual59.551546s_and299376640B_peak;artifact_SHA266a8b9d;2024_and_Detroit_closed.
   insight: >-
-    Linear prediction of future severity magnitude is strongly shrunk and unstable; calendar, static
-    and state controls carry most of the repeatable signal. This does not establish that past information
-    is absent because the target and inherited second-largest decoder may be mismatched to onset AP.
-    The false-alarm guard is also nondiscriminative: acquired score above one logically implies the
-    two-node field event. Primary-source review therefore supports one bounded task-loss selector times
-    decoder factorial before any larger predictor, GP, RL or persistent-role learner.
+    Neither task-loss alignment, the masked linear decoder, nor extra all-node past information
+    rescued this frozen forecast family. Post-hoc event durations have median one hour, 50.19–56.51%
+    single-hour episodes and only 25.86–28.85% lasting at least three hours. Acquisition latency
+    and the transient AR-innovation target therefore warrant task-design diagnosis; this is not
+    proof of unforecastability. Existing consumed WHO rolling-label profiles have 19–32h median
+    episodes, but require 18 acquired samples in a 24h window: simply switching labels would hide
+    a much longer cold-start cost unless history acquisition and estimation are explicitly charged.
   claim_boundary: >-
-    Reject only the frozen linear sentinel-history magnitude predictors under this tplus2 task and
-    budget; do not retune alpha, threshold, phase or field and do not open 2024 or Detroit. Preserve
-    future-reference opportunity as privileged evidence only. No general information-impossibility,
-    task suitability, role, radio, energy, shared-int8, hardware, confirmation or deployment claim follows.
+    Preserve this completed exploratory negative and the two earlier parents. Reject the frozen
+    linear tplus2 selector/decoder family, not causal sensing in general. No role, local deployment,
+    energy, radio, int8, hardware or confirmation result follows. Duration interpretation and any
+    revised task are exploratory. Do not open EPA2024 or Detroit or silently grant sleeping nodes
+    raw/rolling history.
 
 route_review:
   why_research_was_needed: >-
-    The predictive preflight preserved future action opportunity while rejecting both legal linear
-    magnitude predictors. Dynamic sensing, predictor-feedback acquisition and early detection work
-    show that acquisition should be aligned with downstream task loss, but these mechanisms are prior
-    art and do not justify jumping to RL. The smallest discriminator is a frozen selector times decoder
-    factorial with a separately marked all-node-past capability diagnostic.
-  selected_source: EPA_AQS_2021_2023_consumed_development_task_loss_selector_decoder_factorial.
+    A complete target/decoder/information factorial failed while privileged future action value
+    persisted. The failure now points to information timing and task value rather than an immediate
+    larger model. Inspect event duration, raw observation requirements, static saturation and the
+    decision deadline before choosing the next controller.
+  selected_source: Existing_consumed_EPA_artifacts_and_native_PM25_semantics_for_causal_partial_history_task_design.
   source_facts:
-    - Both_linear_history_candidates_lost_to_the_strongest_legal_control_in_every_field_phase_stratum.
-    - The_future_reference_wins_every_stratum_so_action_value_exists_conditionally_but_legal_history_predictability_is_unresolved.
-    - Every_history_alpha_is1000_and_candidate_churn_is_high_consistent_with_weak_unstable_incremental_signal.
-    - The_current_false_alarm_gate_is_logically_vacuous_for_the_inherited_score_and_label_definition.
-    - EPA2024_and_Detroit_remain_unopened_and_cannot_be_used_for_route_selection.
+    - AR95_event_median_duration_is1h_in_all4fields;ideal_two_hour_reactive_new_acquisition_can_overlap_only25.86to28.85percent_of_episodes.
+    - This_overlap_bound_concerns_newly_woken_nodes_not_total_system_detection_or_all_possible_predictors.
+    - Existing_WHO_label_profile_has21to53_episodes_per_field_with19to32h_medians_but18of24_observation_requirement_and_broad_spatial_extent.
+    - Exact_current_rolling_values_cannot_be_given_to_a_cold_sensor_after_only_one_or_two_new_measurements.
+    - Artifact_audit0559905b_verifies18hours_to_recipe_eligibility_but24_to_complete_raw_history;K4_offers96attempts_per24h_vs126to198_for_all_nodes_at18samples;at_most5eligible_windows_or4with_two_continuous_anchors.
   closest_work:
-    - Richman_Mannor2015_makes_task_aligned_budgeted_dynamic_sensing_prior_art_and_motivates_downstream_loss_not_magnitude_as_the_target.
-    - Yoon_Jordon_van_der_Schaar2019_makes_predictor_feedback_and_cost_aware_active_sensing_prior_art_but_does_not_require_RL_for_this_diagnostic.
-    - Sangnier_et_al2016_requires_duration_timing_and_reliability_to_be_frozen_if_a_later_sustained_event_task_is_opened.
+    - Achenchabe_et_al_ECOTS_ACML2022_PMLR2023_separates_streaming_event_prediction_from_delayed_classification_and_requires_explicit_useful_horizons.
+    - Fu_Cheng_Tan2020_makes_duration_aware_online_sleep_scheduling_prior_art_under_exponential_independent_event_and_Boolean_coverage_assumptions;do_not_import_these_assumptions_into_EPA.
+    - EPA_Enhanced_Air_Sensor_Guidebook_requires_the_monitoring_question_and_measurement_interpretation_to_be_defined_before_study_design.
+    - Corrected_the_Sangnier2016_source_title_to_Early_and_Reliable_Event_Detection_Using_Proximity_Space_Representation;previous_nonmyopic_title_was_misattributed.
   route_decision: >-
-    Freeze and run one nested-cross-fitted task-loss acquisition factorial. Fit each selector and control
-    schedule once, replay byte-identical actions under inherited and masked decoders, compare only matched
-    decoder controls, and separately test an admission-ineligible all-node-past diagnostic. Decoder-only,
-    legal acquisition and information-capability conclusions each have independent preregistered gates.
+    The artifact-only timing audit rules out a naive rolling-label substitution that grants free
+    history, and distinguishes recipe eligibility from reconstructing full raw truth. Next freeze
+    a causal partial-history estimation task, with explicit cold-start, retained observations,
+    decision deadline, attempt cost and matched static/periodic controls before any new replay.
 
 supported_claims:
+  - The_frozen_EPA_task_loss_selector_decoder_factorial_fails_all_legal_cells_and_the_all_node_past_and_decoder_only_gates_despite24passing_causal_checks_and_privileged_future_headroom.
   - Beijing_PM25_local_self_trigger_retained90.731_to92.209percent_of_fixed_burst_benefit_at0.8101x_sensing_across8of8_seeds_but_has_no_collaboration_or_role_evidence.
   - BattLeDIM_train_selected_pernode_robust_quantile_improved_consumed2019_AP0.697703_vs0.479823_OLS_with_lower_delay_and_FPR_but_is_not_fresh_and_did_not_transfer_to_Exathlon.
   - LAB1_has_illegal_action_space_headroom_and_positive_static_staggered_peer_interaction_but_no_stable_legal_local_selector_or_persistent_role_mechanism.
@@ -84,6 +87,8 @@ supported_claims:
   - EPA_future_tplus2_pair_choice_has_privileged_action_headroom_but_both_frozen_linear_legal_history_predictors_fail_all_field_phase_matched_control_replication.
 
 rejected_claims:
+  - A_positive_average_gain_over_weaker_and_stronger_controls_proves_gain_over_the_strongest_matched_control.
+  - Sleeping_or_newly_selected_nodes_may_access_full_unacquired_rolling_history_without_charging_acquisition_cost.
   - O2_lite_failure_proves_no_causal_headroom.
   - Own_age_or_deterministic_credit_state_is_online_adaptation.
   - Fit_year_pair_coactivation_is_a_portable_persistent_slot_role_surrogate.
@@ -101,29 +106,28 @@ rejected_claims:
   - Zero_false_alarms_under_the_inherited_second_largest_score_is_an_independent_safety_result_rather_than_a_logical_consequence_of_the_label.
 
 unresolved_claims:
-  - Whether_fit_only_task_loss_targets_or_a_masked_event_decoder_reveal_legal_tplus2_acquisition_value_hidden_by_magnitude_regression_and_the_inherited_score.
-  - Whether_privileged_all_node_history_through_t_has_repeatable_predictive_value_when_selector_target_decoder_budget_and_evaluator_are_fixed.
-  - Whether_a_masked_decoder_improves_the_byte_identical_static_schedule_without_any_adaptive_acquisition_gain.
-  - Whether_observation_conditioned_persistent_responsibility_can_improve_delay_or_stability_after_control_messages_and_compiled_schedules_are_charged.
-  - Whether_any_positive_mechanism_transfers_to_a_fresh_topology_domain_and_later_to_shared_int8_local_execution.
+  - Whether_a_native_sustained_event_or_exposure_monitoring_task_has_decision_relevant_headroom_after_acquisition_and_history_costs_and_strong_static_controls.
+  - Whether_a_causal_partial_history_estimator_can_support_that_task_without_privileged_full_window_features_or_threshold_only_reopening_of_completed_failures.
+  - Whether_persistent_responsibility_has_value_when_it_preserves_paid_history_or_controls_handover_cost_and_beats_a_matched_direct_stateful_controller.
+  - Whether_a_future_positive_mechanism_transfers_to_fresh_topology_domains_and_shared_int8_local_execution.
 
 ranked_hypotheses:
   - rank: 1
-    id: H_EPA_TASK_LOSS_ALIGNED_ACQUISITION
-    hypothesis: A_nested_cross_fitted_Brier_loss_reduction_target_with_a_shared_masked_decoder_can_turn_legal_sentinel_history_into_all_field_phase_gain_over_same_decoder_static_calendar_state_age_and_public_controls.
-    falsifier: No_selector_decoder_cell_has_positive_full_and_paired_lift_over_every_matched_control_or_only_the_decoder_changes_quality.
+    id: H_EVENT_TIMING_AND_HISTORY_COST
+    hypothesis: Native_persistent_events_may_admit_useful_reactive_acquisition_but_only_when_the_required_observation_history_can_be_obtained_before_a_predeclared_useful_decision_deadline.
+    falsifier: Legal_cold_start_exceeds_the_deadline_or_matched_static_periodic_schedules_saturate_the_valid_task.
   - rank: 2
-    id: H_EPA_RESTRICTED_INFORMATION_BOTTLENECK
-    hypothesis: With_target_decoder_and_model_family_fixed_privileged_all_node_history_through_t_beats_the_legal_sentinel_task_loss_selector_and_all_masked_controls_in_every_field_phase.
-    falsifier: The_privileged_past_diagnostic_fails_its_full_and_paired_all_field_phase_gate.
+    id: H_CAUSAL_PARTIAL_HISTORY_ESTIMATION
+    hypothesis: A_fit_only_estimator_using_only_paid_samples_and_retained_history_can_make_early_event_decisions_before_an_exact_rolling_statistic_is_available.
+    falsifier: Partial_history_prediction_has_no_matched_control_gain_or_requires_unacquired_values_to_obtain_it.
   - rank: 3
-    id: H_EPA_SUSTAINED_EVENT_TASK_VALUE
-    hypothesis: If_the_tplus2_family_fails_an_independently_frozen_sustained_event_deadline_and_reliability_task_may_offer_real_causal_acquisition_value_without_relabeling_the_completed_failures.
-    falsifier: Fixed_schedules_already_saturate_the_new_task_or_useful_acquisition_arrives_after_its_predeclared_deadline.
+    id: H_PAID_HISTORY_PERSISTENT_RESPONSIBILITY
+    hypothesis: Once_acquisition_has_value_slow_responsibility_state_may_reduce_real_history_rebuilding_or_handover_cost_without_adding_information_or_capacity.
+    falsifier: A_matched_direct_recurrent_or_analytic_history_aware_controller_reproduces_the_gain_without_the_explicit_role_state.
 
 current_experiment:
   id: epa_aqs_pm25_tplus2_task_loss_factorial_v1
-  stage: bounded_runner_sourcefree_validated__annual_resource_benchmark_pending
+  stage: completed_rejected__successor_timing_and_history_design_active
   config: configs/tasks/epa_aqs_pm25_tplus2_task_loss_factorial.yaml
   config_sha256: 23f053d45cdf8d1835dc33b51869cf47625747117a46ed7e9c57b0a21c23d59d
   objective: Separate_selector_target_decoder_and_restricted_information_failures_before_any_larger_predictor_controller_or_role_mechanism.
@@ -151,6 +155,8 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_unopened.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-event-timing-artifact-audit-v1-20260922
+  - autorole-p1r-epa-aqs-pm25-tplus2-task-loss-factorial-v1-20260922
   - autorole-p1r-epa-aqs-pm25-tplus2-predictive-utility-preflight-v1-20260922
   - autorole-p1r-epa-aqs-pm25-causal-acquisition-feasibility-v1-20260921
   - autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921
@@ -167,7 +173,7 @@ latest_validation:
   batadal_rootcause: 39_sourcefree_tests_pass;parent_exact;runtime6.718114s;all4176_nonzero_shifts;independent_Astra_and_quantitative_reviews;sealed_test_closed.
   all_scada_result: 50_preflight_tests_pass;actual0.537383s_and92442624B_peak;independent_trace_audit_exact;6of7_zero_evaluable_false_emissions;sealed_test_closed.
   temporal_result: 50_preflight_tests_and16_postregistration_tests_pass;actual0.477859s_and91348992B_peak;independent_trace_audit_exact;count_and_EWMA_both7of7_below_false_ceiling;sealed_test_closed.
-  evidence: 469_rows_417_contracts_835_local_artifacts_verified_after_predictive_preflight_registration.
+  evidence: 471rows418contracts837local_artifacts_hash_verified_after_task_loss_negative_and_timing_audit_registration;zero_missing_artifacts;83focused_state_and_index_tests_pass_in11.24s.
   harness_scope: Native_orchestration_targeted_tests_pass;two_untracked_weekly_package_tests_remain_outside_Makefile_and_research_commits.
   batadal_review: Independent_Astra_review_found_no_result_computation_defect_and_rejected_reporter_advancement.
   epa_acquisition_design: Independent_Astra_review_SAFE_TO_FREEZE;11_state_index_hygiene_checks_pass_with_the_known_protected_weekly_suite_classification_test_excluded.
@@ -182,6 +188,9 @@ latest_validation:
   epa_task_loss_evaluator: Full160row256comparison24check_matrix_replayed_on96hour_synthetic_fields;4_evaluator_tests_pass;combined69checks_pass_in1.38s_process_wall1.52s_peakRSS76384KiB;raw_and_masked_actions_identical_and_both_regrets_checked;synthetic_output_labeled_SOURCE_FREE_SHAPE_CHECK_ONLY.
   epa_task_loss_runner: Nine_small_child_tests_pass_in0.61s;kernel_address_space_cap_live_RSS_watchdog_wall_timeout_owned_process_cleanup_single_numerical_thread_no_overwrite_symlink_rejection_no_source_dryrun_and_tracked_dirty_refusal_verified;benchmark60s1GiB_and_actual180s2GiB_are_enforced_before_child_imports.
 
+  epa_task_loss_result: Sourcefree8760hour11node_gate23.648726s_280403968B;actual59.551546s_299376640B;self_review_recomputed_all256_bootstraps_exactly_and_reproduced64_inherited_parent_AP_rows;all24mechanism_checks_pass;all_candidate_and_diagnostic_gates_fail;this_is_not_an_independent_reviewer_claim.
+  epa_timing_audit: Two_arithmetic_tests_pass;5687byte_derived_artifact0559905b_recomputed_exactly_at9c79c9b;no_new_source_access_or_training;18hour_eligibility_vs24hour_full_history_and_window_capacity_bounds_explicit.
+
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 deferred_visual_demo:
@@ -189,8 +198,10 @@ deferred_visual_demo:
   activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Run_the_sourcefree_full_year11node_benchmark_through_the_validated_resource_guard_then_review_before_the_consumed_development_run.
+  - Freeze_and_implement_one_causal_partial_history_task_feasibility_pilot_with_matched_static_periodic_controls_and_explicit_acquisition_costs.
 next_action: >-
-  Commit_the_resource_runner_then_run_.venv/bin/python_scripts/data/run_epa_aqs_pm25_task_loss_factorial.py_--benchmark;
-  inspect_runtime_memory_and_full_matrix_shape;only_after_a_pass_and_self_review_run_--actual
-  once_with_the_frozen_development_boundary;the_runner_repeats_the_resource_gate_before_opening_sources.
+  Freeze_configs/tasks/epa_aqs_pm25_partial_history_feasibility.yaml_as_a_new_exploratory
+  partial_history_PM25_monitoring_TaskSpec_with_a_common_truth_and
+  decoder_for_fit_static_public_periodic_and_one_legal_information_based_controller;define
+  the_useful_deadline_and_information_set_before_replay;run_sourcefree_timing_and_resource_tests
+  first_then_one_bounded_development_pilot_if_the_task_has_nontrivial_action_opportunity.
