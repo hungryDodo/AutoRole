@@ -1,4 +1,76 @@
 research_sources:
+  zhang_duvignau_fedamon_2026:
+    title: "FEDAMON: A fully automated framework for communication-efficient continuous distributed monitoring with error guarantees"
+    url: https://doi.org/10.1016/j.is.2026.102751
+    publisher: https://www.sciencedirect.com/science/article/abs/pii/S0306437926000657
+    earlier_method: https://research.chalmers.se/publication/547933/file/547933_Fulltext.pdf
+    verified: "2026-10-13"
+    source_status: Publisher_abstract_and_indexed_Sections3point2_3point3_6_read;direct2026_fulltext_open_failed;DEBS2025_author_manuscript_opened_for_base_method;online20260521_and2026_volume141.
+    supported_claim: Aligned_node_coordinator_predictors_use_error_bounded_updates_and_buffer_transfers_with_data_aware_model_selection;2026_publisher_reports_communication_quality_tradeoffs.
+    limitation: Local_values_are_observed_each_round;communication_savings_are_not_sensing_savings;no_verified_nRF52840_whole_system_energy_or_role_result.
+    consequence: Required_value_tracking_reporting_baseline;charge_buffer_retransmission_synchronization_and_state_transfer_before_a_paid_history_role_claim.
+  yang_eckley_fearnhead_mixfocus_2026:
+    title: "mixFOCuS: A Communication-Efficient Online Changepoint Detection Method in Distributed System for Mixed-Type Data"
+    url: https://doi.org/10.1111/jtsa.12834
+    method: https://onlinelibrary.wiley.com/doi/10.1111/jtsa.12834
+    verified: "2026-10-13"
+    source_status: Primary_Wiley_open_fulltext_Sections2to4_and_tables_read;first_online20250509_volume47issue3_2026.
+    supported_claim: Local_expFOCuS_supports_one_parameter_exponential_families_without_fixed_pre_post_change_parameters;central_MAX_and_SUM_address_sparse_and_dense_changes_under_transmission_constraints.
+    limitation: Independent_stream_and_distribution_family_assumptions_do_not_establish_native_sensor_guarantees;restricted_transmission_can_increase_false_alarms_or_delay;no_MCU_deployment_claim.
+    consequence: Compare_distribution_matched_sparse_and_dense_evidence_aggregation_before_learning_roles;separate_signal_model_failure_from_information_routing_failure.
+  yang_eckley_fearnhead_distributed_mosum_2024:
+    title: A communication-efficient, online changepoint detection method for monitoring distributed sensor networks
+    url: https://arxiv.org/abs/2403.18549
+    method: https://arxiv.org/html/2403.18549v2
+    verified: "2026-10-13"
+    source_status: Primary_arXiv_v2_problem_local_message_global_monitoring_and_dependence_sections_verified;version20240409.
+    supported_claim: Local_MOSUM_statistics_and_a_send_threshold_reduce_transmission_before_central_aggregation;the_paper_studies_mean_changes_and_finite_monitoring_horizon_false_alarm_control.
+    limitation: Cross_stream_independence_and_model_assumptions_are_not_EPA_or_BATADAL_guarantees;central_aggregation_has_no_nRF52840_or_paid_history_role_deployment_measurement.
+    consequence: Required_analytic_sparse_message_baseline_for_task_aware_evidence_aggregation;test_temporal_dependence_staleness_and_paid_bytes_separately.
+  samanta_reduced_acquisition_tinyml_2024:
+    title: "Optimizing TinyML: The Impact of Reduced Data Acquisition Rates for Time Series Classification on Microcontrollers"
+    url: https://arxiv.org/abs/2409.10942
+    method: https://arxiv.org/html/2409.10942v1
+    verified: "2026-10-13"
+    source_status: Primary_arXiv_v1_dataset_methods_and_UCIHAR_resource_table_read;first_submission20240917.
+    supported_claim: Fixed_acquisition_rate_reduction_changes_classification_and_MCU_resource_tradeoffs;UCIHAR_table75percent_rate_reduction_reports_accuracy0.928_to0.904_and_time25_to7.69ms.
+    limitation: Single_node_classification_and_reported_MCU_metrics_do_not_establish_AutoRole_event_deadlines_wireless_energy_or_role_necessity.
+    consequence: Retain_fixed_low_rate_controls_and_full_task_quality_cost_frontiers_before_claiming_adaptive_sampling_gain.
+  palena_cerquitelli_chiasserini_collaborative_multiview_2024:
+    title: Edge-device Collaborative Computing for Multi-view Classification
+    url: https://arxiv.org/abs/2409.15973
+    method: https://arxiv.org/html/2409.15973v1
+    verified: "2026-10-13"
+    source_status: Primary_arXiv_record_and_author_methods_inspected;first_submission20240924;no_MCU_transfer_claim.
+    supported_claim: Selective_collaborative_inference_exploits_correlated_views_and_reduces_transmitted_data_with_task_accuracy_tradeoffs;authors_report18to74percent_communication_saving_vs_centralized_inference.
+    limitation: Camera_and_edge_server_computation_is_not_shared_local_nRF52840_inference_or_measured_lowpower_mesh.
+    consequence: Test_task_information_redundancy_controls_and_compact_embeddings_without_importing_camera_network_cost_claims.
+  ochiai_global_anomaly_d2d_2024:
+    title: Detection of Global Anomalies on Distributed IoT Edges with Device-to-Device Communication
+    url: https://arxiv.org/abs/2407.11308
+    method: https://arxiv.org/html/2407.11308v1
+    verified: "2026-10-13"
+    source_status: Primary_arXiv_record_and_author_full_method_reviewed;submission20240716_comments_report_AIOT_MobiHoc2023_acceptance.
+    supported_claim: WAFL_autoencoder_and_distributed_threshold_finding_distinguish_local_rarity_from_global_anomalies_using_peer_training.
+    limitation: Image_benchmarks_and_federated_model_exchange_are_not_AutoRole_fixed_shared_int8_sensing_relay_or_energy_evidence.
+    consequence: Explore_paid_compact_statistical_summaries_as_a_separate_feasibility_question;do_not_move_mainline_to_board_training.
+  bao_bilayer_gossip_tinyml_2025:
+    title: "Decentralised Resource Sharing in TinyML: Wireless Bilayer Gossip Parallel SGD for Collaborative Learning"
+    url: https://arxiv.org/abs/2501.04817
+    method: https://arxiv.org/pdf/2501.04817
+    verified: "2026-10-13"
+    source_status: Primary_arXiv_record_and_author_PDF_method_results_reviewed;first_submission20250108_record_lists_IEEE_Pervasive_Computing2026.
+    supported_claim: DKmeans_geographic_grouping_and_bilayer_gossip_exchange_model_updates;MCUNet_CIFAR10_IID_results_report1.8_more_rounds_than_CFL_and_moderate_nonIID_loss_below8percent.
+    limitation: Collaborative_training_differs_from_shared_frozen_inference;unspecified_MCU_radio_measurements_do_not_establish_nRF52840_feasibility.
+    consequence: Borrow_only_topology_summary_coordination_ideas_for_a_paid_message_control;clusters_are_not_evidence_of_persistent_roles.
+  nordic_nrf52840_hardware_specification:
+    title: nRF52840 System on Chip
+    url: https://www.nordicsemi.com/products/nrf52840
+    verified: "2026-10-13"
+    source_status: Official_Nordic_product_key_features_read.
+    supported_claim: Cortex_M4F64MHz_with1MB_Flash_and256KB_RAM_and2point4GHz_transceiver.
+    limitation: Nominal_device_capacity_is_not_available_application_memory_or_whole_system_task_energy_latency.
+    consequence: Bound_shared_local_int8_inference_and_mailbox_design_against_whole_system_resources;host_training_and_board_inference_remain_separate.
   banerjee_veeravalli_data_efficient_minimax_2013:
     title: Data-Efficient Quickest Change Detection in Minimax Settings
     url: https://vvv.ece.illinois.edu/papers/journal/bane-veer-tit-2013.pdf
@@ -13,7 +85,7 @@ research_sources:
     title: Adaptive Sampling for Spatiotemporal Anomaly Monitoring in Wireless Sensor Networks
     url: https://arxiv.org/abs/2607.15235
     method: https://arxiv.org/html/2607.15235v1
-    verified: "2026-09-22"
+    verified: "2026-10-13"
     source_status: Author_preprint_v1_20260716_full_method_and_experiment_sections_read;authors_report_IEEE_ISSC2026_acceptance_not_independently_verified_here.
     supported_claim: Fixed_continuous_sentinels_hybrid_GLR_onehop_wakeup_and_recovery_latching_complement_KF_sparse_sensing;spatial_and_communication_graphs_are_explicitly_distinct.
     reported_evidence: Intel54nodes_four_hours_31second_steps_10_injected_events;TableII_AWSR0.439_to0.933_and_GSR0.434_to0.758_vs_pure_KF;these_are_authors_results_not_AutoRole_reproduction.

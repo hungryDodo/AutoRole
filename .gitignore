@@ -87,3 +87,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Derived local research-review view (the canonical evidence index stays tracked)
+/dashboard/evidence-data.js
+/AutoRole_research_dashboard.html

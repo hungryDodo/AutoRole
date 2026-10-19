@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Build a local, derived review view of the single AutoRole evidence index.
+
+No dataset access, experiment execution or new evidence registration. Headline
+tables are extracted from indexed artifacts and checked against their hashes.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+from zoneinfo import ZoneInfo
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+UI = ROOT / 'dashboard'
+MARKER = '<!-- AutoRole generated research dashboard -->'
+IDS = {
+    'p1': 'autorole-p1-data-semantics-headroom-20260901',
+    'beijing': 'autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905',
+    'lab': 'autorole-p1r-indoor-local-timing-validation-v1-20260912',
+    'epa': 'autorole-p1r-epa-aqs-pm25-partial-history-v2-20260922',
+    'frontier': 'autorole-p1r-epa-aqs-pm25-periodic-cost-frontier-v1-20260922',
+    'threshold': 'autorole-p1r-epa-aqs-pm25-periodic-threshold-audit-v1-20260922',
+    'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
+    'runtime': 'autorole_s43_matched_s42_runtime_v2',
+}
+
+
+def family(identifier):
+    for keyword, label in [('p1-data-semantics', 'P1 数据语义'), ('beijing', '北京 PM2.5'),
+                           ('battledim', 'BattLeDIM'), ('exathlon', '迁移 / Exathlon'),
+                           ('indoor', '室内 LAB1'), ('epa', 'EPA AQS'), ('batadal', 'BATADAL'),
+                           ('flocklab', 'FlockLab 通信'), ('runtime', 'Runtime / 硬件'),
+                           ('hil', 'Runtime / 硬件'), ('ppk2', 'Runtime / 硬件')]:
+        if keyword in identifier.lower():
+            return label
+    return '历史实现与其他实验'
+
+
+def load_records(root=ROOT):
+    return [json.loads(line) for line in (root / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()
+            if line.strip()]
+
+
+def safe_path(relative, root=ROOT):
+    path = Path(relative)
+    if path.is_absolute() or '..' in path.parts:
+        raise ValueError(f'unsafe repository path: {relative}')
+    return root / path
+
+
+def headline_tables(records, root=ROOT):
+    by_id = {row['id']: row for row in records}
+    checked = []
+
+    def artifact(key, ending=None):
+        row = by_id[IDS[key]]
+        relative = row.get('raw_result') if ending is None else next(
+            a['path'] for a in row['artifacts'] if a['path'].endswith(ending))
+        item = next(a for a in row['artifacts'] if a['path'] == relative)
+        raw = safe_path(relative, root).read_bytes()
+        if len(raw) != item['size_bytes'] or hashlib.sha256(raw).hexdigest() != item['sha256']:
+            raise ValueError(f'headline artifact differs from index: {relative}')
+        checked.append({'id': row['id'], 'path': relative, 'sha256': item['sha256'],
+                        'size_bytes': len(raw), 'verified': True})
+        return raw
+
+    p1 = list(csv.DictReader(artifact('p1', '/headroom/summary.csv').decode().splitlines()))
+    p1_rows = [{k: (float(v) if k in ('reference_test_mse', 'o2_lite_test_mse',
+                                    'relative_improvement', 'paired_bootstrap_95_low',
+                                    'paired_bootstrap_95_high') else v)
+                for k, v in row.items()} for row in p1]
+    beijing = json.loads(artifact('beijing'))
+    beijing_rows = [{k: row[k] for k in ('arm', 'policy', 'decoder', 'transport_seed',
+                    'full_field_mse', 'sensing_attempts', 'total_tx_bytes', 'total_rx_bytes',
+                    'total_listener_slot_node_units')} for row in beijing['rows']]
+    lab = json.loads(artifact('lab'))['result']
+    lab_rows = []
+    for roster_id, roster in lab['rosters'].items():
+        for seed, comparison in roster['replication']['comparisons'].items():
+            pooled = comparison['staggered_vs_static_pair']['paired']['pooled']['3']
+            lab_rows.append({'roster': roster_id, 'seed': seed,
+                'gain_percent': pooled['relative_mse_improvement_percent'],
+                'absolute_gain': pooled['absolute_mse_improvement'],
+                'interval95': pooled['absolute_95_interval']})
+    epa = json.loads(artifact('epa'))
+    epa_rows = [{k: row[k] for k in ('field', 'policy', 'attempts', 'false_alarm_fraction',
+                'event_AP', 'episodes', 'node_error')} for row in epa['rows']]
+    for row in epa_rows:
+        row['episodes'] = {k: v for k, v in row['episodes'].items() if k not in ('rows', 'monthly')}
+    frontier = json.loads(artifact('frontier'))
+    frontier_rows = []
+    for group in frontier['fields'].values():
+        for row in group['rows']:
+            frontier_rows.append({'field': row['field'], 'budget': row['budget'],
+                'attempts': row['attempts'], 'successes': row['successes'],
+                'hits': row['episodes']['detected_within6h'], 'episodes': row['episodes']['known_onsets'],
+                'FPR': row['false_alarm_fraction'], 'AP': row['event_AP'],
+                'MSE': row['node_error']['all_valid_nodes']['MSE_ug_m3_squared']})
+    threshold = json.loads(artifact('threshold'))
+    threshold_rows = [{k: v for k, v in row.items()
+                       if k not in ('oracle_episodes', 'node_error_copied_unchanged')}
+                      for row in threshold['rows']]
+    batadal = json.loads(artifact('batadal'))
+    batadal_rows = []
+    for arm, entry in batadal['arms'].items():
+        scored = entry.get('prospective', entry)
+        metrics, safe = scored['metrics'], scored['evaluable_metrics']
+        batadal_rows.append({'arm': arm, 'hits': sum(metrics['operational_episode_hits']),
+            'episodes': len(metrics['operational_episode_hits']), 'F1': metrics['F1'],
+            'delays': metrics['operational_censored_delay_hours'],
+            'mean_delay': metrics['operational_mean_censored_delay_hours'],
+            'false_emissions': safe['emitted_false_alarms'],
+            'false_per_1000': safe['emitted_false_alarms_per_1000_evaluable_safe_hours'],
+            'safe_hours': safe['evaluable_safe_hours']})
+    runtime = json.loads(artifact('runtime', '/s43_matched_s42_runtime_v2_terminal_20260821.json'))
+    return {'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
+            'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
+            'frontier': frontier_rows, 'threshold': threshold_rows,
+            'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
+            'runtime': {'measurements': runtime['measurements'],
+                        'resources': runtime['build_resource_acceptance'],
+                        'boundary': runtime['claim_boundary']}, 'checked_artifacts': checked}
+
+
+def build_data(as_of, root=ROOT):
+    records = load_records(root)
+    state = yaml.safe_load((root / 'ACTIVE_RESEARCH_STATE.yaml').read_text())
+    artifacts = {a['path']: a for r in records for a in r['artifacts']}
+    git = lambda *args: subprocess.check_output(['git', *args], cwd=root, text=True).strip()
+    ledger = []
+    for row in records:
+        ledger.append({key: row.get(key) for key in ('id', 'date', 'status', 'lifecycle',
+            'evidence_class', 'summary', 'config', 'commit', 'raw_result')} |
+            {'family': family(row['id']), 'config_exists': bool(row.get('config') and
+                safe_path(row['config'], root).is_file()), 'artifacts': [
+                    {'path': a['path'], 'size_bytes': a['size_bytes'],
+                     'exists': safe_path(a['path'], root).is_file()} for a in row['artifacts']]})
+    dates = sorted({r['date'] for r in records})
+    return {'schema': 'autorole.research_dashboard.derived.v1', 'as_of': as_of,
+        'evidence_until': dates[-1], 'commit': git('rev-parse', 'HEAD'),
+        'branch': git('branch', '--show-current'), 'dirty_paths': git('status', '--short').splitlines(),
+        'counts': {'records': len(records), 'contracts': len({r['contract_id'] for r in records
+                if r.get('contract_id')}), 'artifacts': len(artifacts),
+                'artifact_bytes': sum(a['size_bytes'] for a in artifacts.values()),
+                'missing_artifacts': sum(not safe_path(p, root).is_file() for p in artifacts)},
+        'timeline': [{'date': day, 'records': sum(r['date'] == day for r in records)} for day in dates],
+        'state': {key: state.get(key) for key in ('status', 'phase', 'updated_at', 'active_goal',
+            'latest_decision', 'ranked_hypotheses', 'current_experiment', 'hard_blockers', 'next_action')},
+        'ledger': ledger, 'tables': headline_tables(records, root), 'featured_ids': IDS,
+        'boundaries': {'derived_view_only': True, 'index': 'EXPERIMENT_INDEX.jsonl',
+            'held_dataset_values_opened': False, 'experiments_rerun': False,
+            'headline_hashes_checked_only': True, 'all_artifact_hashes_rechecked': False}}
+
+
+def render_standalone(data, root=ROOT):
+    ui = root / 'dashboard'
+    html = (ui / 'index.html').read_text()
+    encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('</', '<\\/')
+    html = html.replace('data-repo-base="../"', 'data-repo-base="./"')
+    html = html.replace('<link rel="stylesheet" href="styles.css">',
+                        '<style>'+(ui / 'styles.css').read_text()+'</style>')
+    for name, contents in [('evidence-data.js', 'window.AUTOROLE_EVIDENCE='+encoded+';'),
+                           ('review-content.js', (ui / 'review-content.js').read_text()),
+                           ('app.js', (ui / 'app.js').read_text())]:
+        html = html.replace(f'<script src="{name}"></script>', '<script>'+contents+'</script>')
+    return MARKER+'\n'+html
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--as-of', default=datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat())
+    parser.add_argument('--check', action='store_true', help='check derived files without rewriting')
+    args = parser.parse_args()
+    datetime.strptime(args.as_of, '%Y-%m-%d')
+    data = build_data(args.as_of)
+    encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('</', '<\\/')
+    generated = UI / 'evidence-data.js'
+    standalone = ROOT / 'AutoRole_research_dashboard.html'
+    contents = '// Derived from EXPERIMENT_INDEX.jsonl; regenerate, do not use as a second ledger.\nwindow.AUTOROLE_EVIDENCE='+encoded+';\n'
+    html = render_standalone(data)
+    if args.check:
+        # Git/dirty provenance can change after generation; verify tables and source identity.
+        previous = generated.read_text().split('window.AUTOROLE_EVIDENCE=', 1)[1].rstrip(';\n')
+        old = json.loads(previous)
+        for key in ('counts', 'tables', 'ledger', 'state', 'evidence_until', 'as_of'):
+            if old[key] != data[key]:
+                raise ValueError(f'dashboard snapshot is stale: {key}')
+        if standalone.read_text() != render_standalone(old):
+            raise ValueError('standalone page differs from current assets or saved snapshot')
+    else:
+        if standalone.exists() and MARKER not in standalone.read_text():
+            raise FileExistsError('preserve unrelated existing HTML')
+        generated.write_text(contents)
+        standalone.write_text(html)
+    print(json.dumps({'output': str(standalone), 'size_bytes': standalone.stat().st_size,
+        'counts': data['counts'], 'headline_artifacts_verified': len(data['tables']['checked_artifacts']),
+        'check': args.check}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

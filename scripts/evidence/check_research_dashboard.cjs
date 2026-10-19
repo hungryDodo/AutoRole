@@ -1,0 +1,113 @@
+/* Source and derived-view checks; no browser, dataset or experiment access. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+const root = path.resolve(__dirname, '../..');
+const context = {window: {}, console};
+vm.createContext(context);
+for (const name of ['evidence-data.js', 'review-content.js', 'app.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'dashboard', name), 'utf8'), context, {filename: name});
+}
+const model = context.window.AutoRoleDashboardModel;
+const data = context.window.AUTOROLE_EVIDENCE;
+const content = context.window.AUTOROLE_REVIEW;
+const ids = new Set(data.ledger.map(row => row.id));
+let rendered = 0;
+for (const group of content.navigation) {
+  for (const [item] of group.items) {
+    const key = `${group.id}/${item}`;
+    const html = model.renderers[key]();
+    assert(html.includes('<h1>'), key);
+    assert(!html.includes('undefined') && !html.includes('NaN'), key);
+    assert.deepStrictEqual(Array.from(model.parseRoute(`#${key}`)), [group.id, item]);
+    rendered++;
+  }
+}
+assert.deepStrictEqual(Array.from(model.parseRoute('#unknown/unknown')), ['overview', 'verdict']);
+assert(model.filterRecords(data.ledger, 'threshold-audit').some(row => row.id === data.featured_ids.threshold));
+assert(model.filterRecords(data.ledger, '', 'EPA AQS').every(row => row.family === 'EPA AQS'));
+assert(!model.filterRecords(data.ledger, '', '', true).some(row => row.id === data.featured_ids.threshold));
+for (const metric of ['detection', 'FPR', 'MSE']) {
+  assert(!model.groupedChart(data.tables.frontier, metric).includes('NaN'));
+}
+assert.strictEqual(data.tables.frontier.length, 12);
+assert.strictEqual(data.tables.beijing.length, 64);
+assert.strictEqual(data.tables.batadal_gate.count_arm_gate_pass, true);
+assert.strictEqual(data.tables.batadal_gate.ewma_arm_gate_pass, true);
+assert.strictEqual(data.counts.records, data.ledger.length);
+assert.strictEqual(data.counts.missing_artifacts, 0);
+assert(data.tables.checked_artifacts.every(item => item.verified));
+for (const route of content.routes) for (const id of route.ids) assert(ids.has(id), `missing route evidence ${id}`);
+for (const row of data.tables.threshold.filter(row => row.budget !== 4)) {
+  const reference = data.tables.threshold.find(other => other.field === row.field && other.budget === 4);
+  assert(row.oracle_detected_within6h < reference.frozen_detected_within6h);
+}
+assert.strictEqual(model.escape('<script>"&'), '&lt;script&gt;&quot;&amp;');
+const standalone = fs.readFileSync(path.join(root, 'AutoRole_research_dashboard.html'), 'utf8');
+assert(!standalone.includes('<script src='));
+assert(!standalone.includes('rel="stylesheet"'));
+if (process.argv.includes('--browser-fixture')) {
+  // Exercise the real DOM handlers in an isolated headless browser, no dependencies.
+  function browserCheck() {
+    const checks = [];
+    const check = (ok, name) => {if (!ok) throw Error(name); checks.push(name);};
+    const clickRoute = route => {
+      const button = document.querySelector(`[data-go="${route}"]`);
+      check(Boolean(button), `route button ${route}`);
+      button.click();
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    };
+    const result = document.createElement('div');
+    result.id = 'browser-check-result';
+    result.style.cssText = 'position:fixed;z-index:9999;inset:0 0 auto;padding:22px;background:#e7f6ec;color:#18532d;font:16px sans-serif';
+    try {
+      clickRoute('evidence/routes');
+      clickRoute('evidence/results');
+      const chart = document.getElementById('epa-chart');
+      const before = chart.innerHTML;
+      document.querySelector('[data-metric="MSE"]').click();
+      check(chart.innerHTML !== before && document.getElementById('chart-unit').textContent.includes('MSE'), 'metric button / chart / units');
+      document.querySelector('[data-record]').click();
+      const dialog = document.getElementById('record-dialog');
+      check(dialog.open && document.getElementById('record-title').textContent.length > 0, 'evidence dialog');
+      document.querySelector('.dialog-close').click();
+      check(!dialog.open, 'dialog close');
+      clickRoute('evidence/ledger');
+      document.querySelector('[data-page="1"]').click();
+      check(document.querySelector('.pagination').textContent.includes('第 2 /'), 'ledger pagination');
+      const search = document.getElementById('record-search');
+      search.value = 'threshold-audit';
+      search.dispatchEvent(new Event('input', {bubbles:true}));
+      check(document.querySelector('.pagination').textContent.includes('1 条') &&
+        document.querySelector('#ledger-table [data-record]').dataset.record === window.AUTOROLE_EVIDENCE.featured_ids.threshold, 'ledger search');
+      search.value = '';
+      const filter = document.getElementById('family-filter');
+      filter.value = 'EPA AQS';
+      filter.dispatchEvent(new Event('change', {bubbles:true}));
+      check(Array.from(document.querySelectorAll('#ledger-table [data-record]')).every(button => button.dataset.record.includes('epa')), 'ledger family filter');
+      clickRoute('overview/verdict');
+      clickRoute('overview/system');
+      document.querySelector('[data-node="0"]').dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
+      check(document.getElementById('node-inspector').textContent.includes('索引节点 0'), 'keyboard topology inspector');
+      const radio = document.getElementById('radio-toggle');
+      radio.checked = false;
+      radio.dispatchEvent(new Event('change', {bubbles:true}));
+      check(Array.from(document.querySelectorAll('.radio-edge')).every(edge => edge.style.display === 'none'), 'topology layer toggle');
+      result.textContent = `BROWSER PASS · ${checks.length} real DOM checks: ${checks.join(' / ')}`;
+    } catch (error) {
+      result.style.background = '#ffe4e7';
+      result.style.color = '#92132b';
+      result.textContent = `BROWSER FAIL after ${checks.length} checks: ${error.message}`;
+    }
+    document.body.appendChild(result);
+  }
+  const output = path.join(root, 'outputs/dashboard/browser-check.html');
+  fs.mkdirSync(path.dirname(output), {recursive:true});
+  fs.writeFileSync(output, standalone.replace('</body>', `<script>(${browserCheck.toString()})();</script></body>`));
+  console.log(JSON.stringify({browser_fixture:output, expected:'BROWSER PASS', no_experiments:true}));
+}
+console.log(JSON.stringify({status: 'PASS', pages: rendered, navigation_and_filters: true,
+  charts: 3, source_ids_resolve: true, headline_tables_and_batadal_gates: true,
+  escaping: true, standalone_assets: true, experiments_run: false}));

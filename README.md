@@ -18,6 +18,8 @@ existing evidence/source records; see [local integration](docs/researchops.md).
 - [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
 - [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
 - [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact current claims, evidence IDs, and next experiment.
+- [Research dashboard source](dashboard/index.html): local route/evidence/planning review;
+  generate the self-contained `AutoRole_research_dashboard.html` with the command below.
 - [Simulator visualization roadmap](docs/simulator_visualization.md): deferred live/replay,
   three-layer topology and intervention demonstration, activated after the roadmap's task,
   timing, accounting and fresh-result criteria are satisfied.
@@ -41,6 +43,28 @@ EXPERIMENT_INDEX.jsonl      canonical positive and negative evidence ledger
 
 Historical experiment contracts, one-shot runners, progress logs, receipts, and paper scaffolding
 are intentionally absent from the active tree. Git history retains them.
+
+## Local research review dashboard
+
+Generate the offline HTML from the single index and selected hash-checked result artifacts:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  nice -n19 ionice -c3 .venv/bin/python scripts/evidence/build_research_dashboard.py \
+  --as-of YYYY-MM-DD
+```
+
+Open `AutoRole_research_dashboard.html` directly in a browser, or open
+`dashboard/index.html` after generation. Both provide top/side navigation, route reviews,
+real result charts, a searchable experiment ledger, recent papers and next experiments.
+The standalone file embeds all view assets and tables; artifact links refer to this checkout.
+No dataset, training or hardware run is triggered. The generated files are ignored by Git;
+the dashboard is a derived view, not another experiment/source registry. To check it without
+rewriting, pass `--check` with the same `--as-of` date.
+Run `node scripts/evidence/check_research_dashboard.cjs` to validate every page renderer,
+navigation/filter logic, chart inputs, evidence links and embedded assets.
+The optional `--browser-fixture` emits `outputs/dashboard/browser-check.html`; open it
+in an isolated browser to exercise the real navigation, chart, ledger, dialog and topology handlers.
 
 ## Environment and safe checks
 

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-repo-base="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AutoRole 研究复盘：路线、实验、真实证据、硬件可行性与下一步。">
+  <title>AutoRole · Research Observatory</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="topbar">
+    <a class="brand" href="#overview/verdict"><span class="brand-mark">AR</span><span>AutoRole<small>RESEARCH OBSERVATORY</small></span></a>
+    <nav id="top-nav" aria-label="一级导航"></nav>
+    <div class="top-status"><span class="dot"></span><span>本地证据复盘</span></div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-label">工作空间 <span>01</span></div>
+      <nav id="side-nav" aria-label="二级导航"></nav>
+      <div class="side-bottom"><div class="eyebrow">SOURCE OF TRUTH</div><p>实验索引 → 派生视图</p><small>先看证据，再决定路线。</small><div id="snapshot-date"></div></div>
+    </aside>
+    <main id="main" tabindex="-1"><div id="content"><p class="loading">正在读取本地证据快照…</p></div></main>
+  </div>
+  <dialog id="record-dialog" aria-labelledby="record-title"><button class="dialog-close" aria-label="关闭详情">×</button><div id="record-detail"></div></dialog>
+  <noscript>此页面需要 JavaScript 显示交互图表。原始证据位于 EXPERIMENT_INDEX.jsonl。</noscript>
+  <script src="evidence-data.js"></script>
+  <script src="review-content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
