@@ -1,10 +1,12 @@
 """Independent Gaussian algebra and actual causal replay, without native data."""
+from dataclasses import replace
 import math
 
 import numpy as np
 import pytest
 
 from autorole.data.epa_aqs_pm25_paid_history import PaidWindow, replay_paid_history
+from autorole.data.epa_aqs_pm25_partial_history import replay_window_policy
 from autorole.data.epa_aqs_pm25_window_gaussian import (
     GaussianWindowModel, fit_window_model, posterior_window, select_information,
     threshold_brier_gain, condition_current,
@@ -137,6 +139,53 @@ def test_actual_risk_selector_obeys_hidden_and_future_value_interventions():
     changed = replay_paid_history(future, budget=2, policy=policy, window=4)
     np.testing.assert_array_equal(original.attempted[:13], changed.attempted[:13])
     assert np.any(original.attempted[13:] != changed.attempted[13:])
+
+
+def test_diagonal_spatial_ablation_blocks_successful_peer_values_from_node_zero():
+    full = GaussianWindowModel(
+        np.full(2, 15.), np.array([[9., 4.], [4., 16.]]), .7, 4, 1e-6)
+    diagonal = replace(full, spatial_covariance=np.diag(np.diag(full.spatial_covariance)))
+    np.testing.assert_array_equal(diagonal.mean, full.mean)
+    np.testing.assert_array_equal(diagonal.spatial_covariance,
+                                  np.diag(np.diag(full.spatial_covariance)))
+    assert diagonal.rho == full.rho
+    assert diagonal.nugget_fraction == full.nugget_fraction
+    assert diagonal.window == full.window
+
+    def posterior(peer_values, model):
+        history = PaidWindow(nodes=2, budget=2, window=4)
+        for hour, (own_value, peer_value) in enumerate(
+                zip((10., np.nan, 14., np.nan), peer_values)):
+            history.advance(hour, (0, 1), (own_value, peer_value))
+        return posterior_window(model, history.view())
+
+    peer_low = (20., 21., 22., 23.)
+    peer_high = (50., 51., 52., 53.)
+    diagonal_low, diagonal_high = (posterior(values, diagonal)
+                                   for values in (peer_low, peer_high))
+    full_low, full_high = (posterior(values, full) for values in (peer_low, peer_high))
+    node_zero = np.array([0, 2])
+    np.testing.assert_allclose(diagonal_low.mean[node_zero], diagonal_high.mean[node_zero])
+    np.testing.assert_allclose(diagonal_low.covariance[np.ix_(node_zero, node_zero)],
+                               diagonal_high.covariance[np.ix_(node_zero, node_zero)])
+    assert not np.allclose(full_low.mean[node_zero], full_high.mean[node_zero])
+
+
+def test_public_periodic_replay_preserves_paid_trace_under_diagonal_ablation():
+    full = GaussianWindowModel(
+        np.full(3, 15.), np.array([[9., 3., 2.], [3., 4., 1.], [2., 1., 6.]]), .7, 4, .02)
+    diagonal = replace(full, spatial_covariance=np.diag(np.diag(full.spatial_covariance)))
+    hours = np.arange(12, dtype=float)
+    raw = np.column_stack((10. + hours, 20. - hours, 14. + .5 * hours))
+    raw[3, 0] = np.nan  # Public periodic selection attempts node 0 at hour 3.
+    full_replay = replay_window_policy(raw, full, policy='public_periodic', budget=2)
+    diagonal_replay = replay_window_policy(raw, diagonal, policy='public_periodic', budget=2)
+    np.testing.assert_array_equal(full_replay.attempted, diagonal_replay.attempted)
+    assert np.array_equal(full_replay.acquired, diagonal_replay.acquired, equal_nan=True)
+    assert full_replay.total_attempts == diagonal_replay.total_attempts == 2 * len(raw)
+    assert full_replay.total_successes == diagonal_replay.total_successes == 2 * len(raw) - 1
+    assert full_replay.attempted[3, 0] and np.isnan(full_replay.acquired[3, 0])
+    assert not np.allclose(full_replay.means, diagonal_replay.means)
 
 
 def test_full_11_node_window_uses_only_small_conditioning_system():

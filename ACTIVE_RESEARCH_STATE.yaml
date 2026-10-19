@@ -3,7 +3,7 @@ updated_at: "2026-10-19"
 status: ACTIVE
 phase: P1R_EPA_EVENT_TIMING_AND_HISTORY_FEASIBILITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 999ea36
+head_at_state_update: 0e3361fec9be0f45574175db606c35033e997cf5
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -21,24 +21,25 @@ operating_method:
   evidence: One EXPERIMENT_INDEX.jsonl and one source register; preserve all negative and frozen evidence.
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
-  current_priority: Cleanup_validated;complete_frozen_estimator_runner_and_same_path_annual_gate_then_native_consumed_development_pilot.
+  current_priority: Cleanup_validated;estimator_control_complete;isolate_peer_information_from_temporal_estimator_form_before_new_controller_or_scale.
 
 latest_decision:
-  status: FIXED_THRESHOLD_ALONE_CANNOT_CLOSE_LOWER_RATE_GAPS__ESTIMATOR_VS_ACQUISITION_UNRESOLVED
-  evidence_id: autorole-p1r-epa-aqs-pm25-periodic-threshold-audit-v1-20260922
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_periodic_threshold_audit_v1.json
+  status: NO_COMMON_SIMPLE_DECODER_PRESERVES_ALL_STRONG_K4_TASK_CONTROLS
+  evidence_id: autorole-p1r-epa-aqs-pm25-estimator-readout-control-v1-20261019
+  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_estimator_readout_control_v1.json
   result: >-
-    All8 lower-rate score traces remain below frozen and equally privileged K4 six-hour detection
-    at matched per-field false-hour caps28/33/76/42. Field order Philadelphia2022/Philadelphia2023/
-    Chicago2023/Minneapolis2023; frozen K2 detects15/46/33/36 versus K4 18/53/34/36.
-    Best illegal fixed thresholds give K2 17/46/33/31 versus K4 19/53/34/36.
-  insight: A fixed threshold is not the sole failure; this does not bound other causal estimators of the paid measurements.
-  claim_boundary: Consumed development, evaluator-only threshold diagnosis; not causal headroom, confirmation, role gain, measured radio or energy.
-  next_question: Keep acquisition fixed and separate Gaussian posterior probability from reconstructed means and simple paid-history estimators.
+    All32 rows and104 comparisons retained. Field order Philadelphia2022/Philadelphia2023/
+    Chicago2023/Minneapolis2023; K2 probability detects15/46/33/36,mean16/45/33/36,
+    hold13/46/32/36,linear14/47/33/36;K4 probability andmean18/53/34/36.
+    All16 hold/linear MSE cells worsen1.94to321.23percent;no commonK2 arm preserves
+    detection andFPR versus everyK4 control in all fields;all24 samebudget strict gates fail.
+  insight: Simple_hold_and_linear_do_not_rescue_rate_loss;Gaussian_vs_simple_still_confounds_peer_information_with_estimator_form.
+  claim_boundary: Consumed_development_central_decoder_control_not_fresh_confirmation_role_gain_radio_or_energy;raw_missingness_truth_and_complete_calendar_estimates_differ.
+  next_question: Freeze_mean_marginal_variance_rho_window_nugget_actions_and_readout;compare_full_Gaussian_covariance_to_diagonal_to_isolate_statistical_peer_value.
 
 route_review:
-  why_no_new_survey_now: Existing threshold result and October13 primary-source review identify a decisive decoder/readout control; execute that control before another broad survey.
-  design: Four arms on identical K2/K4 public-periodic paid24h histories; frozen priors, fit suffixes and one-percent negative-hour threshold rule; no test-selected fitting.
+  why_no_new_survey_now: New_estimator_result_leaves_a_directly_testable_peer_information_confound;resolve_it_before_another_broad_survey_or_controller.
+  design: Full_vs_diagonal_Gaussian_prior_with_identical_marginals_mean_rho_window_nugget_paid_histories_fit_suffixes_and_readout;only_crossnode_covariance_changes.
   nearest_work: Source register contains DE-CuSum2013, Lu2026 sentinels, FEDAMON2026 and Distributed MOSUM/mixFOCuS; reporting savings are not sensing savings.
   current_context: >-
     EPA one-hour fast events are poorly matched to t+2 wake-up. Slow-event labels require18/24
@@ -52,6 +53,7 @@ supported_claims:
   - LAB1_staggered_timing_and_Beijing_self_trigger_have_bounded_positive_evidence_but_no_stable_legal_role_necessity;LAB1_transfer_and_own_age_negatives_remain_indexed.
   - BATADAL_countW24_and_EWMA_detect7of7_consumed_episodes_below10_false_emissions_per1000_safe_hours_as_centralized_detector_evidence_only.
   - nRF52840_int8_runtime_cadence_and_broadcast_have_engineering_measurements_not_end_to_end_role_or_energy_evidence.
+  - Matched_paid_history_hold_and_linear_worsen_all16_MSE_cells;Gaussian_mean_readout_has_small_mixed_detection_changes_not_a_uniform_lowrate_rescue.
 rejected_claims:
   - O2_lite_or_one_detector_failure_proves_no_causal_opportunity_in_all_methods.
   - A_cold_node_can_access_unpaid_full_rolling_history_or_current_hidden_outcomes.
@@ -59,16 +61,16 @@ rejected_claims:
   - A_consumed_development_positive_or_a_gate_pass_is_fresh_confirmation.
 unresolved_claims:
   - Whether_native_paid_history_monitoring_has_legal_headroom_after_strong_static_analytic_and_direct_stateful_controls.
-  - Whether_simple_causal_estimation_explains_the_low_rate_loss_before_an_adaptive_controller_is_needed.
+  - Whether_Gaussian_benefit_is_crossnode_information_or_own_temporal_reconstruction_and_whether_that_information_can_be_legally_local_and_costed.
   - Whether_persistent_responsibility_and_costed_handover_are_causally_necessary_under_matched_history_capacity_and_update_rate.
   - Whether_a_positive_mechanism_transfers_to_fresh_topology_domains_and_shared_int8_local_execution.
 
 ranked_hypotheses:
   - rank: 1
-    id: H_ESTIMATOR_VS_ACQUISITION
-    hypothesis: Low_rate_paid_histories_may_contain_more_event_information_than_the_Gaussian_probability_readout_recovers.
-    falsifier: Matched_Gaussian_mean_hold_and_linear_controls_fail_to_reduce_the_K2_K4_quality_gap.
-    next_probe: Frozen_fourfield_twobudget_fourarm_decoder_readout_control_then_costed_handover_if_legitimate_task_value_remains.
+    id: H_PEER_INFORMATION_VS_OWN_HISTORY
+    hypothesis: Trained_crossnode_covariance_adds_predictive_value_beyond_each_nodes_own_paid_temporal_history.
+    falsifier: Diagonal_covariance_matches_full_Gaussian_task_quality_under_identical_marginal_priors_actions_history_and_readout.
+    next_probe: Sourcefree_peer_poison_invariance_control_then_freeze_a_small_full_vs_diagonal_native_matrix_and_samepath_resource_gate.
   - rank: 2
     id: H_GAUSSIAN_CONFIDENCE_MISSPECIFICATION
     hypothesis: Stationary_posterior_confidence_underprices_native_drift_and_paid_history_gaps.
@@ -80,13 +82,13 @@ ranked_hypotheses:
 
 current_experiment:
   id: epa_aqs_pm25_estimator_readout_control_v1
-  stage: ready_for_same_path_annual_resource_gate;native_not_launched
+  stage: complete32rows104comparisons;exact_parent_reproduction_and_saved_score_arithmetic_checked
   config: configs/tasks/epa_aqs_pm25_estimator_readout_control.yaml
   objective: Separate_probability_readout_point_reconstruction_and_acquisition_loss_without_changing_the_full_goal.
   information_set: Paid24h_values_only_with_frozen_fit_mean_before_first_observation;no_hidden_future_expired_or_unacquired_history.
   implemented: Fourarm_evaluator_shared_calibration_and_serial_bounded_runner;full_probability_parent_reproduction_identical_actions_and_original_source_archive_identity_required.
   primary_metric: Sixhour_known_onset_detection_and_FPR;report_AP_delays_MSE_and_attempt_costs;point_scores_have_no_Brier_or_posterior_uncertainty_claim.
-  expected_decision: Report_all32rows_and_all_matched_contrasts;one_common_K2_arm_must_preserve_detection_and_FPR_against_every_K4_arm_in_all_four_fields_to_pass_observed_preservation.
+  decision: No_common_K2_arm_preserves_all_K4_controls;simple_estimator_rescue_rejected_only_for_these_arms;next_isolate_peer_information.
   model_boundary: Consumed_exploratory_control_not_role_gain_noninferiority_or_fresh_confirmation.
   maximum_cost: Sourcefree_annual_gate_then_serial_stages_max25s1GiB;whole_frozen_pilot180s;no_auto_retry_or_limit_increase.
 
@@ -102,23 +104,28 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_and_Detroit_closed.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-estimator-readout-control-v1-20261019
   - autorole-p1r-epa-aqs-pm25-periodic-threshold-audit-v1-20260922
   - autorole-p1r-epa-aqs-pm25-periodic-cost-frontier-v1-20260922
   - autorole-p1r-epa-aqs-pm25-partial-history-v2-20260922
   - autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921
   - autorole-p1r-indoor-own-age-compileability-audit-v1-20260921
 latest_validation:
-  estimator_preflight: 53_sourcefree_checks_pass_in7.85s;scalar_reconstruction_hidden_future_action_identity_frozen_suffix_corruption_Git_provenance_and_allfield_preservation_gate_cases_checked.
+  estimator_preflight: 58_focused_checks_pass_in8.45s;scalar_reconstruction_hidden_future_action_identity_frozen_suffix_corruption_Git_provenance_and_allfield_preservation_gate_cases_checked;full_index_rehash_test_deselected.
   estimator_review: Independent_Astra_static_review_found_no_critical_scientific_defect;requested_supported_multimonth_gate_cases_added;not_native_replication.
+  estimator_native: Both_annual_gates_pass;19serial_stages85.432678s;max11.995351s_peak99201024bytes;2024_Detroit_remain_closed.
+  estimator_arithmetic: Independent_agent_recounts104_deltas_seeded_month_intervals_and_strict_flags;root_recounts32_AP_FPR_actions_episode_rows384_months8_parent_rows6_calibrations_and_common_gate;MSE_Brier_and_native_successes_not_independently_recalculated.
+  peer_ablation_preflight: Two_sourcefree_tests_pass;diagonal_prior_blocks_paid_peer_value_influence_while_full_prior_responds;attempts_successes_and_acquired_values_stay_identical_including_failures;not_native_peer_gain.
+  dashboard: All14_renderers_navigation_filters_and_charts_pass;new32row_table_has_complete_field_arm_budget_matrix;all9_headline_artifacts_match_index_SHA_and_size.
   runner_provenance: Numerical_src_scripts_data_configs_must_be_committed;unrelated_Makefile_bookkeeping_and_four_packaging_files_are_preserved_and_captured_not_silently_reset_or_committed.
-  evidence: 478records844artifacts_present_at_declared_sizes;no_full2point47GB_rehash_during_cleanup.
+  evidence: 479records845artifacts;original844_preserved_plus_new20596586byte_result_SHA509f65c1;no_whole_index_rehash_in_this_checkpoint.
   historical_detail: Commands_measurements_negative_results_and_old_validation_remain_in_the_single_index_and_Git;not_duplicated_here.
   cleanup: 71_targeted_tests_pass;1277_project_Python_files_compile;275configs_parse;all844artifact_paths_and_sizes_preserved;UWA_raw_hashes_and_config_Git_recovery_pass;full_index_unchanged.
 review_dashboard:
   as_of: "2026-10-19"
   html: AutoRole_research_dashboard.html
   source: dashboard/index.html
-  evidence_until: "2026-09-22"
+  evidence_until: "2026-10-19"
   literature_verified: "2026-10-13"
   interpretation: Derived_view_not_new_evidence;no_stable_end_to_end_role_gain_yet;actual_board_engineering_exists.
 cleanup_checkpoint:
@@ -136,9 +143,10 @@ deferred_visual_demo:
   activation: Stable_task_timing_accounting_and_freshly_confirmed_performance.
 hard_blockers: []
 independent_work_available:
-  - Finish_desktop_bounded_estimator_runner_and_annual_sourcefree_gate_after_cleanup;native32row_pilot_only_if_the_gate_passes.
+  - Freeze_and_implement_the_small_matched_peer_covariance_control_after_the_passed_sourcefree_isolation_tests;retain_the_resource_envelope_and_full_goal.
 next_action: >-
-  Commit_the_validated_numerical_implementation_then_run_scripts/data/run_epa_aqs_pm25_estimator_control.py
-  --actual_under_the_existing_singleworker_resource_envelope;its_two_annual_sourcefree_gates_precede
-  all_native_loading. Preserve_all_negative_results_and2024_Detroit_boundaries.
-  Do_not_repeat_threshold_rescue_or_expand_sweeps;full_shared_local_fast_slow_role_goal_remains_ACTIVE.
+  Freeze_a16row_fourfield_K2_K4_full_vs_diagonal_Gaussian_mean_control;sourcefree_peer_invariance
+  and_matched_acquisition_tests_already_pass. Change_only_crossnode_covariance_preserving_all
+  marginal_priors_readout_actions_and_calibration_rules;require_exact_full_arm_E0_reproduction.
+  Reuse_existing_replay_and_serial_runner_and_gate_that_same_path_before_native_loading;
+  do_not_repeat_completed_E0_threshold_rescue_or_open2024_Detroit;full_goal_remains_ACTIVE.

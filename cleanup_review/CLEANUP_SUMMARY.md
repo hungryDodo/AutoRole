@@ -5,7 +5,9 @@ Starting HEAD: `b54c351b0009a940244a21e9befeb3149512ce94`.
 
 Owner priority: inspect the whole current worktree and remove definite redundancy before
 further experiments. This replaces the September cleanup snapshot, not the research Goal.
-The full Goal remains ACTIVE; no new native evaluation, training or hardware run occurred.
+The full Goal remains ACTIVE; no new native evaluation, training or hardware run occurred
+during the cleanup. Counts and checks below describe that completed cleanup boundary;
+subsequent research results belong to ACTIVE_RESEARCH_STATE.yaml and EXPERIMENT_INDEX.jsonl.
 
 ## Coverage and limitations
 

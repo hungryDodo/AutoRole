@@ -27,6 +27,7 @@ IDS = {
     'epa': 'autorole-p1r-epa-aqs-pm25-partial-history-v2-20260922',
     'frontier': 'autorole-p1r-epa-aqs-pm25-periodic-cost-frontier-v1-20260922',
     'threshold': 'autorole-p1r-epa-aqs-pm25-periodic-threshold-audit-v1-20260922',
+    'estimator': 'autorole-p1r-epa-aqs-pm25-estimator-readout-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -107,6 +108,18 @@ def headline_tables(records, root=ROOT):
     threshold_rows = [{k: v for k, v in row.items()
                        if k not in ('oracle_episodes', 'node_error_copied_unchanged')}
                       for row in threshold['rows']]
+    estimator = json.loads(artifact('estimator'))
+    estimator_rows = []
+    for field, group in estimator['fields'].items():
+        for row in group['rows']:
+            estimator_rows.append({
+                'field': field, 'arm': row['arm'], 'budget': row['budget'],
+                'attempts': row['attempts'], 'successes': row['successes'],
+                'hits': row['episodes']['detected_within6h'],
+                'episodes': row['episodes']['known_onsets'],
+                'FPR': row['false_alarm_fraction'], 'AP': row['event_AP'],
+                'MSE': row['node_error']['all_valid_nodes']['MSE_ug_m3_squared'],
+            })
     batadal = json.loads(artifact('batadal'))
     batadal_rows = []
     for arm, entry in batadal['arms'].items():
@@ -120,9 +133,15 @@ def headline_tables(records, root=ROOT):
             'false_per_1000': safe['emitted_false_alarms_per_1000_evaluable_safe_hours'],
             'safe_hours': safe['evaluable_safe_hours']})
     runtime = json.loads(artifact('runtime', '/s43_matched_s42_runtime_v2_terminal_20260821.json'))
+    estimator_resources = {
+        'wall_time_seconds': estimator['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in estimator['provenance']['stages']),
+    }
     return {'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
+            'estimator': {'rows': estimator_rows, 'decision': estimator['decision'],
+                          'resources': estimator_resources},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

@@ -71,7 +71,7 @@
   function overview() {
     const v=C.verdict;
     return head('DECISION BRIEF','AutoRole，现在应该落在哪里？','把整体构想、真实收益、失败机制与可执行的下一步放到同一个证据视图。')+
-      `<section class="hero"><div><div class="eyebrow">CURRENT JUDGMENT / 当前判断</div><h2>${esc(v.title)}</h2><p>${esc(v.body)}</p></div><div class="hero-summary"><div><strong>科学目标 · 尚待证明</strong><span>强匹配基线上，慢责任状态是否必要</span></div><div><strong>系统能力 · 已有实测</strong><span>共享 int8、单板调度、双板广播</span></div><div><strong>当前动作 · 先找真实价值</strong><span>固定动作，分开读出、重建与采样</span></div></div></section>`+
+      `<section class="hero"><div><div class="eyebrow">CURRENT JUDGMENT / 当前判断</div><h2>${esc(v.title)}</h2><p>${esc(v.body)}</p></div><div class="hero-summary"><div><strong>科学目标 · 尚待证明</strong><span>强匹配基线上，慢责任状态是否必要</span></div><div><strong>系统能力 · 已有实测</strong><span>共享 int8、单板调度、双板广播</span></div><div><strong>当前动作 · 隔离跨节点信息</strong><span>读出对照已完成；下一步固定其余量比较 full / diagonal Gaussian covariance</span></div></div></section>`+
       `<div class="stats"><div class="stat"><label>索引记录</label><strong>${num(D.counts.records,0)}</strong><small>${num(D.counts.contracts,0)} 个非空实验/工程定义 · 非独立样本数</small></div><div class="stat"><label>保留 artifact</label><strong>${num(D.counts.artifacts,0)}</strong><small>元数据与存在性；图表来源单独核验</small></div><div class="stat"><label>动态角色收益</label><strong>尚未确认</strong><small>已有正向子机制，尚缺端到端证据</small></div><div class="stat"><label>核心硬件</label><strong>nRF52840</strong><small>64 MHz · 1 MB Flash · 256 KB RAM</small></div></div>`+
       `<div class="grid">${panel('推荐的论文 / 系统落点',`<p>${esc(v.conclusion)}</p><div class="note blue">${esc(v.guard)}</div>${jump('看三个候选方向','plan/directions')}`)}${panel('已经找到的价值',`<ul class="checklist">${prose('本地自触发状态','北京 8 种子保留固定 burst 收益，并减少采样。')}${prose('观测与消息的时序互补','LAB1 有正向配对区间，但固定时间表也是强解释。')}${prose('可用的时间检测任务','BATADAL count-W24 / EWMA 均通过 7/7 与误报门槛。')}${prose('真实的小板执行能力','kernel、调度、广播都有硬件记录。')}</ul>`)}</div>`+
       panel('当前证据链的位置',`<div class="phase-strip"><span class="past">数据 / 语义审计</span><span class="current">任务价值 · P1R</span><span>合法自适应</span><span>角色必要性</span><span>部署 / 确认</span></div><p class="muted">代码与硬件资产比较成熟，论文核心证据仍在任务与机制层。索引数量和工程完成度不能代替角色必要性。</p>${jump('查看关键结果','evidence/results')}`)+
@@ -109,10 +109,12 @@
   function results() {
     const f=D.tables.frontier;
     const b=D.tables.batadal;
+    const e=D.tables.estimator;
     return head('QUANTITATIVE EVIDENCE','关键结果，保持原来的单位与对照','每张图只比较兼容的目标；正结果、负结果与不可部署诊断分别解释。')+
       panel('EPA：降低采样率，损失发生在哪里？',`<div class="controls"><div class="segmented" id="metric-control">${[['detection','6h 检出率'],['FPR','误报率'],['MSE','节点 MSE']].map(([v,t])=>`<button data-metric="${v}" class="${v==='detection'?'active':''}">${t}</button>`).join('')}</div></div><div class="legend">${[[1,'#9faec2'],[2,'#4d7ece'],[4,'#1b8a81']].map(([k,c])=>`<span><i class="swatch" style="background:${c}"></i>K=${k} · ${num(k*8760,0)} 次尝试/年</span>`).join('')}</div><div id="epa-chart">${groupedChart(f)}</div><p id="chart-unit" class="footnote">检出率 = 已知 onset 中在 6 小时内检出的事件占比。每组标注分子/分母；预算不同，不能声称等预算算法优越。</p>`+
         table(['场景','K','6h 检出','FPR %','MSE (μg/m³)²','AP','采样尝试'],f.map(r=>[shortField(r.field),'K'+r.budget,r.hits+'/'+r.episodes,num(r.FPR*100,4),num(r.MSE,6),num(r.AP,6),num(r.attempts,0)]))+source('frontier'),'冻结模型、各预算单独在原 fit-year suffix 校准。')+
       panel('阈值上限：事后知道评估真值，也无法补齐差距',table(['场景','K','原检出','事后上限','事件数','共同误报小时上限'],D.tables.threshold.map(r=>[shortField(r.field),'K'+r.budget,r.frozen_detected_within6h,r.oracle_detected_within6h,r.known_onsets,r.common_false_alarm_cap]))+`<div class="note">8 个低采样率格仍落后于冻结或同样获准选阈值的 K4。此表使用评估真值，绝不能把阈值作为部署参数；它只约束当前固定分数族。</div>${source('threshold')}`)+
+      panel('EPA：相同付费动作下的 estimator / readout 对照（完整 32 行）',table(['场景','Arm','K','6h 检出','已知','FPR %','MSE (μg/m³)²','AP','采样尝试'],e.rows.map(r=>[shortField(r.field),esc(r.arm),'K'+r.budget,r.hits,r.episodes,num(r.FPR*100,4),num(r.MSE,6),num(r.AP,6),num(r.attempts,0)]))+`<p class="footnote">${esc(e.decision)}。四个 arm、四个场景、K2/K4；没有共同 K2 arm 保留所有强 K4 控制。Gaussian mean 在费城 2022 K2 多检出 1 个事件，2023 K2 则少 1 个，非稳健增益；16 个 hold/linear MSE 均差于 Gaussian。这是中央估计器对照，尚未隔离 peer benefit，不是分布式部署、能耗或角色收益。</p><div class="note">保留运行：${num(e.resources.wall_time_seconds,4)} s 总计；峰值 ${bytes(e.resources.peak_rss_bytes)}。下一步是 full Gaussian spatial covariance 对 diagonal，其余先验、窗口、动作、读出和校准切分/规则固定，各自在原 fit suffix 定阈值；尚未原生执行。</div>${source('estimator')}`)+
       panel('P1 O2-lite：全部负结果',p1Chart()+table(['数据 / 预算','静态 MSE','O2-lite MSE','原表相对增益'],D.tables.p1.map(r=>[esc(r.dataset_id+' / '+r.budget_id),num(r.reference_test_mse,6),num(r.o2_lite_test_mse,6),pct(r.relative_improvement,3)]))+`<p class="footnote">误差条为原表的 paired bootstrap 95% 区间。相对增益直接取 summary.csv 的 relative_improvement，不用表中 MSE 均值二次推导。</p>${source('p1')}`)+
       panel('BATADAL：中央时间累积有明确正向任务信号',table(['Arm','事件检出','False emissions / 1000h','平均删失延迟 h','F1'],b.map(r=>[esc(r.arm),r.hits+'/'+r.episodes,num(r.false_per_1000,6),num(r.mean_delay,3),num(r.F1,6)]))+`<p class="footnote">安全时段分母为 3661 h；count-W24 与 EWMA 的真实 gate 都为 PASS。中央 all-SCADA、消费过的开发集、模拟水网；角色与无线收益未验证。</p>${source('batadal')}`)+
       panel('LAB1：四个复现格的消息时序互补',table(['Roster','训练 seed','MSE 改善 %','绝对改善','3日配对95%区间'],D.tables.lab.map(r=>[r.roster,r.seed,num(r.gain_percent,5),num(r.absolute_gain,6),r.interval95.map(v=>num(v,6)).join(' ～ ')]))+`<p class="footnote">staggered vs static pair 的 pooled 结果；湿度等单通道区间可能跨零，不能声称所有节点/通道都改善。收益仍可能由固定时序实现。</p>${source('lab')}`)+
@@ -130,17 +132,17 @@
   function insights() {
     return head('ROOT-CAUSE REVIEW','为什么当前没有稳定角色收益？','这些解释来自不同任务与对照，不把一个数据集的失败扩展为整个方向不可能。')+
       C.insights.map(([t,p],i)=>panel(String(i+1).padStart(2,'0')+' · '+t,`<p>${esc(p)}</p>`)).join('')+
-      panel('目前最值得排除的解释',`<p>当前的重建器可能未充分利用已经采到的历史。先固定动作与信息，再比较 Gaussian probability、Gaussian mean 和两个简单的因果历史估计器。该对照之后，才知道下一步应优化 estimator，还是转向付费历史维护与恢复。</p>${jump('实验 E0','plan/experiments')}`);
+      panel('目前最值得排除的解释',`<p>已完成的 32 行读出对照没有让简单历史估计器补齐强 K4 控制；跨节点信息仍与 estimator family 混杂。下一步只隔离 full Gaussian spatial covariance 与 diagonal，其余先验、窗口、动作、校准切分/规则及读出保持不变。</p>${jump('实验 E1','plan/experiments')}`);
   }
   function directions() {
     return head('OPPORTUNITY REVIEW','三个可落地的候选方向','排名是基于现有证据与实现复用的内部判断，未测假设不会显示成成功实验。')+
       C.directions.map(r=>`<article class="plan-card"><header><span class="rank">0${r.rank}</span><div><div class="chips">${badge(r.status,'open')}</div><h2>${esc(r.title)}</h2><p>${esc(r.story)}</p></div></header><dl class="definition">${[['问题',r.problem],['机制',r.mechanism],['已有依据',r.evidence],['最近对照',r.closest],['最小实验',r.probe],['主要指标',r.metrics],['继续条件',r.success],['停止 / 转向',r.kill],['最终落点',r.landing],['不确定性',r.risk]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></article>`).join('')+
-      `<div class="note blue">推荐先完成 E0，再把第一方向收敛为一个明确任务。其余两个保留为独立备选；不同时开启大规模训练和重构。</div>`;
+      `<div class="note blue">E0 已完成且未得到共同简单补救；先完成协方差小消融，再把第一方向收敛为一个明确任务。其余两个保留为独立备选；不同时开启大规模训练和重构。</div>`;
   }
   function experiments() {
     return head('EXECUTION ROADMAP','下一轮实验如何回答问题？','先做能改变路线判断的小实验，再投入训练、系统实现与确认。')+
       C.experimentPlan.map(e=>panel(e.step+' · '+e.title,`<dl class="definition"><dt>要解决什么</dt><dd>${esc(e.purpose)}</dd><dt>对照设计</dt><dd>${esc(e.design)}</dd><dt>资源约束</dt><dd>${esc(e.cost)}</dd><dt>结果后动作</dt><dd>${esc(e.decision)}</dd></dl>`,'',badge(e.state,'open'))).join('')+
-      panel('当前工作树中的确切状态',`<p class="intro">历史估计器与测试已有未提交实现，小样例检查通过。完整原生 K2/K4 矩阵和新的角色收益实验尚未运行。</p><div class="source-box"><strong>当前 experiment：</strong>${esc(D.state.current_experiment?.id)}<br><strong>阶段：</strong>${esc(D.state.current_experiment?.stage)}</div><p class="footnote">从 ACTIVE_RESEARCH_STATE.yaml 提取；没有将“计划/实现”转成测量结果。</p>`);
+      panel('当前研究状态',`<div class="source-box"><strong>当前 experiment：</strong>${esc(D.state.current_experiment?.id)}<br><strong>阶段：</strong>${esc(D.state.current_experiment?.stage)}<br><strong>最新决定：</strong>${esc(D.state.latest_decision?.status)}</div><p class="footnote">从 ACTIVE_RESEARCH_STATE.yaml 提取；当前状态与已索引证据分开呈现，不把计划或实现写成测量结果。</p>`);
   }
   function blockers() {
     return head('OPEN QUESTIONS','障碍与推进条件','主要障碍是科学证据链和公平对照；人工硬件操作是某些路径的物理前提。')+

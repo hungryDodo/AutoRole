@@ -20,7 +20,7 @@ for (const group of content.navigation) {
     const key = `${group.id}/${item}`;
     const html = model.renderers[key]();
     assert(html.includes('<h1>'), key);
-    assert(!html.includes('undefined') && !html.includes('NaN'), key);
+    assert(!html.includes('undefined') && !html.includes('NaN') && !html.includes('[object Object]'), key);
     assert.deepStrictEqual(Array.from(model.parseRoute(`#${key}`)), [group.id, item]);
     rendered++;
   }
@@ -33,6 +33,22 @@ for (const metric of ['detection', 'FPR', 'MSE']) {
   assert(!model.groupedChart(data.tables.frontier, metric).includes('NaN'));
 }
 assert.strictEqual(data.tables.frontier.length, 12);
+const estimator = data.tables.estimator;
+assert.strictEqual(estimator.rows.length, 32);
+const estimatorArms = ['bracketed_linear', 'causal_hold', 'gaussian_mean', 'gaussian_probability'];
+const estimatorFields = ['chicago_cross_geometry_replication_2023', 'minneapolis_cross_geometry_replication_2023',
+  'philadelphia_selection_2022', 'philadelphia_temporal_replication_2023'];
+assert.deepStrictEqual(Array.from(new Set(estimator.rows.map(row => row.arm))).sort(), estimatorArms);
+assert.deepStrictEqual(Array.from(new Set(estimator.rows.map(row => row.budget))).sort((a, b) => a - b), [2, 4]);
+assert.deepStrictEqual(Array.from(new Set(estimator.rows.map(row => row.field))).sort(), estimatorFields);
+for (const field of estimatorFields) {
+  for (const budget of [2, 4]) {
+    const rows = estimator.rows.filter(row => row.field === field && row.budget === budget);
+    assert.strictEqual(rows.length, 4, `estimator arms ${field} K${budget}`);
+    assert.deepStrictEqual(Array.from(rows, row => row.arm).sort(), estimatorArms, `estimator arm set ${field} K${budget}`);
+    assert.strictEqual(new Set(rows.map(row => row.attempts)).size, 1, `estimator attempts ${field} K${budget}`);
+  }
+}
 assert.strictEqual(data.tables.beijing.length, 64);
 assert.strictEqual(data.tables.batadal_gate.count_arm_gate_pass, true);
 assert.strictEqual(data.tables.batadal_gate.ewma_arm_gate_pass, true);
