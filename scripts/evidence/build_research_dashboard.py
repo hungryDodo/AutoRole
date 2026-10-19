@@ -30,6 +30,7 @@ IDS = {
     'estimator': 'autorole-p1r-epa-aqs-pm25-estimator-readout-control-v1-20261019',
     'covariance': 'autorole-p1r-epa-aqs-pm25-peer-covariance-control-v1-20261019',
     'risk': 'autorole-p1r-epa-aqs-pm25-covariance-risk-sanity-v1-20261019',
+    'prequential': 'autorole-p1r-epa-aqs-pm25-prequential-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -167,6 +168,55 @@ def headline_tables(records, root=ROOT):
                  for row in risk['aggregates']]
     risk_resources = {'elapsed_seconds': risk['provenance']['elapsed_seconds'],
                       'peak_rss_bytes': risk['provenance']['peak_rss_bytes']}
+    prequential = json.loads(artifact('prequential'))
+    prequential_rows, prequential_contrasts, adaptation = [], [], []
+    for field, combined in prequential['fields'].items():
+        prequential_contrasts.extend(combined['contrasts'])
+        for budget in (2, 4):
+            rows = [row for row in combined['rows'] if row['budget'] == budget]
+            by_arm = {row['arm']: row for row in rows}
+            if len(rows) != 5 or len(by_arm) != 5:
+                raise ValueError(f'incomplete prequential arm table: {field} K{budget}')
+            for row in rows:
+                prequential_rows.append({
+                    'field': field, 'arm': row['arm'], 'budget': budget,
+                    'attempts': row['attempts'], 'successes': row['successes'],
+                    'hits': row['episodes']['detected_within6h'],
+                    'episodes': row['episodes']['known_onsets'],
+                    'FPR': row['false_alarm_fraction'], 'AP': row['event_AP'],
+                    'MSE': row['node_error']['all_valid_nodes']['MSE_ug_m3_squared'],
+                })
+            feedback = combined['feedback'][str(budget)]
+            counts = feedback['final_feedback_counts_per_node']
+            losses = feedback['final_cumulative_losses_full_diagonal']
+            if not sum(counts):
+                raise ValueError(f'no paid prequential feedback: {field} K{budget}')
+            mean_loss = lambda arm: sum(
+                loss / max(1, count) for loss, count in zip(losses[arm], counts)) / len(counts)
+            adaptation.append({
+                'field': field, 'budget': budget,
+                'static_MSE': by_arm['static_mixture']['node_error']['all_valid_nodes']['MSE_ug_m3_squared'],
+                'feedback_MSE': by_arm['paid_feedback']['node_error']['all_valid_nodes']['MSE_ug_m3_squared'],
+                'static_hits': by_arm['static_mixture']['episodes']['detected_within6h'],
+                'feedback_hits': by_arm['paid_feedback']['episodes']['detected_within6h'],
+                'mean_full_weight': feedback['mean_full_weight'],
+                'mean_full_loss': mean_loss(0),
+                'mean_diagonal_loss': mean_loss(1),
+            })
+    static_weights = []
+    for fit_id, plan in prequential['fits'].items():
+        for budget, calibration in plan['control_calibrations'].items():
+            static_weights.append({'fit_id': fit_id, 'budget': int(budget),
+                                   'full_weight': calibration['static_fit']['full_weight']})
+    if (len(prequential_rows) != 40 or len(prequential_contrasts) != 32
+            or len(adaptation) != 8 or len(static_weights) != 6
+            or prequential['strict_superiority_count_of32'] != 0
+            or prequential['strict_allcontrol_cells']):
+        raise ValueError('prequential dashboard extraction does not match the frozen negative result')
+    prequential_resources = {
+        'wall_time_seconds': prequential['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in prequential['provenance']['stages']),
+    }
     return {'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
@@ -177,6 +227,11 @@ def headline_tables(records, root=ROOT):
             'risk': {'rows': risk_rows, 'identity_pass_count': risk['identity_pass_count'],
                      'dominance_pass_count': risk['dominance_pass_count'],
                      'max_parity_error': risk['max_parity_error'], 'resources': risk_resources},
+            'prequential': {'rows': prequential_rows, 'contrasts': prequential_contrasts,
+                             'adaptation': adaptation, 'static_weights': static_weights,
+                             'decision': prequential['decision'], 'resources': prequential_resources,
+                             'strict_superiority_count_of32': prequential['strict_superiority_count_of32'],
+                             'strict_allcontrol_cells': len(prequential['strict_allcontrol_cells'])},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

@@ -136,3 +136,37 @@ def test_mixture_endpoints_bounds_and_actions_are_invariant():
     for invalid in (-.1, 1.1, np.nan, np.ones(len(raw) - 1)):
         with pytest.raises(ValueError):
             mix_replay(pair, invalid)
+
+
+def test_identical_paid_feedback_can_hide_opposite_complete_window_mse_rankings():
+    """Bounded counterexample, NOT native impossibility or a Gaussian-world theorem.
+
+    Two fully observed environment tapes agree on every paid cell. Unpaid cells
+    complete the last calendar means to either expert's estimate. Thus all actor
+    inputs/outputs stay identical although which expert has lower MSE reverses.
+    """
+    prior = model(7, covariance=np.full((7, 7), 2.) + np.eye(7) * 2., rho=.9)
+    raw = prior.mean + np.sin(np.arange(24)[:, None] + np.arange(7))
+    pair = replay_pair(raw, prior, budget=2)
+    mask = pair.runs['full_covariance'].attempted
+    paid_sum = np.where(mask, raw, 0.).sum(axis=0)
+    hidden_count = (~mask).sum(axis=0)
+    assert np.all(hidden_count > 0)
+    full = pair.runs['full_covariance'].means[-1]
+    diagonal = pair.runs['diagonal_covariance'].means[-1]
+    assert np.mean((full-diagonal)**2) > 1e-8
+    errors = []
+    for target in (full, diagonal):
+        completion = (24 * target-paid_sum) / hidden_count
+        world = np.where(mask, raw, completion)
+        assert np.all((world >= 0) & (world <= 25))
+        replay = replay_pair(world, prior, budget=2)
+        np.testing.assert_array_equal(replay.weights, pair.weights)
+        for arm in pair.runs:
+            np.testing.assert_array_equal(replay.predictions[arm], pair.predictions[arm])
+            np.testing.assert_array_equal(replay.runs[arm].means, pair.runs[arm].means)
+            np.testing.assert_array_equal(replay.cumulative_losses, pair.cumulative_losses)
+        truth = world.mean(axis=0)
+        errors.append((float(np.mean((full-truth)**2)), float(np.mean((diagonal-truth)**2))))
+    assert errors[0][0] < errors[0][1]
+    assert errors[1][1] < errors[1][0]

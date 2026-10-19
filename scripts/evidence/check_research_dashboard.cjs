@@ -59,6 +59,22 @@ assert.strictEqual(risk.dominance_pass_count, 84);
 assert(risk.max_parity_error <= 2.753353101070388e-13);
 assert.strictEqual(covariance.rows.length, 16);
 assert.strictEqual(covariance.contrasts.length, 8);
+const prequential = data.tables.prequential;
+assert.strictEqual(prequential.rows.length, 40);
+assert.strictEqual(prequential.contrasts.length, 32);
+assert.strictEqual(prequential.adaptation.length, 8);
+assert.strictEqual(prequential.static_weights.length, 6);
+assert.strictEqual(prequential.strict_superiority_count_of32, 0);
+assert.strictEqual(prequential.strict_allcontrol_cells, 0);
+assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
+  ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
+for (const field of estimatorFields) {
+  for (const budget of [2, 4]) {
+    const rows = prequential.rows.filter(row => row.field === field && row.budget === budget);
+    assert.strictEqual(rows.length, 5, `prequential arms ${field} K${budget}`);
+    assert.strictEqual(new Set(rows.map(row => row.attempts)).size, 1, `prequential attempts ${field} K${budget}`);
+  }
+}
 assert.deepStrictEqual(Array.from(new Set(covariance.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance']);
 assert.deepStrictEqual(Array.from(new Set(covariance.rows.map(row => row.budget))).sort((a, b) => a - b), [2, 4]);

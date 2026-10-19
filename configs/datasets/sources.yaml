@@ -1,4 +1,14 @@
 research_sources:
+  kirschner_lattimore_krause_linear_partial_monitoring_2023:
+    title: "Linear Partial Monitoring for Sequential Decision Making: Algorithms, Regret Bounds and Applications"
+    url: https://jmlr.org/papers/v24/22-1248.html
+    method: https://jmlr.org/papers/volume24/22-1248/22-1248.pdf
+    verified: "2026-10-19"
+    source_status: Primary_JMLR2023_volume24_issue346_pages1to45;Sections1_2_2point1_and4point1_read.
+    supported_claim: Reward_and_feedback_can_be_distinct;observability_of_reward_differences_and_the_cost_of_informative_actions_control_what_can_be_learned_in_their_linear_stochastic_model.
+    limitation: AQS_nonlinear_rolling_targets_temporal_dependence_missingness_and_distributed_execution_are_not_their_stateless_linear_game;no_regret_impossibility_MCU_or_energy_claim_transfers_automatically.
+    consequence: After_paid_raw_prediction_feedback_fails_the_rolling_task_check_identical_paid_tapes_with_different_target_rankings_and_explicit_revealing_action_cost_before_another_gate_or_learner.
+    search_scope: Primary_partial_monitoring_reward_vs_feedback_observability_and_revealing_actions_after_prequential_control;exclude_RLHF_surveys_and_unrelated_mean_field_games.
   li_kontar_negative_transfer_structure_2022:
     title: On Negative Transfer and Structure of Latent Functions in Multioutput Gaussian Processes
     url: https://doi.org/10.1137/21M1436816
