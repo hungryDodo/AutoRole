@@ -28,6 +28,7 @@ IDS = {
     'frontier': 'autorole-p1r-epa-aqs-pm25-periodic-cost-frontier-v1-20260922',
     'threshold': 'autorole-p1r-epa-aqs-pm25-periodic-threshold-audit-v1-20260922',
     'estimator': 'autorole-p1r-epa-aqs-pm25-estimator-readout-control-v1-20261019',
+    'covariance': 'autorole-p1r-epa-aqs-pm25-peer-covariance-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -137,11 +138,34 @@ def headline_tables(records, root=ROOT):
         'wall_time_seconds': estimator['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in estimator['provenance']['stages']),
     }
+    covariance = json.loads(artifact('covariance'))
+    covariance_rows, covariance_contrasts = [], []
+    for field, group in covariance['fields'].items():
+        for row in group['rows']:
+            covariance_rows.append({
+                'field': field, 'arm': row['arm'], 'budget': row['budget'],
+                'attempts': row['attempts'], 'successes': row['successes'],
+                'hits': row['episodes']['detected_within6h'],
+                'episodes': row['episodes']['known_onsets'],
+                'FPR': row['false_alarm_fraction'], 'AP': row['event_AP'],
+                'MSE': row['node_error']['all_valid_nodes']['MSE_ug_m3_squared'],
+            })
+        for contrast in group['contrasts']:
+            covariance_contrasts.append({key: contrast[key] for key in (
+                'field', 'candidate', 'control', 'absolute_MSE_change_ug_m3_squared',
+                'relative_MSE_change', 'interval95', 'nonworse_false_alarm',
+                'observed_primary_preservation', 'strict_superiority_pass')})
+    covariance_resources = {
+        'wall_time_seconds': covariance['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in covariance['provenance']['stages']),
+    }
     return {'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
             'estimator': {'rows': estimator_rows, 'decision': estimator['decision'],
                           'resources': estimator_resources},
+            'covariance': {'rows': covariance_rows, 'contrasts': covariance_contrasts,
+                           'decision': covariance['decision'], 'resources': covariance_resources},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],
@@ -151,6 +175,7 @@ def headline_tables(records, root=ROOT):
 def build_data(as_of, root=ROOT):
     records = load_records(root)
     state = yaml.safe_load((root / 'ACTIVE_RESEARCH_STATE.yaml').read_text())
+    sources = yaml.safe_load((root / 'configs/datasets/sources.yaml').read_text())['research_sources']
     artifacts = {a['path']: a for r in records for a in r['artifacts']}
     git = lambda *args: subprocess.check_output(['git', *args], cwd=root, text=True).strip()
     ledger = []
@@ -173,6 +198,8 @@ def build_data(as_of, root=ROOT):
         'state': {key: state.get(key) for key in ('status', 'phase', 'updated_at', 'active_goal',
             'latest_decision', 'ranked_hypotheses', 'current_experiment', 'hard_blockers', 'next_action')},
         'ledger': ledger, 'tables': headline_tables(records, root), 'featured_ids': IDS,
+        'references': {key: {field: sources[key][field] for field in ('title', 'url', 'method', 'verified')}
+                       for key in ('li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025')},
         'boundaries': {'derived_view_only': True, 'index': 'EXPERIMENT_INDEX.jsonl',
             'held_dataset_values_opened': False, 'experiments_rerun': False,
             'headline_hashes_checked_only': True, 'all_artifact_hashes_rechecked': False}}
@@ -208,7 +235,7 @@ def main():
         # Git/dirty provenance can change after generation; verify tables and source identity.
         previous = generated.read_text().split('window.AUTOROLE_EVIDENCE=', 1)[1].rstrip(';\n')
         old = json.loads(previous)
-        for key in ('counts', 'tables', 'ledger', 'state', 'evidence_until', 'as_of'):
+        for key in ('counts', 'tables', 'ledger', 'state', 'references', 'evidence_until', 'as_of'):
             if old[key] != data[key]:
                 raise ValueError(f'dashboard snapshot is stale: {key}')
         if standalone.read_text() != render_standalone(old):

@@ -49,12 +49,35 @@ for (const field of estimatorFields) {
     assert.strictEqual(new Set(rows.map(row => row.attempts)).size, 1, `estimator attempts ${field} K${budget}`);
   }
 }
+const covariance = data.tables.covariance;
+assert.strictEqual(covariance.contrasts.filter(row => row.observed_primary_preservation).length, 2);
+assert.strictEqual(covariance.contrasts.filter(row => row.strict_superiority_pass).length, 0);
+assert.strictEqual(covariance.rows.length, 16);
+assert.strictEqual(covariance.contrasts.length, 8);
+assert.deepStrictEqual(Array.from(new Set(covariance.rows.map(row => row.arm))).sort(),
+  ['diagonal_covariance', 'full_covariance']);
+assert.deepStrictEqual(Array.from(new Set(covariance.rows.map(row => row.budget))).sort((a, b) => a - b), [2, 4]);
+for (const field of estimatorFields) {
+  for (const budget of [2, 4]) {
+    const rows = covariance.rows.filter(row => row.field === field && row.budget === budget);
+    assert.strictEqual(rows.length, 2, `covariance arms ${field} K${budget}`);
+    assert.strictEqual(new Set(rows.map(row => row.attempts)).size, 1, `covariance attempts ${field} K${budget}`);
+  }
+}
 assert.strictEqual(data.tables.beijing.length, 64);
 assert.strictEqual(data.tables.batadal_gate.count_arm_gate_pass, true);
 assert.strictEqual(data.tables.batadal_gate.ewma_arm_gate_pass, true);
 assert.strictEqual(data.counts.records, data.ledger.length);
 assert.strictEqual(data.counts.missing_artifacts, 0);
 assert(data.tables.checked_artifacts.every(item => item.verified));
+for (const [id, key] of [['li_kontar2022', 'li_kontar_negative_transfer_structure_2022'],
+                        ['wang_li_yue_wu2025', 'wang_li_yue_wu_dynamic_sparse_mgp_2025']]) {
+  const paper = content.papers.find(p => p.id === id);
+  const source = data.references[key];
+  assert.strictEqual(paper.title, source.title, `primary-source title ${id}`);
+  assert([source.url, source.method].includes(paper.url), `primary-source URL ${id}`);
+  assert.strictEqual(paper.verifiedOn, source.verified, `verification date ${id}`);
+}
 for (const route of content.routes) for (const id of route.ids) assert(ids.has(id), `missing route evidence ${id}`);
 for (const row of data.tables.threshold.filter(row => row.budget !== 4)) {
   const reference = data.tables.threshold.find(other => other.field === row.field && other.budget === 4);

@@ -1,4 +1,24 @@
 research_sources:
+  li_kontar_negative_transfer_structure_2022:
+    title: On Negative Transfer and Structure of Latent Functions in Multioutput Gaussian Processes
+    url: https://doi.org/10.1137/21M1436816
+    method: https://arxiv.org/pdf/2004.02382
+    verified: "2026-10-19"
+    source_status: Primary_author_preprint2020_Sections3_4_and6_read;SIAM2022_metadata_and_author_publication_list_checked.
+    supported_claim: Forced_output_sharing_can_worsen_expected_risk_against_independent_or_subset_prediction;their_convolution_model_analysis_motivates_structures_that_can_remove_unhelpful_crossoutput_dependence.
+    limitation: Their_latent_function_conditions_do_not_prove_native_AQS_covariance_drift_or_causal_local_selection;our_full_empirical_covariance_is_not_their_single_latent_convolution_model.
+    consequence: Retain_independent_Gaussian_as_a_strong_baseline_and_check_matched_model_risk_before_learning_adaptive_peer_trust;do_not_treat_richer_kernels_as_automatic_fixes.
+    search_scope: Gaussian_process_multioutput_negative_transfer_after_full_covariance_worsened6of8_matched_native_MSE_cells;exclude_generic_surveys_and_unrelated_UAV_boundary_testing.
+  wang_li_yue_wu_dynamic_sparse_mgp_2025:
+    title: Nonstationary and Sparsely-Correlated Multioutput Gaussian Process with Spike-and-Slab Prior
+    url: https://doi.org/10.1287/ijds.2023.0022
+    method: https://pubsonline.informs.org/doi/full/10.1287/ijds.2023.0022
+    verified: "2026-10-19"
+    source_status: Primary_publisher_fulltext_Sections3point1_3point5_5point1_and6_read;online20241230_volume4issue2_2025.
+    supported_claim: Dynamic_sparse_crosscorrelations_allow_selecting_informative_sources_in_transfer_regression;the_authors_show_that_nonsparse_dynamic_sharing_can_still_underperform_independent_GP.
+    limitation: Gesture_missing_block_interpolation_and_offline_EM_are_not_paid_causal_history_or_distributed_MCU_evidence;the_paper_does_not_establish_AutoRole_drift_or_energy_claims.
+    consequence: If_model_mismatch_is_supported_then_probe_only_causally_available_paid_predictive_residuals_for_peer_trust;never_use_future_interpolation_truth_or_full_series_EM_as_an_online_actor.
+    search_scope: Nonstationary_sparse_correlation_and_negative_transfer_primary_papers;implementation_consequence_is_a_sourcefree_covariance_risk_sanity_before_new_controller_or_heavy_GP_training.
   zhang_duvignau_fedamon_2026:
     title: "FEDAMON: A fully automated framework for communication-efficient continuous distributed monitoring with error guarantees"
     url: https://doi.org/10.1016/j.is.2026.102751
