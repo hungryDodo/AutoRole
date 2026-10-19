@@ -135,7 +135,8 @@ def test_hidden_current_future_values_cannot_change_proposals_or_paid_features()
     assert (propose_actions(model, view, budget=1), paid_features(view)) == original
 
 
-def test_sampling_entry_keeps_current_future_values_and_availability_out_of_proposals(monkeypatch):
+@pytest.mark.parametrize("hold_hours", [1, 24])
+def test_sampling_entry_keeps_current_future_values_and_availability_out_of_proposals(monkeypatch, hold_hours):
     raw = np.arange(288., dtype=float).reshape(96, 3) / 10
     hidden = raw.copy()
     hidden[24:] = -1000.
@@ -144,7 +145,7 @@ def test_sampling_entry_keeps_current_future_values_and_availability_out_of_prop
         field_event=np.zeros(96, dtype=bool), field_valid=np.ones(96, dtype=bool)))
     def sample(values):
         return sample_action_values(SimpleNamespace(values=values), _model(), budget=1,
-                                    full_weight=.5, threshold=12., count=1)
+                                    full_weight=.5, threshold=12., count=1, hold_hours=hold_hours)
     original, poisoned = sample(raw), sample(hidden)
     assert original["decision_hours"] == poisoned["decision_hours"] == [24]
     assert original["actions"] == poisoned["actions"]
@@ -152,14 +153,15 @@ def test_sampling_entry_keeps_current_future_values_and_availability_out_of_prop
     assert original["arms"]["public_periodic"]["scores"] != poisoned["arms"]["public_periodic"]["scores"]
 
 
-def test_current_selected_measurement_affects_steps_0_to_23_but_not_24():
+@pytest.mark.parametrize("hold_hours", [1, 24])
+def test_current_selected_measurement_affects_steps_0_to_23_but_not_24(hold_hours):
     model, view = _model(rho=.9), _view()
     raw = np.full((25, 3), np.nan)
     raw[0, 0] = 20.
     changed = raw.copy()
     changed[0, 0] = 120.
-    left = rollout_branch(raw, model, view, selected=(0,), budget=1, full_weight=1.)
-    right = rollout_branch(changed, model, view, selected=(0,), budget=1, full_weight=1.)
+    left = rollout_branch(raw, model, view, selected=(0,), budget=1, full_weight=1., hold_hours=hold_hours)
+    right = rollout_branch(changed, model, view, selected=(0,), budget=1, full_weight=1., hold_hours=hold_hours)
     assert left["scores"][0] != right["scores"][0]
     assert left["scores"][23] != right["scores"][23]
     assert left["scores"][24] == right["scores"][24]
@@ -227,6 +229,74 @@ def test_sample_keeps_three_arms_and_counts_pareto_per_decision(monkeypatch):
         assert acquired[attempted].tolist().count(None) == int(attempted.sum())
         assert acquired[~attempted].tolist().count(None) == int((~attempted).sum())
     assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+def test_d1_explicit_hold_is_identical_and_d24_holds_only_frozen_actions(monkeypatch):
+    raw = np.arange(288., dtype=float).reshape(96, 3) / 10
+    event = np.zeros(96, dtype=bool)
+    valid = np.ones(96, dtype=bool)
+    monkeypatch.setattr(action_value, "rolling_truth",
+                        lambda trace: SimpleNamespace(field_event=event, field_valid=valid))
+    trace = SimpleNamespace(values=raw)
+    d1 = sample_action_values(trace, _model(), budget=1, full_weight=.5, threshold=12., count=2)
+    assert d1 == sample_action_values(trace, _model(), budget=1, full_weight=.5, threshold=12.,
+                                      count=2, hold_hours=1)
+    dwell = sample_action_values(trace, _model(), budget=1, full_weight=.5, threshold=12.,
+                                 count=2, hold_hours=24)
+    assert set(dwell["arms"]) == {"public_periodic", "variance", "threshold_brier",
+                                  "compiled_periodic_hold"}
+    assert dwell["hold_hours"] == 24
+    for cut, actions in enumerate(dwell["actions"]):
+        assert actions["compiled_periodic_hold"] == actions["public_periodic"]
+        for name in ("variance", "threshold_brier", "compiled_periodic_hold"):
+            attempted = np.asarray(dwell["arms"][name]["attempted"][cut])
+            assert np.array_equal(attempted, np.repeat(attempted[:1], 24, axis=0))
+            assert int(attempted.sum()) == 24
+        public = np.asarray(dwell["arms"]["public_periodic"]["attempted"][cut])
+        assert not np.array_equal(public, np.repeat(public[:1], 24, axis=0))
+        assert dwell["valid"][cut] == valid[dwell["decision_hours"][cut]:dwell["decision_hours"][cut] + 24].tolist()
+        assert dwell["event"][cut] == event[dwell["decision_hours"][cut]:dwell["decision_hours"][cut] + 24].tolist()
+    for row in dwell["arms"].values():
+        assert len(row["delta_fn_vs_compiled"]) == len(row["delta_fp_vs_compiled"]) == 2
+        assert len(row["pareto_win_vs_compiled"]) == len(row["pareto_win_both_controls"]) == 2
+        assert row["summary"]["pareto_wins_both_controls"] == sum(row["pareto_win_both_controls"])
+
+
+@pytest.mark.parametrize("hold_hours", [0, 25, True, 1.5])
+def test_dwell_hold_hours_are_bounded_in_core(hold_hours):
+    with pytest.raises(ValueError):
+        rollout_branch(np.ones((24, 3)), _model(), _view(), selected=(0,), budget=1,
+                       full_weight=.5, hold_hours=hold_hours)
+    with pytest.raises(ValueError):
+        sample_action_values(SimpleNamespace(values=np.ones((96, 3))), _model(), budget=1,
+                             full_weight=.5, threshold=1., count=1, hold_hours=hold_hours)
+
+
+def test_dwell_reward_requires_strict_pareto_against_both_controls(monkeypatch):
+    raw = np.ones((96, 3))
+    monkeypatch.setattr(action_value, "rolling_truth", lambda trace: SimpleNamespace(
+        field_event=np.zeros(96, dtype=bool), field_valid=np.ones(96, dtype=bool)))
+    monkeypatch.setattr(action_value, "propose_actions", lambda *_args, **_kwargs: {
+        "public_periodic": (0,), "variance": (1,), "threshold_brier": (2,)})
+    compiled_score, dynamic_score = [0.], [0.]
+    def branch(future, model, view, *, selected, budget, full_weight, hold_hours):
+        score = 1. if hold_hours == 1 else (compiled_score[0] if selected == (0,) else dynamic_score[0])
+        attempted = np.zeros((24, 3), dtype=bool)
+        attempted[:, selected[0]] = True
+        return {"scores": np.full(24, score), "means": np.zeros((24, 3)),
+                "attempted": attempted, "acquired": np.where(attempted, 1., np.nan)}
+    monkeypatch.setattr(action_value, "rollout_branch", branch)
+    def sampled(compiled, dynamic):
+        compiled_score[0], dynamic_score[0] = compiled, dynamic
+        return sample_action_values(SimpleNamespace(values=raw), _model(), budget=1,
+                                    full_weight=.5, threshold=0., count=1, hold_hours=24)
+    absorbed = sampled(-1., -1.)
+    assert absorbed["arms"]["variance"]["pareto_win"] == [True]
+    assert absorbed["arms"]["variance"]["pareto_win_vs_compiled"] == [False]
+    assert absorbed["arms"]["variance"]["pareto_win_both_controls"] == [False]
+    strict = sampled(1., -1.)
+    assert strict["arms"]["variance"]["pareto_win_both_controls"] == [True]
+    assert strict["arms"]["variance"]["summary"]["pareto_wins_both_controls"] == 1
 
 
 def test_chronological_blocks_use_fixed_floor_cuts_and_reject_timestamp_gaps():

@@ -71,6 +71,19 @@ def test_source_year_and_fit_budget_are_rejected_before_loading(monkeypatch, tmp
         runner._stage('evaluate', 'philadelphia_2021:1', tmp_path, '/absent')
 
 
+@pytest.mark.parametrize('chronological,dwell,year', [(False, False, '2021'),
+                                                   (True, False, '2022'), (True, True, '2022')])
+def test_config_integer_source_years_accept_the_declared_cli_string_only(monkeypatch, tmp_path,
+                                                                        chronological, dwell, year):
+    seen = []
+    monkeypatch.setattr(runner.frontier, 'stage_work', lambda *args: seen.append(args) or {'ok': True})
+    assert runner._stage('extract', year, tmp_path, '/absent', chronological, dwell) == {'ok': True}
+    assert seen == [('extract', year, tmp_path, '/absent')]
+    if dwell:
+        with pytest.raises(ValueError, match='held or unknown'):
+            runner._stage('extract', '2021', tmp_path, '/absent', True, True)
+
+
 def test_prefix_cut_hides_poisoned_suffix_from_core(monkeypatch, tmp_path):
     from autorole.data.epa_aqs_pm25_development import EPAAQSFieldTrace
     from autorole.data.epa_aqs_pm25_paid_history import _readonly
@@ -258,3 +271,42 @@ def test_chronological_cells_require_cold_fixed_cuts_and_fitted_model():
     cells[keys[0]] = {**complete, 'chronological': {**complete['chronological'],
         'parameters': {**complete['chronological']['parameters'], 'model': None}}}
     assert not runner._cells_valid(cells, True)
+
+
+def test_dwell_requires_chronological_and_propagates_to_child(monkeypatch, capsys, tmp_path):
+    with pytest.raises(SystemExit):
+        runner.main(['--dwell'])
+    captured = {}
+    def run(command, *_args):
+        captured['command'] = command
+        Path(command[command.index('--worker-result') + 1]).write_text(json.dumps({
+            'worker_peak_rss_bytes': 1}))
+        return .1, 1
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_run', run)
+    runner._run_stage('gate', '', tmp_path, '/absent', runner.time.monotonic(), [],
+                      chronological=True, dwell=True)
+    assert {'--chronological', '--dwell'} <= set(captured['command'])
+    assert json.loads(capsys.readouterr().out)['stage'] == 'gate'
+    assert runner.main(['--chronological', '--dwell']) == 0
+    assert json.loads(capsys.readouterr().out)['hold_hours'] == 24
+
+
+def test_dwell_cells_require_four_arms_both_control_rewards_and_frozen_scope():
+    arm = {'pareto_win': [False] * 48, 'pareto_win_vs_compiled': [False] * 48,
+           'pareto_win_both_controls': [False] * 48, 'future_attempt_counts': [48] * 48,
+           'summary': {'pareto_wins_vs_compiled': 0, 'pareto_wins_both_controls': 0}}
+    cells = {}
+    for budget in (2, 4):
+        cuts = [0, 2916, 4374, 5832]
+        cells[f'chicago_2022:K{budget}'] = {
+            'status': 'complete', 'hold_hours': 24, 'dwell': {'hold_hours': 24},
+            'decision_hours': list(range(48)), 'event': [False] * 48, 'valid': [True] * 48,
+            'arms': {name: {**arm, 'future_attempt_counts': [24 * budget] * 48} for name in (
+                'public_periodic', 'variance', 'threshold_brier', 'compiled_periodic_hold')},
+            'chronological': {'raw_cut_indices': cuts, 'parameters': {
+                'model': {'mean': [1.]}, 'fit_hours': 2916, 'calibration_hours': 1458,
+                'probe_hours': 1458, 'flags': {'cold_probe': True}}}}
+    assert runner._cells_valid(cells, True, True)
+    cells['chicago_2022:K2']['arms'].pop('compiled_periodic_hold')
+    assert not runner._cells_valid(cells, True, True)

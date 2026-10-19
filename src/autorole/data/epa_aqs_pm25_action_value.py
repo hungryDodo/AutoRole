@@ -20,6 +20,7 @@ from autorole.data.epa_aqs_pm25_window_gaussian import (
 
 
 ARMS = ("public_periodic", "variance", "threshold_brier")
+DWELL_ARM = "compiled_periodic_hold"
 
 
 class InsufficientChronologicalSupport(ValueError):
@@ -222,8 +223,9 @@ def _shift_append(view: PaidView, selected: tuple[int, ...], observations: np.nd
 
 
 def rollout_branch(raw_future: np.ndarray, model: GaussianWindowModel, view: PaidView, *,
-                   selected: tuple[int, ...], budget: int, full_weight: float) -> dict[str, object]:
-    """Roll out one frozen first action, then the public periodic continuation."""
+                   selected: tuple[int, ...], budget: int, full_weight: float,
+                   hold_hours: int = 1) -> dict[str, object]:
+    """Roll out a frozen action hold, then the public periodic continuation."""
     nodes = len(model.mean)
     raw = _real_matrix(raw_future, "raw_future", nodes=nodes)
     budget = _integer(budget, "budget", minimum=1)
@@ -231,6 +233,9 @@ def rollout_branch(raw_future: np.ndarray, model: GaussianWindowModel, view: Pai
         raise ValueError("branch replay needs W=24 and a valid budget")
     selected = _checked_selection(selected, nodes=nodes, budget=budget)
     alpha = _weight(full_weight)
+    hold_hours = _integer(hold_hours, "hold_hours", minimum=1)
+    if hold_hours > 24:
+        raise ValueError("hold_hours must be in [1, 24]")
     diagonal = replace(model, spatial_covariance=np.diag(np.diag(model.spatial_covariance)))
     state = PaidView(_readonly(view.hours), _readonly(view.values), _readonly(view.attempted),
                      int(view.total_attempts), int(view.total_successes))
@@ -240,7 +245,7 @@ def rollout_branch(raw_future: np.ndarray, model: GaussianWindowModel, view: Pai
     baseline = tuple((budget * base_hour + j) % nodes for j in range(budget))
     selected = baseline if set(selected) == set(baseline) else tuple(sorted(selected))
     for step, row in enumerate(raw):
-        action = selected if step == 0 else tuple((budget * (base_hour + step) + j) % nodes
+        action = selected if step < hold_hours else tuple((budget * (base_hour + step) + j) % nodes
                                                   for j in range(budget))
         # Both experts start from precisely the same paid window; no double conditioning.
         full_prior = posterior_window(model, state, before_next=True)
@@ -267,26 +272,36 @@ def _counts(event: np.ndarray, valid: np.ndarray, alarm: np.ndarray) -> tuple[in
 
 
 def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
-                         full_weight: float, threshold: float, count: int = 48) -> dict[str, object]:
+                         full_weight: float, threshold: float, count: int = 48,
+                         hold_hours: int = 1) -> dict[str, object]:
     """Sample causal action branches; truth is evaluator-only and post-action."""
     raw = _real_matrix(trace.values, "trace values", nodes=len(model.mean))
     budget = _integer(budget, "budget", minimum=1)
     alpha = _weight(full_weight)
+    hold_hours = _integer(hold_hours, "hold_hours", minimum=1)
+    if hold_hours > 24:
+        raise ValueError("hold_hours must be in [1, 24]")
     if model.window != 24 or len(model.mean) < 2 or budget > len(model.mean) or not np.isfinite(threshold):
         raise ValueError("invalid action-value sampling parameters")
     grid = decision_grid(len(raw), count=count, window=24)
     truth = rolling_truth(trace)
     event = np.asarray(truth.field_event, dtype=bool)
     valid = np.asarray(truth.field_valid, dtype=bool)
+    arm_names = ARMS if hold_hours == 1 else ARMS + (DWELL_ARM,)
     result: dict[str, object] = {"decision_hours": grid.tolist(), "features": [], "actions": [],
                                  "distinct_action_count": [], "event": [], "valid": [], "arms": {}}
+    if hold_hours != 1:
+        result["hold_hours"] = hold_hours
     arm_rows = {name: {"scores": [], "means": [], "attempted": [], "acquired": [],
                        "success_counts": [], "future_attempt_counts": [], "alarm": [], "fn": [], "fp": [],
-                       "positive_valid_count": [], "negative_valid_count": []} for name in ARMS}
+                       "positive_valid_count": [], "negative_valid_count": []} for name in arm_names}
     for decision in grid:
         t = int(decision)
         view = _schedule_window(raw, t - 1, budget=budget, stride=budget)
         proposals = propose_actions(model, view, budget=budget)  # frozen before future tape is opened
+        if hold_hours != 1:
+            # This is a separately compiled 24-hour branch, not a redecision policy.
+            proposals[DWELL_ARM] = proposals["public_periodic"]
         future_event, future_valid = event[t:t + 24], valid[t:t + 24]
         result["features"].append(paid_features(view))
         result["actions"].append({name: list(action) for name, action in proposals.items()})
@@ -295,7 +310,8 @@ def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
         result["valid"].append(future_valid.tolist())
         for name, action in proposals.items():
             branch = rollout_branch(raw[t:t + 24], model, view, selected=action,
-                                    budget=budget, full_weight=alpha)
+                                    budget=budget, full_weight=alpha,
+                                    hold_hours=(1 if name == "public_periodic" else hold_hours))
             alarm = np.asarray(branch["scores"]) >= threshold
             fn, fp, pos, neg = _counts(future_event, future_valid, alarm)
             row = arm_rows[name]
@@ -309,6 +325,7 @@ def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
             row["fn"].append(fn); row["fp"].append(fp)
             row["positive_valid_count"].append(pos); row["negative_valid_count"].append(neg)
     baseline = arm_rows["public_periodic"]
+    compiled = arm_rows.get(DWELL_ARM)
     for name, row in arm_rows.items():
         delta_fn = (np.asarray(row["fn"]) - np.asarray(baseline["fn"])).tolist()
         delta_fp = (np.asarray(row["fp"]) - np.asarray(baseline["fp"])).tolist()
@@ -325,6 +342,19 @@ def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
             "positive_valid_count": int(sum(row["positive_valid_count"])),
             "negative_valid_count": int(sum(row["negative_valid_count"])),
         }
+        if compiled is not None:
+            compiled_fn = (np.asarray(row["fn"]) - np.asarray(compiled["fn"])).tolist()
+            compiled_fp = (np.asarray(row["fp"]) - np.asarray(compiled["fp"])).tolist()
+            row["delta_fn_vs_compiled"], row["delta_fp_vs_compiled"] = compiled_fn, compiled_fp
+            row["pareto_win_vs_compiled"] = [
+                a <= 0 and b <= 0 and (a < 0 or b < 0) for a, b in zip(compiled_fn, compiled_fp)]
+            row["pareto_win_both_controls"] = [
+                public and compiled_win for public, compiled_win in zip(
+                    row["pareto_win"], row["pareto_win_vs_compiled"])]
+            row["summary"].update({
+                "pareto_wins_vs_compiled": int(sum(row["pareto_win_vs_compiled"])),
+                "pareto_wins_both_controls": int(sum(row["pareto_win_both_controls"])),
+            })
     result["arms"] = arm_rows
     result["hindsight_oracle_only"] = True
     result["causal_policy_or_validation"] = False
