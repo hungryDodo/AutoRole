@@ -1,4 +1,14 @@
 research_sources:
+  zhao_zou_li_monitoring_count_rhc_2024:
+    title: Receding horizon control for persistent monitoring tasks with monitoring count requirements
+    url: https://doi.org/10.1049/cth2.12730
+    method: https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/cth2.12730
+    verified: "2026-10-19"
+    source_status: Primary_IET_fulltext_Sections2point3_3_and4_read;Zhao_Zou_Li2024_IET18_1836to1845;distinct_from_Zhao_Yang_Zou_Li2025_two_stage_DRHC_article.
+    supported_claim: Cumulative_monitoring_count_constraints_can_be_encoded_in_temporal_logic_and_a_receding_horizon_mobile_controller;count_progress_is_state_but_not_necessarily_learned_role_state.
+    limitation: Mobile_trajectory_uncertainty_simulation_not_static_sensor_paid_radio_or_shared_int8_evidence;not_used_as_a_robot_route_or_native_performance_claim.
+    consequence: Persistent_count_or_dwell_control_is_prior_art;test_task_value_against_compiled_holding_and_periodic_controls_before_learning_or_claiming_role_necessity.
+    search_scope: Adjacent_persistent_monitoring_lookup_after_sparse_single_action_labels;2025_DRHC_DOI10point1080_00207721point2024point2440104_fulltext403_not_substituted_by_this_distinct2024paper;publisher_first_online20241210_not_secondary20250627_date.
   roberts_structured_cross_validation_2017:
     title: Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure
     url: https://doi.org/10.1111/ecog.02881
@@ -72,10 +82,10 @@ research_sources:
     title: A communication-efficient, online changepoint detection method for monitoring distributed sensor networks
     url: https://arxiv.org/abs/2403.18549
     method: https://arxiv.org/html/2403.18549v2
-    verified: "2026-10-13"
-    source_status: Primary_arXiv_v2_problem_local_message_global_monitoring_and_dependence_sections_verified;version20240409.
+    verified: "2026-10-19"
+    source_status: Primary_arXiv_v2_Sections2_3point2_3point3_and6_reread;version20240409;local_stream_observation_and_instantaneous_central_delivery_explicit.
     supported_claim: Local_MOSUM_statistics_and_a_send_threshold_reduce_transmission_before_central_aggregation;the_paper_studies_mean_changes_and_finite_monitoring_horizon_false_alarm_control.
-    limitation: Cross_stream_independence_and_model_assumptions_are_not_EPA_or_BATADAL_guarantees;central_aggregation_has_no_nRF52840_or_paid_history_role_deployment_measurement.
+    limitation: Cross_stream_independence_and_instantaneous_delivery_are_not_EPA_BATADAL_or_radio_guarantees;authors_report_failure_on_high_autocorrelation_even_with_threshold_inflation_or_long_run_variance;no_MCU_or_sensing_savings_claim.
     consequence: Required_analytic_sparse_message_baseline_for_task_aware_evidence_aggregation;test_temporal_dependence_staleness_and_paid_bytes_separately.
   samanta_reduced_acquisition_tinyml_2024:
     title: "Optimizing TinyML: The Impact of Reduced Data Acquisition Rates for Time Series Classification on Microcontrollers"
@@ -135,8 +145,8 @@ research_sources:
     title: Adaptive Sampling for Spatiotemporal Anomaly Monitoring in Wireless Sensor Networks
     url: https://arxiv.org/abs/2607.15235
     method: https://arxiv.org/html/2607.15235v1
-    verified: "2026-10-13"
-    source_status: Author_preprint_v1_20260716_full_method_and_experiment_sections_read;authors_report_IEEE_ISSC2026_acceptance_not_independently_verified_here.
+    verified: "2026-10-19"
+    source_status: Primary_arXiv_v1_SectionsIII_D_IV_A_IV_D_reread;first_submission20260716;claimed_ISSC2026_acceptance_not_independently_verified_here.
     supported_claim: Fixed_continuous_sentinels_hybrid_GLR_onehop_wakeup_and_recovery_latching_complement_KF_sparse_sensing;spatial_and_communication_graphs_are_explicitly_distinct.
     reported_evidence: Intel54nodes_four_hours_31second_steps_10_injected_events;TableII_AWSR0.439_to0.933_and_GSR0.434_to0.758_vs_pure_KF;these_are_authors_results_not_AutoRole_reproduction.
     limitation: Injected_abrupt_anomalies_and_energy_proxy_not_native_EPA_events_or_measured_energy;authors_defer_more_seeds_drift_faults_overlap_and_communication_loss.

@@ -33,6 +33,7 @@ IDS = {
     'prequential': 'autorole-p1r-epa-aqs-pm25-prequential-control-v1-20261019',
     'history': 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019',
     'actionvalue': 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019',
+    'chronological_actionvalue': 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -162,6 +163,45 @@ def headline_tables(records, root=ROOT):
     action_resources = {
         'wall_time_seconds': actionvalue['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in actionvalue['provenance']['stages']),
+    }
+    chronological = json.loads(artifact('chronological_actionvalue'))
+    chronological_rows, chronological_statuses = [], []
+    for cell, value in chronological['cells'].items():
+        fit_id, budget = cell.split(':K')
+        status = value['status']
+        chronological_statuses.append({'cell': cell, 'fit_id': fit_id, 'budget': int(budget),
+                                       'status': status, 'reason': value.get('reason'),
+                                       'support': value.get('support')})
+        if status == 'complete':
+            unique = chronological['decision_windows_with_any_nonbaseline_pareto'][cell]
+            for arm, result in value['arms'].items():
+                summary = result['summary']
+                chronological_rows.append({
+                    'cell': cell, 'fit_id': fit_id, 'budget': int(budget), 'arm': arm,
+                    'FN': summary['fn'], 'FP': summary['fp'],
+                    'positive_valid': summary['positive_valid_count'],
+                    'negative_valid': summary['negative_valid_count'],
+                    'invalid_endpoints': 1152 - summary['positive_valid_count'] - summary['negative_valid_count'],
+                    'pareto_wins': summary['pareto_wins'], 'unique_improving_windows': unique,
+                    'parameters': {key: value['chronological']['parameters'][key] for key in (
+                        'full_weight', 'threshold', 'fit_hours', 'calibration_hours', 'probe_hours')},
+                })
+    chronological_rows.sort(key=lambda row: (action_order.get(row['fit_id'], len(action_order)),
+                                              row['budget'], row['arm']))
+    chronological_statuses.sort(key=lambda row: (action_order.get(row['fit_id'], len(action_order)),
+                                                  row['budget']))
+    if (chronological['schema'] != 'autorole.epa_chronological_action_value.v1'
+            or len(chronological_statuses) != 6 or len(chronological_rows) != 6
+            or sum(row['status'] == 'complete' for row in chronological_statuses) != 2
+            or sum(row['status'] == 'unsupported' for row in chronological_statuses) != 4
+            or any(row['unique_improving_windows'] != 0 for row in chronological_rows)
+            or any(row['invalid_endpoints'] != 0 for row in chronological_rows)):
+        raise ValueError('chronological action-value dashboard extraction failed its frozen matrix')
+    chronological_resources = {
+        'wall_time_seconds': chronological['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in chronological['provenance']['stages']),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in chronological['provenance']['stages']
+                                       if stage['stage'] == 'gate'),
     }
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
@@ -304,6 +344,10 @@ def headline_tables(records, root=ROOT):
                             'unique_improving_windows': actionvalue['decision_windows_with_any_nonbaseline_pareto'],
                             'resources': action_resources, 'scope_warnings': actionvalue['scope_warnings'],
                             'decision': actionvalue['decision'], 'parent': actionvalue['parent']},
+            'chronological_actionvalue': {'rows': chronological_rows, 'statuses': chronological_statuses,
+                                          'resources': chronological_resources,
+                                          'decision': chronological['decision'],
+                                          'scope_warnings': chronological['scope_warnings']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

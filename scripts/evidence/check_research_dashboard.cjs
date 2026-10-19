@@ -16,6 +16,7 @@ const content = context.window.AUTOROLE_REVIEW;
 const ids = new Set(data.ledger.map(row => row.id));
 const historyId = 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019';
 const actionValueId = 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019';
+const chronologicalActionValueId = 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -113,6 +114,23 @@ const resultsPage = model.renderers['evidence/results']();
 assert(resultsPage.includes('1152 个评分端点'));
 assert(resultsPage.includes('并非没有报警'));
 assert(!resultsPage.includes('1152 个 action'));
+const chronologicalActionvalue = data.tables.chronological_actionvalue;
+assert.strictEqual(chronologicalActionvalue.statuses.length, 6);
+assert.strictEqual(chronologicalActionvalue.rows.length, 6);
+assert.strictEqual(chronologicalActionvalue.statuses.filter(row => row.status === 'complete').length, 2);
+assert.strictEqual(chronologicalActionvalue.statuses.filter(row => row.status === 'unsupported').length, 4);
+assert(chronologicalActionvalue.statuses.filter(row => row.status === 'unsupported').every(
+  row => row.support && row.reason && !Object.prototype.hasOwnProperty.call(row, 'unique_improving_windows')));
+assert.deepStrictEqual(Array.from(new Set(chronologicalActionvalue.rows.map(row => row.fit_id))), ['chicago_2022']);
+assert(chronologicalActionvalue.rows.every(row => row.positive_valid === 40 && row.negative_valid === 1112 &&
+  row.invalid_endpoints === 0 && row.pareto_wins === 0 && row.unique_improving_windows === 0));
+assert(Math.abs(chronologicalActionvalue.resources.wall_time_seconds - 36.51169653981924) < 1e-9);
+assert(Math.abs(chronologicalActionvalue.resources.gate_wall_time_seconds - 6.098795047029853) < 1e-9);
+assert.strictEqual(chronologicalActionvalue.resources.peak_rss_bytes, 274845696);
+assert.strictEqual(chronologicalActionvalue.decision, 'DIAGNOSE_ACTION_FAMILY_OR_SATURATION');
+assert(frontierRoute.ids.includes(chronologicalActionValueId));
+assert(content.experimentPlan.some(row => row.step === 'E2e' && row.state.includes('已完成')));
+assert(resultsPage.includes('时间顺序 cold-probe'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {
