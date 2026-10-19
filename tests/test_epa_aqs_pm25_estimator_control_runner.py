@@ -34,6 +34,80 @@ def test_peer_dry_run_never_opens_parent_or_source(monkeypatch, capsys):
     assert payload['opens_parent_results'] is False
 
 
+def test_prequential_dry_run_and_exclusive_control_modes(monkeypatch, capsys):
+    monkeypatch.setattr(runner, '_parent', lambda *_: pytest.fail('parent opened'))
+    assert runner.main(['--prequential']) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['prequential'] is True
+    assert payload['opens_source'] is payload['writes_output'] is False
+    with pytest.raises(SystemExit):
+        runner.main(['--prequential', '--peer-covariance'])
+
+
+def test_prequential_stage_forwards_flag_and_checks_boundary(monkeypatch, tmp_path):
+    commands = []
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    def fake_run(command, *_):
+        commands.append(command)
+        Path(command[command.index('--worker-result') + 1]).write_text(
+            json.dumps({'worker_peak_rss_bytes': 1, 'ok': True}))
+        return .1, 1
+    monkeypatch.setattr(runner.guard, '_run', fake_run)
+    assert runner._run_stage('benchmark', '2', tmp_path, '/no-native',
+                             time.monotonic(), [], False, True)['ok']
+    assert '--prequential' in commands[0] and '--peer-covariance' not in commands[0]
+    monkeypatch.setattr(runner, '_parent', lambda *_: {'fits': {'philadelphia_2021': {}}})
+    monkeypatch.setattr(runner.frontier, 'load_trace', lambda *_: pytest.fail('source opened'))
+    monkeypatch.setattr(runner.frontier, 'stage_work', lambda *_: pytest.fail('source opened'))
+    with pytest.raises(ValueError, match='matrix'):
+        runner._stage('calibrate', 'philadelphia_2021:3', tmp_path, '/no-native', False, True)
+    with pytest.raises(ValueError, match='held or unknown'):
+        runner._stage('extract', '2024', tmp_path, '/no-native', False, True)
+
+
+def test_prequential_calibration_receives_full_fit_trace_and_endpoint_references(monkeypatch, tmp_path):
+    trace, frozen = object(), {'fit_id': 'philadelphia_2021'}
+    endpoint = {'2': {'arms': {'full_covariance': {'threshold': 1.}}}}
+    monkeypatch.setattr(runner, '_parent', lambda *_: {'fits': {'philadelphia_2021': {
+        'frozen_parent': frozen, 'control_calibrations': endpoint}}})
+    monkeypatch.setattr(runner.frontier, 'load_trace', lambda *_: trace)
+    def calibrate(got_trace, plan, budget):
+        assert got_trace is trace and plan['frozen_parent'] is frozen
+        assert plan['endpoint_calibration_reference'] is endpoint
+        return {'budget': budget, 'full_fit_trace': True}
+    monkeypatch.setattr(runner, '_active_control', lambda peer, prequential:
+        SimpleNamespace(calibrate_control=calibrate) if prequential and not peer else None)
+    assert runner._stage('calibrate', 'philadelphia_2021:2', tmp_path, '/no-native', False, True) == {
+        'budget': 2, 'full_fit_trace': True}
+
+
+def test_prequential_changed_design_fails_before_opening_parent(monkeypatch, tmp_path):
+    changed = tmp_path / 'changed.yaml'
+    changed.write_bytes(runner.PREQUENTIAL_CONFIG.read_bytes() + b'\n')
+    monkeypatch.setattr(runner, 'PREQUENTIAL_CONFIG', changed)
+    monkeypatch.setattr(runner, '_parent', lambda *_: pytest.fail('parent opened'))
+    with pytest.raises(ValueError, match='design changed'):
+        runner.main(['--prequential'])
+
+
+def test_prequential_failed_gate_keeps_failure_without_native_access(monkeypatch, tmp_path):
+    written, stages = [], []
+    monkeypatch.setattr(runner, '_numerical_dirty', lambda: False)
+    monkeypatch.setattr(runner.guard, '_state', lambda: {'commit': 'abc'})
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_output_path', lambda config: tmp_path / Path(config['output_json']).name)
+    monkeypatch.setattr(runner.guard, '_exclusive', lambda path, payload: written.append(payload))
+    def stage(name, key, *_):
+        stages.append(name)
+        return {'decision': 'bad'}
+    monkeypatch.setattr(runner, '_run_stage', stage)
+    with pytest.raises(ValueError, match='source-free gates'):
+        runner.main(['--actual', '--prequential'])
+    assert stages == ['benchmark']
+    assert written[0]['status'] == 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE'
+    assert written[0]['partial_fields'] == {}
+
+
 def test_peer_worker_flag_is_forwarded_to_every_stage(monkeypatch, tmp_path):
     commands = []
     monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
