@@ -14,6 +14,16 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
+def test_sourcefree_gate_trace_is_valid_bounded_and_immutable():
+    trace = runner._synthetic_trace()
+    assert trace.audit['source_free'] is True
+    assert trace.values.shape == (5832, 11)
+    assert trace.observed.shape == trace.qualifiers.shape == trace.values.shape
+    assert not trace.values.flags.writeable
+    assert not trace.observed.flags.writeable
+    assert not trace.qualifiers.flags.writeable
+
+
 def test_default_is_dry_and_does_not_open_parent_or_source(monkeypatch, capsys):
     monkeypatch.setattr(runner, '_parent', lambda *_: pytest.fail('parent opened'))
     monkeypatch.setattr(runner.frontier, 'stage_work', lambda *_: pytest.fail('source opened'))

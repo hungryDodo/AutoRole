@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -68,19 +68,10 @@ def _compact_fit(entry, budget):
 
 
 def _synthetic_trace():
-    from autorole.data.epa_aqs_pm25_development import EPAAQSFieldTrace
-    from autorole.data.epa_aqs_pm25_paid_history import _readonly
-    rng, hours, nodes = np.random.default_rng(2026101901), 5832, 11
-    covariance = (.8 * np.ones((nodes, nodes)) + .2 * np.eye(nodes)) * 32
-    values = rng.multivariate_normal(np.full(nodes, 14.), covariance, size=hours)
-    observed = np.ones((hours, nodes), dtype=bool)
-    start = datetime(2021, 1, 1, tzinfo=timezone.utc)
-    return EPAAQSFieldTrace('synthetic', 2021,
-        tuple(start + timedelta(hours=h) for h in range(hours)),
-        tuple(f'synthetic-{i}' for i in range(nodes)),
-        _readonly(np.column_stack((np.arange(nodes) * .01, np.arange(nodes) * .02))),
-        _readonly(values), _readonly(observed), _readonly(np.full(values.shape, '', dtype='<U1')),
-        {'source_free': True})
+    from run_epa_aqs_pm25_partial_history import _synthetic_annual
+    annual = _synthetic_annual(2021)
+    return replace(annual, timestamps_gmt=annual.timestamps_gmt[:5832], values=annual.values[:5832],
+                   observed=annual.observed[:5832], qualifiers=annual.qualifiers[:5832])
 
 
 def _gate():
