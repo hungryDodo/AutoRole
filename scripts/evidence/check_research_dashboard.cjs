@@ -52,6 +52,11 @@ for (const field of estimatorFields) {
 const covariance = data.tables.covariance;
 assert.strictEqual(covariance.contrasts.filter(row => row.observed_primary_preservation).length, 2);
 assert.strictEqual(covariance.contrasts.filter(row => row.strict_superiority_pass).length, 0);
+const risk = data.tables.risk;
+assert.strictEqual(risk.rows.length, 12);
+assert.strictEqual(risk.identity_pass_count, 84);
+assert.strictEqual(risk.dominance_pass_count, 84);
+assert(risk.max_parity_error <= 2.753353101070388e-13);
 assert.strictEqual(covariance.rows.length, 16);
 assert.strictEqual(covariance.contrasts.length, 8);
 assert.deepStrictEqual(Array.from(new Set(covariance.rows.map(row => row.arm))).sort(),

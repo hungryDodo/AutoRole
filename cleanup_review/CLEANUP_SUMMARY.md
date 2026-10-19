@@ -94,9 +94,9 @@ These were preserved, not turned into a bulk archive. No action on them blocks o
 independent engineering. The local main branch and its unpublished history were untouched;
 ignored raw evidence still requires a separate backup before any future deletion.
 
-## Next action
+## Continuation
 
-After cleanup validation, continue the fixed K2/K4 four-arm estimator/readout control and
-its annual source-free resource gate. Current Gaussian/hold/linear checks do not establish
-native task performance or role necessity. Preserve 2024/Detroit and all other held boundaries.
-This is a leaner engineering checkpoint, not completion or pausing of the research Goal.
+Cleanup validation permitted research to resume. Subsequent estimator/covariance results and
+the exact next action are maintained in ACTIVE_RESEARCH_STATE.yaml and EXPERIMENT_INDEX.jsonl,
+not duplicated in this historical cleanup checkpoint. Preserve 2024/Detroit and all other
+held boundaries. Cleanup did not complete or pause the full research Goal.

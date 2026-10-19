@@ -29,6 +29,7 @@ IDS = {
     'threshold': 'autorole-p1r-epa-aqs-pm25-periodic-threshold-audit-v1-20260922',
     'estimator': 'autorole-p1r-epa-aqs-pm25-estimator-readout-control-v1-20261019',
     'covariance': 'autorole-p1r-epa-aqs-pm25-peer-covariance-control-v1-20261019',
+    'risk': 'autorole-p1r-epa-aqs-pm25-covariance-risk-sanity-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -159,6 +160,13 @@ def headline_tables(records, root=ROOT):
         'wall_time_seconds': covariance['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in covariance['provenance']['stages']),
     }
+    risk = json.loads(artifact('risk'))
+    risk_rows = [{key: row[key] for key in ('fit_id', 'budget', 'truth_world', 'phases',
+                 'full_covariance_mean_node_risk', 'diagonal_covariance_mean_node_risk',
+                 'mean_wrong_minus_correct_risk', 'all_dominance_pass')}
+                 for row in risk['aggregates']]
+    risk_resources = {'elapsed_seconds': risk['provenance']['elapsed_seconds'],
+                      'peak_rss_bytes': risk['provenance']['peak_rss_bytes']}
     return {'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
@@ -166,6 +174,9 @@ def headline_tables(records, root=ROOT):
                           'resources': estimator_resources},
             'covariance': {'rows': covariance_rows, 'contrasts': covariance_contrasts,
                            'decision': covariance['decision'], 'resources': covariance_resources},
+            'risk': {'rows': risk_rows, 'identity_pass_count': risk['identity_pass_count'],
+                     'dominance_pass_count': risk['dominance_pass_count'],
+                     'max_parity_error': risk['max_parity_error'], 'resources': risk_resources},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],
