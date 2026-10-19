@@ -1,4 +1,6 @@
 import json
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import numpy as np
@@ -6,7 +8,8 @@ import pytest
 
 import autorole.data.epa_aqs_pm25_action_value as action_value
 from autorole.data.epa_aqs_pm25_action_value import (
-    _counts, decision_grid, paid_features, propose_actions, rollout_branch, sample_action_values,
+    _counts, chronological_blocks, decision_grid, fit_chronological_control, paid_features,
+    propose_actions, rollout_branch, sample_action_values,
 )
 from autorole.data.epa_aqs_pm25_paid_history import PaidView, _readonly
 from autorole.data.epa_aqs_pm25_partial_history import _schedule_window
@@ -27,6 +30,22 @@ def _view(nodes=3, *, last=23):
     values[-2, 0] = 12.
     attempted[-2, 0] = True
     return PaidView(_readonly(hours), _readonly(values), _readonly(attempted), 1, 1)
+
+
+@dataclass(frozen=True)
+class _Trace:
+    timestamps_gmt: tuple[datetime, ...]
+    values: np.ndarray
+    observed: np.ndarray
+    qualifiers: np.ndarray
+
+
+def _trace(hours=800):
+    start = datetime(2021, 1, 1, tzinfo=timezone.utc)
+    values = np.arange(hours * 3., dtype=float).reshape(hours, 3)
+    return _Trace(tuple(start + timedelta(hours=index) for index in range(hours)),
+                  _readonly(values), _readonly(np.ones_like(values, dtype=bool)),
+                  _readonly(np.full(values.shape, "", dtype="<U1")))
 
 
 def test_decision_grid_is_bounded_floorlinspace_and_distinct():
@@ -203,3 +222,51 @@ def test_sample_keeps_three_arms_and_counts_pareto_per_decision(monkeypatch):
         assert acquired[attempted].tolist().count(None) == int(attempted.sum())
         assert acquired[~attempted].tolist().count(None) == int((~attempted).sum())
     assert json.loads(json.dumps(result, allow_nan=False)) == result
+
+
+def test_chronological_blocks_use_fixed_floor_cuts_and_reject_timestamp_gaps():
+    fit, calibration, probe, cuts = chronological_blocks(_trace(101))
+    assert cuts == (0, 50, 75, 101)
+    assert [len(part.timestamps_gmt) for part in (fit, calibration, probe)] == [50, 25, 26]
+    assert not fit.values.flags.writeable and fit.timestamps_gmt[0] < calibration.timestamps_gmt[0]
+    broken = _trace(100)
+    stamps = list(broken.timestamps_gmt)
+    stamps[51] += timedelta(hours=1)
+    with pytest.raises(ValueError):
+        chronological_blocks(replace(broken, timestamps_gmt=tuple(stamps)))
+
+
+def test_chronological_control_never_learns_from_probe_and_only_calibration_moves_threshold(monkeypatch):
+    def labels(trace):
+        length, nodes = trace.values.shape
+        event = np.zeros(length, dtype=bool)
+        event[30:32] = True
+        return SimpleNamespace(severity=np.ones((length, nodes)), node_valid=np.ones((length, nodes), dtype=bool),
+                               field_event=event, field_valid=np.ones(length, dtype=bool))
+    fits, replays = [], []
+    def fitted(values):
+        fits.append(values.copy())
+        np.testing.assert_array_equal(values, _trace().values[:400])
+        return _model()
+    def replayed(values, model, budget):
+        replays.append(values.copy())
+        return values
+    monkeypatch.setattr(action_value, "fit_window_model", fitted)
+    monkeypatch.setattr(action_value, "replay_pair", replayed)
+    monkeypatch.setattr(action_value, "fit_static_weight", lambda pair, target, valid: .25)
+    monkeypatch.setattr(action_value, "mix_replay", lambda pair, alpha: SimpleNamespace(field_scores=pair[:, 0]))
+    monkeypatch.setattr(action_value, "rolling_truth", labels)
+    plan, _ = fit_chronological_control(_trace(), budget=1)
+    poisoned_probe = _trace()
+    values = poisoned_probe.values.copy()
+    values[600:] = np.nan
+    same, _ = fit_chronological_control(replace(poisoned_probe, values=_readonly(values)), budget=1)
+    assert same == plan and plan["raw_cut_indices"] == [0, 400, 600, 800]
+    changed_calibration = _trace()
+    values = changed_calibration.values.copy()
+    values[400:600] += 1000
+    changed, _ = fit_chronological_control(replace(changed_calibration, values=_readonly(values)), budget=1)
+    assert changed["model"] == plan["model"] and changed["full_weight"] == plan["full_weight"]
+    assert changed["threshold"] != plan["threshold"]
+    assert len(fits) == 3 and [len(values) for values in replays] == [400, 200] * 3
+    assert all(np.isfinite(values).all() for values in replays)

@@ -32,6 +32,7 @@ IDS = {
     'risk': 'autorole-p1r-epa-aqs-pm25-covariance-risk-sanity-v1-20261019',
     'prequential': 'autorole-p1r-epa-aqs-pm25-prequential-control-v1-20261019',
     'history': 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019',
+    'actionvalue': 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -136,6 +137,31 @@ def headline_tables(records, root=ROOT):
     history_resources = {
         'wall_time_seconds': history['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in history['provenance']['stages']),
+    }
+    actionvalue = json.loads(artifact('actionvalue'))
+    action_rows = []
+    for cell, value in actionvalue['cells'].items():
+        fit_id, budget = cell.split(':K')
+        unique = actionvalue['decision_windows_with_any_nonbaseline_pareto'][cell]
+        for arm, result in value['arms'].items():
+            summary = result['summary']
+            action_rows.append({
+                'cell': cell, 'fit_id': fit_id, 'budget': int(budget), 'arm': arm,
+                'FN': summary['fn'], 'FP': summary['fp'],
+                'positive_valid': summary['positive_valid_count'],
+                'negative_valid': summary['negative_valid_count'],
+                'invalid_endpoints': 1152 - summary['positive_valid_count'] - summary['negative_valid_count'],
+                'pareto_wins': summary['pareto_wins'], 'unique_improving_windows': unique,
+            })
+    action_order = {'philadelphia_2021': 0, 'chicago_2022': 1, 'minneapolis_2022': 2}
+    action_rows.sort(key=lambda row: (action_order.get(row['fit_id'], len(action_order)), row['budget'], row['arm']))
+    if (len(action_rows) != 18 or len(actionvalue['cells']) != 6
+            or any(row['invalid_endpoints'] < 0 for row in action_rows)
+            or any(value >= 2 for value in actionvalue['decision_windows_with_any_nonbaseline_pareto'].values())):
+        raise ValueError('action-value dashboard extraction failed its frozen matrix')
+    action_resources = {
+        'wall_time_seconds': actionvalue['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in actionvalue['provenance']['stages']),
     }
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
@@ -274,6 +300,10 @@ def headline_tables(records, root=ROOT):
             'history': {'rows': history_rows, 'controls': history_controls,
                         'cost_bounds': history['cost_bounds'], 'resources': history_resources,
                         'boundaries': history['boundaries']},
+            'actionvalue': {'rows': action_rows,
+                            'unique_improving_windows': actionvalue['decision_windows_with_any_nonbaseline_pareto'],
+                            'resources': action_resources, 'scope_warnings': actionvalue['scope_warnings'],
+                            'decision': actionvalue['decision'], 'parent': actionvalue['parent']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

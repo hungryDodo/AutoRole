@@ -1,4 +1,24 @@
 research_sources:
+  roberts_structured_cross_validation_2017:
+    title: Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure
+    url: https://doi.org/10.1111/ecog.02881
+    method: https://nsojournals.onlinelibrary.wiley.com/doi/10.1111/ecog.02881
+    verified: "2026-10-19"
+    source_status: Primary_publisher_fulltext_problem_of_structured_data_Table1_and_temporal_blocking_sections_read;Ecography40_913to929;WSL_mirror404_publisher_fallback_succeeded.
+    supported_claim: Resubstitution_and_dependent_random_splits_can_underestimate_prediction_error;blocking_must_match_interpolation_or_extrapolation_target_and_can_itself_change_difficulty.
+    limitation: Ecological_validation_methodology_not_sensor_action_value_or_role_gain_theorem;near_perfect_AQS_training_error_does_not_alone_prove_overfitting_or_shift.
+    consequence: Before_learning_from_sparse_in_sample_branch_labels_probe_a_chronological_estimator_fit_calibration_label_boundary_with_W24_target_separation_inside_consumed_training_data;keep_original_results_and_strong_controls.
+    search_scope: Rootcause_lookup_after_saturated_training_prefix_action_value_screen;exclude_random_folds_and_broad_unrelated_RL_surveys.
+  ross_gordon_bagnell_dagger_2011:
+    title: A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning
+    url: https://proceedings.mlr.press/v15/ross11a.html
+    method: https://proceedings.mlr.press/v15/ross11a/ross11a.pdf
+    verified: "2026-10-19"
+    source_status: Primary_PMLR15_627to635_Sections1_2_3_and_Algorithm3point1_read.
+    supported_claim: Actions_change_future_observation_distributions;DAgger_collects_and_aggregates_labels_on_visited_policy_trajectories_and_selects_a_policy_on_validation_under_stated_assumptions.
+    limitation: Expert_imitation_and_no_regret_assumptions_do_not_prove_counterfactual_AQS_reward_predictability_or_local_int8_roles;periodic_history_branch_opportunity_is_not_learner_closedloop_evidence.
+    consequence: Establish_out_of_estimator_fit_task_opportunity_before_a_learner;later_test_closedloop_visited_histories_with_explicit_label_and_fit_boundaries_not_only_teacher_history_regression.
+    search_scope: Policy_induced_state_distribution_after_sparse_single_action_credit;DAgger_not_installed_or_claimed_as_new_contribution.
   kirschner_lattimore_krause_linear_partial_monitoring_2023:
     title: "Linear Partial Monitoring for Sequential Decision Making: Algorithms, Regret Bounds and Applications"
     url: https://jmlr.org/papers/v24/22-1248.html

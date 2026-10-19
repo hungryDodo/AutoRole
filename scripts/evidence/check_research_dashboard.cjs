@@ -15,6 +15,7 @@ const data = context.window.AUTOROLE_EVIDENCE;
 const content = context.window.AUTOROLE_REVIEW;
 const ids = new Set(data.ledger.map(row => row.id));
 const historyId = 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019';
+const actionValueId = 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -88,6 +89,30 @@ assert.strictEqual(history.boundaries.compute_handover_tested, false);
 const frontierRoute = content.routes.find(route => route.key === 'frontier');
 assert(frontierRoute.ids.includes(historyId));
 assert(content.experimentPlan.some(row => row.step === 'E2c' && row.state.includes('已完成')));
+const actionvalue = data.tables.actionvalue;
+assert.strictEqual(actionvalue.rows.length, 18);
+assert.strictEqual(Object.keys(actionvalue.unique_improving_windows).length, 6);
+assert.deepStrictEqual(Object.values(actionvalue.unique_improving_windows).sort((a, b) => a - b), [0, 0, 0, 0, 1, 1]);
+assert(actionvalue.rows.every(row => row.invalid_endpoints >= 0 && row.unique_improving_windows < 2));
+assert.strictEqual(actionvalue.rows.filter(row => row.fit_id === 'minneapolis_2022').length, 6);
+assert(actionvalue.rows.filter(row => row.fit_id === 'minneapolis_2022').every(row => row.invalid_endpoints === 696));
+assert.deepStrictEqual(Array.from(new Set(actionvalue.rows.map(row => row.arm))).sort(),
+  ['public_periodic', 'threshold_brier', 'variance']);
+assert(Math.abs(actionvalue.resources.wall_time_seconds - 34.4009143) < 1e-6);
+assert.strictEqual(actionvalue.resources.peak_rss_bytes, 274337792);
+assert.deepStrictEqual(Array.from(actionvalue.scope_warnings).sort(),
+  ['not_energy_measurement', 'not_local_execution', 'training_hindsight_not_causal_policy']);
+assert.strictEqual(actionvalue.parent.artifact, 'outputs/p1r_epa_aqs/epa_aqs_pm25_prequential_control_v1.json');
+assert(frontierRoute.ids.includes(actionValueId));
+assert(content.experimentPlan.some(row => row.step === 'E2d' && row.state.includes('已完成')));
+assert(frontierRoute.insight.includes('报警判定零次翻转'));
+assert(!frontierRoute.insight.includes('零 alarms'));
+const actionRecord = data.ledger.find(row => row.id === actionValueId);
+assert(actionRecord.summary.includes('zero valid alarm flips, not zero alarms'));
+const resultsPage = model.renderers['evidence/results']();
+assert(resultsPage.includes('1152 个评分端点'));
+assert(resultsPage.includes('并非没有报警'));
+assert(!resultsPage.includes('1152 个 action'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {

@@ -1,22 +1,89 @@
 """Bounded causal-global candidate proposals and hindsight evaluation.
 
-This is a centralized causal upper-bound teacher.  It is not a deployable
-role/allocation policy: candidates see only a copied paid history, whereas the
+This is not a general action-space ceiling or a deployable role/allocation
+policy: causal-global candidates see only a copied paid history, whereas the
 environment below opens a supplied future tape after an action is frozen.
 """
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, replace
+from datetime import timedelta
 import numpy as np
 
 from autorole.data.epa_aqs_pm25_paid_history import PaidView, _integer, _readonly
 from autorole.data.epa_aqs_pm25_partial_history import _schedule_window, rolling_truth
+from autorole.data.epa_aqs_pm25_partial_history import fit_alarm_threshold
+from autorole.data.epa_aqs_pm25_prequential import fit_static_weight, mix_replay, replay_pair
 from autorole.data.epa_aqs_pm25_window_gaussian import (
-    GaussianWindowModel, condition_current, posterior_window, select_information,
+    GaussianWindowModel, condition_current, fit_window_model, posterior_window, select_information,
 )
 
 
 ARMS = ("public_periodic", "variance", "threshold_brier")
+
+
+def chronological_blocks(trace):
+    """Fixed first-half fit, third-quarter calibration, and final-quarter probe cuts."""
+    length = len(trace.timestamps_gmt)
+    if (length < 4 or trace.values.shape[0] != length
+            or any(right - left != timedelta(hours=1)
+                   for left, right in zip(trace.timestamps_gmt, trace.timestamps_gmt[1:]))):
+        raise ValueError("chronological control needs at least four consecutive hourly rows")
+    cuts = (0, length // 2, 3 * length // 4, length)
+    if any(right <= left for left, right in zip(cuts, cuts[1:])):
+        raise ValueError("chronological control has an empty fixed block")
+    def block(left: int, right: int):
+        return replace(trace,
+                       timestamps_gmt=tuple(trace.timestamps_gmt[left:right]),
+                       values=_readonly(trace.values[left:right]),
+                       observed=_readonly(trace.observed[left:right]),
+                       qualifiers=_readonly(trace.qualifiers[left:right]))
+    return block(*cuts[:2]), block(*cuts[1:3]), block(*cuts[2:]), cuts
+
+
+def _json_model(model: GaussianWindowModel) -> dict[str, object]:
+    result = asdict(model)
+    for key, value in tuple(result.items()):
+        if isinstance(value, np.ndarray):
+            result[key] = value.tolist()
+    return result
+
+
+def fit_chronological_control(trace, *, budget: int) -> tuple[dict[str, object], object]:
+    """Fit/threshold without probe access, returning a cold final-quarter trace."""
+    fit, calibration, probe, cuts = chronological_blocks(trace)
+    nodes = fit.values.shape[1]
+    budget = _integer(budget, "budget", minimum=1)
+    if nodes < 2 or budget > nodes:
+        raise ValueError("chronological control needs a valid budget and at least two nodes")
+    model = fit_window_model(fit.values)
+    fit_pair = replay_pair(fit.values, model, budget=budget)
+    fit_truth = rolling_truth(fit)
+    target = np.asarray(fit_truth.severity, dtype=float) * 15.
+    node_valid = np.asarray(fit_truth.node_valid, dtype=bool).copy()
+    node_valid[:24] = False
+    alpha = fit_static_weight(fit_pair, target, node_valid)
+
+    calibration_pair = replay_pair(calibration.values, model, budget=budget)
+    calibration_run = mix_replay(calibration_pair, alpha)
+    calibration_truth = rolling_truth(calibration)
+    valid = np.asarray(calibration_truth.field_valid, dtype=bool).copy()
+    valid[:24] = False
+    event = np.asarray(calibration_truth.field_event, dtype=bool)
+    positives, negatives = int(np.sum(valid & event)), int(np.sum(valid & ~event))
+    if positives < 2 or negatives < 100:
+        raise ValueError("chronological calibration lacks two positives or 100 negatives after warmup")
+    threshold = fit_alarm_threshold(calibration_run.field_scores, event, valid, score_kind="ranking")
+    plan = {
+        "model": _json_model(model), "full_weight": alpha, "threshold": threshold,
+        "fit_hours": len(fit.timestamps_gmt), "calibration_hours": len(calibration.timestamps_gmt),
+        "probe_hours": len(probe.timestamps_gmt), "raw_cut_indices": list(cuts),
+        "valid_class_support": {"fit_node_cells_after_warmup": int(node_valid.sum()),
+                                "calibration_positive_hours": positives,
+                                "calibration_negative_hours": negatives},
+        "flags": {"warmup_hours": 24, "cold_probe": True},
+    }
+    return plan, probe
 
 
 def _real_matrix(value: object, name: str, *, nodes: int | None = None) -> np.ndarray:
