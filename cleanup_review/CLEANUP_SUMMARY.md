@@ -1,161 +1,100 @@
-# Repository cleanup summary
+# Repository convergence checkpoint
 
-Date: 2026-09-01
+Date: 2026-10-19. Branch: `research/p1-data-semantics-20260901`.
+Starting HEAD: `b54c351b0009a940244a21e9befeb3149512ce94`.
 
-Branch: `cleanup/repository-convergence-20260831`
+Owner priority: inspect the whole current worktree and remove definite redundancy before
+further experiments. This replaces the September cleanup snapshot, not the research Goal.
+The full Goal remains ACTIVE; no new native evaluation, training or hardware run occurred.
 
-Base: `main@de546e9acfe66f170534535575f4e9522129ac40`
+## Coverage and limitations
 
-## Scope and safety
+- Inventoried every regular worktree file outside `.git`, including the ignored raw stores
+  and environment; did not follow the external Skill symlinks into another project.
+- Compiled all 1,277 current project Python files without executing them or writing bytecode.
+  Scanned 4,214 direct internal imports; 14 static exceptions are deliberately recovered from
+  pinned Git commits by OPPORTUNITY replay wrappers, not missing current dependencies.
+- Parsed all 275 current YAML/JSON configurations. Inspected current entry/test references,
+  all 478 index records, protected artifact paths/sizes, and the specific deletion candidates.
+- Semantic review was targeted, not a claim to have manually reviewed every historical line.
+  The 5.18 GB installed environment and 2.47 GB indexed evidence are not disposable clutter.
 
-This branch contains repository cleanup only. It did not run training, a scientific experiment,
-fresh evaluation, a simulator scenario, firmware, hardware, BLE, PPK2, or paper work. Nothing was
-pushed or released, and no remote branch was changed.
+## Actual DELETE / MERGE
 
-The base worktree was clean. The repository has one worktree and only `main` plus this cleanup
-branch, so there was no merged worktree or temporary branch to remove. No uncertain uncommitted
-human work was deleted.
+- Retired the closed, externally unreferenced UWA leaf: four source modules, three CLI scripts,
+  two task configs and three tests (12 files, 2,153 lines, 89,823 bytes).
+  Names: `uwa_underground_farm*`, `uwa_receiver_diversity*`, their fetch/readiness/root-cause
+  scripts and matching tests/configs. The exact deleted paths remain visible in Git diff.
+  The recorded receiver-role mechanism failed its observable schedule-proxy gate.
+- Preserved BOTH UWA indexed results and checked their original SHA-256 values. Checked that
+  both historical config SHA values are recoverable at their indexed paths from reachable Git.
+  Kept official source/CC BY attribution and changed the catalog to explicit manual/retired status.
+- Deleted 918 regenerable cache files in 22 named cache directories outside `.venv`
+  (15,779,350 bytes); no tracked or indexed file was in that deletion set.
+- Deleted the old execution pack's 36 extracted files (201,082 bytes) only after every byte
+  and path matched the retained original ZIP. No historical content was lost.
+- Deleted five unindexed, regenerable dashboard QA outputs (1,735,476 bytes).
+  Kept dashboard source, generated data and the usable root HTML.
+- Compacted ACTIVE_RESEARCH_STATE from 262 to approximately 142 lines. Historical numerical
+  and test logs are found through the existing index/Git instead of repeated in startup state.
+  The full objective, current decision, three hypotheses and unopened boundaries remain.
+- Replaced this stale cleanup summary; removed obsolete stop/wait language rather than adding
+  another governance or archive hierarchy. Updated the existing small human-review queue.
 
-## Size change
+UWA tests were retired with their entire inactive implementation, not removed to make an
+active regression green. Rights/retention checks were added to the existing source/index tests.
+No generic smoke-by-name deletion or bulk removal of current tests was performed.
 
-| Metric | Before cleanup | After cleanup | Change |
-|---|---:|---:|---:|
-| Tracked files | 959 | 394 | -565 (-58.9%) |
-| Tracked text lines | 313,285 | 75,757 | -237,528 (-75.8%) |
-| Tracked bytes | 14,966,865 | 4,035,994 | -10,930,871 (-73.0%) |
-| Experiment-index rows | 207 | 206 | -1 governance-only row |
-| Indexed raw files | not unified | 514 | all present and verified |
+## Size and protected assets
 
-After caches and the temporary validation environment were removed, the working directory excluding
-`.git` was 209,378,519 bytes with 908 files. This includes 205,342,525 declared bytes of indexed
-raw evidence.
+| Metric | Before this cleanup | After |
+|---|---:|---:|
+| Regular files, excluding .git but including environment | 32,637 | 31,666 |
+| Existing tracked files present in worktree | 1,655 | 1,643 |
+| Working-tree test files | 425 | 422 |
+| Default guide + state | 333 lines | about 213 lines |
+| Whole worktree logical bytes | about 7.85 GB | about 7.83 GB |
+| Evidence index / unique artifact paths | 478 / 844 | unchanged |
 
-The second deletion pass specifically reduced:
+971 files were removed overall; the reduction is approximately 17 MiB. Counts include the
+pre-existing uncommitted dashboard/estimator work and the small source-free evaluator added
+before the owner's cleanup request. These changes are not native experimental results.
 
-| Area | Before second pass | After second pass | What changed |
-|---|---:|---:|---|
-| Python source modules | 168 | 147 | 21 closed-route/test-only modules removed |
-| Script files | 51 | 48 | 3 one-shot drivers removed |
-| `test_*.py` files | 114 | 97 | 17 obsolete/smoke files removed |
-| Local `data/` | about 196 MB | about 1.1 MB | three unindexed duplicate raw trees removed |
+Kept every indexed raw file, positive/negative/failed record, hardware/firmware asset, license,
+current shared dependency, dataset rights note and original delivery ZIP. Kept Exathlon shared
+methods because later mechanisms import them. Did not erase the active environment, reinstall
+plugins, alter hooks/AGENTS/.codex/.agents, delete branches, reset, commit or push.
+The four pre-existing untracked packaging files are byte-for-byte unchanged.
 
-Current tracked areas:
+## Fresh validation
 
-| Area | Files | Bytes | Purpose |
-|---|---:|---:|---|
-| `src/` | 147 | 1,374,883 | Reusable data/model/simulator/export/hardware primitives |
-| `scripts/` | 48 | 308,233 | Reusable CLIs grouped by responsibility |
-| `tests/` | 100 | 695,363 | 97 tests plus two shared helpers and suite documentation |
-| `configs/` | 19 | 34,643 | Referenced runtime, dataset, and hardware configs |
-| `docs/` | 5 | 59,542 | Current architecture, evidence, source/license, integer, and PPK2 guidance |
-| `firmware/` | 59 | 418,291 | Active nRF52840 source and bound generated assets |
+- 36 source/catalog/hygiene/state/packaging checks passed in 2.30 s; 8 subtests passed.
+  One warning is intentional duplicate-ZIP-member construction in its rejection test.
+- 35 estimator/Gaussian/frontier/index checks passed in 7.84 s. The full 2.47 GB rehash test
+  was deliberately deselected; all 844 paths and sizes were checked instead, and the index
+  bytes did not change. This is NOT a new all-artifact hash verification.
+- Both retired UWA raw hashes and historical config recovery passed. All retained test files
+  have one explicit suite, including the existing untracked packaging tests; their bodies
+  were not edited. Syntax/config checks above passed.
+- Dashboard rebuilt successfully: all 14 page renderers/navigation/filter/chart checks pass;
+  eight headline artifacts match their indexed SHA/size. View update is October19, while
+  literature verification remains October13 and experimental evidence ends September22.
+- Final diff checks pass. The four packaging files, index bytes and full objective match
+  the pre-cleanup snapshots. No claim of fresh independent scientific reproduction is made.
+- All numerical test processes used one worker/thread, nice19/idle I/O, 25 s / 1 GiB bounds.
+  No full training, confirmatory campaign, physical operation or broad benchmark was run.
 
-## KEEP
+## Remaining preservation decisions
 
-- Kept current shared-model nRF52840 firmware, generated assets, reusable host code, and tests that
-  protect current interfaces.
-- Kept all 19 configs because every file is referenced by an active entry, document, or test.
-- Kept source URLs, hashes, licenses, and consumption boundaries, including WESAD's
-  research/non-commercial restriction.
-- Kept all hardware source, board inventory, OTA/build contracts, PPK2 capture context, and
-  provisional measured-energy profiles.
-- Kept all indexed positive and negative evidence. The single index has 206 rows and binds 514
-  unique files totaling 205,342,525 bytes.
-- Verified that `artifacts/` is 21/21 indexed, `outputs/` 50/50, `runs/` 118/118,
-  `data/` 5/5, and `.researchops/` 320/320. None contains an unindexed file.
-- Kept and trimmed `test_persistent_physical_tasks.py` because its deterministic task/fault and
-  numerical-boundary coverage is not duplicated by the episode tests.
+See the three concrete groups in HUMAN_REVIEW_QUEUE.csv: existing uncommitted packaging work,
+88 unindexed P1 historical support files, and two historical repaired ZIP deliveries.
+These were preserved, not turned into a bulk archive. No action on them blocks ordinary
+independent engineering. The local main branch and its unpublished history were untouched;
+ignored raw evidence still requires a separate backup before any future deletion.
 
-## MERGE
+## Next action
 
-- Replaced the old six-file startup chain with one 56-line `AGENTS.md`.
-- Consolidated current orientation into `README.md` and five focused documents.
-- Reduced evidence governance to `EXPERIMENT_INDEX.jsonl` and one validator; no parallel registry
-  or receipt system remains.
-- Moved the only reusable function from the deleted toy RMAPPO smoke into the formal replay-credit
-  module.
-- Removed historical experiment metric tables from `docs/datasets.md`; detailed outcomes remain
-  discoverable through the index.
-- Assigned every retained `test_*.py` file to exactly one explicit unit, integration,
-  hardware-host, confirmatory, or long-run suite. Repository hygiene now rejects unclassified or
-  multiply classified tests.
-
-## DELETE
-
-Across both cleanup passes:
-
-- Deleted old planning logs, paper scaffolding, weekly/review bundles, copied contracts, anchors,
-  receipts, terminal registries, and redundant evidence summaries. Git history preserves them.
-- Deleted 71 superseded configs, 135 closed-route or unreachable source modules, 60 one-shot or
-  unsafe scripts, and 101 obsolete/one-shot tests.
-- The second pass removed retired MHEALTH, DSADS, PAMAP2, WESAD, dataset-catalog, event-probe,
-  multi-dataset-pretraining, old admission/scoring, soft-role, validation, reconstruction-policy,
-  toy energy, and toy RMAPPO code.
-- Deleted one-shot quantization comparison, replay-report compaction, and toy RMAPPO drivers.
-- Moved three unindexed route-specific raw data copies (about 195 MB) to desktop trash. Only the
-  five indexed files remain under `data/`.
-- Removed the temporary `.venv`, pytest/Python caches, temporary files, and empty obsolete trees.
-
-## Corrections found during validation
-
-- Restored `tests/deployable_profile_fixtures.py`, which an earlier pass had incorrectly removed
-  while retaining two formal deployable-evidence tests.
-- Restored the bound generated weight-header bytes exactly; changing only its generator-path
-  comment had invalidated the trajectory manifest SHA.
-- Corrected a hardware-test fixture whose two-channel sensor quantization record disagreed with
-  the three-channel model config. No production model, config, or firmware behavior changed.
-
-## Evidence and synchronization boundary
-
-`EXPERIMENT_INDEX.jsonl` is the only active index. Raw evidence is ignored by Git, so ordinary
-repository synchronization does not transfer `artifacts/`, `outputs/`, `runs/`, `data/`,
-or `.researchops/`. Back up these 514 files separately before any future local deletion.
-
-Historical configs and one-shot runners now live only in Git history. The validator accepts absent
-historical config paths but verifies stored hashes and every locally present raw artifact.
-
-## Validation
-
-All numerical checks used one-thread settings.
-
-| Check | Result |
-|---|---|
-| Python compile of `src/` and `scripts/` | PASS |
-| Evidence-index local validation | PASS, 206 rows and 514/514 artifacts |
-| Unit layer | PASS, 205 tests |
-| Integration layer | PASS, 204 tests |
-| Hardware-host layer | PASS, 167 tests; 1 environment-dependent skip |
-| Confirmatory/index/hygiene layer | PASS, 8 tests |
-| Long-run layer | 111 tests collected; not executed |
-| Python CLI import/`--help` | PASS, 44/44 |
-| Hand-written 600-line limit | PASS |
-| `git diff --check` | PASS |
-
-Not run: training, a scientific or confirmatory experiment, simulator execution outside bounded
-tests, firmware build/flash, BLE, PPK2, hardware access, or the long-run test bodies.
-
-## Human review
-
-1. Review this branch before merge. No push was performed.
-2. Choose an external backup location for the 514 ignored raw evidence files.
-3. Recover any later-needed historical implementation by exact Git path/commit; do not restore the
-   retired planning/contract trees wholesale.
-
-## Final full-directory audit
-
-The 2026-09-01 closing audit found no remaining cache, virtual environment, build/dist tree,
-temporary log, stale archive, untracked file, or unindexed evidence file in the project root.
-Accordingly it did not delete protected evidence merely to create another cleanup delta. It added
-the small `HUMAN_REVIEW_QUEUE.csv`, refreshed this summary, and generated the external Review
-Package requested by the owner.
-
-The default startup surface is only `AGENTS.md` at 56 lines. It does not require planning logs,
-contracts, receipts, namespace preflights, or approval chains. The queue contains two human items:
-the 29 local commits on `main` that are not on `origin/main`, and external backup of the 514 ignored
-indexed evidence files. There are no unidentified untracked human files.
-
-Final audit verdict: **YES — the cleaned branch is a suitable engineering/research starting point
-after human review and merge.** This is a repository-readiness judgment, not authorization to run
-an experiment, access hardware, or reopen a closed evidence route.
-
-Cleanup stops at this point and awaits human review.
+After cleanup validation, continue the fixed K2/K4 four-arm estimator/readout control and
+its annual source-free resource gate. Current Gaussian/hold/linear checks do not establish
+native task performance or role necessity. Preserve 2024/Detroit and all other held boundaries.
+This is a leaner engineering checkpoint, not completion or pausing of the research Goal.

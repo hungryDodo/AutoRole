@@ -1121,7 +1121,16 @@ datasets:
     manual_instruction: Use the source-specific active-link-monitoring boundary; generic download is disabled.
     files: []
   uwa_underground_farm:
-    {title: LoRa Underground Farm Sensor Network, root_dir: uwa_underground_farm, access: deferred_selective, source_page: "https://research-repository.uwa.edu.au/en/datasets/lora-underground-farm-sensor-network/", rights_note: "CC BY; UWA dataset DOI 10.26182/5d8036e5c4ca7; DATA 2019 DOI 10.1145/3359427.3361912; development-only.", manual_instruction: "Generic download is disabled; use the selective adapter and configs/tasks/uwa_underground_farm_joint_boundary.yaml.", boundary: configs/tasks/uwa_underground_farm_joint_boundary.yaml, files: []}
+    title: LoRa Underground Farm Sensor Network
+    root_dir: uwa_underground_farm
+    access: manual
+    source_page: https://research-repository.uwa.edu.au/en/datasets/lora-underground-farm-sensor-network/
+    rights_note: "CC BY; dataset DOI 10.26182/5d8036e5c4ca7; DATA 2019 DOI 10.1145/3359427.3361912; consumed development-only, not absolute PRR or role evidence."
+    manual_instruction: >-
+      Retired from the active tree after STOP_UWA_RECEIVER_ROLE_UNDER_OBSERVABLE_SCHEDULE_PROXY.
+      Do not download or rerun by default. Raw results remain indexed; recover the exact
+      historical adapter and config from the commit recorded in EXPERIMENT_INDEX.jsonl.
+    files: []
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality
     root_dir: beijing_air_quality

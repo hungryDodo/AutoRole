@@ -45,3 +45,14 @@ def test_changed_source_register_preserves_historical_config_identity() -> None:
         "configs/datasets/sources.yaml",
         "987675cbb756f3c8f8f40478392febc83dd573a43cf17186d53619f1e5e080e1",
     )
+
+
+def test_retired_uwa_preserves_result_bytes_and_recoverable_config_identity() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    retired = [row for row in rows if row["id"].startswith("autorole-p1r-uwa-")]
+    assert len(retired) == 2
+    for row in retired:
+        assert git_history_has_config(row["config"], row["config_sha256"])
+        raw = ROOT / row["raw_result"]
+        assert raw.is_file()
+        assert MODULE._sha256(raw) == row["raw_result_sha256"]

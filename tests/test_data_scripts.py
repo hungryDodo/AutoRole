@@ -12,6 +12,17 @@ def _run_script(args):
     return subprocess.run(args, text=True, capture_output=True, check=False)
 
 
+def test_retired_uwa_preserves_rights_without_an_active_download_boundary():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    source = datasets["uwa_underground_farm"]
+    assert source["access"] == "manual" and source["files"] == []
+    assert "CC BY" in source["rights_note"]
+    assert "10.26182/5d8036e5c4ca7" in source["rights_note"]
+    assert "boundary" not in source
+    assert "Retired" in source["manual_instruction"]
+    assert "EXPERIMENT_INDEX.jsonl" in source["manual_instruction"]
+
+
 def test_prepare_intel_lab_missing_data_is_clean(tmp_path):
     result = _run_script([
         sys.executable,
