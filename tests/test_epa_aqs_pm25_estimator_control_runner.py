@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -24,6 +25,31 @@ def test_dry_run_never_opens_parent_or_source(monkeypatch, capsys):
     assert payload['writes_output'] is False
 
 
+def test_peer_dry_run_never_opens_parent_or_source(monkeypatch, capsys):
+    monkeypatch.setattr(runner, '_parent', lambda *_: pytest.fail('parent opened'))
+    assert runner.main(['--peer-covariance']) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['peer_covariance'] is True
+    assert payload['opens_source'] is False
+    assert payload['opens_parent_results'] is False
+
+
+def test_peer_worker_flag_is_forwarded_to_every_stage(monkeypatch, tmp_path):
+    commands = []
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    def fake_run(command, *_):
+        commands.append(command)
+        result = Path(command[command.index('--worker-result') + 1])
+        result.write_text(json.dumps({'worker_peak_rss_bytes': 1, 'ok': True}))
+        return .1, 1
+    monkeypatch.setattr(runner.guard, '_run', fake_run)
+    for stage, key in (('benchmark', '2'), ('extract', '2021'),
+                       ('calibrate', 'philadelphia_2021:2'), ('evaluate', 'field:2')):
+        assert runner._run_stage(stage, key, tmp_path, '/no-native', time.monotonic(), [], True) == {
+            'ok': True}
+    assert all('--peer-covariance' in command for command in commands)
+
+
 def test_numerical_dirty_refuses_before_desktop_or_output(monkeypatch):
     monkeypatch.setattr(runner, '_numerical_dirty', lambda: True)
     monkeypatch.setattr(runner, '_desktop_ready', lambda: pytest.fail('desktop gate reached'))
@@ -39,11 +65,25 @@ def test_bad_budget_rejected_before_trace_loader(monkeypatch, tmp_path):
         runner._stage('calibrate', 'philadelphia_2021:1', tmp_path, '/no-native')
 
 
+def test_peer_bad_budget_rejected_before_trace_loader(monkeypatch, tmp_path):
+    monkeypatch.setattr(runner, '_parent', lambda *_: {'fits': {'philadelphia_2021': {}}})
+    monkeypatch.setattr(runner.frontier, 'load_trace', lambda *_: pytest.fail('trace opened'))
+    with pytest.raises(ValueError, match='matrix'):
+        runner._stage('calibrate', 'philadelphia_2021:1', tmp_path, '/no-native', True)
+
+
 def test_held_year_rejected_before_parent_extractor(monkeypatch, tmp_path):
     monkeypatch.setattr(runner, '_parent', lambda *_: {})
     monkeypatch.setattr(runner.frontier, 'stage_work', lambda *a: pytest.fail('extractor reached'))
     with pytest.raises(ValueError, match='held or unknown'):
         runner._stage('extract', '2024', tmp_path, '/no-native')
+
+
+def test_peer_held_year_rejected_before_parent_extractor(monkeypatch, tmp_path):
+    monkeypatch.setattr(runner, '_parent', lambda *_: {})
+    monkeypatch.setattr(runner.frontier, 'stage_work', lambda *a: pytest.fail('extractor reached'))
+    with pytest.raises(ValueError, match='held or unknown'):
+        runner._stage('extract', '2024', tmp_path, '/no-native', True)
 
 
 def test_extract_reuses_original_parent_provenance_not_the_frontier_schema(monkeypatch, tmp_path):
@@ -91,6 +131,26 @@ def test_calibration_stage_wires_frozen_slice_and_budget(monkeypatch, tmp_path):
         'trace_is_slice': True, 'plan_is_frozen': True, 'budget': 4}
 
 
+def test_peer_calibration_stage_uses_frozen_parent_and_peer_module(monkeypatch, tmp_path):
+    trace, sliced = object(), object()
+    frozen = {'fit_id': 'philadelphia_2021'}
+    control_calibrations = {'2': {'arms': {'gaussian_mean': {'threshold': 1.}}}}
+    peer = SimpleNamespace(
+        calibration_slice=lambda got_trace, got_plan: (sliced if got_trace is trace
+                                                        and got_plan['frozen_parent'] is frozen
+                                                        and got_plan['fit_id'] == frozen['fit_id'] else None),
+        calibrate_control=lambda got_trace, got_plan, budget: {
+            'trace_is_slice': got_trace is sliced,
+            'mean_reference': got_plan['mean_calibration_reference'], 'budget': budget})
+    monkeypatch.setattr(runner, '_parent', lambda *_: {
+        'fits': {'philadelphia_2021': {'frozen_parent': frozen,
+                                       'control_calibrations': control_calibrations}}})
+    monkeypatch.setattr(runner.frontier, 'load_trace', lambda *_: trace)
+    monkeypatch.setattr(runner, '_control', lambda peer_covariance: peer if peer_covariance else pytest.fail('E0 module used'))
+    assert runner._stage('calibrate', 'philadelphia_2021:4', tmp_path, '/no-native', True) == {
+        'trace_is_slice': True, 'mean_reference': {'2': {'threshold': 1.}}, 'budget': 4}
+
+
 def test_trace_identity_corruption_stops_before_control_evaluation(monkeypatch, tmp_path):
     import autorole.data.epa_aqs_pm25_estimator_control as control
     import autorole.data.epa_aqs_pm25_partial_history_evaluator as evaluator
@@ -127,3 +187,71 @@ def test_failed_gate_preserves_failure_and_never_extracts(monkeypatch, tmp_path)
     assert len(written) == 1
     assert written[0][1]['status'] == 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE'
     assert written[0][1]['partial_fields'] == {}
+
+
+def test_peer_failed_gate_preserves_failure_and_never_extracts(monkeypatch, tmp_path):
+    written, stages = [], []
+    state = {'commit': 'abc', 'tracked_diff': '', 'status': ' M Makefile'}
+    monkeypatch.setattr(runner, '_numerical_dirty', lambda: False)
+    monkeypatch.setattr(runner.guard, '_state', lambda: state)
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_output_path', lambda config: tmp_path / Path(config['output_json']).name)
+    monkeypatch.setattr(runner.guard, '_exclusive', lambda path, payload: written.append((path, payload)))
+    def run(stage, key, *_args, **_kwargs):
+        stages.append((stage, key))
+        return {'decision': 'bad', 'hours': 8760, 'nodes': 11, 'arms': 2,
+                'attempts': int(key) * 8760, 'budget': int(key)}
+    monkeypatch.setattr(runner, '_run_stage', run)
+    with pytest.raises(ValueError, match='source-free gates'):
+        runner.main(['--actual', '--peer-covariance'])
+    assert stages == [('benchmark', '2')]
+    assert len(written) == 1
+    assert written[0][1]['status'] == 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE'
+
+
+def test_peer_assembly_normalizes_e0_mean_calibrations(monkeypatch, tmp_path):
+    captured = {}
+    parent = {'fits': {'philadelphia_2021': {
+        'frozen_parent': {'fit_id': 'philadelphia_2021'},
+        'control_calibrations': {
+            '2': {'arms': {'gaussian_mean': {'threshold': 1.}},},
+            '4': {'arms': {'gaussian_mean': {'threshold': 2.}},},
+        }}}, 'fields': {}}
+    control = SimpleNamespace(assemble_controls=lambda fields, plans: captured.update(
+        fields=fields, plans=plans) or {'decision': 'done'})
+    monkeypatch.setattr(runner, '_numerical_dirty', lambda: False)
+    state = {'commit': 'abc', 'tracked_diff': '', 'status': ''}
+    monkeypatch.setattr(runner.guard, '_state', lambda: state)
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_output_path', lambda config: tmp_path / Path(config['output_json']).name)
+    monkeypatch.setattr(runner.guard, '_exclusive', lambda *_: None)
+    monkeypatch.setattr(runner, '_parent', lambda *_: parent)
+    monkeypatch.setattr(runner, '_control', lambda peer: control if peer else pytest.fail('E0 module used'))
+    def stage(stage, key, *_args, **_kwargs):
+        if stage == 'benchmark':
+            return {'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'source_free': True,
+                    'budget': int(key), 'hours': 8760, 'calibration_hours': 2928,
+                    'nodes': 11, 'arms': 2, 'attempts': int(key) * 8760}
+        if stage == 'extract':
+            return {'trace_ids': []}
+        if stage == 'calibrate':
+            budget = int(key.rsplit(':', 1)[1])
+            return {'budget': budget, 'arms': {'full_covariance': {'threshold': budget},
+                                               'diagonal_covariance': {'threshold': -budget}},
+                    'parent_reproduced': True}
+        return {'budget': int(key.rsplit(':', 1)[1]), 'rows': [], 'parent_reproduced': True}
+    monkeypatch.setattr(runner, '_run_stage', stage)
+    import autorole.data.epa_aqs_pm25_partial_history_evaluator as evaluator
+    monkeypatch.setattr(evaluator, 'field_specs', lambda: ())
+    assert runner.main(['--actual', '--peer-covariance']) == 0
+    assert captured['plans'] == {'philadelphia_2021': {
+        'frozen_parent': {'fit_id': 'philadelphia_2021'},
+        'control_calibrations': {
+            '2': {'budget': 2, 'arms': {'full_covariance': {'threshold': 2},
+                                         'diagonal_covariance': {'threshold': -2}},
+                  'parent_reproduced': True},
+            '4': {'budget': 4, 'arms': {'full_covariance': {'threshold': 4},
+                                         'diagonal_covariance': {'threshold': -4}},
+                  'parent_reproduced': True},
+        },
+        'mean_calibration_reference': {'2': {'threshold': 1.}, '4': {'threshold': 2.}}}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded four-readout control runner over the frozen periodic frontier."""
+"""Bounded estimator controls over the frozen periodic frontier."""
 from __future__ import annotations
 
 import argparse
@@ -26,17 +26,30 @@ from audit_epa_aqs_pm25_native_windows import _desktop_ready
 
 CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_estimator_readout_control.yaml'
 CONFIG_SHA = '2587e36b874bcc4e3dfa8da496324065843205430f62911d1ff012b7a5aa80f3'
+PEER_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_peer_covariance_control.yaml'
+PEER_CONFIG_SHA = '1773f1fc068cb366e794017e9b57742db985b87d4fdcda16cc75633ae57fcc9d'
+PEER_PARENT = {
+    'artifact': 'outputs/p1r_epa_aqs/epa_aqs_pm25_estimator_readout_control_v1.json',
+    'sha256': '509f65c1eea1ee59d6218c7d6a17bc3eaef021e47eae6fb91b10344f46d5012a',
+    'config': 'configs/tasks/epa_aqs_pm25_estimator_readout_control.yaml',
+    'config_sha256': CONFIG_SHA,
+}
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 180, 1024 ** 3
 BUDGETS, YEARS = (2, 4), ('2021', '2022', '2023')
 _worker_limits = frontier.worker_limits
 
 
-def _config():
-    raw = CONFIG.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != CONFIG_SHA:
+def _config(peer_covariance=False):
+    config, expected_sha = ((PEER_CONFIG, PEER_CONFIG_SHA) if peer_covariance
+                            else (CONFIG, CONFIG_SHA))
+    raw = config.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_sha:
         raise ValueError('frozen estimator-control design changed')
     design = yaml.safe_load(raw)
     parent = design['parent']
+    if peer_covariance and (design.get('schema') != 'autorole.epa_peer_covariance_control.v1'
+                            or parent != PEER_PARENT):
+        raise ValueError('frozen peer-covariance design parent changed')
     if hashlib.sha256((ROOT / parent['config']).read_bytes()).hexdigest() != parent['config_sha256']:
         raise ValueError('frozen frontier config changed')
     return design
@@ -56,9 +69,26 @@ def _parts(key, allowed):
     return values[0], int(values[1])
 
 
-def _benchmark(budget):
+def _control(peer_covariance):
+    if peer_covariance:
+        from autorole.data import epa_aqs_pm25_peer_covariance_control as control
+    else:
+        from autorole.data import epa_aqs_pm25_estimator_control as control
+    return control
+
+
+def _peer_plan(entry, *, control_calibrations=None):
+    frozen = entry['frozen_parent']
+    return {**frozen, 'frozen_parent': frozen,
+            'control_calibrations': (entry['control_calibrations'] if control_calibrations is None
+                                     else control_calibrations),
+            'mean_calibration_reference': {
+                key: value['arms']['gaussian_mean']
+                for key, value in entry['control_calibrations'].items()}}
+
+
+def _benchmark(budget, peer_covariance=False):
     from run_epa_aqs_pm25_partial_history import _synthetic_annual
-    from autorole.data.epa_aqs_pm25_estimator_control import ARMS, calibrate_control, evaluate_control
     from autorole.data.epa_aqs_pm25_periodic_frontier import calibrate_budget
     from autorole.data.epa_aqs_pm25_partial_history import replay_window_policy, rolling_truth
     from autorole.data.epa_aqs_pm25_partial_history_metrics import metric_row
@@ -68,7 +98,9 @@ def _benchmark(budget):
     calibration = replace(calibration, timestamps_gmt=calibration.timestamps_gmt[5832:],
         values=calibration.values[5832:], observed=calibration.observed[5832:],
         qualifiers=calibration.qualifiers[5832:])
-    model = GaussianWindowModel(np.full(11, 14.), np.eye(11) * 32, .95)
+    covariance = (32 * np.fromfunction(lambda i, j: .6 ** np.abs(i-j), (11, 11))
+                  + np.eye(11) * 1e-6 if peer_covariance else np.eye(11) * 32)
+    model = GaussianWindowModel(np.full(11, 14.), covariance, .95)
     plan = {'model': asdict(model), 'offset': 0, 'fit_id': 'synthetic',
             'calibration': {str(budget): calibrate_budget(calibration, model, budget)}}
     original = replay_window_policy(data.values, model, policy='public_periodic', budget=budget)
@@ -79,22 +111,36 @@ def _benchmark(budget):
     row.update({'field': 'synthetic', 'fit_id': 'synthetic', 'budget': budget,
                 'budget_matched': budget == 4})
     reference = {'rows': [row]}
-    result = evaluate_control(data, plan, calibrate_control(calibration, plan, budget), budget,
-                              field='synthetic', reference=reference)
-    if (len(result['rows']) != 4 or {row['arm'] for row in result['rows']} != set(ARMS)
+    if peer_covariance:
+        from autorole.data import epa_aqs_pm25_estimator_control as e0
+        e0_calibration = e0.calibrate_control(calibration, plan, budget)
+        e0_result = e0.evaluate_control(data, plan, e0_calibration, budget,
+                                        field='synthetic', reference=reference)
+        peer_plan = {**plan, 'frozen_parent': plan,
+                     'mean_calibration_reference': {
+                         str(budget): e0_calibration['arms']['gaussian_mean']}}
+        result = _control(True).evaluate_control(
+            data, peer_plan, _control(True).calibrate_control(calibration, peer_plan, budget), budget,
+            field='synthetic', reference={'rows': e0_result['rows']})
+    else:
+        control = _control(False)
+        result = control.evaluate_control(data, plan, control.calibrate_control(calibration, plan, budget), budget,
+                                          field='synthetic', reference=reference)
+    if (len(result['rows']) != len(_control(peer_covariance).ARMS)
+            or {row['arm'] for row in result['rows']} != set(_control(peer_covariance).ARMS)
             or {row['attempts'] for row in result['rows']} != {8760 * budget}):
-        raise ValueError('annual four-arm production gate failed')
+        raise ValueError('annual production control gate failed')
     return {'source_free': True, 'budget': budget, 'hours': 8760, 'nodes': 11,
             'calibration_hours': 2928, 'arms': len(result['rows']),
             'attempts': 8760 * budget, 'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY'}
 
 
-def _stage(stage, key, directory, data_root):
-    design = _config()
+def _stage(stage, key, directory, data_root, peer_covariance=False):
+    design = _config(peer_covariance)
     if stage == 'benchmark':
         if key not in {'2', '4'}:
             raise ValueError('benchmark budget outside frozen estimator control')
-        return _benchmark(int(key))
+        return _benchmark(int(key), peer_covariance)
     parent = _parent(design)
     if stage == 'extract':
         if key not in YEARS:
@@ -102,26 +148,27 @@ def _stage(stage, key, directory, data_root):
         # The parent runner owns archive-ID verification and lossless temporary transport.
         return frontier.stage_work('extract', key, directory, data_root)
     if stage == 'calibrate':
-        from autorole.data.epa_aqs_pm25_estimator_control import calibration_slice, calibrate_control
         fit_id, budget = _parts(key, set(parent['fits']))
         trace = frontier.load_trace(directory / f'{fit_id}.npz')
-        plan = parent['fits'][fit_id]
-        return calibrate_control(calibration_slice(trace, plan), plan, budget)
+        plan = _peer_plan(parent['fits'][fit_id]) if peer_covariance else parent['fits'][fit_id]
+        control = _control(peer_covariance)
+        return control.calibrate_control(control.calibration_slice(trace, plan), plan, budget)
     if stage == 'evaluate':
-        from autorole.data.epa_aqs_pm25_estimator_control import evaluate_control
         from autorole.data.epa_aqs_pm25_partial_history_evaluator import field_specs
         field, budget = _parts(key, {spec['id'] for spec in field_specs()})
         spec = next(item for item in field_specs() if item['id'] == field)
         trace = frontier.load_trace(directory / f'{spec["evaluation_deployment"]}_{spec["evaluation_year"]}.npz')
         fit_id = f'{spec["fit_deployment"]}_{spec["fit_year"]}'
-        details, plan = parent['fields'][field], parent['fits'][fit_id]
+        details = parent['fields'][field]
+        plan = _peer_plan(parent['fits'][fit_id]) if peer_covariance else parent['fits'][fit_id]
         if (trace.deployment != spec['evaluation_deployment']
                 or trace.year != spec['evaluation_year'] or len(trace.values) != 8760
                 or trace.node_ids != tuple(plan['node_ids'])
                 or not np.array_equal(trace.coordinates_lat_lon, plan['coordinates_lat_lon'])):
             raise ValueError('evaluation trace identity changed')
         calibration = json.loads((directory / f'calibrate_{fit_id}_{budget}.json').read_text())
-        return evaluate_control(trace, plan, calibration, budget, field=field, reference=details)
+        return _control(peer_covariance).evaluate_control(
+            trace, plan, calibration, budget, field=field, reference=details)
     raise ValueError('unknown estimator-control worker stage')
 
 
@@ -133,16 +180,18 @@ def _numerical_dirty():
     return bool(tracked.strip() or untracked.strip())
 
 
-def _run_stage(stage, key, directory, data_root, started, costs):
+def _run_stage(stage, key, directory, data_root, started, costs, peer_covariance=False):
     _desktop_ready()
     remaining = TOTAL_SECONDS - (time.monotonic() - started)
     if remaining <= 0:
         raise TimeoutError('estimator-control campaign budget exhausted')
     result_path = directory / f'{stage}_{key.replace(":", "_")}.json'
-    elapsed, peak = guard._run(['nice', '-n', '19', 'ionice', '-c', '3', sys.executable,
+    command = ['nice', '-n', '19', 'ionice', '-c', '3', sys.executable,
         str(Path(__file__).resolve()), '--worker-stage', stage, '--key', key,
-        '--temporary', str(directory), '--data-root', data_root, '--worker-result', str(result_path)],
-        min(STAGE_SECONDS, remaining), BYTES)
+        '--temporary', str(directory), '--data-root', data_root, '--worker-result', str(result_path)]
+    if peer_covariance:
+        command.append('--peer-covariance')
+    elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
     result = json.loads(result_path.read_text())
     peak = max(peak, int(result.pop('worker_peak_rss_bytes')))
     costs.append({'stage': stage, 'key': key, 'wall_time_seconds': elapsed, 'peak_rss_bytes': peak})
@@ -155,6 +204,8 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--actual', action='store_true')
     mode.add_argument('--benchmark', action='store_true')
+    parser.add_argument('--peer-covariance', action='store_true',
+                        help='run the frozen full-versus-diagonal covariance control')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker-stage', choices=('benchmark', 'extract', 'calibrate', 'evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--key', default='', help=argparse.SUPPRESS)
@@ -168,14 +219,16 @@ def main(argv=None):
         if any(os.environ.get(name) != '1' for name in guard.THREADS):
             raise RuntimeError('estimator-control worker requires one numerical thread')
         _desktop_ready()
-        result = _stage(args.worker_stage, args.key, Path(args.temporary), args.data_root)
+        result = _stage(args.worker_stage, args.key, Path(args.temporary), args.data_root,
+                        args.peer_covariance)
         result['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         guard._exclusive(Path(args.worker_result), result)
         return 0
-    design = _config()
+    design = _config(args.peer_covariance)
     if not args.actual and not args.benchmark:
         print(json.dumps({'ready': True, 'opens_source': False, 'opens_parent_results': False,
                           'writes_output': False, 'budgets': list(BUDGETS), 'stage_seconds': STAGE_SECONDS,
+                          'peer_covariance': args.peer_covariance,
                           'total_seconds': TOTAL_SECONDS, 'memory_bytes': BYTES}))
         return 0
     if _numerical_dirty():
@@ -190,14 +243,16 @@ def main(argv=None):
             def run(stage, key):
                 nonlocal active
                 active = {'stage': stage, 'key': key}
-                return _run_stage(stage, key, directory, args.data_root, started, costs)
+                return _run_stage(stage, key, directory, args.data_root, started, costs,
+                                  args.peer_covariance)
             gates = []
             for budget in BUDGETS:
                 gate = run('benchmark', str(budget))
                 if not (gate['decision'] == 'SOURCE_FREE_RESOURCE_GATE_ONLY'
                         and gate['source_free'] is True and gate['budget'] == budget
                         and gate['hours'] == 8760 and gate['calibration_hours'] == 2928
-                        and gate['nodes'] == 11 and gate['arms'] == 4
+                        and gate['nodes'] == 11
+                        and gate['arms'] == (2 if args.peer_covariance else 4)
                         and gate['attempts'] == budget * 8760):
                     raise ValueError('source-free gates failed before native extraction')
                 gates.append(gate)
@@ -212,20 +267,29 @@ def main(argv=None):
                 calibrations[fit_id] = {}
                 for k in BUDGETS:
                     calibrations[fit_id][str(k)] = run('calibrate', f'{fit_id}:{k}')
-            from autorole.data.epa_aqs_pm25_estimator_control import assemble_controls
+            assemble_controls = _control(args.peer_covariance).assemble_controls
             from autorole.data.epa_aqs_pm25_partial_history_evaluator import field_specs
             for spec in field_specs():
                 field = spec['id']
                 fields[field] = []
                 for k in BUDGETS:
                     fields[field].append(run('evaluate', f'{field}:{k}'))
-        result = assemble_controls(fields, {fit: {'frozen_parent': parent['fits'][fit],
-                                    'control_calibrations': values} for fit, values in calibrations.items()})
+        if args.peer_covariance:
+            plans = {}
+            for fit, entry in parent['fits'].items():
+                normalized = _peer_plan(entry, control_calibrations=calibrations[fit])
+                plans[fit] = {key: normalized[key] for key in (
+                    'frozen_parent', 'mean_calibration_reference', 'control_calibrations')}
+        else:
+            plans = {fit: {'frozen_parent': parent['fits'][fit],
+                           'control_calibrations': values} for fit, values in calibrations.items()}
+        result = assemble_controls(fields, plans)
         if time.monotonic() - started > TOTAL_SECONDS or guard._state() != launch:
             raise RuntimeError('repository changed or campaign budget exhausted before publication')
-        _config()
+        _config(args.peer_covariance)
         result.update({'id': design['id'], 'parent': design['parent'], 'source_free_gates': gates,
-                       'provenance': {'commit': launch['commit'], 'config_sha256': CONFIG_SHA,
+                       'provenance': {'commit': launch['commit'], 'config_sha256':
+                                      PEER_CONFIG_SHA if args.peer_covariance else CONFIG_SHA,
                                       'wall_time_seconds': time.monotonic() - started,
                                       'command': [sys.executable, str(Path(__file__).resolve()), *(argv if argv is not None else sys.argv[1:])],
                                       'python': sys.version, 'numpy': np.__version__,
@@ -239,7 +303,8 @@ def main(argv=None):
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
         failed = {**design, 'output_json': design['output_json'].replace('.json', f'.failed.{stamp}.json')}
         guard._exclusive(guard._output_path(failed), {'status': 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE',
-            'commit': launch['commit'], 'config_sha256': CONFIG_SHA, 'error_type': type(error).__name__,
+            'commit': launch['commit'], 'config_sha256':
+            PEER_CONFIG_SHA if args.peer_covariance else CONFIG_SHA, 'error_type': type(error).__name__,
             'elapsed_seconds': time.monotonic() - started,
             'error': str(error), 'failed_stage': active, 'completed_stages': costs,
             'partial_fields': fields, 'partial_calibrations': calibrations})
