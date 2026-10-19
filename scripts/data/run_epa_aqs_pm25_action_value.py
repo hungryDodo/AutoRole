@@ -90,6 +90,8 @@ def _gate():
                    for name in arms)
             ):
         raise ValueError('source-free action-value gate failed')
+    # Exercise the exact strict JSON wire boundary before any native extraction.
+    json.dumps(result, allow_nan=False)
     return {'source_free': True, 'hours': 5832, 'nodes': 11, 'budget': 4,
             'decisions': 48, 'arms': 3, 'attempts_per_branch': 24 * 4,
             'attempts_per_arm': 24 * 4 * 48,

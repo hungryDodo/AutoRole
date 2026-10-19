@@ -24,6 +24,24 @@ def test_sourcefree_gate_trace_is_valid_bounded_and_immutable():
     assert not trace.qualifiers.flags.writeable
 
 
+def test_sourcefree_gate_rejects_nan_on_the_full_json_wire(monkeypatch):
+    import autorole.data.epa_aqs_pm25_action_value as core
+    arm = {'scores': [[1.]] * 48, 'means': [[[1.]]] * 48, 'attempted': [[]] * 48,
+           'acquired': [[[float('nan')]]] * 48, 'future_attempt_counts': [96] * 48}
+    payload = {'decision_hours': list(range(48)), 'arms': {
+        'public_periodic': dict(arm), 'variance': dict(arm), 'threshold_brier': dict(arm)}}
+    monkeypatch.setattr(runner, '_synthetic_trace', lambda: object())
+    monkeypatch.setattr(core, 'sample_action_values', lambda *_args, **_kwargs: payload)
+    with pytest.raises(ValueError, match='Out of range'):
+        runner._gate()
+    payload['arms']['variance']['scores'] = [[None]] * 48
+    payload['arms']['public_periodic']['acquired'] = [[[1.]]] * 48
+    payload['arms']['variance']['acquired'] = [[[1.]]] * 48
+    payload['arms']['threshold_brier']['acquired'] = [[[1.]]] * 48
+    with pytest.raises(ValueError, match='source-free'):
+        runner._gate()
+
+
 def test_default_is_dry_and_does_not_open_parent_or_source(monkeypatch, capsys):
     monkeypatch.setattr(runner, '_parent', lambda *_: pytest.fail('parent opened'))
     monkeypatch.setattr(runner.frontier, 'stage_work', lambda *_: pytest.fail('source opened'))

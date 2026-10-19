@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -182,6 +183,7 @@ def test_branch_validates_inputs_and_keeps_source_and_view_unchanged():
 
 def test_sample_keeps_three_arms_and_counts_pareto_per_decision(monkeypatch):
     raw = np.arange(288., dtype=float).reshape(96, 3) / 10
+    raw[24:48] = np.nan
     event = np.zeros(96, dtype=bool)
     valid = np.ones(96, dtype=bool)
     event[[25, 73]] = True
@@ -196,3 +198,8 @@ def test_sample_keeps_three_arms_and_counts_pareto_per_decision(monkeypatch):
         assert row["future_attempt_counts"] == [24, 24]
         assert row["summary"]["pareto_wins"] == sum(row["pareto_win"])
         assert len(row["delta_fn"]) == len(row["delta_fp"]) == 2
+        assert row["success_counts"][0] == 0
+        acquired, attempted = np.asarray(row["acquired"][0], dtype=object), np.asarray(row["attempted"][0])
+        assert acquired[attempted].tolist().count(None) == int(attempted.sum())
+        assert acquired[~attempted].tolist().count(None) == int((~attempted).sum())
+    assert json.loads(json.dumps(result, allow_nan=False)) == result

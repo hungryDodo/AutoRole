@@ -209,8 +209,10 @@ def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
             alarm = np.asarray(branch["scores"]) >= threshold
             fn, fp, pos, neg = _counts(future_event, future_valid, alarm)
             row = arm_rows[name]
-            for key in ("scores", "means", "attempted", "acquired"):
+            for key in ("scores", "means", "attempted"):
                 row[key].append(np.asarray(branch[key]).tolist())
+            acquired = np.asarray(branch["acquired"])
+            row["acquired"].append(np.where(np.isfinite(acquired), acquired, None).tolist())
             row["success_counts"].append(int(np.isfinite(branch["acquired"]).sum()))
             row["future_attempt_counts"].append(int(np.asarray(branch["attempted"]).sum()))
             row["alarm"].append(alarm.tolist())
