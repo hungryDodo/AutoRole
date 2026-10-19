@@ -108,6 +108,10 @@ The pinned 541,073,994-byte CSV was acquired outside Git after the boundary comm
 its published MD5 plus a recorded local SHA-256; raw bytes remain outside the repository.
 The chronological split and first opportunity test are in
 `configs/tasks/chirpbox_active_link_monitoring.yaml`; later ranges must not be used for tuning.
+The tested bounded rework was closed by the indexed September 5 result. Its standalone
+implementation and `bounded_rework` config stanza were retired; both negative result files
+remain indexed, and the exact runner/config are recoverable at `f9a52bcb`. The shared loader,
+monitoring/factorial helpers, source attribution and unopened-range boundary remain active.
 
 ### UCI MHEALTH
 

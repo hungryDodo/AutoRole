@@ -16,12 +16,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=482, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=483, require_local=True
     )
-    assert summary["unique_ids"] == 482
-    assert summary["unique_contract_ids"] == 424
-    assert summary["unique_artifacts"] == 848
-    assert summary["verified_local_artifacts"] == 848
+    assert summary["unique_ids"] == 483
+    assert summary["unique_contract_ids"] == 425
+    assert summary["unique_artifacts"] == 849
+    assert summary["verified_local_artifacts"] == 849
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -55,4 +55,29 @@ def test_retired_uwa_preserves_result_bytes_and_recoverable_config_identity() ->
         assert git_history_has_config(row["config"], row["config_sha256"])
         raw = ROOT / row["raw_result"]
         assert raw.is_file()
+        assert MODULE._sha256(raw) == row["raw_result_sha256"]
+
+
+def test_retired_chirpbox_rework_preserves_shared_code_and_historical_evidence() -> None:
+    for relative in (
+        "src/autorole/data/chirpbox_active_rework.py",
+        "src/autorole/data/chirpbox_active_rework_experiment.py",
+        "scripts/data/run_chirpbox_active_rework.py",
+        "tests/test_chirpbox_active_rework.py",
+    ):
+        assert not (ROOT / relative).exists()
+    from autorole.data.chirpbox_active_experiment import load_experiment_config
+
+    config = load_experiment_config(ROOT / "configs/tasks/chirpbox_active_link_monitoring.yaml")
+    assert "bounded_rework" not in config
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    retained = [row for row in rows if row["id"].startswith("autorole-p1r-chirpbox-")]
+    assert len(retained) == 2
+    assert retained[-1]["status"] == "CLOSE_CHIRPBOX_K4_CURRENT_MATRIX_REWORK_AND_PIVOT"
+    for row in retained:
+        assert git_history_has_config(row["config"], row["config_sha256"])
+        raw = ROOT / row["raw_result"]
+        assert raw.stat().st_size == next(
+            item["size_bytes"] for item in row["artifacts"] if item["path"] == row["raw_result"]
+        )
         assert MODULE._sha256(raw) == row["raw_result_sha256"]

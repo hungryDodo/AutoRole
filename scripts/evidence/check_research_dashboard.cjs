@@ -14,6 +14,7 @@ const model = context.window.AutoRoleDashboardModel;
 const data = context.window.AUTOROLE_EVIDENCE;
 const content = context.window.AUTOROLE_REVIEW;
 const ids = new Set(data.ledger.map(row => row.id));
+const historyId = 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -66,6 +67,27 @@ assert.strictEqual(prequential.adaptation.length, 8);
 assert.strictEqual(prequential.static_weights.length, 6);
 assert.strictEqual(prequential.strict_superiority_count_of32, 0);
 assert.strictEqual(prequential.strict_allcontrol_cells, 0);
+const history = data.tables.history;
+assert.strictEqual(history.rows.length, 12);
+assert.strictEqual(history.controls.length, 8);
+assert.strictEqual(history.cost_bounds.length, 6);
+assert(history.rows.every(row => row.FPR === 0 && row.attempts === row.budget * 8760));
+assert(history.rows.filter(row => row.budget === 2).every(row => row.exact_origin_hours === 0));
+assert.deepStrictEqual(Array.from(new Set(history.rows.map(row => row.policy))).sort(),
+  ['fit_static_certificate_K4', 'public_periodic_certificate_K2', 'public_periodic_certificate_K4']);
+assert.deepStrictEqual(Array.from(history.cost_bounds, row => row.available_attempt_slots).sort((a, b) => a - b),
+  [48, 48, 48, 96, 96, 96]);
+assert.deepStrictEqual(Array.from(history.cost_bounds, row => row.exact_all_nodes_window_attempts).sort((a, b) => a - b),
+  [168, 168, 192, 192, 264, 264]);
+assert(Math.abs(history.resources.wall_time_seconds - 28.6273608) < 1e-6);
+assert.strictEqual(history.resources.peak_rss_bytes, 91803648);
+assert.strictEqual(history.boundaries.ideal_truthful_delivery_only, true);
+assert.strictEqual(history.boundaries.nonalarm_is_observed_negative, false);
+assert.strictEqual(history.boundaries.sensor_origin_handover, false);
+assert.strictEqual(history.boundaries.compute_handover_tested, false);
+const frontierRoute = content.routes.find(route => route.key === 'frontier');
+assert(frontierRoute.ids.includes(historyId));
+assert(content.experimentPlan.some(row => row.step === 'E2c' && row.state.includes('已完成')));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {

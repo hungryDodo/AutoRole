@@ -34,7 +34,6 @@ UNIT_TESTS := \
 	tests/test_chirpbox_active_monitoring.py \
 	tests/test_chirpbox_active_factorial.py \
 	tests/test_chirpbox_active_experiment.py \
-	tests/test_chirpbox_active_rework.py \
 	tests/test_uk_air_london_pm25_source.py \
 	tests/test_uk_air_london_pm25_context.py \
 	tests/test_uk_air_london_pm25_context_experiment.py \

@@ -40,9 +40,6 @@ def budget_bounds(nodes, budget, window=24, minimum=18):
         'exact_complete_origin_upper_bound_necessary': complete,
         'exact_truth_requires_complete_24h_attempts_per_origin_under_unknown_missingness': True,
         'audit_slots_after_two_fully_attempted_origins': (budget - 2) * window,
-        'cold_minimum_successful_hours_for_count_eligibility': minimum,
-        'cold_earliest_sample_index_for_count_eligibility': minimum - 1,
-        'cold_calendar_slots_for_complete_window': window,
         'assumptions': 'truthful native availability and ideal delivery; not a missingness guarantee',
     }
 

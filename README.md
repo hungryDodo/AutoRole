@@ -93,8 +93,9 @@ uv run python scripts/sim/run_sim.py --help
 
 Git tracks the compact index, code, configs, tests, firmware, and documentation. Raw evidence is
 kept locally under ignored `artifacts/`, `outputs/`, `runs/`, `data/`, and `.researchops/` paths.
-`.researchops` is a legacy local evidence store, not a plugin. Every retained raw file is named,
-sized, and SHA-256 bound in `EXPERIMENT_INDEX.jsonl`.
+`.researchops` is a legacy local evidence store, not a plugin. Indexed raw evidence is named,
+sized, and SHA-256 bound in `EXPERIMENT_INDEX.jsonl`. Unindexed historical support files awaiting
+a retention decision are listed in `cleanup_review/HUMAN_REVIEW_QUEUE.csv`.
 
 The normal metadata check works in a source-only clone:
 
@@ -109,41 +110,10 @@ uv run python scripts/evidence/validate_experiment_index.py \
   --require-local
 ```
 
-Examples of retained BattLeDIM non-writing readiness checks:
-
-```bash
-.venv/bin/python scripts/data/run_battledim_continuous_false_alarm_root_cause.py
-.venv/bin/python scripts/data/run_battledim_persistent_selector_detector_matrix.py
-.venv/bin/python scripts/data/run_battledim_multimodal_data_sufficiency.py
-.venv/bin/python scripts/data/run_battledim_reporter_dropout_opportunity.py
-.venv/bin/python scripts/data/run_battledim_joint_fault_signal.py
-.venv/bin/python scripts/data/run_battledim_common_mode_fault.py
-```
-
-The native FlockLab packet-semantics matrix has a non-writing readiness check:
-
-```bash
-.venv/bin/python scripts/data/run_p1r_flocklab_packet_semantics.py --dry-run
-```
-
-The receiver-driven native-packet pilot is also explicit and non-writing by default:
-
-```bash
-.venv/bin/python scripts/data/run_p1r_flocklab_opportunistic.py --dry-run
-```
-
-The adaptive receiver-set work-frontier matrix is likewise non-writing by default:
-
-```bash
-.venv/bin/python scripts/data/run_p1r_flocklab_adaptive_receivers.py --dry-run
-```
-
-The final native packet burst/ACK ceiling is non-writing by default and compares all frozen
-packet-timescale mechanisms in one paired matrix:
-
-```bash
-.venv/bin/python scripts/data/run_p1r_flocklab_burst_feedback.py --dry-run
-```
+Historical BattLeDIM/FlockLab commands and frozen configurations are found through the
+[single evidence index](docs/evidence.md#finding-evidence), not a second command catalog here.
+Inspect a retained runner's `--help` before use; a readiness check is not permission to open
+held-out data or rerun a closed experiment. Retired runners/configurations remain in Git.
 
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
 removing the ignored stores.

@@ -31,6 +31,7 @@ IDS = {
     'covariance': 'autorole-p1r-epa-aqs-pm25-peer-covariance-control-v1-20261019',
     'risk': 'autorole-p1r-epa-aqs-pm25-covariance-risk-sanity-v1-20261019',
     'prequential': 'autorole-p1r-epa-aqs-pm25-prequential-control-v1-20261019',
+    'history': 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -98,6 +99,44 @@ def headline_tables(records, root=ROOT):
                 'event_AP', 'episodes', 'node_error')} for row in epa['rows']]
     for row in epa_rows:
         row['episodes'] = {k: v for k, v in row['episodes'].items() if k not in ('rows', 'monthly')}
+    history = json.loads(artifact('history'))
+    history_rows, history_controls = [], []
+    for field, group in history['fields'].items():
+        rows, contrasts = group['rows'], group['contrasts']
+        if len(rows) != 3 or len(contrasts) != 2:
+            raise ValueError(f'incomplete history certificate rows: {field}')
+        for row in rows:
+            history_rows.append({
+                'field': field, 'budget': row['budget'], 'policy': row['policy'],
+                'hits': row['episodes']['detected_within6h'], 'episodes': row['episodes']['known_onsets'],
+                'FPR': row['false_alarm_fraction'], 'attempts': row['attempts'],
+                'exact_origin_hours': sum(row['complete_origin_counts']),
+                'valid_origin_hours': sum(row['aggregate_known_sites']),
+            })
+        certificate = next(row for row in rows if row['policy'].startswith('fit_static_certificate_'))
+        parent = {row['policy']: row for row in epa_rows if row['field'] == field}
+        for policy in ('fit_static', 'public_periodic'):
+            control = parent.get(policy)
+            if control is None:
+                raise ValueError(f'missing saved Gaussian history control: {field} {policy}')
+            history_controls.append({
+                'field': field, 'control': policy, 'certificate_hits': certificate['episodes']['detected_within6h'],
+                'control_hits': control['episodes']['detected_within6h'],
+                'known_onsets': certificate['episodes']['known_onsets'],
+            })
+    if (len(history_rows) != 12 or len(history_controls) != 8 or len(history['cost_bounds']) != 6
+            or any(row['FPR'] != 0 for row in history_rows)):
+        raise ValueError('history observability dashboard extraction failed its frozen matrix')
+    history_order = {
+        'philadelphia_selection_2022': 0, 'philadelphia_temporal_replication_2023': 1,
+        'chicago_cross_geometry_replication_2023': 2, 'minneapolis_cross_geometry_replication_2023': 3,
+    }
+    history_rows.sort(key=lambda row: (history_order.get(row['field'], len(history_order)), row['budget']))
+    history_controls.sort(key=lambda row: (history_order.get(row['field'], len(history_order)), row['control']))
+    history_resources = {
+        'wall_time_seconds': history['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in history['provenance']['stages']),
+    }
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -232,6 +271,9 @@ def headline_tables(records, root=ROOT):
                              'decision': prequential['decision'], 'resources': prequential_resources,
                              'strict_superiority_count_of32': prequential['strict_superiority_count_of32'],
                              'strict_allcontrol_cells': len(prequential['strict_allcontrol_cells'])},
+            'history': {'rows': history_rows, 'controls': history_controls,
+                        'cost_bounds': history['cost_bounds'], 'resources': history_resources,
+                        'boundaries': history['boundaries']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

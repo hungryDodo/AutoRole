@@ -579,11 +579,11 @@ research_sources:
   foerster_coma_counterfactual_credit:
     title: Counterfactual Multi-Agent Policy Gradients
     url: https://arxiv.org/html/1705.08926v3
-    verified: "2026-09-12"
-    source_status: Author_primary_sections3_and4_equation4_read;AAAI2018_publication_verified.
+    verified: "2026-10-19"
+    source_status: Author_primary_Sections1_3_4_equation4_reread10_19;AAAI2018_publication_previously_verified;central_critic_training_only_local_history_execution.
     supported_claim: Centralized_critic_and_local_history_actors;counterfactual_baseline_marginalizes_one_agents_action_holding_others_fixed;difference_rewards_require_counterfactual_simulation_or_estimation.
     limitation: StarCraft_CTDE_not_sensor_quality_guarantee;our_immediate_on_off_loss_difference_is_not_COMA_advantage_Q_or_longterm_return;quota_opportunity_cost_and_closedloop_distribution_remain.
-    consequence: Construct_training_only_signed_team_loss_effects_with_identical_pre_step_histories_and_other_actions;retain_own_and_neighbor_effects;never_expose_current_labels_to_local_actor.
+    consequence: Exact_online_task_labels_are_not_required_for_centralized_training;screen_paid_action_branches_with_identical_predecision_history_and24h_train_only_global_task_rewards_then_test_predictability;not_COMA_or_an_offline_RL_coverage_guarantee.
     search_scope: After_fullphase_timing426;queries_counterfactual_credit_and_decentralized_sensor_VoI;choose_exact_small_training_diagnostic_before_full_actorcritic.
   chiariotti_summary_statistic_voi_2022:
     title: Scheduling of Sensor Transmissions Based on Value of Information for Summary Statistics
