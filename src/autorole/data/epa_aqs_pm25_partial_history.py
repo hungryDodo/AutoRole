@@ -112,18 +112,22 @@ def replay_window_policy(
         attempted, acquired, means, variances, probabilities, field_scores)))
 
 
-def fit_alarm_threshold(scores: np.ndarray, event: np.ndarray, valid: np.ndarray) -> float:
+def fit_alarm_threshold(scores: np.ndarray, event: np.ndarray, valid: np.ndarray,
+                        *, score_kind: str = 'probability') -> float:
     """Freeze a per-policy threshold at <=1% calibration negative-hour alarms.
 
     The exact order-statistic rule respects tied scores, including a no-alarm
     threshold above one. This makes no evaluation false-alarm guarantee.
+    Explicit ranking scores use the identical rule in their original units;
+    the default probability-range guard remains unchanged for existing callers.
     """
     score = np.asarray(scores, dtype=float)
     event, valid = np.asarray(event), np.asarray(valid)
-    if (score.ndim != 1 or event.shape != score.shape or valid.shape != score.shape
+    if (score_kind not in ('probability', 'ranking')
+            or score.ndim != 1 or event.shape != score.shape or valid.shape != score.shape
             or event.dtype != np.bool_ or valid.dtype != np.bool_
             or not np.isfinite(score[valid]).all()
-            or np.any((score[valid] < 0) | (score[valid] > 1))):
+            or (score_kind == 'probability' and np.any((score[valid] < 0) | (score[valid] > 1)))):
         raise ValueError('invalid alarm calibration rows')
     negatives = score[valid & ~event]
     if len(negatives) < 100:
