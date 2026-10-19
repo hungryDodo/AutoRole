@@ -27,16 +27,23 @@ from autorole.data.epa_aqs_pm25_estimator_control import calibration_slice
 
 CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_action_value.yaml'
 CONFIG_SHA = '63564ef004964906f5fe52c42455c6074512cede8b74e24ced5cca3168ae804a'
+CHRONOLOGICAL_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_chronological_action_value.yaml'
+CHRONOLOGICAL_CONFIG_SHA = 'e2d075249100607bb2a88dd9a7d9ec8e393333644dad9aa62abc1e3a1f3a6a8f'
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
 YEARS, BUDGETS = ('2021', '2022'), (2, 4)
+PREFIX_HOURS = {'philadelphia_2021': 7296, 'chicago_2022': 5832, 'minneapolis_2022': 8016}
 
 
-def _config():
-    raw = CONFIG.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != CONFIG_SHA:
+def _config(chronological=False):
+    config = CHRONOLOGICAL_CONFIG if chronological else CONFIG
+    digest = CHRONOLOGICAL_CONFIG_SHA if chronological else CONFIG_SHA
+    raw = config.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError('frozen action-value design changed')
     design = yaml.safe_load(raw)
-    if (design.get('schema') != 'autorole.epa_action_value.v1'
+    schema = ('autorole.epa_chronological_action_value.v1' if chronological
+              else 'autorole.epa_action_value.v1')
+    if (design.get('schema') != schema
             or not {'fit_ids', 'budgets', 'source_years', 'excluded'} <= set(design.get('scope', {}))):
         raise ValueError('frozen action-value design scope changed')
     parent = design['parent']
@@ -67,6 +74,12 @@ def _compact_fit(entry, budget):
         'threshold': calibration['arms']['static_mixture']['threshold']}
 
 
+def _chronological_compact_fit(entry, budget):
+    """Retain only annual identity and the original frozen calendar prefix."""
+    return {key: entry[key] for key in ('node_ids', 'coordinates_lat_lon', 'offset', 'fit_id',
+            'training_hours', 'calibration_hours', 'calibration_start_month')}
+
+
 def _synthetic_trace():
     from run_epa_aqs_pm25_partial_history import _synthetic_annual
     annual = _synthetic_annual(2021)
@@ -74,12 +87,25 @@ def _synthetic_trace():
                    observed=annual.observed[:5832], qualifiers=annual.qualifiers[:5832])
 
 
-def _gate():
+def _synthetic_chronological_trace():
+    from run_epa_aqs_pm25_partial_history import _synthetic_annual
+    annual = _synthetic_annual(2021)
+    return replace(annual, timestamps_gmt=annual.timestamps_gmt[:8016], values=annual.values[:8016],
+                   observed=annual.observed[:8016], qualifiers=annual.qualifiers[:8016])
+
+
+def _gate(chronological=False):
     from autorole.data.epa_aqs_pm25_action_value import sample_action_values
     from autorole.data.epa_aqs_pm25_window_gaussian import GaussianWindowModel
-    result = sample_action_values(_synthetic_trace(), GaussianWindowModel(np.full(11, 14.),
-        (.8 * np.ones((11, 11)) + .2 * np.eye(11)) * 32, .95), budget=4,
-        full_weight=.5, threshold=15., count=48)
+    if chronological:
+        from autorole.data.epa_aqs_pm25_action_value import fit_chronological_control
+        fitted, probe = fit_chronological_control(_synthetic_chronological_trace(), budget=4)
+        result = sample_action_values(probe, GaussianWindowModel(**fitted['model']), budget=4,
+            full_weight=fitted['full_weight'], threshold=fitted['threshold'], count=48)
+    else:
+        result = sample_action_values(_synthetic_trace(), GaussianWindowModel(np.full(11, 14.),
+            (.8 * np.ones((11, 11)) + .2 * np.eye(11)) * 32, .95), budget=4,
+            full_weight=.5, threshold=15., count=48)
     arms = result.get('arms', {})
     if (len(result.get('decision_hours', ())) != 48 or set(arms) != {
             'public_periodic', 'variance', 'threshold_brier'}
@@ -92,18 +118,24 @@ def _gate():
         raise ValueError('source-free action-value gate failed')
     # Exercise the exact strict JSON wire boundary before any native extraction.
     json.dumps(result, allow_nan=False)
-    return {'source_free': True, 'hours': 5832, 'nodes': 11, 'budget': 4,
+    gate = {'source_free': True, 'hours': 8016 if chronological else 5832, 'nodes': 11, 'budget': 4,
             'decisions': 48, 'arms': 3, 'attempts_per_branch': 24 * 4,
             'attempts_per_arm': 24 * 4 * 48,
             'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY'}
+    if chronological:
+        gate['chronological'] = {'raw_cut_indices': fitted['raw_cut_indices'],
+                                 'valid_class_support': fitted['valid_class_support'],
+                                 'parameters': fitted}
+        json.dumps(gate, allow_nan=False)
+    return gate
 
 
-def _stage(stage, key, directory, data_root):
-    design = _config()
+def _stage(stage, key, directory, data_root, chronological=False):
+    design = _config(chronological)
     if stage == 'gate':
         if key:
             raise ValueError('source-free gate takes no key')
-        return _gate()
+        return _gate(chronological)
     if stage == 'extract':
         if key not in YEARS:
             raise ValueError('held or unknown extraction year')
@@ -120,18 +152,28 @@ def _stage(stage, key, directory, data_root):
             or trace.node_ids != tuple(plan['node_ids'])
             or not np.array_equal(trace.coordinates_lat_lon, plan['coordinates_lat_lon'])):
         raise ValueError('fit trace identity changed')
-    # Reuse this validator for the frozen calendar cut, then prevent suffix leakage.
+    # Reuse this validator for the frozen original calendar prefix before any fit.
     calibration_slice(trace, plan)
     prefix = replace(trace, timestamps_gmt=trace.timestamps_gmt[:plan['training_hours']],
         values=trace.values[:plan['training_hours']], observed=trace.observed[:plan['training_hours']],
         qualifiers=trace.qualifiers[:plan['training_hours']])
     from autorole.data.epa_aqs_pm25_action_value import sample_action_values
     from autorole.data.epa_aqs_pm25_window_gaussian import GaussianWindowModel
+    if chronological:
+        from autorole.data.epa_aqs_pm25_action_value import fit_chronological_control
+        fitted, probe = fit_chronological_control(prefix, budget=budget)
+        result = sample_action_values(probe, GaussianWindowModel(**fitted['model']), budget=budget,
+            full_weight=fitted['full_weight'], threshold=fitted['threshold'], count=48)
+        result['status'] = 'complete'
+        result['chronological'] = {'raw_cut_indices': fitted['raw_cut_indices'],
+                                   'valid_class_support': fitted['valid_class_support'],
+                                   'parameters': fitted}
+        return result
     return sample_action_values(prefix, GaussianWindowModel(**plan['model']), budget=budget,
         full_weight=plan['full_weight'], threshold=plan['threshold'], count=48)
 
 
-def _run_stage(stage, key, directory, data_root, started, costs):
+def _run_stage(stage, key, directory, data_root, started, costs, chronological=False):
     _desktop_ready()
     remaining = TOTAL_SECONDS - (time.monotonic() - started)
     if remaining <= 0:
@@ -140,6 +182,8 @@ def _run_stage(stage, key, directory, data_root, started, costs):
     command = ['nice', '-n', '19', 'ionice', '-c', '3', sys.executable, str(Path(__file__).resolve()),
         '--worker-stage', stage, '--key', key, '--temporary', str(directory), '--data-root', data_root,
         '--worker-result', str(result_path)]
+    if chronological:
+        command.append('--chronological')
     elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
     result = json.loads(result_path.read_text())
     peak = max(peak, int(result.pop('worker_peak_rss_bytes')))
@@ -148,19 +192,35 @@ def _run_stage(stage, key, directory, data_root, started, costs):
     return result
 
 
-def _gate_valid(gate):
-    return (gate.get('source_free') is True and gate.get('hours') == 5832 and gate.get('nodes') == 11
+def _gate_valid(gate, chronological=False):
+    valid = (gate.get('source_free') is True and gate.get('hours') == (8016 if chronological else 5832)
+            and gate.get('nodes') == 11
             and gate.get('budget') == 4 and gate.get('decisions') == 48 and gate.get('arms') == 3
             and gate.get('attempts_per_branch') == 24 * 4
             and gate.get('attempts_per_arm') == 24 * 4 * 48
             and gate.get('decision') == 'SOURCE_FREE_RESOURCE_GATE_ONLY')
+    if chronological:
+        chrono = gate.get('chronological', {})
+        valid = (valid and chrono.get('raw_cut_indices') == [0, 4008, 6012, 8016]
+                 and set(chrono.get('valid_class_support', ())) >= {
+                     'fit_node_cells_after_warmup', 'calibration_positive_hours',
+                     'calibration_negative_hours'}
+                 and set(chrono.get('parameters', ())) >= {
+                     'model', 'full_weight', 'threshold', 'fit_hours', 'calibration_hours', 'probe_hours'})
+    return valid
 
 
-def _cells_valid(cells):
-    expected = {f'{fit}:K{budget}' for fit in _config()['scope']['fit_ids'] for budget in BUDGETS}
+def _cells_valid(cells, chronological=False):
+    expected = {f'{fit}:K{budget}' for fit in _config(chronological)['scope']['fit_ids'] for budget in BUDGETS}
     if set(cells) != expected:
         return False
     for key, cell in cells.items():
+        if chronological and cell.get('status') == 'unsupported':
+            if not isinstance(cell.get('support'), dict) or not cell.get('reason'):
+                return False
+            continue
+        if chronological and cell.get('status') != 'complete':
+            return False
         arms = cell.get('arms', {})
         if (len(cell.get('decision_hours', ())) != 48 or set(arms) != {
                 'public_periodic', 'variance', 'threshold_brier'}
@@ -170,19 +230,32 @@ def _cells_valid(cells):
         if any(len(arms[name].get('pareto_win', ())) != 48
                or set(arms[name].get('future_attempt_counts', ())) != {24 * budget} for name in arms):
             return False
+        if chronological:
+            chrono = cell.get('chronological', {})
+            parameters = chrono.get('parameters', {})
+            length = PREFIX_HOURS[key.rsplit(':K', 1)[0]]
+            cuts = [0, length // 2, 3 * length // 4, length]
+            if (chrono.get('raw_cut_indices') != cuts
+                    or [parameters.get(name) for name in ('fit_hours', 'calibration_hours', 'probe_hours')]
+                    != [right - left for left, right in zip(cuts, cuts[1:])]
+                    or not isinstance(parameters.get('model'), dict) or not parameters['model']
+                    or parameters.get('flags', {}).get('cold_probe') is not True):
+                return False
     return True
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--actual', action='store_true')
+    parser.add_argument('--chronological', action='store_true',
+                        help='fit on the original prefix first half and probe its final quarter')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker-stage', choices=('gate', 'extract', 'evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--key', default='', help=argparse.SUPPRESS)
     parser.add_argument('--temporary', help=argparse.SUPPRESS)
     parser.add_argument('--worker-result', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    design = _config()
+    design = _config(args.chronological)
     if args.worker_stage:
         if not args.temporary or not args.worker_result:
             parser.error('worker temporary and result paths are required')
@@ -190,7 +263,14 @@ def main(argv=None):
         if any(os.environ.get(name) != '1' for name in guard.THREADS):
             raise RuntimeError('action-value worker requires one numerical thread')
         _desktop_ready()
-        result = _stage(args.worker_stage, args.key, Path(args.temporary), args.data_root)
+        try:
+            result = _stage(args.worker_stage, args.key, Path(args.temporary), args.data_root,
+                            args.chronological)
+        except Exception as error:
+            from autorole.data.epa_aqs_pm25_action_value import InsufficientChronologicalSupport
+            if not args.chronological or not isinstance(error, InsufficientChronologicalSupport):
+                raise
+            result = {'status': 'unsupported', 'reason': str(error), 'support': error.support}
         result['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         from autorole.data.epa_aqs_pm25_partial_history_evaluator import json_value
         guard._exclusive(Path(args.worker_result), json_value(result))
@@ -211,13 +291,15 @@ def main(argv=None):
             def run(stage, key=''):
                 nonlocal active
                 active = {'stage': stage, 'key': key}
-                return _run_stage(stage, key, directory, args.data_root, started, costs)
+                return _run_stage(stage, key, directory, args.data_root, started, costs,
+                                  args.chronological)
             gate = run('gate')
-            if not _gate_valid(gate):
+            if not _gate_valid(gate, args.chronological):
                 raise ValueError('source-free action-value gate failed before native extraction')
             # The large parent is verified and opened once; children only receive this private minimum.
             parent = _parent(design)
-            compact = {fit: {str(k): _compact_fit(parent['fits'][fit], k) for k in BUDGETS}
+            compact_fit = _chronological_compact_fit if args.chronological else _compact_fit
+            compact = {fit: {str(k): compact_fit(parent['fits'][fit], k) for k in BUDGETS}
                        for fit in design['scope']['fit_ids']}
             from autorole.data.epa_aqs_pm25_partial_history_evaluator import json_value
             guard._exclusive(directory / 'compact.json', json_value(compact))
@@ -225,25 +307,30 @@ def main(argv=None):
                 run('extract', year)
             for fit_id in design['scope']['fit_ids']:
                 for budget in BUDGETS:
-                    cells[f'{fit_id}:K{budget}'] = run('evaluate', f'{fit_id}:{budget}')
-        if not _cells_valid(cells):
+                    key = f'{fit_id}:K{budget}'
+                    cells[key] = run('evaluate', f'{fit_id}:{budget}')
+        if not _cells_valid(cells, args.chronological):
             raise ValueError('incomplete action-value cell matrix')
-        improved = {name: sum(bool(a) or bool(b) for a, b in zip(
+        improved = {name: (sum(bool(a) or bool(b) for a, b in zip(
             cell['arms']['variance']['pareto_win'], cell['arms']['threshold_brier']['pareto_win']))
+            if cell.get('status', 'complete') == 'complete' else None)
             for name, cell in cells.items()}
-        passing = sum(value >= 2 for value in improved.values()) >= 2
+        complete = sum(value is not None for value in improved.values())
+        passing = complete >= 2 and sum(value >= 2 for value in improved.values() if value is not None) >= 2
         if time.monotonic() - started > TOTAL_SECONDS:
             raise TimeoutError('action-value pilot cost exhausted before publication')
         if guard._state() != launch:
             raise RuntimeError('repository changed during action-value run')
-        _config()
+        _config(args.chronological)
         result = {'schema': design['schema'], 'id': design['id'], 'parent': design['parent'],
             'source_free_gate': gate, 'cells': cells, 'frozen_parameters': compact,
-            'decision': ('CONTINUE_FROZEN_LEGAL_VALUE_PREDICTION' if passing else 'DIAGNOSE_ACTION_FAMILY_OR_SATURATION'),
+            'decision': ('INSUFFICIENT_CHRONOLOGICAL_SUPPORT' if args.chronological and complete < 2
+                         else ('CONTINUE_FROZEN_LEGAL_VALUE_PREDICTION' if passing
+                               else 'DIAGNOSE_ACTION_FAMILY_OR_SATURATION')),
             'decision_windows_with_any_nonbaseline_pareto': improved,
             'scope_warnings': ['training_hindsight_not_causal_policy', 'not_local_execution', 'not_energy_measurement'],
             'provenance': {'commit': launch['commit'], 'launch_state': launch,
-                'config_sha256': CONFIG_SHA, 'stages': costs,
+                'config_sha256': (CHRONOLOGICAL_CONFIG_SHA if args.chronological else CONFIG_SHA), 'stages': costs,
                 'wall_time_seconds': time.monotonic() - started, 'stage_cap_seconds': STAGE_SECONDS,
                 'total_cap_seconds': TOTAL_SECONDS, 'address_space_cap_bytes': BYTES,
                 'workers': 1, 'numerical_threads': 1}}
@@ -253,7 +340,8 @@ def main(argv=None):
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
         failure = guard._output_path({'output_json': design['output_json'].replace('.json', f'.failed.{stamp}.json')})
         guard._exclusive(failure, {'status': 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE', 'launch': launch,
-            'config_sha256': CONFIG_SHA, 'error_type': type(error).__name__, 'error': str(error),
+            'config_sha256': (CHRONOLOGICAL_CONFIG_SHA if args.chronological else CONFIG_SHA),
+            'error_type': type(error).__name__, 'error': str(error),
             'failed_stage': active, 'elapsed_seconds': time.monotonic() - started, 'completed_stages': costs,
             'partial_cells': cells, 'stage_cap_seconds': STAGE_SECONDS, 'total_cap_seconds': TOTAL_SECONDS,
             'address_space_cap_bytes': BYTES})

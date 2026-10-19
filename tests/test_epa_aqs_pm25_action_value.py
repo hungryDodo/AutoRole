@@ -8,7 +8,8 @@ import pytest
 
 import autorole.data.epa_aqs_pm25_action_value as action_value
 from autorole.data.epa_aqs_pm25_action_value import (
-    _counts, chronological_blocks, decision_grid, fit_chronological_control, paid_features,
+    InsufficientChronologicalSupport, _counts, chronological_blocks, decision_grid,
+    fit_chronological_control, paid_features,
     propose_actions, rollout_branch, sample_action_values,
 )
 from autorole.data.epa_aqs_pm25_paid_history import PaidView, _readonly
@@ -38,6 +39,10 @@ class _Trace:
     values: np.ndarray
     observed: np.ndarray
     qualifiers: np.ndarray
+
+    @property
+    def node_ids(self):
+        return tuple(f"synthetic-{index}" for index in range(self.values.shape[1]))
 
 
 def _trace(hours=800):
@@ -270,3 +275,112 @@ def test_chronological_control_never_learns_from_probe_and_only_calibration_move
     assert changed["threshold"] != plan["threshold"]
     assert len(fits) == 3 and [len(values) for values in replays] == [400, 200] * 3
     assert all(np.isfinite(values).all() for values in replays)
+
+
+@pytest.mark.parametrize("budget", [2, 4])
+def test_real_chronological_composition_and_poisoned_probe_match_independent_pipeline(budget):
+    from autorole.data.epa_aqs_pm25_partial_history import fit_alarm_threshold, rolling_truth
+    from autorole.data.epa_aqs_pm25_prequential import fit_static_weight
+    from autorole.data.epa_aqs_pm25_window_gaussian import fit_window_model
+    trace = _trace(1200)
+    time = np.arange(1200)[:, None]
+    values = 14. + 8. * np.sin((time - np.arange(5)) * 2. * np.pi / 72.)
+    values[::59, 2] = np.nan
+    trace = replace(trace, values=_readonly(values), observed=_readonly(np.isfinite(values)),
+                    qualifiers=_readonly(np.full(values.shape, "", dtype="<U1")))
+    plan, probe = fit_chronological_control(trace, budget=budget)
+    fit, calibration, expected_probe, cuts = chronological_blocks(trace)
+    model = fit_window_model(fit.values)
+    truth = rolling_truth(fit)
+    valid = truth.node_valid.copy()
+    valid[:24] = False
+    alpha = fit_static_weight(replay_pair(fit.values, model, budget=budget), truth.severity * 15., valid)
+    truth = rolling_truth(calibration)
+    valid = truth.field_valid.copy()
+    valid[:24] = False
+    run = mix_replay(replay_pair(calibration.values, model, budget=budget), alpha)
+    threshold = fit_alarm_threshold(run.field_scores, truth.field_event, valid, score_kind="ranking")
+    np.testing.assert_array_equal(plan["model"]["mean"], model.mean)
+    np.testing.assert_array_equal(plan["model"]["spatial_covariance"], model.spatial_covariance)
+    assert plan["model"]["rho"] == model.rho
+    assert plan["full_weight"] == alpha and plan["threshold"] == threshold
+    assert plan["raw_cut_indices"] == list(cuts) == [0, 600, 900, 1200]
+    assert plan["valid_class_support"]["calibration_positive_hours"] == int(np.sum(valid & truth.field_event))
+    assert plan["valid_class_support"]["calibration_negative_hours"] == int(np.sum(valid & ~truth.field_event))
+    assert plan["valid_class_support"]["calibration_false_alarm_hours"] == int(np.sum(
+        valid & ~truth.field_event & (run.field_scores >= threshold)))
+    assert plan["valid_class_support"]["calibration_false_alarm_hours"] <= int(np.sum(valid & ~truth.field_event)) // 100
+    np.testing.assert_equal(probe.values, expected_probe.values)
+    poisoned = values.copy()
+    poisoned[900:] = np.nan
+    same, _ = fit_chronological_control(replace(trace, values=_readonly(poisoned),
+                                      observed=_readonly(np.isfinite(poisoned))), budget=budget)
+    assert same == plan
+    # Differential replay at the very first fully paid cold-probe decision.
+    view = _schedule_window(probe.values, 23, budget=budget, stride=budget)
+    action = propose_actions(model, view, budget=budget)["public_periodic"]
+    branch = rollout_branch(probe.values[24:48], model, view, selected=action,
+                            budget=budget, full_weight=alpha)
+    expected = mix_replay(replay_pair(probe.values[:48], model, budget=budget), alpha)
+    np.testing.assert_allclose(branch["means"], expected.means[24:48], rtol=0, atol=1e-12)
+    np.testing.assert_allclose(branch["scores"], expected.field_scores[24:48], rtol=0, atol=1e-12)
+    np.testing.assert_array_equal(branch["attempted"], expected.attempted[24:48])
+    np.testing.assert_equal(branch["acquired"], expected.acquired[24:48])
+
+
+def test_chronological_insufficient_fit_is_typed_but_malformed_values_are_not(monkeypatch):
+    trace = _trace()
+    values = trace.values.copy()
+    values[:400, 0] = np.nan
+    with pytest.raises(InsufficientChronologicalSupport) as failure:
+        fit_chronological_control(replace(trace, values=_readonly(values)), budget=2)
+    assert failure.value.support["fit_observations_per_node"][0] == 0
+    values[0, 0] = np.inf
+    with pytest.raises(ValueError, match="finite-or-NaN") as failure:
+        fit_chronological_control(replace(trace, values=_readonly(values)), budget=2)
+    assert not isinstance(failure.value, InsufficientChronologicalSupport)
+    monkeypatch.setattr(action_value, "fit_window_model", lambda *_: (_ for _ in ()).throw(ValueError("coding defect")))
+    with pytest.raises(ValueError, match="coding defect") as failure:
+        fit_chronological_control(trace, budget=2)
+    assert not isinstance(failure.value, InsufficientChronologicalSupport)
+
+
+@pytest.mark.parametrize("failure_kind", ["pair_overlap", "consecutive_pairs"])
+def test_chronological_model_support_checks_pair_overlap_and_consecutive_hours(failure_kind):
+    trace = _trace()
+    values = trace.values.copy()
+    if failure_kind == "pair_overlap":
+        values[:400, :2] = np.nan
+        values[:100, 0] = 10.
+        values[200:300, 1] = 11.
+    else:
+        values[:400:2] = np.nan
+    with pytest.raises(InsufficientChronologicalSupport) as failure:
+        fit_chronological_control(replace(trace, values=_readonly(values)), budget=2)
+    support = failure.value.support
+    assert min(support["fit_observations_per_node"]) >= 48
+    if failure_kind == "pair_overlap":
+        assert support["fit_min_pair_common_hours"] == 0
+    else:
+        assert min(support["fit_consecutive_pairs_per_node"]) == 0
+
+
+@pytest.mark.parametrize("positives, negatives", [(1, 175), (77, 99)])
+def test_chronological_calibration_class_support_is_not_silently_retuned(monkeypatch, positives, negatives):
+    def labels(trace):
+        length, nodes = trace.values.shape
+        event = np.zeros(length, dtype=bool)
+        event[24:24 + positives] = True
+        valid = np.zeros(length, dtype=bool)
+        valid[24:24 + positives + negatives] = True
+        return SimpleNamespace(severity=np.ones((length, nodes)), node_valid=np.ones((length, nodes), dtype=bool),
+                               field_event=event, field_valid=valid)
+    monkeypatch.setattr(action_value, "fit_window_model", lambda *_: _model())
+    monkeypatch.setattr(action_value, "replay_pair", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr(action_value, "fit_static_weight", lambda *_: .5)
+    monkeypatch.setattr(action_value, "mix_replay", lambda *_: SimpleNamespace(field_scores=np.ones(200)))
+    monkeypatch.setattr(action_value, "rolling_truth", labels)
+    with pytest.raises(InsufficientChronologicalSupport) as failure:
+        fit_chronological_control(_trace(), budget=2)
+    assert failure.value.support["calibration_positive_hours"] == positives
+    assert failure.value.support["calibration_negative_hours"] == negatives

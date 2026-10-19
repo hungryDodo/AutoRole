@@ -1,6 +1,7 @@
 """Boundary tests for the frozen action-value controller."""
 import importlib.util
 import json
+from dataclasses import replace
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
@@ -145,3 +146,115 @@ def test_parent_mismatch_stops_before_extract(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match='parent changed'):
         runner.main(['--actual'])
     assert stages == [('gate', '')]
+
+
+def test_chronological_dry_mode_uses_its_frozen_schema_without_sources(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(runner, '_parent', lambda *_: pytest.fail('parent opened'))
+    monkeypatch.setattr(runner.frontier, 'stage_work', lambda *_: pytest.fail('source opened'))
+    assert runner.main(['--chronological']) == 0
+    assert json.loads(capsys.readouterr().out)['opens_source'] is False
+    changed = tmp_path / 'changed.yaml'
+    changed.write_bytes(runner.CHRONOLOGICAL_CONFIG.read_bytes() + b'\n')
+    monkeypatch.setattr(runner, 'CHRONOLOGICAL_CONFIG', changed)
+    with pytest.raises(ValueError, match='design changed'):
+        runner.main(['--chronological'])
+    assert runner._config()['schema'] == 'autorole.epa_action_value.v1'
+
+
+def test_chronological_child_command_propagates_mode(monkeypatch, tmp_path):
+    captured = {}
+    def run(command, *_args):
+        captured['command'] = command
+        Path(command[command.index('--worker-result') + 1]).write_text(json.dumps({
+            'worker_peak_rss_bytes': 1}))
+        return .1, 1
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_run', run)
+    runner._run_stage('gate', '', tmp_path, '/absent', runner.time.monotonic(), [], chronological=True)
+    assert '--chronological' in captured['command']
+
+
+def test_chronological_gate_runs_fit_then_cold_probe_and_strict_json(monkeypatch):
+    import autorole.data.epa_aqs_pm25_action_value as core
+    seen = {}
+    original_dumps, strict = runner.json.dumps, []
+    def dumps(value, **kwargs):
+        strict.append((value, kwargs.get('allow_nan')))
+        return original_dumps(value, **kwargs)
+    def fit(trace, *, budget):
+        seen['fit_hours'], seen['budget'] = len(trace.values), budget
+        probe = replace(trace, timestamps_gmt=trace.timestamps_gmt[6012:], values=trace.values[6012:],
+                        observed=trace.observed[6012:], qualifiers=trace.qualifiers[6012:])
+        return {'model': {'mean': [1.] * 11, 'spatial_covariance': np.eye(11).tolist(), 'rho': .5},
+                'full_weight': .4, 'threshold': 2., 'fit_hours': 4008, 'calibration_hours': 2004,
+                'probe_hours': 2004, 'raw_cut_indices': [0, 4008, 6012, 8016],
+                'valid_class_support': {'fit_node_cells_after_warmup': 1,
+                                        'calibration_positive_hours': 2,
+                                        'calibration_negative_hours': 100},
+                'flags': {'cold_probe': True}}, probe
+    def sample(probe, *_args, **kwargs):
+        seen['probe_hours'], seen['sample'] = len(probe.values), kwargs
+        arm = {'scores': [[1.]] * 48, 'means': [[[1.]]] * 48, 'attempted': [[]] * 48,
+               'future_attempt_counts': [96] * 48}
+        return {'decision_hours': list(range(48)), 'arms': {name: dict(arm) for name in (
+            'public_periodic', 'variance', 'threshold_brier')}}
+    monkeypatch.setattr(core, 'fit_chronological_control', fit)
+    monkeypatch.setattr(core, 'sample_action_values', sample)
+    monkeypatch.setattr(runner.json, 'dumps', dumps)
+    gate = runner._gate(True)
+    assert seen == {'fit_hours': 8016, 'budget': 4, 'probe_hours': 2004,
+                    'sample': {'budget': 4, 'full_weight': .4, 'threshold': 2., 'count': 48}}
+    assert runner._gate_valid(gate, True)
+    assert any(value is gate and allow_nan is False for value, allow_nan in strict)
+
+
+def test_chronological_worker_serializes_only_typed_support_failure(monkeypatch, tmp_path):
+    from autorole.data.epa_aqs_pm25_action_value import InsufficientChronologicalSupport
+    monkeypatch.setattr(runner.frontier, 'worker_limits', lambda: None)
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    result = tmp_path / 'result.json'
+    monkeypatch.setattr(runner, '_stage', lambda *_args: (_ for _ in ()).throw(
+        InsufficientChronologicalSupport('no support', support={'cuts': [0, 1, 2, 3]})))
+    assert runner.main(['--chronological', '--worker-stage', 'evaluate', '--temporary', str(tmp_path),
+                        '--worker-result', str(result)]) == 0
+    assert json.loads(result.read_text())['status'] == 'unsupported'
+    monkeypatch.setattr(runner, '_stage', lambda *_args: (_ for _ in ()).throw(ValueError('coding error')))
+    with pytest.raises(ValueError, match='coding error'):
+        runner.main(['--chronological', '--worker-stage', 'evaluate', '--temporary', str(tmp_path),
+                     '--worker-result', str(tmp_path / 'error.json')])
+
+
+def test_chronological_cells_require_cold_fixed_cuts_and_fitted_model():
+    arm = {'pareto_win': [False] * 48, 'future_attempt_counts': [48] * 48}
+    complete = {'status': 'complete', 'decision_hours': list(range(48)), 'event': [False] * 48,
+                'valid': [True] * 48, 'arms': {name: dict(arm) for name in (
+                    'public_periodic', 'variance', 'threshold_brier')},
+                'chronological': {'raw_cut_indices': [0, 2916, 4374, 5832],
+                                  'parameters': {'model': {'mean': [1.]}, 'fit_hours': 2916,
+                                                 'calibration_hours': 1458, 'probe_hours': 1458,
+                                                 'flags': {'cold_probe': True}}}}
+    keys = [f'{fit}:K{budget}' for fit in runner._config(True)['scope']['fit_ids']
+            for budget in runner.BUDGETS]
+    cells = {}
+    for key in keys:
+        budget = int(key.rsplit('K', 1)[1])
+        length = runner.PREFIX_HOURS[key.rsplit(':K', 1)[0]]
+        cuts = [0, length // 2, 3 * length // 4, length]
+        cells[key] = {**complete, 'arms': {name: {**arm, 'future_attempt_counts': [24 * budget] * 48}
+                                            for name in ('public_periodic', 'variance', 'threshold_brier')},
+                      'chronological': {'raw_cut_indices': cuts, 'parameters': {
+                          **complete['chronological']['parameters'], 'fit_hours': cuts[1],
+                          'calibration_hours': cuts[2] - cuts[1], 'probe_hours': cuts[3] - cuts[2]}}}
+    assert runner._cells_valid(cells, True)
+    original = cells[keys[0]]
+    cells[keys[0]] = {**original, 'chronological': {**original['chronological'],
+        'parameters': {**original['chronological']['parameters'], 'fit_hours': 1}}}
+    assert not runner._cells_valid(cells, True)
+    cells[keys[0]] = {**complete, 'chronological': {**complete['chronological'],
+        'raw_cut_indices': [0, 2800, 4400, 5832]}}
+    assert not runner._cells_valid(cells, True)
+    cells[keys[0]] = {**complete, 'chronological': {**complete['chronological'],
+        'parameters': {**complete['chronological']['parameters'], 'model': None}}}
+    assert not runner._cells_valid(cells, True)

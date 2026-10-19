@@ -22,10 +22,19 @@ from autorole.data.epa_aqs_pm25_window_gaussian import (
 ARMS = ("public_periodic", "variance", "threshold_brier")
 
 
+class InsufficientChronologicalSupport(ValueError):
+    """A prespecified data-support failure, not a numerical/programming failure."""
+
+    def __init__(self, reason: str, *, support: dict[str, object]):
+        super().__init__(reason)
+        self.support = support
+
+
 def chronological_blocks(trace):
     """Fixed first-half fit, third-quarter calibration, and final-quarter probe cuts."""
     length = len(trace.timestamps_gmt)
-    if (length < 4 or trace.values.shape[0] != length
+    if (length < 4 or trace.values.ndim != 2 or trace.values.shape[0] != length
+            or trace.observed.shape != trace.values.shape or trace.qualifiers.shape != trace.values.shape
             or any(right - left != timedelta(hours=1)
                    for left, right in zip(trace.timestamps_gmt, trace.timestamps_gmt[1:]))):
         raise ValueError("chronological control needs at least four consecutive hourly rows")
@@ -56,12 +65,24 @@ def fit_chronological_control(trace, *, budget: int) -> tuple[dict[str, object],
     budget = _integer(budget, "budget", minimum=1)
     if nodes < 2 or budget > nodes:
         raise ValueError("chronological control needs a valid budget and at least two nodes")
+    known = np.isfinite(_real_matrix(fit.values, "chronological fit values"))
+    support = {
+        "raw_cut_indices": list(cuts), "fit_observations_per_node": known.sum(axis=0).tolist(),
+        "fit_min_pair_common_hours": int((known.astype(int).T @ known.astype(int)).min()),
+        "fit_consecutive_pairs_per_node": (known[:-1] & known[1:]).sum(axis=0).tolist(),
+    }
+    if (np.any(known.sum(axis=0) < 48) or support["fit_min_pair_common_hours"] < 24
+            or np.any((known[:-1] & known[1:]).sum(axis=0) < 24)):
+        raise InsufficientChronologicalSupport("chronological model lacks frozen fit support", support=support)
     model = fit_window_model(fit.values)
     fit_pair = replay_pair(fit.values, model, budget=budget)
     fit_truth = rolling_truth(fit)
     target = np.asarray(fit_truth.severity, dtype=float) * 15.
     node_valid = np.asarray(fit_truth.node_valid, dtype=bool).copy()
     node_valid[:24] = False
+    support["fit_node_cells_after_warmup"] = int(node_valid.sum())
+    if not node_valid.any():
+        raise InsufficientChronologicalSupport("chronological mixture has no valid targets", support=support)
     alpha = fit_static_weight(fit_pair, target, node_valid)
 
     calibration_pair = replay_pair(calibration.values, model, budget=budget)
@@ -71,16 +92,18 @@ def fit_chronological_control(trace, *, budget: int) -> tuple[dict[str, object],
     valid[:24] = False
     event = np.asarray(calibration_truth.field_event, dtype=bool)
     positives, negatives = int(np.sum(valid & event)), int(np.sum(valid & ~event))
+    support.update(calibration_positive_hours=positives, calibration_negative_hours=negatives)
     if positives < 2 or negatives < 100:
-        raise ValueError("chronological calibration lacks two positives or 100 negatives after warmup")
+        raise InsufficientChronologicalSupport(
+            "chronological calibration lacks two positives or 100 negatives after warmup", support=support)
     threshold = fit_alarm_threshold(calibration_run.field_scores, event, valid, score_kind="ranking")
+    support["calibration_false_alarm_hours"] = int(np.sum(
+        valid & ~event & (np.asarray(calibration_run.field_scores) >= threshold)))
     plan = {
         "model": _json_model(model), "full_weight": alpha, "threshold": threshold,
         "fit_hours": len(fit.timestamps_gmt), "calibration_hours": len(calibration.timestamps_gmt),
         "probe_hours": len(probe.timestamps_gmt), "raw_cut_indices": list(cuts),
-        "valid_class_support": {"fit_node_cells_after_warmup": int(node_valid.sum()),
-                                "calibration_positive_hours": positives,
-                                "calibration_negative_hours": negatives},
+        "valid_class_support": support,
         "flags": {"warmup_hours": 24, "cold_probe": True},
     }
     return plan, probe
