@@ -35,14 +35,14 @@ scripts/train/              reusable training CLIs
 scripts/evaluate/           checkpoint and replay evaluation
 scripts/export/             architecture search and int8 export
 scripts/hardware/           nRF52840 build, board-farm, PPK2, and reporting tools
-scripts/evidence/           the single evidence-index validator and run-manifest helper
+scripts/evidence/           index validation, derived dashboard and artifact packaging tools
 firmware/nrf52840/          Zephyr/C++ firmware and generated model headers
 tests/                      deterministic tests, documented by layer
 EXPERIMENT_INDEX.jsonl      canonical positive and negative evidence ledger
 ```
 
-Historical experiment contracts, one-shot runners, progress logs, receipts, and paper scaffolding
-are intentionally absent from the active tree. Git history retains them.
+Retired planning/receipt trees and paper scaffolding are absent from the active tree; Git retains
+their history. Retained experiment CLIs and shared methods are not deleted just for being old.
 
 ## Local research review dashboard
 
