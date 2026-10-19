@@ -1,0 +1,239 @@
+"""Bounded causal-global candidate proposals and hindsight evaluation.
+
+This is a centralized causal upper-bound teacher.  It is not a deployable
+role/allocation policy: candidates see only a copied paid history, whereas the
+environment below opens a supplied future tape after an action is frozen.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+import numpy as np
+
+from autorole.data.epa_aqs_pm25_paid_history import PaidView, _integer, _readonly
+from autorole.data.epa_aqs_pm25_partial_history import _schedule_window, rolling_truth
+from autorole.data.epa_aqs_pm25_window_gaussian import (
+    GaussianWindowModel, condition_current, posterior_window, select_information,
+)
+
+
+ARMS = ("public_periodic", "variance", "threshold_brier")
+
+
+def _real_matrix(value: object, name: str, *, nodes: int | None = None) -> np.ndarray:
+    if np.iscomplexobj(value):
+        raise ValueError(f"{name} must be real")
+    try:
+        result = np.asarray(value, dtype=float)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"{name} must be numeric") from error
+    if (result.ndim != 2 or result.shape[0] == 0 or not result.shape[1]
+            or (nodes is not None and result.shape[1] != nodes) or np.isinf(result).any()):
+        raise ValueError(f"{name} must be a finite-or-NaN hour-by-node matrix")
+    return result
+
+
+def _weight(value: object) -> float:
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError("full_weight must be in [0, 1]")
+    try:
+        result = float(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError("full_weight must be in [0, 1]") from error
+    if not np.isfinite(result) or not 0. <= result <= 1.:
+        raise ValueError("full_weight must be in [0, 1]")
+    return result
+
+
+def _checked_selection(selected: object, *, nodes: int, budget: int) -> tuple[int, ...]:
+    try:
+        answer = tuple(_integer(node, "selected node") for node in selected)  # type: ignore[arg-type]
+    except TypeError as error:
+        raise ValueError("selection must contain exactly K distinct in-range nodes") from error
+    if len(answer) != budget or len(set(answer)) != budget or max(answer, default=nodes) >= nodes:
+        raise ValueError("selection must contain exactly K distinct in-range nodes")
+    return answer
+
+
+def decision_grid(length: int, *, count: int = 48, window: int = 24) -> np.ndarray:
+    """Strictly distinct decision hours, each with 24 prior and future hours."""
+    length, count, window = (_integer(length, "length", minimum=1),
+                             _integer(count, "count", minimum=1),
+                             _integer(window, "window", minimum=1))
+    if length < 2 * window or length - 2 * window + 1 < count:
+        raise ValueError("trace cannot supply distinct complete branch decisions")
+    grid = np.floor(np.linspace(window, length - window, count)).astype(int)
+    if len(np.unique(grid)) != count or np.any(np.diff(grid) < window):
+        raise ValueError("decision grid must be distinct nonoverlapping windows")
+    return _readonly(grid)
+
+
+def paid_features(view: PaidView) -> dict[str, object]:
+    """JSON-safe paid-history features; never inspect source availability."""
+    if np.iscomplexobj(view.values):
+        raise ValueError("invalid paid view")
+    values = np.asarray(view.values, dtype=float)
+    attempted = np.asarray(view.attempted)
+    if (values.ndim != 2 or values.shape[0] != 24 or values.shape[1] < 2
+            or attempted.shape != values.shape or attempted.dtype != np.bool_
+            or view.hours.shape != (24,) or np.any(np.diff(view.hours) != 1)
+            or np.isinf(values).any()
+            or np.any(np.isfinite(values) & ~attempted)):
+        raise ValueError("invalid paid view")
+    result = []
+    for node in range(values.shape[1]):
+        found = np.flatnonzero(np.isfinite(values[:, node]))
+        latest = int(found[-1]) if len(found) else -1
+        result.append({
+            "paid_count": int(len(found)),
+            "last_success_age": int(len(values) - latest) if latest >= 0 else 25,
+            "last_value": float(values[latest, node]) if latest >= 0 else 0.,
+            "paid_mean": float(np.mean(values[found, node])) if len(found) else 0.,
+            "has_value": bool(len(found)),
+        })
+    return {"decision_hour": int(view.hours[-1]) + 1, "nodes": result}
+
+
+def propose_actions(model: GaussianWindowModel, view: PaidView, *, budget: int) -> dict[str, tuple[int, ...]]:
+    """Three deterministic, predecision actions from the same paid view."""
+    nodes = len(model.mean)
+    budget = _integer(budget, "budget", minimum=1)
+    if model.window != 24 or nodes < 2 or budget > nodes:
+        raise ValueError("action proposal needs W=24 and a valid budget")
+    # This validates the paid-only view before deriving any proposal.
+    prior = posterior_window(model, view, before_next=True)
+    hour = int(view.hours[-1]) + 1
+    baseline = tuple((budget * hour + offset) % nodes for offset in range(budget))
+    def canonical(action: tuple[int, ...]) -> tuple[int, ...]:
+        return baseline if set(action) == set(baseline) else tuple(sorted(action))
+    return {"public_periodic": baseline,
+            "variance": canonical(select_information(model, prior, budget=budget, objective="variance")),
+            "threshold_brier": canonical(select_information(
+                model, prior, budget=budget, objective="threshold_brier"))}
+
+
+def _shift_append(view: PaidView, selected: tuple[int, ...], observations: np.ndarray) -> PaidView:
+    """Pure PaidView advance: all validation is complete before copied state changes."""
+    nodes, window = view.values.shape[1], view.values.shape[0]
+    if (view.attempted.shape != view.values.shape or view.attempted.dtype != np.bool_
+            or view.hours.shape != (window,) or np.any(np.diff(view.hours) != 1)
+            or np.isinf(view.values).any() or np.any(np.isfinite(view.values) & ~view.attempted)):
+        raise ValueError("invalid paid view")
+    if observations.shape != (len(selected),) or np.isinf(observations).any():
+        raise ValueError("selected observations must be finite values or missing NaNs")
+    values, attempted = view.values.copy(), view.attempted.copy()
+    values[:-1], attempted[:-1] = values[1:], attempted[1:]
+    values[-1], attempted[-1] = np.nan, False
+    values[-1, list(selected)] = observations
+    attempted[-1, list(selected)] = True
+    hours = np.r_[view.hours[1:], view.hours[-1] + 1]
+    return PaidView(_readonly(hours), _readonly(values), _readonly(attempted),
+                    view.total_attempts + len(selected),
+                    view.total_successes + int(np.isfinite(observations).sum()))
+
+
+def rollout_branch(raw_future: np.ndarray, model: GaussianWindowModel, view: PaidView, *,
+                   selected: tuple[int, ...], budget: int, full_weight: float) -> dict[str, object]:
+    """Roll out one frozen first action, then the public periodic continuation."""
+    nodes = len(model.mean)
+    raw = _real_matrix(raw_future, "raw_future", nodes=nodes)
+    budget = _integer(budget, "budget", minimum=1)
+    if model.window != 24 or nodes < 2 or budget > nodes:
+        raise ValueError("branch replay needs W=24 and a valid budget")
+    selected = _checked_selection(selected, nodes=nodes, budget=budget)
+    alpha = _weight(full_weight)
+    diagonal = replace(model, spatial_covariance=np.diag(np.diag(model.spatial_covariance)))
+    state = PaidView(_readonly(view.hours), _readonly(view.values), _readonly(view.attempted),
+                     int(view.total_attempts), int(view.total_successes))
+    scores, means = np.empty(len(raw)), np.empty((len(raw), nodes))
+    attempted, acquired = np.zeros(raw.shape, dtype=bool), np.full(raw.shape, np.nan)
+    base_hour = int(state.hours[-1]) + 1
+    baseline = tuple((budget * base_hour + j) % nodes for j in range(budget))
+    selected = baseline if set(selected) == set(baseline) else tuple(sorted(selected))
+    for step, row in enumerate(raw):
+        action = selected if step == 0 else tuple((budget * (base_hour + step) + j) % nodes
+                                                  for j in range(budget))
+        # Both experts start from precisely the same paid window; no double conditioning.
+        full_prior = posterior_window(model, state, before_next=True)
+        diagonal_prior = posterior_window(diagonal, state, before_next=True)
+        observed = row[list(action)]
+        full = condition_current(model, full_prior, action, observed)
+        diag = condition_current(diagonal, diagonal_prior, action, observed)
+        mixed = alpha * full.mean[:nodes] + (1. - alpha) * diag.mean[:nodes]
+        means[step] = mixed
+        scores[step] = np.partition(mixed, nodes - 2)[-2]
+        attempted[step, list(action)] = True
+        acquired[step, list(action)] = observed
+        state = _shift_append(state, action, observed)
+    return {"scores": _readonly(scores), "means": _readonly(means),
+            "attempted": _readonly(attempted), "acquired": _readonly(acquired),
+            "final_view": state}
+
+
+def _counts(event: np.ndarray, valid: np.ndarray, alarm: np.ndarray) -> tuple[int, int, int, int]:
+    positive = valid & event
+    negative = valid & ~event
+    return (int(np.sum(positive & ~alarm)), int(np.sum(negative & alarm)),
+            int(positive.sum()), int(negative.sum()))
+
+
+def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
+                         full_weight: float, threshold: float, count: int = 48) -> dict[str, object]:
+    """Sample causal action branches; truth is evaluator-only and post-action."""
+    raw = _real_matrix(trace.values, "trace values", nodes=len(model.mean))
+    budget = _integer(budget, "budget", minimum=1)
+    alpha = _weight(full_weight)
+    if model.window != 24 or len(model.mean) < 2 or budget > len(model.mean) or not np.isfinite(threshold):
+        raise ValueError("invalid action-value sampling parameters")
+    grid = decision_grid(len(raw), count=count, window=24)
+    truth = rolling_truth(trace)
+    event = np.asarray(truth.field_event, dtype=bool)
+    valid = np.asarray(truth.field_valid, dtype=bool)
+    result: dict[str, object] = {"decision_hours": grid.tolist(), "features": [], "actions": [],
+                                 "distinct_action_count": [], "event": [], "valid": [], "arms": {}}
+    arm_rows = {name: {"scores": [], "means": [], "attempted": [], "acquired": [],
+                       "success_counts": [], "future_attempt_counts": [], "alarm": [], "fn": [], "fp": [],
+                       "positive_valid_count": [], "negative_valid_count": []} for name in ARMS}
+    for decision in grid:
+        t = int(decision)
+        view = _schedule_window(raw, t - 1, budget=budget, stride=budget)
+        proposals = propose_actions(model, view, budget=budget)  # frozen before future tape is opened
+        future_event, future_valid = event[t:t + 24], valid[t:t + 24]
+        result["features"].append(paid_features(view))
+        result["actions"].append({name: list(action) for name, action in proposals.items()})
+        result["distinct_action_count"].append(len(set(proposals.values())))
+        result["event"].append(future_event.tolist())
+        result["valid"].append(future_valid.tolist())
+        for name, action in proposals.items():
+            branch = rollout_branch(raw[t:t + 24], model, view, selected=action,
+                                    budget=budget, full_weight=alpha)
+            alarm = np.asarray(branch["scores"]) >= threshold
+            fn, fp, pos, neg = _counts(future_event, future_valid, alarm)
+            row = arm_rows[name]
+            for key in ("scores", "means", "attempted", "acquired"):
+                row[key].append(np.asarray(branch[key]).tolist())
+            row["success_counts"].append(int(np.isfinite(branch["acquired"]).sum()))
+            row["future_attempt_counts"].append(int(np.asarray(branch["attempted"]).sum()))
+            row["alarm"].append(alarm.tolist())
+            row["fn"].append(fn); row["fp"].append(fp)
+            row["positive_valid_count"].append(pos); row["negative_valid_count"].append(neg)
+    baseline = arm_rows["public_periodic"]
+    for name, row in arm_rows.items():
+        delta_fn = (np.asarray(row["fn"]) - np.asarray(baseline["fn"])).tolist()
+        delta_fp = (np.asarray(row["fp"]) - np.asarray(baseline["fp"])).tolist()
+        row["delta_fn"], row["delta_fp"] = delta_fn, delta_fp
+        row["pareto_win"] = [a <= 0 and b <= 0 and (a < 0 or b < 0) for a, b in zip(delta_fn, delta_fp)]
+        row["fn_improvement_nonincreasing_fp"] = [a < 0 and b <= 0 for a, b in zip(delta_fn, delta_fp)]
+        row["harmful_tradeoff"] = [a > 0 or b > 0 for a, b in zip(delta_fn, delta_fp)]
+        # Counts are over decision cuts, never a sum across alternative actions.
+        row["summary"] = {
+            "pareto_wins": int(sum(row["pareto_win"])),
+            "fn_improvements_nonincreasing_fp": int(sum(row["fn_improvement_nonincreasing_fp"])),
+            "harmful_tradeoffs": int(sum(row["harmful_tradeoff"])),
+            "fn": int(sum(row["fn"])), "fp": int(sum(row["fp"])),
+            "positive_valid_count": int(sum(row["positive_valid_count"])),
+            "negative_valid_count": int(sum(row["negative_valid_count"])),
+        }
+    result["arms"] = arm_rows
+    result["hindsight_oracle_only"] = True
+    result["causal_policy_or_validation"] = False
+    return result
