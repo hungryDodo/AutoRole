@@ -1,8 +1,10 @@
 import importlib.util
 import base64
 import binascii
+import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 
 
@@ -17,14 +19,113 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_native_geometry_retains_document_roster_and_physical_points_only() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-libriwasn-native-geometry-v1-20261020")
+    artifacts = {Path(a["path"]).name: a for a in row["artifacts"]}
+    names = ("libriwasn_native_geometry_document_v1.json", "libriwasn_native_geometry_document_v2.json",
+             "libriwasn_native_geometry_v1.json", "libriwasn_native_device_positions_v1.csv",
+             "libriwasn_native_source_positions_v1.csv")
+    for name in names:
+        artifact = artifacts[name]
+        path = ROOT / artifact["path"]
+        assert path.stat().st_size == artifact["size_bytes"]
+        assert MODULE._sha256(path) == artifact["sha256"]
+    def load(name):
+        return json.loads((ROOT / artifacts[name]["path"]).read_bytes())
+    failed, document, geometry = (load(name) for name in names[:3])
+    assert failed["document"]["size_bytes"] == 0
+    assert not failed["document"]["complete_pdf_received"]
+    pdf = base64.b64decode(document["document"]["original_body_base64"], validate=True)
+    assert len(pdf) == document["document"]["size_bytes"] == 490615
+    assert hashlib.md5(pdf).hexdigest() == document["expected_provider_md5"] == "3d8453c9b38284f3cb880764f406655b"
+    assert hashlib.sha256(pdf).hexdigest() == document["document"]["sha256"] == geometry["pdf"]["sha256"]
+    assert "Position on Table [cm]" in document["document"]["layout_text"]
+    assert "Global Position [m]" in document["document"]["layout_text"]
+    for source in geometry["sources"]:
+        source_path = ROOT / source["path"]
+        assert source_path.stat().st_size == source["size_bytes"]
+        assert MODULE._sha256(source_path) == source["sha256"]
+    devices, speakers = geometry["devices"], geometry["speakers"]
+    assert len(devices) == len({d["native_device_id"] for d in devices}) == 9
+    assert len(speakers) == len({s["speaker_number"] for s in speakers}) == 8
+    assert geometry["table_corner_m"] == [1.23, 3.12]
+    roster = json.loads((ROOT / "outputs/p1r_spatial/libriwasn_v2_bounded_access_v1.json").read_bytes())["archive"]["member_catalog"]
+    for d in devices:
+        for axis, corner in zip("xy", geometry["table_corner_m"]):
+            assert math.isclose(d[f"table_{axis}_cm"] / 100 + corner, d[f"global_{axis}_m"], rel_tol=0, abs_tol=1e-9)
+        assert any(d["session0_wav"] == (m if isinstance(m, str) else m.get("name", m.get("path"))) for m in roster)
+    for name, expected in zip(names[3:], (devices, speakers)):
+        with (ROOT / artifacts[name]["path"]).open(newline="") as stream:
+            actual = list(csv.DictReader(stream))
+        assert [{k: str(v) for k, v in item.items()} for item in expected] == actual
+    assert geometry["device_bbox_m"] == {"min": [1.33, 3.32], "max": [1.89, 4.4]}
+    assert math.isclose(geometry["device_pair_separation_m"]["max"], 1.098362417419679)
+    assert geometry["device_order"] == [d["native_device_id"] for d in devices]
+    assert geometry["source_order"] == [s["speaker_number"] for s in speakers]
+    assert len(geometry["device_distances_m"]) == len(geometry["device_source_distances_m"]) == 9
+    assert all(len(values) == 9 for values in geometry["device_distances_m"])
+    assert all(len(values) == 8 for values in geometry["device_source_distances_m"])
+    for i, d in enumerate(devices):
+        for j, other in enumerate(devices):
+            assert math.isclose(geometry["device_distances_m"][i][j], math.hypot(d["global_x_m"]-other["global_x_m"], d["global_y_m"]-other["global_y_m"]), abs_tol=1e-9)
+        for j, other in enumerate(speakers):
+            assert math.isclose(geometry["device_source_distances_m"][i][j], math.hypot(d["global_x_m"]-other["global_x_m"], d["global_y_m"]-other["global_y_m"]), abs_tol=1e-9)
+    assert geometry["G_phys"] == "published device points only"
+    assert geometry["G_radio"] is None and geometry["G_interact"] is None
+    assert {"no_clock_proof", "no_audio", "no_training", "no_role_gain",
+            "no_channel_positions_inferred", "speaker_numbers_not_mapped_to_annotation_ids"} <= set(geometry["scope"])
+    assert geometry["validation"]["failure_injection_cases_rejected"] == 4
+    assert row["boundaries"]["native_geometry_verified"]
+    assert not any(v for k, v in row["boundaries"].items() if k != "native_geometry_verified")
+
+
+def test_segment_reference_retains_author_blob_without_alignment_claim() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-libricss-segment-reference-v1-20261020")
+    path = ROOT / row["raw_result"]
+    artifact = next(a for a in row["artifacts"] if a["path"] == row["raw_result"])
+    assert path.stat().st_size == artifact["size_bytes"]
+    assert MODULE._sha256(path) == artifact["sha256"] == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    reference = result["reference"]
+    body = reference["original_utf8_body"].encode()
+    assert len(body) == reference["size_bytes"] == 903
+    assert hashlib.sha256(body).hexdigest() == reference["sha256"]
+    assert hashlib.sha1(b"blob 903\0" + body).hexdigest() == reference["expected_git_blob"] == "8daf56be5bd7275bb225e76aa09fe8dc1c1d8fea"
+    assert reference["matches_author_tree"] and not reference["parse_error_lines"]
+    assert len(reference["parsed_rows"]) == 4
+    original_rows = [line.split() for line in body.decode().splitlines()
+                     if line.strip() and not line.startswith(";;")]
+    assert [(r["recording"], r["channel"], r["speaker"], r["start_seconds"], r["end_seconds"],
+             r["label"], r["transcript_word_count"]) for r in reference["parsed_rows"]] == [
+        (r[0], r[1], r[2], float(r[3]), float(r[4]), r[5], len(r[6:])) for r in original_rows]
+    assert all(r["speaker"] == "A" and r["start_seconds"] < r["end_seconds"] for r in reference["parsed_rows"])
+    interpretation = result["interpretation"]
+    assert not any(interpretation[k] for k in ("global_segment_offset_known", "labels_are_samplewise_VAD", "native_libriwasn_alignment_verified", "speaker_slot_to_native_csv_ID_map_known"))
+    assert not any(result["measurement_boundary"][k] for k in ("native_clock_verified", "new_role_gain", "training_or_model_evaluation"))
+    assert row["boundaries"]["author_reference_verified"]
+    assert not any(v for k, v in row["boundaries"].items() if k != "author_reference_verified")
+    probe_artifact = next(a for a in row["artifacts"] if a["kind"] == "original_release_head_only_access_probe")
+    probe_path = ROOT / probe_artifact["path"]
+    assert probe_path.stat().st_size == probe_artifact["size_bytes"]
+    assert MODULE._sha256(probe_path) == probe_artifact["sha256"]
+    probe = json.loads(probe_path.read_bytes())
+    assert probe["method"] == "HEAD" and "--head" in probe["command"]
+    assert probe["requested_bounds"] == {"max_header_bytes": 65536, "max_redirects": 2,
+                                          "max_seconds": 8, "requests": 1, "retries": 0}
+    assert not any(flag in probe["command"] for flag in ("--insecure", "-k", "--cookie", "--cookie-jar"))
+    assert probe["returncode"] == 35 and probe["response"] == {} and not probe["sanitized_headers"]
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=505, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=507, require_local=True
     )
-    assert summary["unique_ids"] == 505
+    assert summary["unique_ids"] == 507
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 898
-    assert summary["verified_local_artifacts"] == 898
+    assert summary["unique_artifacts"] == 905
+    assert summary["verified_local_artifacts"] == 905
     assert summary["missing_local_artifacts"] == 0
 
 
