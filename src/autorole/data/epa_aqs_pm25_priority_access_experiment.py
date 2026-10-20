@@ -17,6 +17,7 @@ from autorole.data.epa_aqs_pm25_development import (
 from autorole.data.epa_aqs_pm25_event_profile import (
     DEVELOPMENT_BOUNDARY,
     LabelData,
+    _runs,
     average_precision,
     change_label,
     fit_change_calibration,
@@ -149,18 +150,6 @@ def _score_vector(length: int, indices: Sequence[int], scores: np.ndarray) -> np
     result = np.full(length, np.nan)
     result[list(indices)] = scores
     return result
-
-
-def _runs(event: np.ndarray, valid: np.ndarray) -> tuple[tuple[int, int], ...]:
-    rows, start = [], None
-    for index, (active, usable) in enumerate(zip(event, valid)):
-        if active and usable and start is None:
-            start = index
-        if start is not None and (not active or not usable or index == len(event) - 1):
-            stop = index if not active or not usable else index + 1
-            rows.append((start, stop))
-            start = None
-    return tuple(rows)
 
 
 def _row(

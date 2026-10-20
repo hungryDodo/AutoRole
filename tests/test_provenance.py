@@ -108,10 +108,13 @@ def test_repository_state_preserves_raw_status_and_fails_closed(tmp_path: Path, 
     ("priority_access", "priority_access_experiment", "load_priority_access_config", "run_priority_access_experiment"),
     ("sentinel_factorial", "sentinel_factorial", "load_sentinel_factorial_config", "run_sentinel_factorial"),
     ("qualifier_sensitivity", "qualifier_sensitivity", "load_qualifier_sensitivity_config", "run_qualifier_sensitivity"),
+    ("opportunity", "opportunity", "load_opportunity_config", "run_opportunity_experiment"),
+    ("native_recovery", "native_recovery", "load_native_recovery_config", "run_native_recovery_experiment"),
+    ("causal_acquisition", "causal_acquisition", "load_causal_acquisition_config", None),
 ])
 def test_shared_helpers_leave_runner_actual_preflight_intact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    suffix: str, module: str, load: str, run: str,
+    suffix: str, module: str, load: str, run: str | None,
 ) -> None:
     """Reach the compute boundary with synthetic files, never execute an experiment."""
     script = Path(__file__).resolve().parents[1] / "scripts/data" / f"run_epa_aqs_pm25_{suffix}.py"
@@ -124,14 +127,18 @@ def test_shared_helpers_leave_runner_actual_preflight_intact(
     config_path.write_text("synthetic fixture\n", encoding="utf-8")
     parent.write_text("{}\n", encoding="utf-8")
     config = {
-        "output_json": "outputs/never-created.json", "parents": {},
+        "output_json": "outputs/never-created.json", "parents": {"p": {"path": parent.name, "result": parent.name}},
         "source": {"parent_profile": parent.name, "parent_result": parent.name},
         "parent": {"result": parent.name},
+        "boundaries": {"maximum_single_thread_wall_seconds": 1, "maximum_peak_rss_bytes": 1024},
     }
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     monkeypatch.setattr(runner, "_repository_state", lambda: ("head", ""))
     monkeypatch.setattr(implementation, "DEFAULT_CONFIG", config_path)
     monkeypatch.setattr(implementation, load, lambda _: config)
+    if suffix == "causal_acquisition":
+        monkeypatch.setattr(implementation, "PROFILE", parent)
+        monkeypatch.setattr(implementation, "SENTINEL_PARENT", parent)
     for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         monkeypatch.setenv(name, "1")
     checked = []
@@ -147,7 +154,10 @@ def test_shared_helpers_leave_runner_actual_preflight_intact(
         raise ComputeBoundaryReached
 
     monkeypatch.setattr(runner.subprocess, "run", ignored)
-    monkeypatch.setattr(implementation, run, stop_before_compute)
+    if run is None:
+        monkeypatch.setattr(runner, "_run_child", stop_before_compute)
+    else:
+        monkeypatch.setattr(implementation, run, stop_before_compute)
     with pytest.raises(ComputeBoundaryReached):
         runner.main(["--actual", "--config", str(config_path), "--data-root", str(tmp_path / "absent")])
     assert checked == [["git", "check-ignore", "-q", str(tmp_path / config["output_json"])]]
@@ -228,3 +238,20 @@ def test_other_shared_helpers_reach_actual_compute_boundary_without_running_it(
         runner.main(["--actual", "--config", str(config_path)])
     assert checked == [["git", "check-ignore", "-q", str(tmp_path / "outputs/never-created.json")]]
     assert not (tmp_path / "outputs").exists()
+
+
+@pytest.mark.parametrize("suffix", ["opportunity", "native_recovery", "causal_acquisition"])
+def test_remaining_epa_runners_delegate_shared_provenance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, suffix: str,
+) -> None:
+    source = Path(__file__).resolve().parents[1] / "scripts/data" / f"run_epa_aqs_pm25_{suffix}.py"
+    spec = importlib.util.spec_from_file_location(f"cleanup_remaining_{suffix}", source)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    assert runner._exclusive_json is write_exclusive_json
+    seen = []
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(runner, "repository_state", lambda root: (seen.append(root) or ("head", "?? dirty\n")))
+    assert runner._repository_state() == ("head", "?? dirty\n")
+    assert seen == [tmp_path]

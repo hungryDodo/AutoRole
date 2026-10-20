@@ -14,33 +14,16 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
+sys.path.insert(0, str(SRC))
+
+from autorole.utils.provenance import (
+    repository_state,
+    write_exclusive_json as _exclusive_json,
+)
 
 
 def _repository_state() -> tuple[str, str]:
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
-        capture_output=True, text=True,
-    ).stdout.strip()
-    status = subprocess.run(
-        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
-    ).stdout
-    return head, status
-
-
-def _exclusive_json(path: Path, payload: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-    descriptor = os.open(path, flags, 0o600)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-    except BaseException:
-        path.unlink(missing_ok=True)
-        raise
+    return repository_state(ROOT)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,7 +35,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--actual", action="store_true")
     arguments = parser.parse_args(argv)
     launch_state = _repository_state()
-    sys.path.insert(0, str(SRC))
     from autorole.data.epa_aqs_pm25_opportunity import (
         DEFAULT_CONFIG,
         load_opportunity_config,
