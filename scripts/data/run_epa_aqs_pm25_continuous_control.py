@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import replace
 import hashlib
+from itertools import combinations
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,9 @@ import run_epa_aqs_pm25_periodic_frontier as frontier
 import run_epa_aqs_pm25_task_loss_factorial as guard
 from audit_epa_aqs_pm25_native_windows import _desktop_ready
 from autorole.data.epa_aqs_pm25_action_value import chronological_blocks
-from autorole.data.epa_aqs_pm25_continuous_control import evaluate_continuous, select_static
+from autorole.data.epa_aqs_pm25_continuous_control import (
+    evaluate_continuous, evaluate_static, preprobe_tied_subsets, select_static,
+)
 from autorole.data.epa_aqs_pm25_estimator_control import calibration_slice
 from autorole.data.epa_aqs_pm25_paid_history import _readonly
 from autorole.data.epa_aqs_pm25_window_gaussian import GaussianWindowModel
@@ -35,6 +38,152 @@ PARENT_CONFIG_SHA = '8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d6
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
 KEYS = ('2', '4')
 RESULT_SHA = '3145e4fdb3738be67e8dd01a4668232095d713cd73a6a4726990d99f32d2a8cb'
+TIED_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_tied_static.yaml'
+TIED_CONFIG_SHA = 'a53515b976e25443b990c1e188ab08aa5071be9bbbd4108fcd82af0063e607c4'
+
+
+def _tied_config():
+    base = _config()
+    raw = TIED_CONFIG.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != TIED_CONFIG_SHA:
+        raise ValueError('frozen tied-static design changed')
+    design = yaml.safe_load(raw)
+    if (design['schema'] != 'autorole.epa_tied_static.v1'
+            or design['parent'] != base['parent']
+            or design['selection_parent']['sha256'] != RESULT_SHA
+            or design['selection_parent']['config_sha256'] != CONFIG_SHA):
+        raise ValueError('tied-static parent changed')
+    return design
+
+
+def _members_check(rows, expected, budget):
+    if [r['subset'] for r in rows] != expected:
+        raise ValueError('incomplete or reordered tied members')
+    for member in rows:
+        mask = sum(1 << node for node in member['subset'])
+        if mask.bit_count() != budget:
+            raise ValueError('invalid tied static subset')
+        for phase in ('calibration', 'probe'):
+            row = member[phase]
+            if (row['attempts'] != 1458 * budget or len(row['scores']) != 1458
+                    or row['attempted_node_bitmasks'] != [mask] * 1458
+                    or row['positive_valid'] + row['negative_valid'] + row['invalid'] != 1458):
+                raise ValueError('tied static costs or coverage changed')
+        if member['calibration']['threshold'] != member['probe']['threshold']:
+            raise ValueError('tied static probe threshold changed')
+    json.dumps(rows, allow_nan=False)
+
+
+def _tied_stage(stage, key, directory, data_root, reference_sha):
+    _tied_config()
+    if stage == 'gate-tied':
+        if key or reference_sha:
+            raise ValueError('tied gate takes no native reference')
+        (_, calibration, probe), model = _synthetic_blocks()
+        subsets = [list(s) for s in list(combinations(range(8), 4))[:4]]
+        rows = [evaluate_static(calibration, probe, model, budget=4, full_weight=.5, subset=s)
+                for s in subsets]
+        _members_check(rows, subsets, 4)
+        return {'members': rows}
+    if stage == 'extract':
+        return _stage(stage, key, directory, data_root, reference_sha)
+    parts = key.split('_')
+    if (stage != 'tied-evaluate' or len(parts) != 2 or parts[0] not in KEYS
+            or parts[1] not in ('0', '1', '2', '3') or (parts[0] == '2' and parts[1] != '0')):
+        raise ValueError('tied worker outside frozen scope')
+    budget, group = map(int, parts)
+    (_, calibration, probe), model, reference = _native_blocks(directory, str(budget), reference_sha)
+    subsets = reference['tied_subsets'][4 * group:4 * group + 4]
+    if len(reference['tied_subsets']) != (4 if budget == 2 else 16) or len(subsets) != 4:
+        raise ValueError('tied reference membership changed')
+    rows = [evaluate_static(calibration, probe, model, budget=budget,
+             full_weight=reference['full_weight'], subset=s, offset=-6) for s in subsets]
+    _members_check(rows, subsets, budget)
+    return {'members': rows}
+
+
+def _run_stage(args, directory, started, costs, stage, key='', reference_sha=''):
+    _desktop_ready()
+    remaining = TOTAL_SECONDS - (time.monotonic() - started)
+    if remaining <= 0:
+        raise TimeoutError('continuous comparison total budget exhausted')
+    target = directory / f'{stage}{"_" + key if key else ""}.json'
+    command = ['nice', '-n', '19', 'ionice', '-c', '3', sys.executable, str(Path(__file__).resolve()),
+        '--worker-stage', stage, '--key', key, '--temporary', str(directory),
+        '--data-root', args.data_root, '--worker-result', str(target), '--reference-sha', reference_sha]
+    if args.tied_static:
+        command.append('--tied-static')
+    elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
+    value = json.loads(target.read_text())
+    peak = max(peak, int(value.pop('worker_peak_rss_bytes')))
+    costs.append({'stage': stage, 'key': key, 'wall_time_seconds': elapsed, 'peak_rss_bytes': peak})
+    return value
+
+
+def _tied_campaign(args, design, launch, output, started):
+    costs, cells, membership, active = [], {}, {}, None
+    try:
+        with tempfile.TemporaryDirectory(prefix='autorole-tied-static-') as temporary:
+            directory = Path(temporary)
+            def run(stage, key='', reference_sha=''):
+                nonlocal active
+                active = {'stage': stage, 'key': key}
+                return _run_stage(args, directory, started, costs, stage, key, reference_sha)
+            gate = run('gate-tied')
+            _members_check(gate['members'], [list(s) for s in list(combinations(range(8), 4))[:4]], 4)
+            projected = time.monotonic() - started + 5 * costs[0]['wall_time_seconds'] + 30
+            if projected > TOTAL_SECONDS:
+                raise TimeoutError('projected tied campaign exceeds frozen budget')
+            def parent_bytes(binding):
+                raw = (ROOT / binding['artifact']).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != binding['sha256']:
+                    raise ValueError('frozen tied parent artifact changed')
+                return json.loads(raw)
+            reference = _parameters(parent_bytes(design['parent']))
+            selected = parent_bytes(design['selection_parent'])
+            for key in KEYS:
+                membership[key] = preprobe_tied_subsets(selected['selections'][key])
+                if len(membership[key]) != design['design']['expected_members'][key]:
+                    raise ValueError('unexpected preprobe tie count')
+                reference[key]['tied_subsets'] = membership[key]
+            guard._exclusive(directory / 'reference.json', reference)
+            reference_sha = hashlib.sha256((directory / 'reference.json').read_bytes()).hexdigest()
+            run('extract', '2022')
+            for key in KEYS:
+                cells[key] = {'members': []}
+                for group in range(len(membership[key]) // 4):
+                    rows = run('tied-evaluate', f'{key}_{group}', reference_sha)['members']
+                    _members_check(rows, membership[key][4 * group:4 * group + 4], int(key))
+                    cells[key]['members'].extend(rows)
+                _members_check(cells[key]['members'], membership[key], int(key))
+                original = next(r for r in cells[key]['members']
+                                if r['subset'] == selected['selections'][key]['selected_subset'])
+                if any(original[p] != selected['cells'][key][p]['fit_static'] for p in ('calibration', 'probe')):
+                    raise ValueError('original selected static member fails exact parity')
+                cells[key]['original_member_parity'] = True
+        if set(cells) != set(KEYS) or guard._state() != launch or time.monotonic() - started > TOTAL_SECONDS:
+            raise RuntimeError('tied matrix incomplete or repository changed or campaign exceeded budget')
+        _tied_config()
+        result = {'schema': design['schema'], 'id': design['id'], 'parent': design['parent'],
+            'selection_parent': design['selection_parent'], 'membership': membership, 'cells': cells,
+            'decision': 'COMPLETE_PREPROBE_TIEDSET_SENSITIVITY_NOT_POLICY_SELECTION',
+            'projected_seconds': projected, 'source_free_gate': {'nodes': 8, 'budget': 4, 'members': 4,
+                'calibration_hours': 1458, 'probe_hours': 1458, 'strict_json': True},
+            'provenance': {'commit': launch['commit'], 'launch_state': launch, 'config_sha256': TIED_CONFIG_SHA,
+                'command': [sys.executable, str(Path(__file__).resolve()), *args.command], 'stages': costs,
+                'wall_time_seconds': time.monotonic() - started, 'stage_cap_seconds': STAGE_SECONDS,
+                'total_cap_seconds': TOTAL_SECONDS, 'address_space_cap_bytes': BYTES, 'workers': 1, 'numerical_threads': 1}}
+        guard._exclusive(output, result)
+    except Exception as error:
+        failure = guard._output_path({'output_json': design['output_json'].replace('.json', f'.failed.{time.time_ns()}.json')})
+        guard._exclusive(failure, {'status': 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE', 'launch': launch,
+            'config_sha256': TIED_CONFIG_SHA, 'failed_stage': active, 'error_type': type(error).__name__,
+            'error': str(error), 'partial_cells': cells, 'membership': membership, 'stages': costs,
+            'wall_time_seconds': time.monotonic() - started, 'stage_cap_seconds': STAGE_SECONDS,
+            'total_cap_seconds': TOTAL_SECONDS, 'address_space_cap_bytes': BYTES})
+        raise
+    print(json.dumps({'output': str(output), 'decision': result['decision']}))
+    return 0
 
 
 def _audit_saved(result):
@@ -222,14 +371,18 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--actual', action='store_true')
     mode.add_argument('--audit-saved', action='store_true', help='Cross saved scores/thresholds without replay or fitting')
+    parser.add_argument('--tied-static', action='store_true', help='Evaluate every preprobe static rank tie, not select on probe')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
-    parser.add_argument('--worker-stage', choices=('gate-select', 'gate-rollout', 'extract', 'select', 'evaluate'), help=argparse.SUPPRESS)
+    parser.add_argument('--worker-stage', choices=('gate-select', 'gate-rollout', 'gate-tied', 'extract', 'select', 'evaluate', 'tied-evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--key', default='', help=argparse.SUPPRESS)
     parser.add_argument('--temporary', help=argparse.SUPPRESS)
     parser.add_argument('--worker-result', help=argparse.SUPPRESS)
     parser.add_argument('--reference-sha', default='', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    design = _config()
+    args.command = list(argv if argv is not None else sys.argv[1:])
+    if args.tied_static and args.audit_saved:
+        parser.error('saved score audit and tied static are distinct modes')
+    design = _tied_config() if args.tied_static else _config()
     if args.audit_saved:
         if args.worker_stage:
             parser.error('saved audit cannot run a worker stage')
@@ -250,7 +403,8 @@ def main(argv=None):
         if any(os.environ.get(name) != '1' for name in guard.THREADS):
             raise RuntimeError('one numerical thread required')
         _desktop_ready()
-        value = _stage(args.worker_stage, args.key, Path(args.temporary), args.data_root, args.reference_sha)
+        stage = _tied_stage if args.tied_static else _stage
+        value = stage(args.worker_stage, args.key, Path(args.temporary), args.data_root, args.reference_sha)
         value['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         guard._exclusive(Path(args.worker_result), value)
         return 0
@@ -264,6 +418,8 @@ def main(argv=None):
         raise RuntimeError('one numerical thread required')
     _desktop_ready()
     launch, output, started = guard._state(), guard._output_path(design), time.monotonic()
+    if args.tied_static:
+        return _tied_campaign(args, design, launch, output, started)
     costs, cells, selections, active = [], {}, {}, None
     try:
         with tempfile.TemporaryDirectory(prefix='autorole-continuous-') as temporary:
@@ -271,19 +427,7 @@ def main(argv=None):
             def run(stage, key='', reference_sha=''):
                 nonlocal active
                 active = {'stage': stage, 'key': key}
-                _desktop_ready()
-                remaining = TOTAL_SECONDS - (time.monotonic() - started)
-                if remaining <= 0:
-                    raise TimeoutError('continuous comparison total budget exhausted')
-                target = directory / f'{stage}{"_" + key if key else ""}.json'
-                command = ['nice', '-n', '19', 'ionice', '-c', '3', sys.executable, str(Path(__file__).resolve()),
-                    '--worker-stage', stage, '--key', key, '--temporary', str(directory),
-                    '--data-root', args.data_root, '--worker-result', str(target), '--reference-sha', reference_sha]
-                elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
-                value = json.loads(target.read_text())
-                peak = max(peak, int(value.pop('worker_peak_rss_bytes')))
-                costs.append({'stage': stage, 'key': key, 'wall_time_seconds': elapsed, 'peak_rss_bytes': peak})
-                return value
+                return _run_stage(args, directory, started, costs, stage, key, reference_sha)
             gate_select = run('gate-select')
             _selection_check(gate_select, 4)
             gate_rollout = run('gate-rollout')

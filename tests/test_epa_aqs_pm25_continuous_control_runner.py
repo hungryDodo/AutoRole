@@ -259,6 +259,130 @@ def test_saved_audit_recounts_diagonals_and_crosses_without_refitting():
         runner._audit_saved(data)
 
 
+def tied_members(budget, count):
+    return [list(value) for value in list(combinations(range(8), budget))[:count]]
+
+
+def tied_row(subset):
+    budget = len(subset)
+    row = dict(comparison(budget)["probe"]["fit_static"])
+    row["attempted_node_bitmasks"] = [sum(1 << n for n in subset)] * 1458
+    return {"subset": subset, "calibration": dict(row), "probe": dict(row)}
+
+
+def test_tied_dry_and_incompatible_mode(monkeypatch, capsys):
+    monkeypatch.setattr(runner.frontier, "load_trace", lambda *_: pytest.fail("native opened"))
+    monkeypatch.setattr(runner.guard, "_output_path", lambda *_: pytest.fail("output opened"))
+    assert runner.main(["--tied-static"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["opens_source"] is result["opens_parent"] is result["writes_output"] is False
+    with pytest.raises(SystemExit):
+        runner.main(["--tied-static", "--audit-saved"])
+
+
+def test_tied_gate_and_worker_rejections(tmp_path, monkeypatch):
+    fit, calibration, probe, model = (object() for _ in range(4))
+    monkeypatch.setattr(runner, "_synthetic_blocks", lambda: ((fit, calibration, probe), model))
+    calls = []
+    def evaluate(cal, pr, supplied, **kwargs):
+        calls.append((cal, pr, supplied, kwargs))
+        return tied_row(kwargs["subset"])
+    monkeypatch.setattr(runner, "evaluate_static", evaluate)
+    result = runner._tied_stage("gate-tied", "", tmp_path, "unused", "")
+    assert [r["subset"] for r in result["members"]] == tied_members(4, 4)
+    assert all(a is calibration and b is probe and m is model and kw["budget"] == 4
+               for a, b, m, kw in calls)
+    with pytest.raises(ValueError, match="native reference"):
+        runner._tied_stage("gate-tied", "2", tmp_path, "unused", "")
+    for stage, key in (("tied-evaluate", "2_1"), ("tied-evaluate", "4_4"),
+                       ("tied-evaluate", "3_0"), ("select", "2_0")):
+        with pytest.raises(ValueError, match="scope"):
+            runner._tied_stage(stage, key, tmp_path, "unused", "")
+    calls.clear()
+    monkeypatch.setattr(runner, "_native_blocks", lambda *_:
+        ((fit, calibration, probe), model, {"tied_subsets": tied_members(4, 16), "full_weight": .3}))
+    native = runner._tied_stage("tied-evaluate", "4_2", tmp_path, "unused", "sha")
+    assert [row["subset"] for row in native["members"]] == tied_members(4, 16)[8:12]
+    assert all(a is calibration and b is probe and kw["offset"] == -6 and kw["full_weight"] == .3
+               for a, b, _, kw in calls)
+    with pytest.raises(ValueError, match="year"):
+        runner._tied_stage("extract", "2024", tmp_path, "unused", "")
+    with pytest.raises(ValueError, match="reordered"):
+        runner._members_check(result["members"][::-1], tied_members(4, 4), 4)
+    with pytest.raises(ValueError, match="incomplete"):
+        runner._members_check(result["members"][:-1], tied_members(4, 4), 4)
+
+
+@pytest.mark.parametrize("mode", ["projection", "parent_hash", "selected_hash", "missing",
+                                 "reordered", "parity", "partial", "complete"])
+def test_tied_coordinator_gates_all_chunks_and_preserves_failure(tmp_path, monkeypatch, mode):
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, "1")
+    membership = {"2": tied_members(2, 4), "4": tied_members(4, 16)}
+    chosen = {"selections": {}, "cells": {}}
+    for key in ("2", "4"):
+        first = tied_row(membership[key][0])
+        chosen["selections"][key] = {"selected_subset": first["subset"], "node_ids": [key]}
+        chosen["cells"][key] = {p: {"fit_static": first[p]} for p in ("calibration", "probe")}
+    if mode == "parity":
+        chosen["cells"]["4"]["probe"]["fit_static"]["scores"] = [99.] * 1458
+    parent_raw, chosen_raw = json.dumps(parent()).encode(), json.dumps(chosen).encode()
+    (tmp_path / "parent.json").write_bytes(b"bad" if mode == "parent_hash" else parent_raw)
+    (tmp_path / "chosen.json").write_bytes(b"bad" if mode == "selected_hash" else chosen_raw)
+    design = {"schema": "test", "id": "test", "output_json": "outputs/result.json",
+        "parent": {"artifact": "parent.json", "sha256": hashlib.sha256(parent_raw).hexdigest()},
+        "selection_parent": {"artifact": "chosen.json", "sha256": hashlib.sha256(chosen_raw).hexdigest()},
+        "design": {"expected_members": {"2": 4, "4": 16}}}
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(runner, "_tied_config", lambda: design)
+    monkeypatch.setattr(runner.estimator, "_numerical_dirty", lambda: False)
+    monkeypatch.setattr(runner, "_desktop_ready", lambda: None)
+    monkeypatch.setattr(runner.guard, "_state", lambda: {"commit": "test"})
+    monkeypatch.setattr(runner.guard, "_output_path", lambda config: tmp_path / config["output_json"])
+    monkeypatch.setattr(runner, "preprobe_tied_subsets", lambda selected: membership[selected["node_ids"][0]])
+    outputs, stages = {}, []
+    def exclusive(path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value, allow_nan=False), encoding="utf-8")
+        outputs[path.name] = value
+    monkeypatch.setattr(runner.guard, "_exclusive", exclusive)
+    def run_stage(args, directory, started, costs, stage, key="", reference_sha=""):
+        stages.append((stage, key))
+        costs.append({"stage": stage, "key": key, "wall_time_seconds": 20. if mode == "projection" else .01,
+                      "peak_rss_bytes": 123})
+        if stage == "gate-tied":
+            return {"members": [tied_row(s) for s in tied_members(4, 4)]}
+        assert stages[0] == ("gate-tied", "")
+        if stage == "extract":
+            return {}
+        if mode == "partial" and key == "4_1":
+            raise RuntimeError("worker failed")
+        budget, group = map(int, key.split("_"))
+        rows = [tied_row(s) for s in membership[str(budget)][group * 4:group * 4 + 4]]
+        if key == "4_1" and mode == "missing":
+            rows.pop()
+        if key == "4_1" and mode == "reordered":
+            rows.reverse()
+        return {"members": rows}
+    monkeypatch.setattr(runner, "_run_stage", run_stage)
+    if mode == "complete":
+        assert runner.main(["--actual", "--tied-static"]) == 0
+        result = outputs["result.json"]
+        assert [len(result["cells"][k]["members"]) for k in ("2", "4")] == [4, 16]
+        assert all(result["cells"][k]["original_member_parity"] for k in ("2", "4"))
+        assert len([s for s, _ in stages if s == "tied-evaluate"]) == 5
+    else:
+        with pytest.raises((TimeoutError, ValueError, RuntimeError)):
+            runner.main(["--actual", "--tied-static"])
+        failure = next(value for name, value in outputs.items() if ".failed." in name)
+        assert failure["status"] == "FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE"
+        if mode in ("projection", "parent_hash", "selected_hash"):
+            assert stages == [("gate-tied", "")]
+        if mode in ("partial", "missing", "reordered"):
+            assert len(failure["partial_cells"]["2"]["members"]) == 4
+            assert len(failure["partial_cells"]["4"]["members"]) == 4
+
+
 def test_saved_audit_cli_never_opens_native_or_parent(tmp_path, monkeypatch, capsys):
     source = tmp_path / "result.json"
     source.write_text(json.dumps(_saved_fixture()), encoding="utf-8")

@@ -154,12 +154,87 @@ def select_static(fit, calibration, model, *, budget, full_weight, count=256):
             "scope": "joint_validation_selection_and_calibration_optimistic_development_fixed_grids_not_full_optimality"}
 
 
+def preprobe_tied_subsets(selection):
+    """Validate the complete fixed-grid selection record and return every best tie."""
+    ids = selection["node_ids"]
+    selected = selection["selected_subset"]
+    nodes, budget = len(ids), len(selected)
+    if nodes < 2 or len(set(ids)) != nodes or not 1 <= budget <= nodes:
+        raise ValueError("invalid selection identities or budget")
+    canonical = list(combinations(range(nodes), budget))
+    by_subset = {}
+    for row in selection["candidates"]:
+        subset = tuple(row["subset"])
+        if subset not in canonical or subset in by_subset:
+            raise ValueError("incomplete or duplicate canonical subset table")
+        by_subset[subset] = row
+    if set(by_subset) != set(canonical) or tuple(selected) not in by_subset:
+        raise ValueError("incomplete canonical subset table or selected subset")
+    grids = []
+    for phase in ("fit", "validation"):
+        grid, event, valid = (selection[phase + key] for key in ("_grid", "_event", "_valid"))
+        if (not isinstance(grid, list) or not grid or len(event) != len(grid) or len(valid) != len(grid)
+                or any(type(x) is not int for x in grid) or grid[0] != 24
+                or grid != np.floor(np.linspace(24, grid[-1], len(grid))).astype(int).tolist()
+                or len(set(grid)) != len(grid)
+                or any(type(x) is not bool for x in event + valid)):
+            raise ValueError("invalid fixed selection grid or truth")
+        event, valid = np.asarray(event, dtype=bool), np.asarray(valid, dtype=bool)
+        positive, negative = int(np.sum(event & valid)), int(np.sum(~event & valid))
+        if (positive < 2 or negative < 100 or selection[phase + "_support"] !=
+                {"positive": positive, "negative": negative}):
+            raise ValueError("selection support changed")
+        grids.append((phase, len(grid), event, valid))
+    for row in by_subset.values():
+        for phase, length, event, valid in grids:
+            scores = np.asarray(row[phase + "_scores"], dtype=float)
+            if scores.shape != (length,) or not np.isfinite(scores).all():
+                raise ValueError("invalid selection scores")
+            threshold = fit_alarm_threshold(scores, event, valid, score_kind="ranking")
+            alarm = scores >= threshold
+            fn = int(np.sum(valid & event & ~alarm))
+            fp = int(np.sum(valid & ~event & alarm))
+            if (row[phase + "_threshold"] != threshold or row[phase + "_fn"] != fn
+                    or row[phase + "_fp"] != fp):
+                raise ValueError("selection threshold or rank counts changed")
+    def rank(row):
+        return (row["validation_fn"], row["validation_fp"], row["fit_fn"], row["fit_fp"])
+    best = min(rank(row) for row in by_subset.values())
+    tied = [subset for subset in canonical if rank(by_subset[subset]) == best]
+    if tuple(selected) != tied[0]:
+        raise ValueError("selected subset does not match frozen tie-break")
+    return [list(subset) for subset in tied]
+
+
 def _truth(trace):
     truth = rolling_truth(trace)
     valid = np.asarray(truth.field_valid, dtype=bool).copy()
     valid[:24] = False
     event = np.asarray(truth.field_event, dtype=bool) & valid
     return truth, valid, event
+
+
+def _calibration_support(valid, event):
+    support = {"positive": int(np.sum(valid & event)), "negative": int(np.sum(valid & ~event))}
+    if support["positive"] < 2 or support["negative"] < 100:
+        raise InsufficientChronologicalSupport(
+            "continuous calibration lacks positive or negative support", support=support)
+
+
+def evaluate_static(calibration, probe, model, *, budget, full_weight, subset, offset=0):
+    """Evaluate one predetermined subset as independent continuous cold splits."""
+    _validate_splits(calibration, probe, model)
+    offset = timedelta(hours=offset)
+    rows, threshold = {}, None
+    for phase, trace in (("calibration", calibration), ("probe", probe)):
+        truth, valid, event = _truth(trace)
+        run = continuous_replay(trace.values, model, budget=budget, full_weight=full_weight,
+                                policy="fit_static", static_nodes=subset)
+        if phase == "calibration":
+            _calibration_support(valid, event)
+            threshold = fit_alarm_threshold(run.field_scores, event, valid, score_kind="ranking")
+        rows[phase] = _row(trace, truth, valid, event, run, threshold, offset)
+    return {"subset": list(subset), **rows}
 
 
 def _row(trace, truth, valid, event, run, threshold, offset):
@@ -228,11 +303,7 @@ def evaluate_continuous(calibration, probe, model, *, budget, full_weight, selec
     for phase, trace in (("calibration", calibration), ("probe", probe)):
         truth, valid, event = _truth(trace)
         if phase == "calibration":
-            support = {"positive": int(np.sum(valid & event)),
-                       "negative": int(np.sum(valid & ~event))}
-            if support["positive"] < 2 or support["negative"] < 100:
-                raise InsufficientChronologicalSupport(
-                    "continuous calibration lacks positive or negative support", support=support)
+            _calibration_support(valid, event)
         phases[phase] = {}
         for policy in POLICIES:
             run = continuous_replay(trace.values, model, budget=budget, full_weight=full_weight,

@@ -1,0 +1,37 @@
+schema: autorole.epa_tied_static.v1
+id: epa_aqs_pm25_tied_static_v1
+stage: exploratory_consumed_development_sensitivity_not_policy_selection
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_chronological_dwell_value_v1.json
+  sha256: 20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b
+  config: configs/tasks/epa_aqs_pm25_chronological_dwell_value.yaml
+  config_sha256: 8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9
+selection_parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_continuous_control_v1.json
+  sha256: 3145e4fdb3738be67e8dd01a4668232095d713cd73a6a4726990d99f32d2a8cb
+  config: configs/tasks/epa_aqs_pm25_continuous_control.yaml
+  config_sha256: 8d54ab3f25c103eab8352a60783602cd7659f144e6f50f7408832535bbeb680d
+design:
+  hypothesis: Preprobe_exact_rank_ties_can_explain_selected_static_weakness
+  membership: all_exact_best_validation_FN_FP_fit_FN_FP_ties_from_complete28_70_original_tables
+  expected_members: {"2": 4, "4": 16}
+  membership_uses_probe: false
+  native_scope: chicago_2022_N8_cuts0_2916_4374_5832_only
+  inherited: same_first2916_model_alpha_same_truth_warmup_failedattempt_cost_and_cold_continuous_histories
+  calibration: independent_permember_fullcal_negative_orderstatistic_atmost1percent_FP
+  observations: each_subset_changes_both_history_and_threshold_pipeline_not_acquisition_attribution
+  retain: all_member_calibration_probe_traces_thresholds_FN_FP_MSE_episodes_costs
+  primary: full_tiedset_sensitivity_distribution_and_original_selected_member_exact_parity
+  interpretation: no_probe_best_as_legalbaseline_no_role_gain_no_fresh_confirmation
+resources:
+  workers: 1
+  numerical_threads: 1
+  maximum_members_per_stage: 4
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: full4member_N8_K4_1458calibration_plus1458probe_strictJSON_before_parents_or_source
+  projection: elapsed_gate_plus5times_gate_cost_plus30seconds_extraction_and_serialization
+  on_failure: retain_partial_and_stop_without_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_tied_static_v1.json

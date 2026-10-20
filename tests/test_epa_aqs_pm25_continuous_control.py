@@ -78,6 +78,7 @@ def test_selection_requires_support_and_ranks_split_calibrated_validation(monkey
 
 
 def test_real_selection_all_subsets_and_train_thresholds():
+    import copy
     def source(start_hour):
         trace = _trace(200, start_hour=start_hour)
         values = np.full((200, 3), 5.)
@@ -111,6 +112,23 @@ def test_real_selection_all_subsets_and_train_thresholds():
     best = min(result["candidates"], key=lambda row: (row["validation_fn"], row["validation_fp"],
                row["fit_fn"], row["fit_fp"], row["subset"]))
     assert result["selected_subset"] == best["subset"]
+    ties = control.preprobe_tied_subsets(result)
+    assert ties[0] == result["selected_subset"]
+    reordered = copy.deepcopy(result)
+    reordered["candidates"].reverse()
+    assert control.preprobe_tied_subsets(reordered) == ties
+    missing = copy.deepcopy(result)
+    missing["candidates"].pop()
+    with pytest.raises(ValueError, match="canonical"):
+        control.preprobe_tied_subsets(missing)
+    tampered = copy.deepcopy(result)
+    tampered["candidates"][0]["validation_fp"] += 1
+    with pytest.raises(ValueError, match="rank counts"):
+        control.preprobe_tied_subsets(tampered)
+    tampered = copy.deepcopy(result)
+    tampered["candidates"][0]["fit_scores"][0] = float("nan")
+    with pytest.raises(ValueError, match="scores"):
+        control.preprobe_tied_subsets(tampered)
 
 
 def test_split_and_selection_identity_validation():
@@ -131,6 +149,39 @@ def test_split_and_selection_identity_validation():
                                     selection={"selected_subset": [0], "node_ids": ["b", "a", "c"]})
     with pytest.raises(ValueError, match="mixture weight"):
         control.continuous_replay(left.values, model, budget=1, full_weight=True, policy="public_periodic")
+
+
+def test_static_only_matches_full_evaluator_and_charges_missing():
+    def source(start_hour):
+        trace = _trace(200, start_hour=start_hour)
+        values = np.full((200, 3), 5.)
+        values[70:86, :] = 30.
+        values[::31, 0] = np.nan
+        trace.values, trace.observed = values, np.isfinite(values)
+        return trace
+    calibration, probe, model = source(0), source(200), _model()
+    selection = {"selected_subset": [0], "node_ids": ["a", "b", "c"]}
+    full = control.evaluate_continuous(calibration, probe, model, budget=1,
+                                       full_weight=.5, selection=selection)
+    static = control.evaluate_static(calibration, probe, model, budget=1, full_weight=.5, subset=(0,))
+    assert static["subset"] == [0]
+    for phase in ("calibration", "probe"):
+        assert static[phase] == full[phase]["fit_static"]
+        assert static[phase]["attempts"] == 200 and static[phase]["successes"] < 200
+        assert static[phase]["invalid"] >= 24
+    altered = source(200)
+    altered.values[:, 1:] = 500.
+    changed = control.evaluate_static(calibration, altered, model, budget=1, full_weight=.5, subset=(0,))
+    assert changed["probe"]["scores"] == static["probe"]["scores"]
+    assert changed["calibration"] == static["calibration"]
+
+
+def test_static_only_rejects_insufficient_calibration_support():
+    calibration, probe = _trace(150), _trace(150, start_hour=150)
+    calibration.values[:] = 0.
+    calibration.observed[:] = True
+    with pytest.raises(InsufficientChronologicalSupport):
+        control.evaluate_static(calibration, probe, _model(), budget=1, full_weight=.5, subset=(0,))
 
 
 def test_episode_censor_denominator_is_alarm_independent(monkeypatch):
