@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib
 import importlib.util
@@ -19,6 +20,155 @@ from autorole.utils.provenance import (
     verify_file_evidence,
     write_exclusive_json,
 )
+
+
+@pytest.mark.parametrize("script", [
+    "run_battledim_continuous_false_alarm_root_cause.py",
+    "run_battledim_continuous_mechanism_matrix.py",
+    "run_battledim_multimodal_data_sufficiency.py",
+    "run_battledim_persistent_selector_detector_matrix.py",
+    "run_battledim_reporter_dropout_opportunity.py",
+    "run_battledim_task_semantics_audit.py",
+    "run_beijing_pm25_active_access_factorial.py",
+    "run_beijing_pm25_consumed_opportunity_audit.py",
+    "run_beijing_pm25_context_feature_attribution.py",
+    "run_beijing_pm25_context_fresh_confirmation.py",
+    "run_beijing_pm25_continuous_event_frontier.py",
+    "run_beijing_pm25_hybrid_attribution.py",
+    "run_beijing_pm25_hybrid_sampling.py",
+    "run_beijing_pm25_loss_fresh.py",
+    "run_beijing_pm25_loss_replication.py",
+    "run_beijing_pm25_loss_sensitivity.py",
+    "run_beijing_pm25_persistence_hazard.py",
+    "run_beijing_pm25_priced_access_frontier.py",
+    "run_beijing_pm25_task_value_replication.py",
+    "run_beijing_pm25_task_value_trigger.py",
+    "run_chirpbox_active_monitoring.py",
+    "run_fogstar_calibrated_late_fusion.py",
+    "run_fogstar_event_opportunity.py",
+    "run_fogstar_event_triggered_router.py",
+    "run_fogstar_expert_correctness.py",
+    "run_fogstar_paid_router.py",
+    "run_fogstar_paid_router_confirmation.py",
+    "run_fogstar_persistent_router.py",
+    "run_fogstar_robust_raw_pooling.py",
+    "run_fogstar_task_fusion.py",
+    "run_intel_dynamic_receiver_delay.py",
+    "run_intel_dynamic_receiver_teacher.py",
+    "run_intel_event_aggregate_link_frontier.py",
+    "run_intel_event_expected_value_frontier.py",
+    "run_intel_event_load_feedback_frontier.py",
+    "run_intel_event_selector_decoder_attribution.py",
+    "run_intel_freshness_health_factorial.py",
+    "run_intel_material_error_age_diagnostic.py",
+    "run_intel_material_risk_safety_factorial.py",
+    "run_intel_paid_delivery_receipt.py",
+    "run_intel_receiver_belief_feedback_factorial.py",
+    "run_intel_receiver_polling.py",
+    "run_intel_selector_decoder_attribution_v2.py",
+    "run_intel_structured_receiver_posterior.py",
+    "run_intel_wall_clock_event_frontier.py",
+    "run_orebro_native_event_feature_pilot.py",
+    "run_orebro_release_contention_completion.py",
+    "run_orebro_release_contention_diagnostic.py",
+    "run_orebro_release_detection_root_cause.py",
+    "run_orebro_release_duplicate_suppression.py",
+    "run_orebro_release_semantics_audit.py",
+    "run_orebro_release_spatial_contention.py",
+    "run_orebro_release_spatial_contention_confirmation.py",
+    "run_orebro_spatial_likelihood_root_cause.py",
+    "run_room_climate_causal_decoder.py",
+    "run_room_climate_delta_frontier_audit.py",
+    "run_room_climate_event_code_selector.py",
+    "run_room_climate_matched_logit_selector.py",
+    "run_room_climate_readiness.py",
+    "run_room_climate_reporting_matrix.py",
+    "run_room_climate_residual_burst.py",
+    "run_room_climate_task_domain_audit.py",
+    "run_room_climate_timing_content_factorial.py",
+    "run_spatial_event_censored_belief_fit.py",
+    "run_spatial_event_finite_hop.py",
+    "run_spatial_event_opportunity.py",
+    "run_spatial_event_predictive_belief_train.py",
+    "run_spatial_event_reporter_lease.py",
+    "run_spatial_event_reporter_lease_phase.py",
+    "run_spatial_event_spatial_likelihood_train.py",
+    "run_spatial_event_temporal_evidence_fit.py",
+    "run_spatial_event_temporal_root_cause_train.py",
+    "run_spatial_event_temporal_summary_fit.py",
+    "run_spatial_event_temporal_summary_validation.py",
+    "run_spatial_event_triggered_renewal.py",
+])
+def test_preserialized_writer_consumers_delegate(script: str) -> None:
+    import autorole.utils.provenance as provenance
+
+    assert callable(provenance.write_exclusive_json_preserialized)
+    path = Path(__file__).resolve().parents[1] / "scripts/data" / script
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    assert any(isinstance(node, ast.ImportFrom) and node.module == "autorole.utils.provenance"
+               and any(alias.name == "write_exclusive_json_preserialized" and alias.asname == "_exclusive_json"
+                       for alias in node.names) for node in ast.walk(tree))
+    assert not any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "_exclusive_json"
+                   for node in tree.body)
+
+
+def test_preserialized_writer_bytes_private_umask_and_no_fsync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    monkeypatch.setattr(os, "fsync", lambda _: pytest.fail("unexpected fsync"))
+    path = tmp_path / "nested" / "result.json"
+    previous = os.umask(0)
+    try:
+        provenance.write_exclusive_json_preserialized(path, {"z": 1, "a": "é"})
+    finally:
+        os.umask(previous)
+    assert path.read_bytes() == b'{\n  "a": "\\u00e9",\n  "z": 1\n}\n'
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+@pytest.mark.parametrize("payload,error", [({"x": float("nan")}, ValueError), ({"x": object()}, TypeError)])
+def test_preserialized_writer_rejects_before_parent_creation(tmp_path: Path, payload, error) -> None:
+    import autorole.utils.provenance as provenance
+
+    path = tmp_path / "absent" / "result.json"
+    with pytest.raises(error):
+        provenance.write_exclusive_json_preserialized(path, payload)
+    assert not path.parent.exists()
+
+
+def test_preserialized_writer_preserves_existing_and_dangling_symlink(tmp_path: Path) -> None:
+    import autorole.utils.provenance as provenance
+
+    existing = tmp_path / "existing.json"
+    existing.write_bytes(b"original")
+    link = tmp_path / "dangling.json"
+    link.symlink_to(tmp_path / "missing")
+    for path in (existing, link):
+        with pytest.raises(FileExistsError):
+            provenance.write_exclusive_json_preserialized(path, {"new": True})
+    assert existing.read_bytes() == b"original" and link.is_symlink()
+    assert not (tmp_path / "missing").exists()
+
+
+def test_preserialized_writer_failed_write_removes_partial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    original = os.fdopen
+    class BrokenStream:
+        def __init__(self, descriptor, mode):
+            self.stream = original(descriptor, mode)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.stream.close()
+        def write(self, raw):
+            self.stream.write(raw[:1])
+            raise OSError("write failed")
+    monkeypatch.setattr(os, "fdopen", BrokenStream)
+    path = tmp_path / "result.json"
+    with pytest.raises(OSError, match="write failed"):
+        provenance.write_exclusive_json_preserialized(path, {"x": 1})
+    assert not path.exists()
 
 
 @pytest.mark.parametrize("consumer", [

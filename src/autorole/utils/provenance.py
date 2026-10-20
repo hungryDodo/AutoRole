@@ -37,6 +37,22 @@ def write_exclusive_json(path: Path, payload: object) -> None:
         raise
 
 
+def write_exclusive_json_preserialized(path: Path, value: object) -> None:
+    """Write the historical pre-serialized, exclusive JSON format without fsync."""
+    raw = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(path, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(raw)
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+
+
 def sha256_path(path: str | Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as source:
@@ -216,5 +232,6 @@ __all__ = [
     "source_snapshot",
     "verify_file_evidence",
     "write_exclusive_json",
+    "write_exclusive_json_preserialized",
     "zephyr_build_environment",
 ]

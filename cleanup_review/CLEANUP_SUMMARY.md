@@ -1,84 +1,70 @@
 # Repository cleanup checkpoint
 
 Updated: 2026-10-20. Branch: `research/p1-data-semantics-20260901`.
-Scope: owner-requested whole-tree simplification before further research; starting HEAD `bec75e0`.
-No experiment ran. The research Goal/state, experiment index and original results are unchanged.
+Scope: owner-requested whole-tree simplification before further research; starting HEAD `8b0a10d`.
+The research Goal/state, experiment index, configs and original results are unchanged.
 
-## Coverage and decisions
+## Coverage and actual changes
 
-Enumerated every regular worktree file/directory outside `.git`, without following external
-Skill links. Checked tracked Python syntax and function ASTs, parsed tracked configurations,
-inspected source/test/entrypoint references and documentation, and checked all 495 index rows
-against the five evidence stores. Independent bounded checks covered code duplication and
-retention candidates. This is whole-tree structural coverage with targeted semantic review,
-not a claim to have manually read every code line or every raw result value. Installed environment
-contents were counted, not modified.
+Enumerated every regular worktree file/directory outside `.git`, including environment metadata,
+without following external Skill links. Reviewed source/test ASTs, configuration syntax,
+entrypoint references, documentation and all indexed evidence paths. Independent bounded agents
+checked code duplication and evidence retention; a separate reviewer checked the shared writer.
+This is whole-tree structural coverage plus targeted semantic inspection, not manual rereading of
+every source line or every raw result value. The installed environment remains intact.
 
-| Decision | Actual action |
+| Decision | Action in this checkpoint |
 |---|---|
-| MERGE / DELETE | Removed 48 duplicate 1 MiB streaming file-hash implementations from 46 dataset CLIs and two adapters; reuse existing `autorole.utils.provenance.sha256_path` |
-| Compatibility | Retained private `_sha256` names as aliases, existing call sites, import bootstraps, CLI behavior and error semantics; removed 15 now-unused hashlib imports |
-| DELETE / CORRECT | Removed superseded P1 result prose and the misleading current “P2 is blocked” wording from `docs/datasets.md`; point to the existing index and active state |
-| KEEP | Original positive/negative/failed evidence, source and split/rights constraints, measured hardware artifacts, firmware inputs, licenses, retained entrypoints and unique regressions |
-| KEEP | Standalone tools without an existing source bootstrap and writers with different serialization/fsync/permission semantics; no blanket helper replacement |
-| REVIEW | Existing three specific retention groups in `HUMAN_REVIEW_QUEUE.csv` remain intact; no new archive, ledger, report tree or ZIP |
+| MERGE / DELETE | Replace 75 identical pre-serializing exclusive JSON writers with one shared implementation in `autorole.utils.provenance`; remove eight unused `os` imports |
+| Compatibility | Preserve `_exclusive_json` aliases, source bootstraps, exact output bytes, serialize-before-mkdir ordering, exclusive creation, private permissions and failure cleanup |
+| KEEP | The existing fsync writer has different durability/failure semantics and remains separate; repository-state capture is unchanged |
+| DELETE | Remove `.pytest_cache/`: five generated files, 21,012 logical bytes, three directories; pytest can recreate it |
+| MERGE | Replace this superseded checkpoint summary instead of appending another report; earlier cleanup remains in Git history |
+| KEEP | All positive/negative/failed raw results, source/split/rights records, hardware artifacts, firmware inputs, licenses and unique regressions |
+| KEEP / REVIEW | Preserve the existing three specific groups in `HUMAN_REVIEW_QUEUE.csv`; do not move them into an archive |
 
-No whole file was established as safely disposable. No cache/build/scratch candidate was found
-outside the protected environment. No raw evidence was deleted to meet a file-count target.
-Earlier cleanup changes belong to Git history, not this checkpoint's savings.
+The production reduction is **891 lines / 33,670 bytes across 76 files**, excluding added tests
+and documentation. The earlier 48-helper hash consolidation is not counted again.
 
-## Size and protection
+## Size and retention
 
 | Metric | Before | After |
 |---|---:|---:|
-| Changed production files: lines | 9,624 | 9,274 |
-| Changed production files: bytes | 367,458 | 359,814 |
-| Regular worktree files / directories, excluding `.git` | 31,721 / 2,884 | 31,721 / 2,884 |
-| Regular files excluding environment | 2,656 | 2,656 |
+| Regular files / directories outside `.git` | 31,733 / 2,887 | 31,728 / 2,884 |
+| Files excluding `.venv` | 2,668 | 2,663 |
 | Environment files / bytes | 29,065 / 5,182,727,269 | unchanged |
-| Indexed records / unique artifacts | 495 / 862 | 495 / 862 |
-| Protected indexed artifact bytes | 2,682,188,849 | unchanged |
-| Guide + active-state lines | 288 | 288 |
+| Indexed records / unique artifacts | 498 / 865 | unchanged |
+| Protected indexed artifact bytes | 2,908,215,010 | unchanged |
+| Guide + active-state lines | 293 | unchanged |
 
-The production reduction is 350 lines / 7,644 bytes; regression tests are not counted as
-production savings. Logical worktree size remains approximately 8.04 GB including the environment,
-or 2.86 GB without it. This was code/documentation simplification, not a major disk-space recovery.
+Logical size remains about 8.27 GB with the environment, 3.09 GB without it. This is code/context
+simplification and a small cache removal, not major disk-space recovery.
 
-All 862 indexed paths exist with declared sizes, safe targets and non-conflicting identities.
-There are 866 artifact references because some evidence rows legitimately share files. The five
-stores contain 952 regular files: 862 indexed and 90 unindexed. Those 90 are the 88 protected
-historical P1 support/recovery files (968,937 B) plus two ResearchOps runtime/log files (953 B).
-Both recent refresh-control results are already indexed and remain unchanged.
+All 869 artifact references resolve to 865 safe, non-conflicting paths with matching sizes.
+The five stores contain 955 files: 865 indexed plus 88 P1 historical support/recovery files
+(968,937 B) and two ResearchOps runtime/log files (953 B). None was proved safely disposable.
+All 21 measured/support files under `artifacts/` remain protected.
 
-All original/repaired delivery ZIPs are retained; equal member metadata does not establish
-interchangeable external archive identity. There is one worktree, no stash and no proven
-disposable temporary branch. `main` is not removed.
+Original/repaired delivery ZIPs are retained: matching member metadata does not establish equal
+outer ZIP identity or absence of external references. There is one worktree, no stash and no
+proven disposable temporary branch. `main` is retained. Smoke-named loader tests and small model
+configs still cover unique behavior or serve live entrypoints; their names are not deletion grounds.
 
-## Fresh checks and remaining development
+## Fresh verification and boundaries
 
-- The new delegation check first exposed three script copies; all final affected checks pass.
-- 200 test cases passed across provenance, Room Climate/Exathlon, representative Beijing/Intel/
-  FlockLab/P1 CLIs, existing EPA task-reporting/runner tests and index/hygiene checks.
-- At this cleanup checkpoint, `tests/test_epa_aqs_pm25_rendezvous.py` was an untracked six-function
-  RED draft awaiting implementation and suite mapping, producing one suite-ownership failure.
-  It was not deleted or counted as passing. Subsequent Goal continuation implemented the protocol
-  and assigned its now-passing expanded regressions to the existing unit suite.
-- One full-store rehash test was deselected. All-index path/size checks are fresh, not a fresh
-  rehash or independent scientific reproduction.
-- All 48 consumers imported successfully; 48 whole-module AST comparisons found only the intended
-  helper/import changes. Historical and shared hashes/errors agreed in 288 checks, including empty,
-  binary, multi-chunk and symlink inputs, missing files and directory errors.
-- All 1,301 current project Python files compile without bytecode. All 289 tracked YAML/YML,
-  two JSON and five TOML files parse. All 435 test files were inventoried (2,973 test function
-  definitions, not expanded parametrized case counts).
-- Checks ran serially, one numerical thread, nice19/idle I/O, at most 25 s / 1 GiB per command.
-  No training, native evaluation, data preprocessing, long confirmatory or hardware experiment ran.
-- Unrelated work is preserved and excluded from the cleanup commit: four weekly-package files
-  and their two Makefile integration mappings. At cleanup time the rendezvous draft was uncommitted.
-  These were the cleanup-time draft/status; later validated continuation commits retain the
-  protocol and its regressions. No reset, worktree creation, remote deletion or Agent/ResearchOps
-  configuration change occurred.
+- Observed RED before implementation: the new sharing regression failed on the missing helper.
+- 201 relevant test cases passed: 124 provenance, 55 representative runner/math/hygiene and 22
+  Beijing/Intel/index checks. Four large-artifact/full-store tests were deliberately deselected.
+- Across all 75 consumers, whole-module ASTs differ only in the intended writer/import changes;
+  525 independent historical/shared byte, mode and error comparisons agree.
+- All 1,302 current Python files compile without bytecode; 292 tracked YAML/YML, two JSON and
+  five TOML files parse. The inventory contains 435 test modules / 3,007 test function definitions,
+  not expanded pytest case counts; two modules are the preserved untracked weekly-package tests.
+- All-index path/size checks are fresh; this is **not** a fresh 2.91 GB raw-data rehash or an
+  independent scientific reproduction. No experiment, preprocessing, training or hardware ran.
+- Checks ran serially at nice19/idle I/O, one numerical thread, at most 25 s / 1 GiB per command.
+- The four pre-existing weekly-package files and their two Makefile mappings remain untouched
+  and outside the cleanup commit. No Agent/ResearchOps configuration or research route changed.
 
-The cleanup is a validated smaller continuation point, not research completion or a claim of an
-all-green unfinished development tree. Keep the existing Goal; resume the named development task
-after this maintenance boundary.
+This is a smaller validated continuation point, not scientific completion or a claim that every
+historical route is active. Retain the existing Goal and its frozen evidence boundaries.
