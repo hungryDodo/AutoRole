@@ -53,7 +53,7 @@ def write_exclusive_json_preserialized(path: Path, value: object) -> None:
     """Write the historical pre-serialized, exclusive JSON format without fsync."""
     raw = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
     path.parent.mkdir(parents=True, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0)
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(path, flags, 0o600)

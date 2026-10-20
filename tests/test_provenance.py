@@ -134,6 +134,45 @@ def test_preserialized_writer_consumers_delegate(script: str) -> None:
                    for node in tree.body)
 
 
+@pytest.mark.parametrize("script", [
+    "run_mhealth_paid_tiny_union_aco.py",
+    "run_opportunity_sequential_anchor_acquisition.py",
+    "run_opportunity_dynamic_anchor.py",
+    "run_opportunity_recurrent_acquisition.py",
+])
+def test_plain_preserialized_writer_delegation(script: str) -> None:
+    path = Path(__file__).resolve().parents[1] / "scripts/data" / script
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    wrapper = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_exclusive_json")
+    assert any(isinstance(node, ast.ImportFrom) and node.module == "autorole.utils.provenance"
+               and any(alias.name == "write_exclusive_json_preserialized" for alias in node.names)
+               for node in ast.walk(wrapper))
+    calls = [node for node in ast.walk(wrapper) if isinstance(node, ast.Call)]
+    assert any(isinstance(node.func, ast.Name) and node.func.id == "write_exclusive_json_preserialized"
+               and len(node.args) == 2 and isinstance(node.args[1], ast.Call)
+               and isinstance(node.args[1].func, ast.Name) and node.args[1].func.id == "_plain"
+               for node in calls)
+
+
+def test_plain_preserialized_writer_passes_converted_value(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    path = Path(__file__).resolve().parents[1] / "scripts/data/run_opportunity_sequential_anchor_acquisition.py"
+    spec = importlib.util.spec_from_file_location("plain_writer_runner", path)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    seen = []
+    monkeypatch.setattr(provenance, "write_exclusive_json_preserialized", lambda *args: seen.append(args))
+    class Scalar:
+        def item(self):
+            return 7
+    output = tmp_path / "result.json"
+    runner._exclusive_json(output, {1: (Scalar(),)})
+    assert seen == [(output, {"1": [7]})]
+    assert not output.exists()
+
+
 def test_preserialized_writer_bytes_private_umask_and_no_fsync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import autorole.utils.provenance as provenance
 
@@ -166,6 +205,16 @@ def test_preserialized_writer_cloexec_matches_legacy_python_open(tmp_path: Path,
     monkeypatch.setattr(os, "open", open_and_check)
     provenance.write_exclusive_json_preserialized(tmp_path / "shared.json", {})
     assert observed == [legacy_inheritable] == [False]
+
+
+def test_preserialized_writer_without_optional_cloexec(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    monkeypatch.delattr(os, "O_CLOEXEC", raising=False)
+    output = tmp_path / "result.json"
+    provenance.write_exclusive_json_preserialized(output, {"x": 1})
+    assert output.read_bytes() == b'{\n  "x": 1\n}\n'
+    assert stat.S_IMODE(output.stat().st_mode) == 0o600
 
 
 @pytest.mark.parametrize("payload,error", [({"x": float("nan")}, ValueError), ({"x": object()}, TypeError)])
