@@ -104,6 +104,42 @@ def test_grouped_mini_batch_preserves_all_fixed_clips_and_speaker_boundaries() -
     assert not row["boundaries"]["official_reserved_audio_opened"]
 
 
+def test_semantic_pilot_retains_failed_gate_and_replayable_models() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-semantic-content-pilot-v1-20261020")
+    assert len(row["artifacts"]) == 3
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    arrays = result["array_artifact"]
+    with np.load(ROOT / arrays["path"], allow_pickle=False) as data:
+        labels, phases = data["labels"], data["phases"]
+        fit, dev = phases == "pilot_fit", phases == "pilot_dev"
+        assert (fit.sum(), dev.sum()) == (64, 32)
+        assert not set(data["groups"][fit]) & set(data["groups"][dev])
+        for key in ("cheap", "spectral"):
+            matrix = data[key + "_features"]
+            np.testing.assert_array_equal(data[key + "_mean"], matrix[fit].mean(axis=0))
+            np.testing.assert_array_equal(data[key + "_std"], np.maximum(matrix[fit].std(axis=0), 1e-6))
+        for name in result["models"]:
+            key = "cheap" if name == "cheap_linear" else "spectral"
+            x = (data[key + "_features"] - data[key + "_mean"]) / data[key + "_std"]
+            w = [data[f"{name}_weight_{i}"] for i in range(2 if name.endswith("linear") else 4)]
+            logits = x @ w[0] + w[1] if len(w) == 2 else np.maximum(x @ w[0] + w[1], 0) @ w[2] + w[3]
+            p = np.exp(logits - logits.max(axis=1, keepdims=True)); p /= p.sum(axis=1, keepdims=True)
+            np.testing.assert_allclose(p, data[name + "_probabilities"], rtol=0, atol=1e-12)
+            for phase, mask in (("fit", fit), ("dev", dev)):
+                assert np.mean(p[mask].argmax(axis=1) == labels[mask]) == result["models"][name][phase]["accuracy"]
+    accuracies = {name: model["dev"]["accuracy"] for name, model in result["models"].items()}
+    assert accuracies == {"cheap_linear": 0.28125, "spectral_linear": 0.28125, "spectral_mlp": 0.375, "spectral_mlp_permuted_labels": 0.125}
+    assert not any(accuracies[k] >= 0.5 and accuracies[k] - accuracies["cheap_linear"] >= 0.125 for k in ("spectral_linear", "spectral_mlp"))
+    assert result["prefix_check"] == {"cut_sample": 8000, "frames_ending_before_or_at_cut": 24, "max_abs_difference": 0.0}
+    assert not row["boundaries"]["feasibility_gate_passed"] and not row["boundaries"]["whole_goal_complete"]
+
+
 def test_measured_filter_gaussian_bridge_is_not_native_or_role_evidence() -> None:
     import numpy as np
 
@@ -290,12 +326,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=512, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=513, require_local=True
     )
-    assert summary["unique_ids"] == 512
+    assert summary["unique_ids"] == 513
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1229
-    assert summary["verified_local_artifacts"] == 1229
+    assert summary["unique_artifacts"] == 1232
+    assert summary["verified_local_artifacts"] == 1232
     assert summary["missing_local_artifacts"] == 0
 
 
