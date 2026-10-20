@@ -1,0 +1,62 @@
+schema: autorole.epa_rendezvous.v1
+id: epa_aqs_pm25_rendezvous_v1
+stage: exploratory_consumed_saved_flags_resource_feasibility_not_role_confirmation
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_task_reporting_v1.json
+  sha256: d716532d8a65efffbd43b23c4e70fcc137aaf72d0d11845fae140f1fb194aa08
+  config: configs/tasks/epa_aqs_pm25_task_reporting.yaml
+  config_sha256: 5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726
+scope:
+  deployment: chicago
+  year: 2022
+  nodes: 8
+  raw_cut_indices: [0, 2916, 4374, 5832]
+  evaluated_phases: [calibration, probe]
+  phase_hours: 1458
+  cold_local_sender_receiver_and_calendar_state_each_phase: true
+  source: exact_saved_local_flags_truth_clock_and_sensing_success_count_not_reconstructed_raw
+  excluded: [native_source_reread, 2023, 2024, detroit, other_deployments]
+design:
+  hypothesis: paid_slow_receiver_awake_plan_trades_quality_delay_and_RX_work_beyond_fixed_calendars
+  policies: [fixed_dense, fixed_sparse2, fixed_sparse3, paid_watch]
+  control_policy: fixed_dense
+  source_policy: positive_heartbeat_ACKrelative_change_or_pending_or_positive_ACKage_ge6
+  budget: four_shared_transactions_per_hour_each_with_DATA_and_ACK_subslot
+  owner: node_index_equals_4times_hour_plus_slot_plus_floor_hour_over6_mod_N
+  epoch_hours: 6
+  fixed_masks: {fixed_dense: 63, fixed_sparse2: 3, fixed_sparse3: 7}
+  paid_plan: after_cache_expiry_before_current_DATA_any_past_delivered_POSITIVE_dense63_else_base7
+  control_slot: paid_watch_epoch_start_j0_displaces_one_DATA_transaction_static_controls_reclaim_it
+  beacon: little_endian_uint32_epoch_uint8_awake_mask_5payload_plus8synthetic_header_bytes
+  beacon_listen: own_current_flag_differs_ACKflag_or_pending_or_own_flag_POSITIVE
+  fallback: every_epoch_discard_old_known_plan_use_public_base7_until_successful_beacon_decode
+  no_free_intent: current_unselected_values_not_visible_to_sink_source_knows_only_own_flag_ACK_and_decoded_plan
+  ordering: expire_then_past_cache_plan_then_beacon_then_remaining_owned_DATA_ACK_then_alarm
+  deferral: no_known_awake_opportunity_is_not_DATA_loss_ACKtimeout_or_sequence_increment
+  receiver_expiry_hours: 6
+  heartbeat_hours: 6
+  synthetic_DATA_ACK_beacon_erasure_probabilities: [0.0, 0.2]
+  seeds: [2026101904, 2026101905, 2026101906]
+  tapes: independent_SeedSequence_seed_phase_stream0_DATA_1_ACK_2_beacon_clock_node_common_all_policies
+  radio_accounting: exact_2K_subslot_TX_RX_node_bitmasks_source_and_sink_including_beacon_guard_empty_RX_ACKlisten
+  control_compute: receiver_plan_updates_source_beacon_decisions_decode_attempts_and_source_slot_decisions_are_logical_counts_not_CPUcycles
+  awake_DATA_slot: sink_RX_then_ACK_TX_if_DATA_arrives_else_RX_sender_TX_then_ACK_RX_even_DATA_erased
+  control_slot_accounting: sink_TX_and_attempting_sources_RX_then_sink_RX_guard_no_DATA
+  clock_and_wait: public_synchronous_TDMA_allows_radios_off_until_known_slot_active_sender_wait0_no_contention_CCA
+  switches: TX_RX_adjacent_mode_switches_and_OFF_gaps_at_hour_ends_derive_wake_sleep_events_not_joules
+  sensing: inherited_ALL8_11664attempts_and_updates_perphase_not_sensing_savings
+  primary: every_seed_phase_FN_FP_full_episode_onset_delay_and_DATA_ACK_beacon_TX_RX_wake_sleep_switch_cost_vector
+  criterion: any_paid_watch_frontier_claim_must_survive_both_sparse2_and_sparse3_not_only_dense_or_weaker_static
+  fit_or_selection: none_no_threshold_refit_probe_best_selection_or_scalar_energy_weights
+  failure_action: retain_all48rows_and_diagnose_static_absorption_or_control_cost_no_parameter_rescue
+  claim_boundary: synchronous_logical_onehop_counterfactual_not_RIMAC_reimplementation_learning_role_novelty_or_measured_radio_energy
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: full48row_N8_1458hourperphase_sourcefree_before_any_saved_native_parent
+  on_failure: retain_partial_stop_no_automatic_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_rendezvous_v1.json

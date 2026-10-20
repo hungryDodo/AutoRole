@@ -59,10 +59,10 @@ disposable temporary branch. `main` is not removed.
 - The new delegation check first exposed three script copies; all final affected checks pass.
 - 200 test cases passed across provenance, Room Climate/Exathlon, representative Beijing/Intel/
   FlockLab/P1 CLIs, existing EPA task-reporting/runner tests and index/hygiene checks.
-- One pre-existing development issue remains explicit: the untracked
-  `tests/test_epa_aqs_pm25_rendezvous.py` is a six-function RED test draft awaiting its production
-  implementation and suite mapping. Repository suite-ownership validation therefore has one
-  failure. It was neither deleted, weakened, promoted to a passing suite nor counted as passing.
+- At this cleanup checkpoint, `tests/test_epa_aqs_pm25_rendezvous.py` was an untracked six-function
+  RED draft awaiting implementation and suite mapping, producing one suite-ownership failure.
+  It was not deleted or counted as passing. Subsequent Goal continuation implemented the protocol
+  and assigned its now-passing expanded regressions to the existing unit suite.
 - One full-store rehash test was deselected. All-index path/size checks are fresh, not a fresh
   rehash or independent scientific reproduction.
 - All 48 consumers imported successfully; 48 whole-module AST comparisons found only the intended

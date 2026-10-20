@@ -10,6 +10,7 @@ import numpy as np
 from autorole.data.epa_aqs_pm25_paid_history import _integer
 from autorole.data.epa_aqs_pm25_partial_history import rolling_truth
 from autorole.data.epa_aqs_pm25_partial_history_metrics import episode_table
+from autorole.data.epa_aqs_pm25_rendezvous import RENDEZVOUS_POLICIES, Rendezvous
 
 UNKNOWN, NEGATIVE, POSITIVE = 0, 1, 2
 DATA = struct.Struct("<IBBH")
@@ -40,7 +41,8 @@ def local_task_states(raw):
     return result
 
 
-def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbeat=6, expiry=6):
+def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbeat=6, expiry=6,
+                     rendezvous=None, beacon_erased=None):
     """TDMA send decisions depend only on own flag, acknowledged state and clock."""
     states = np.asarray(states)
     if (states.ndim != 2 or states.dtype != np.uint8 or not states.shape[0]
@@ -59,6 +61,11 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
     if (data_erased.shape != states.shape or ack_erased.shape != states.shape
             or data_erased.dtype != np.bool_ or ack_erased.dtype != np.bool_):
         raise ValueError("erasure tapes must be boolean T-by-N")
+    if rendezvous is not None and (policy != 'positive_heartbeat' or heartbeat != 6 or expiry != 6):
+        raise ValueError('rendezvous requires positive heartbeat and six-hour expiry')
+    if rendezvous is None and beacon_erased is not None:
+        raise ValueError('beacon tape requires rendezvous')
+    controller = Rendezvous(rendezvous, states.shape, budget, beacon_erased) if rendezvous is not None else None
     sent = np.zeros(states.shape, dtype=bool)
     delivered = np.zeros(states.shape, dtype=bool)
     acknowledged = np.zeros(states.shape, dtype=bool)
@@ -74,8 +81,10 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
     for hour in range(hours):
         expired = (received_at >= 0) & (hour - received_at >= expiry)
         cache[expired], received_at[expired] = UNKNOWN, -1
+        if controller:
+            controller.begin(hour, cache, states[hour], ack_flag, pending)
         for j in range(budget):
-            node = (budget * hour + j) % nodes
+            node = controller.owner(hour, j) if controller else (budget * hour + j) % nodes
             flag = int(states[hour, node])
             changed = flag != ack_flag[node]
             due = ack_time[node] < 0 or hour - ack_time[node] >= heartbeat
@@ -84,7 +93,11 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                          or (policy in ("transition_heartbeat", "age_refresh") and due)
                          or (policy == "positive_heartbeat" and flag == POSITIVE and due)
                          or (policy == "public_refresh" and hour % heartbeat == node // budget))
-            if not (pending[node] or scheduled):
+            wants = bool(pending[node] or scheduled)
+            if controller and not controller.slot(hour, j, node, wants):
+                controller.transaction(hour, j, node, False, False)
+                continue
+            if not wants:
                 continue
             pending[node] = True
             seq = int(sequence[node])
@@ -93,8 +106,12 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
             sent[hour, node] = True
             sequence_history[hour, node] = seq
             if data_erased[hour, node]:
+                if controller:
+                    controller.transaction(hour, j, node, True, False)
                 continue
             delivered[hour, node] = True
+            if controller:
+                controller.transaction(hour, j, node, True, True)
             cache[node], received_at[node] = flag, hour
             ACK.pack(node, seq)
             if not ack_erased[hour, node]:
@@ -105,7 +122,7 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
         age_history[hour] = np.where(received_at >= 0, hour - received_at, -1)
     data_attempts, data_successes = int(sent.sum()), int(delivered.sum())
     ack_successes = int(acknowledged.sum())
-    return {
+    result = {
         "policy": policy, "budget": budget, "heartbeat": heartbeat, "expiry": expiry,
         "send_masks": sent.tolist(), "delivered_masks": delivered.tolist(),
         "ack_masks": acknowledged.tolist(), "sequence_numbers": sequence_history.tolist(),
@@ -138,6 +155,12 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                            "synthetic_transport_not_measured_radio_or_energy",
                            "transition_only_nonrefreshing_expiry_ablation_not_coordination_benefit"],
     }
+    if controller:
+        detail = controller.finish()
+        result['rendezvous'] = detail
+        result['cost']['sink_data_listen_slots'] = detail['cost']['sink_data_listen_slots']
+        result['cost']['sink_listen_without_data_delivery'] = detail['cost']['sink_data_listen_slots'] - data_successes
+    return result
 
 
 def _metrics(valid, event, alarm, months):
@@ -155,7 +178,7 @@ def _metrics(valid, event, alarm, months):
 
 def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 2026101906),
                        erasure_probabilities=(0., .2), budget=4, heartbeat=6, expiry=6,
-                       policies=POLICIES, control_policy="periodic"):
+                       policies=POLICIES, control_policy="periodic", rendezvous=False):
     """Cold phase replays with paired independent synthetic data/ACK erasure tapes."""
     phases = {}
     node_ids = tuple(calibration.node_ids)
@@ -182,18 +205,18 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
             "local_sensing_successes": int(observed.sum())}
     return evaluate_flag_reporting(phases, seeds=seeds, erasure_probabilities=erasure_probabilities,
                                    budget=budget, heartbeat=heartbeat, expiry=expiry,
-                                   policies=policies, control_policy=control_policy)
+                                   policies=policies, control_policy=control_policy, rendezvous=rendezvous)
 
 
 def evaluate_flag_reporting(phases, *, seeds=(2026101904, 2026101905, 2026101906),
                             erasure_probabilities=(0., .2), budget=4, heartbeat=6, expiry=6,
-                            policies=POLICIES, control_policy="periodic"):
+                            policies=POLICIES, control_policy="periodic", rendezvous=False):
     """Replay saved origin flags, with truth used only by the evaluator."""
     seeds = tuple(_integer(seed, "seed", minimum=0) for seed in seeds)
     probabilities = tuple(float(p) for p in erasure_probabilities)
     policies = tuple(policies)
     if (not policies or len(set(policies)) != len(policies)
-            or any(policy not in (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES) for policy in policies)
+            or any(policy not in (RENDEZVOUS_POLICIES if rendezvous else (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES)) for policy in policies)
             or control_policy not in policies):
         raise ValueError("invalid reporting policy matrix or control")
     if (not seeds or len(set(seeds)) != len(seeds) or not probabilities
@@ -229,13 +252,16 @@ def evaluate_flag_reporting(phases, *, seeds=(2026101904, 2026101905, 2026101906
         rows, comparisons = [], []
         for seed in seeds:
             tapes = [np.random.default_rng(np.random.SeedSequence([seed, phase_index, stream])).random(flags.shape)
-                     for stream in (0, 1)]
+                     for stream in (0, 1, 2) if rendezvous or stream != 2]
             for probability in probabilities:
                 paired = {}
                 for policy in policies:
-                    replay = reporting_replay(flags, budget=budget, policy=policy,
+                    options = {'rendezvous': policy, 'beacon_erased': tapes[2] < probability} if rendezvous else {}
+                    replay = reporting_replay(flags, budget=budget, policy='positive_heartbeat' if rendezvous else policy,
                         data_erased=tapes[0] < probability, ack_erased=tapes[1] < probability,
-                        heartbeat=heartbeat, expiry=expiry)
+                        heartbeat=heartbeat, expiry=expiry, **options)
+                    if rendezvous:
+                        replay['source_policy'], replay['policy'] = 'positive_heartbeat', policy
                     replay.update(_metrics(valid, event, np.asarray(replay["alarm"], dtype=bool), months))
                     replay.update(seed=seed, erasure_probability=probability)
                     replay["cost"]["local_sensing_successes"] = successes
@@ -245,12 +271,12 @@ def evaluate_flag_reporting(phases, *, seeds=(2026101904, 2026101905, 2026101906
                 for policy in (policy for policy in policies if policy != control_policy):
                     candidate = paired[policy]
                     fn, fp = candidate["fn"] - control["fn"], candidate["fp"] - control["fp"]
-                    total = lambda row: row["cost"]["data_tx_bytes"] + row["cost"]["ack_tx_bytes"]
+                    total = lambda row: row["cost"]["data_tx_bytes"] + row["cost"]["ack_tx_bytes"] + (row['rendezvous']['cost']['beacon_tx_bytes'] if rendezvous else 0)
                     comparisons.append({"seed": seed, "erasure_probability": probability, "policy": policy,
                         "fn_delta": fn, "fp_delta": fp,
                         "total_tx_bytes_delta": total(candidate) - total(control),
                         "total_tx_bytes_relative_change": total(candidate) / total(control) - 1.,
-                        "sink_data_listen_slots_delta": 0,
+                        "sink_data_listen_slots_delta": candidate['cost']['sink_data_listen_slots'] - control['cost']['sink_data_listen_slots'],
                         "evaluable_detected_within6h_delta": candidate["evaluable_detected_within6h"] - control["evaluable_detected_within6h"],
                         "data_tx_bytes_delta": candidate["cost"]["data_tx_bytes"] - control["cost"]["data_tx_bytes"],
                         "ack_tx_bytes_delta": candidate["cost"]["ack_tx_bytes"] - control["cost"]["ack_tx_bytes"],

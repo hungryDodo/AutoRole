@@ -85,6 +85,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_continuous_control.py \
 	tests/test_epa_aqs_pm25_continuous_control_runner.py \
 	tests/test_epa_aqs_pm25_task_reporting.py \
+	tests/test_epa_aqs_pm25_rendezvous.py \
 	tests/test_epa_aqs_pm25_task_reporting_runner.py \
 	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_contract.py \
 	tests/test_epa_aqs_pm25_tplus2_task_loss_factorial_metrics.py \

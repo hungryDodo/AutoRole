@@ -418,3 +418,93 @@ def test_positive_campaign_gate_precedes_saved_flags_and_skips_native(runner, tm
     else:
         assert status == 0 and records[0]['decision'] == 'POSITIVE_REFRESH_TASK_SUFFICIENCY_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
         assert records[0]['result']['source_reuse']['native_source_reread'] is False
+
+
+def test_rendezvous_dry_run_and_frozen_design(runner, monkeypatch, tmp_path, capsys):
+    assert runner._config(rendezvous_control=True)['design']['policies'] == list(runner.RENDEZVOUS_POLICIES)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('unexpected saved/native/output access')
+    monkeypatch.setattr(runner, '_saved_flags', forbidden)
+    monkeypatch.setattr(runner, '_run_stage', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', forbidden)
+    assert runner.main(['--rendezvous-control']) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result['policy_seed_erasure_rows'] == 48 and not result['opens_parent']
+    with pytest.raises(SystemExit):
+        runner.main(['--rendezvous-control', '--positive-control'])
+    changed = tmp_path / 'design.yaml'
+    changed.write_text('changed')
+    monkeypatch.setattr(runner, 'RENDEZVOUS_CONFIG', changed)
+    with pytest.raises(ValueError, match='design changed'):
+        runner._config(rendezvous_control=True)
+
+
+@pytest.mark.parametrize('failure', [None, 'gate', 'evaluate'])
+def test_rendezvous_campaign_uses_48row_gate_without_native_extraction(
+    runner, tmp_path, monkeypatch, failure,
+):
+    design = {'parent': {'artifact': 'parent.json', 'sha256': 'a' * 64}, 'design': {}}
+    monkeypatch.setattr(runner, '_config', lambda **kwargs: design)
+    monkeypatch.setattr(runner.estimator, '_numerical_dirty', lambda: False)
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_state', lambda: ('head', ''))
+    monkeypatch.setattr(runner.guard, '_output_path', lambda _: tmp_path / 'never-created.json')
+    seen, records = [], []
+    def forbidden(*args, **kwargs):
+        raise AssertionError('native source or old-policy outcome access')
+    monkeypatch.setattr(runner, '_reference', forbidden)
+    monkeypatch.setattr(runner, '_saved_flags', forbidden)
+    monkeypatch.setattr(runner.frontier, 'stage_work', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', lambda p, v: records.append(v))
+    def stage(args, directory, started, costs, name, reference_sha=''):
+        seen.append(name)
+        assert args.rendezvous_control and not reference_sha
+        costs.append({'stage': name, 'wall_time_seconds': 1, 'peak_rss_bytes': 1})
+        if name == failure: raise ValueError('synthetic failure')
+        return {'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'rows': 48} if name == 'gate' else {}
+    monkeypatch.setattr(runner, '_run_stage', stage)
+    status = runner.main(['--rendezvous-control', '--actual'])
+    assert seen == (['gate'] if failure == 'gate' else ['gate', 'evaluate'])
+    assert records[0]['schema'] == 'autorole.epa_rendezvous_result.v1'
+    if failure:
+        assert status == 1 and records[0]['error']['stage'] == failure
+    else:
+        assert status == 0 and records[0]['decision'] == 'PAID_RENDEZVOUS_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        assert not records[0]['result']['source_reuse']['native_source_reread']
+
+
+def test_rendezvous_source_free_full_gate_cannot_open_saved_flags(runner, tmp_path, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('source-free gate opened native/saved parent')
+    monkeypatch.setattr(runner, '_saved_flags', forbidden)
+    monkeypatch.setattr(runner, '_reference', forbidden)
+    monkeypatch.setattr(runner.frontier, 'stage_work', forbidden)
+    result = runner._stage('gate', tmp_path, 'absent', rendezvous_control=True)
+    assert result['source_free'] and result['rows'] == 48 and result['phase_hours'] == 1458
+    with pytest.raises(ValueError, match='extraction'):
+        runner._stage('extract', tmp_path, 'absent', rendezvous_control=True)
+
+
+@pytest.mark.parametrize('tamper', [None, 'radio', 'bytes', 'rx', 'wake', 'control', 'known'])
+def test_rendezvous_compaction_recounts_physical_traces(runner, tamper):
+    from autorole.data.epa_aqs_pm25_task_reporting import reporting_replay
+    flags = np.ones((6, 8), dtype=np.uint8)
+    erased = np.zeros_like(flags, dtype=bool)
+    row = reporting_replay(flags, budget=4, policy='positive_heartbeat',
+        data_erased=erased, ack_erased=erased, rendezvous='paid_watch', beacon_erased=erased)
+    row['policy'] = 'paid_watch'
+    detail = row['rendezvous']
+    if tamper == 'radio': detail['radio_tx_masks'][0][0] |= 1
+    if tamper == 'bytes': detail['cost']['beacon_tx_bytes'] += 1
+    if tamper == 'rx': detail['cost']['radio_rx_subslots'] += 1
+    if tamper == 'wake': detail['cost']['radio_wake_events'] += 1
+    if tamper == 'control': detail['control_hours'][0] = False
+    if tamper == 'known': detail['known_plan_masks'][0][0] = 63
+    args = row, np.asarray(row['send_masks']), np.asarray(row['delivered_masks'])
+    if tamper:
+        with pytest.raises(ValueError, match='rendezvous'):
+            runner._rendezvous_accounting(*args)
+    else:
+        runner._rendezvous_accounting(*args)
