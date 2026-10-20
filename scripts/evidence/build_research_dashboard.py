@@ -36,6 +36,7 @@ IDS = {
     'chronological_actionvalue': 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019',
     'chronological_dwell': 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019',
     'dwell_ceiling': 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019',
+    'dwell_fixed': 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -263,6 +264,35 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in ceiling_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in ceiling_stages
                                        if stage['stage'] == 'gate')}
+    fixed = json.loads(artifact('dwell_fixed'))
+    fixed_cells, fixed_rows = [], []
+    for key, cell in sorted(fixed['cells'].items()):
+        budget = int(key.rsplit(':', 1)[1])
+        fixed_cells.append({'budget': budget, 'controls': cell['controls'],
+            'candidates': cell['candidate_count'],
+            'pruned': sum(row['status'] == 'lower_bound_pruned' for row in cell['subsets']),
+            'any_dominates_public': cell['any_constant_subset_dominates_public']})
+        for row in cell['subsets']:
+            if row['status'] != 'complete':
+                continue
+            fixed_rows.append({'budget': budget, 'subset': row['subset'], 'fn': row['fn'], 'fp': row['fp'],
+                'dominates_public': row['dominates_public'],
+                'wins_both_indices': [w['index'] for w in row['windows']
+                    if all(c['strict_pareto_win'] for c in w['comparison'].values())],
+                'public_harm_indices': [w['index'] for w in row['windows']
+                    if w['comparison']['public_periodic']['harm']]})
+    if (fixed['schema'] != 'autorole.epa_dwell_fixed_control.v1'
+            or set(fixed['cells']) != {'chicago_2022:2', 'chicago_2022:4'}
+            or len(fixed_rows) != 8 or any(c['candidates'] != 4 or not c['any_dominates_public']
+                or c['pruned'] != (24 if c['budget'] == 2 else 66) for c in fixed_cells)
+            or any(not r['dominates_public'] or r['fn'] != 0 for r in fixed_rows)):
+        raise ValueError('fixed-control dashboard extraction failed its frozen matrix')
+    fixed_stages = fixed['provenance']['stages']
+    fixed_resources = {'wall_time_seconds': fixed['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in fixed_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in fixed_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in fixed_stages
+                                       if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -412,6 +442,8 @@ def headline_tables(records, root=ROOT):
                                     'decision': dwell['decision'], 'hold_hours': dwell['hold_hours']},
             'dwell_ceiling': {'cells': ceiling_cells, 'windows': ceiling_windows,
                               'resources': ceiling_resources, 'decision': ceiling['decision']},
+            'dwell_fixed': {'cells': fixed_cells, 'rows': fixed_rows,
+                            'resources': fixed_resources, 'decision': fixed['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

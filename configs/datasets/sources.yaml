@@ -1,4 +1,26 @@
 research_sources:
+  bajovic_sinopoli_xavier_event_sensor_selection_2011:
+    title: Sensor Selection for Event Detection in Wireless Sensor Networks
+    url: https://arxiv.org/abs/1011.4910
+    method: https://arxiv.org/html/1011.4910
+    doi: 10.1109/TSP.2011.2160630
+    verified: "2026-10-19"
+    source_status: Primary_arXiv2010v1_SectionsI_II_B_III_A_read;record_links_related_TSP2011_DOI_not_claiming_final_version_read.
+    supported_claim: Fixed_subset_binary_Gaussian_detection_uses_KL_or_Chernoff_separation;robust_formulation_has_uncertain_means_but_known_covariances;these_are_surrogates_not_exact_error_probability_objectives.
+    limitation: Not_a_value_conditioned_temporal_selector_or_MCU_energy_result;does_not_prove_EPA_drift_predictability_or_adaptive_role_necessity.
+    consequence: Fit_task_aware_constant_controls_on_train_and_select_on_calibration_before_any_probe_learner;covariance_MSE_or_age_controls_alone_do_not_exhaust_detection_baselines;retain_actual_FN_FP_not_surrogate_only_scores.
+    search_scope: Task_threshold_active_sensing_after_exact_D24_static_absorption;recent2024to2026_search_and_adversarial_static_comparator_check_not_an_exhaustive_absence_claim.
+  daupayev_engel_hirsch_two_to_one_2025:
+    title: Two-to-One Trigger Mechanism for Event-Based Environmental Sensing
+    url: https://www.mdpi.com/1424-8220/25/13/4107
+    method: https://pmc.ncbi.nlm.nih.gov/articles/PMC12251847/
+    doi: 10.3390/s25134107
+    verified: "2026-10-19"
+    source_status: Publisher_and_PMC_indexed_fulltext_Sections2_3_4_6_and_Table2_read;published20250630;direct_publisher_PDF429_PMC_PubMed_captcha_and_EuropePMC_unavailable_not_bypassed.
+    supported_claim: Current_temperature_and_humidity_are_acquired_to_trigger_selective_CO2_sensing_with_periodic_fallback_on_PIC;cheap_cues_are_observed_and_not_free_or_universal_crossmodal_predictors.
+    limitation: Indexed_text_mixes_delta_and_absolute_threshold_rules_and_different_reduction_trigger_percentages;no_transferred_quality_energy_number_or_homogeneous_distributed_role_claim;data_available_only_on_request.
+    consequence: Design_lead_only_not_a_quantitative_baseline;any_cheap_cue_route_needs_native_aligned_modalities_explicit_cue_warmup_and_target_costs_and_a_matched_static_periodic_control;do_not_rebuild_hardware_or_change_EPA_task_from_this_paper.
+    search_scope: Recent_MCU_pre_target_acquisition_trigger_counterexample_to_free_continuous_observation;excluded_from_main_route_comparison_pending_reproducible_protocol_and_data.
   zhao_zou_li_monitoring_count_rhc_2024:
     title: Receding horizon control for persistent monitoring tasks with monitoring count requirements
     url: https://doi.org/10.1049/cth2.12730

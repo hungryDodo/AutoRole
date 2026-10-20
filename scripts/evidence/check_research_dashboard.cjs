@@ -19,6 +19,7 @@ const actionValueId = 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019';
 const chronologicalActionValueId = 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019';
 const chronologicalDwellId = 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019';
 const dwellCeilingId = 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019';
+const dwellFixedId = 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -175,8 +176,37 @@ assert(Math.abs(ceiling.resources.max_stage_seconds - 11.491706141270697) < 1e-9
 assert.strictEqual(ceiling.resources.peak_rss_bytes, 93454336);
 assert(frontierRoute.ids.includes(dwellCeilingId));
 assert(content.experimentPlan.some(row => row.step === 'E2g' && row.state.includes('已完成')));
-assert(content.experimentPlan.some(row => row.step === 'E2h' && row.state.includes('计划中')));
+assert(content.experimentPlan.some(row => row.step === 'E2h' && row.state.includes('已完成')));
+assert(content.experimentPlan.some(row => row.step === 'E2i' && row.state.includes('计划中')));
 assert(resultsPage.includes('不是完整固定子集前沿'));
+const fixed = data.tables.dwell_fixed;
+assert.strictEqual(fixed.cells.length, 2);
+assert.strictEqual(fixed.rows.length, 8);
+assert(fixed.cells.every(row => row.candidates === 4 && row.any_dominates_public &&
+  row.pruned === (row.budget === 2 ? 24 : 66)));
+for (const row of fixed.cells) {
+  assert.deepStrictEqual([row.controls.public_periodic.fn, row.controls.public_periodic.fp,
+    row.controls.compiled_periodic_hold.fn, row.controls.compiled_periodic_hold.fp],
+    row.budget === 2 ? [0, 16, 2, 17] : [0, 14, 0, 19]);
+}
+const expectedFixed = {
+  '2:1,2': [7, '0,1,14', '15'], '2:2,3': [6, '0,1,14', '15'],
+  '2:2,4': [9, '0,1,14', ''], '2:2,6': [6, '0,1,14', ''],
+  '4:1,2,4,5': [7, '0,14', ''], '4:2,3,4,5': [8, '0', ''],
+  '4:2,4,5,6': [7, '0,14', ''], '4:2,4,5,7': [7, '0,14', ''],
+};
+for (const row of fixed.rows) {
+  assert.strictEqual(row.fn, 0);
+  assert(row.dominates_public);
+  assert.deepStrictEqual([row.fp, row.wins_both_indices.join(','), row.public_harm_indices.join(',')],
+    expectedFixed[`${row.budget}:${row.subset.join(',')}`]);
+}
+assert(Math.abs(fixed.resources.wall_time_seconds - 21.140349390916526) < 1e-9);
+assert(Math.abs(fixed.resources.gate_wall_time_seconds - 4.893422701396048) < 1e-9);
+assert(Math.abs(fixed.resources.max_stage_seconds - 11.496289128437638) < 1e-9);
+assert.strictEqual(fixed.resources.peak_rss_bytes, 96321536);
+assert(frontierRoute.ids.includes(dwellFixedId));
+assert(resultsPage.includes('重置 paid history，非连续持有策略'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {
