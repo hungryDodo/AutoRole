@@ -23,11 +23,15 @@ from autorole.utils.provenance import (
 
 
 @pytest.mark.parametrize("script", [
+    "run_battledim_common_mode_fault.py",
     "run_battledim_continuous_false_alarm_root_cause.py",
     "run_battledim_continuous_mechanism_matrix.py",
+    "run_battledim_joint_fault_signal.py",
     "run_battledim_multimodal_data_sufficiency.py",
+    "run_battledim_online_calibration.py",
     "run_battledim_persistent_selector_detector_matrix.py",
     "run_battledim_reporter_dropout_opportunity.py",
+    "run_battledim_robust_quantile.py",
     "run_battledim_task_semantics_audit.py",
     "run_beijing_pm25_active_access_factorial.py",
     "run_beijing_pm25_consumed_opportunity_audit.py",
@@ -44,6 +48,11 @@ from autorole.utils.provenance import (
     "run_beijing_pm25_task_value_replication.py",
     "run_beijing_pm25_task_value_trigger.py",
     "run_chirpbox_active_monitoring.py",
+    "run_exathlon_cpu_contention_matrix.py",
+    "run_exathlon_held_calibration.py",
+    "run_exathlon_robust_quantile.py",
+    "run_exathlon_sequential_root_cause.py",
+    "run_exathlon_system_calibration.py",
     "run_fogstar_calibrated_late_fusion.py",
     "run_fogstar_event_opportunity.py",
     "run_fogstar_event_triggered_router.py",
