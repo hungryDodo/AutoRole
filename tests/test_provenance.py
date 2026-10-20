@@ -48,6 +48,19 @@ from autorole.utils.provenance import (
     "run_beijing_pm25_task_value_replication.py",
     "run_beijing_pm25_task_value_trigger.py",
     "run_chirpbox_active_monitoring.py",
+    "run_daphnet_causal_controller.py",
+    "run_daphnet_patient_calibrated_selective_adapter.py",
+    "run_daphnet_patient_local_residual_risk.py",
+    "run_daphnet_patient_calibrated_opportunity.py",
+    "run_daphnet_patient_calibration_transfer_diagnostic.py",
+    "run_daphnet_responsibility_persistence.py",
+    "run_daphnet_prefix_conditioned_teacher.py",
+    "run_daphnet_active_probe.py",
+    "run_daphnet_selective_prefix_ensemble.py",
+    "run_daphnet_within_block_prefix.py",
+    "run_daphnet_patient_calibrated_reference_audit.py",
+    "run_daphnet_temporal_allocation.py",
+    "run_daphnet_action_family_ceiling.py",
     "run_exathlon_cpu_contention_matrix.py",
     "run_exathlon_held_calibration.py",
     "run_exathlon_robust_quantile.py",
@@ -133,6 +146,26 @@ def test_preserialized_writer_bytes_private_umask_and_no_fsync(tmp_path: Path, m
         os.umask(previous)
     assert path.read_bytes() == b'{\n  "a": "\\u00e9",\n  "z": 1\n}\n'
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_preserialized_writer_cloexec_matches_legacy_python_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    original = os.open
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    legacy = original(tmp_path / "legacy.json", flags, 0o600)
+    try:
+        legacy_inheritable = os.get_inheritable(legacy)
+    finally:
+        os.close(legacy)
+    observed = []
+    def open_and_check(*args, **kwargs):
+        descriptor = original(*args, **kwargs)
+        observed.append(os.get_inheritable(descriptor))
+        return descriptor
+    monkeypatch.setattr(os, "open", open_and_check)
+    provenance.write_exclusive_json_preserialized(tmp_path / "shared.json", {})
+    assert observed == [legacy_inheritable] == [False]
 
 
 @pytest.mark.parametrize("payload,error", [({"x": float("nan")}, ValueError), ({"x": object()}, TypeError)])

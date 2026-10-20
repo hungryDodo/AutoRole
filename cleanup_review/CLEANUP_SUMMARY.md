@@ -1,96 +1,88 @@
 # Repository cleanup checkpoint
 
-Updated: 2026-10-20. Branch: `research/p1-data-semantics-20260901`; starting HEAD `f013a72`.
-Scope: whole-tree simplification before further research. No training, evaluation, preprocessing,
-download or hardware experiment ran. Goal, active-state bytes, index, source register, raw results
-and Agent/ResearchOps infrastructure were not changed by this cleanup.
+2026-10-20; branch `research/p1-data-semantics-20260901`; starting HEAD `b0544c0`.
+Maintenance only: no training, evaluation, preprocessing, download or hardware experiment.
+The pre-existing Goal/state, Makefile, weekly repair work, index, source register and infrastructure
+were preserved. This replaces the earlier summary; earlier actions remain in Git, not a new archive.
 
-## Coverage and actual actions
+## Actual cleanup
 
-Enumerated all regular files/directories outside `.git`, including environment metadata, without
-following symlinks. Checked source AST duplication, imports/CLI/test references, config syntax,
-current documentation and indexed evidence paths. Two bounded read-only workers checked code and
-evidence retention. This is whole-tree structural coverage plus targeted semantic inspection,
-not a claim to have manually reread every source line or every raw measurement.
+- MERGE/DELETE: replace 13 identical Daphnet `_exclusive_json` bodies with the existing
+  `provenance.write_exclusive_json_preserialized`; remove eight unused `os` and 13 unused
+  `subprocess` imports. Production change: **177 lines / 6,060 B removed**, no new dependency.
+- Preserve JSON bytes, pre-serialization, private permissions, exclusive/no-follow creation and
+  failure cleanup. Other non-import algorithm AST is unchanged. Python's old descriptors already
+  were noninheritable; the shared helper's explicit `O_CLOEXEC` agrees in actual execution.
+- DELETE: two unindexed duplicate CSV aliases, **2,952 B**, under these historical bundle roots:
+  `outputs/p1_data_semantics/p1_data_semantics_20260901T1220Z/` and
+  `outputs/p1_data_semantics/p1_data_semantics_reproduction_20260901T0500Z/`.
+  Each removed `negative_controls/results.csv` exactly matched its own retained
+  `headroom/negative_controls.csv` (1,476 B, matching the indexed original SHA).
+  The runner explicitly created these with `shutil.copy2`; current references and all three weekly
+  artifact manifests do not require the aliases. Restore an alias by copying from that bundle's
+  retained `headroom/negative_controls.csv`; no experiment is necessary. No unique result was lost.
+- MERGE: update this summary and the existing review queue in place. No new report/index/archive.
+  No complete source/test file was deleted. No cache/build tree remained to delete this time;
+  previous bytecode cleanup is not counted again.
 
-| Decision | Action in this checkpoint |
-|---|---|
-| DELETE | 2,787 generated `.venv/**/__pycache__/*.pyc` files, each with matching Python magic and existing nonsymlink source; then 425 empty cache directories |
-| MERGE / DELETE | Replace two duplicate streaming SHA-256 bodies in `run_battledim_ordered_graph.py` and `run_battledim_reporting_opportunity.py` with the existing `provenance.sha256_path` |
-| Compatibility | Preserve lazy package loading, CLI/launch timing, 1 MiB streaming, returned digest and file errors; no new dependency or experimental behavior |
-| MERGE | Replace this stale checkpoint summary in place; previous cleanup changes remain in Git, not a new archive |
-| KEEP | Distinct regressions, reproduction CLIs, configurations, source/rights records, firmware, licenses and indexed positive/negative/failed evidence |
-| KEEP / REVIEW | Existing three specific groups in `HUMAN_REVIEW_QUEUE.csv`, unchanged and retained in place |
+## Whole-tree coverage and inventory
 
-Deleted generated-file bytes: **68,867,162 B (65.68 MiB)**; regeneration uses the installed sources.
-The final 2,080-byte pytest-rewritten cache needed its alternate filename convention checked;
-it also had a matching source and was removed. No dependency/source/result file was removed.
-The two production files shrink by **6 lines / 252 B**; the existing provenance test gains one
-parameterized regression function (two cases, 17 lines). No unique smoke/regression was deleted.
-Similar helpers with different flags, status formats or bootstrap semantics were deliberately
-not forced into a common abstraction. No non-environment cache/build tree needed deletion.
-Earlier consolidations, including `ad14595` and `71cef8c`, are not counted again.
-
-## Whole-tree inventory
-
-Counts are regular-file bytes, not allocated disk blocks; `.git` and external symlink targets
-are excluded. Final totals include this summary update.
+Enumerated all regular files/directories outside `.git`, without following symlinks. Checked source
+AST duplicates, imports/CLI/test references, configs, docs and evidence bindings; two read-only
+workers and one bounded writer had separate scopes. This is complete structural coverage plus
+targeted semantic review, not a claim to reread every source line or raw measurement.
+External Skill targets, active dependencies and user/system files were not cleaned.
 
 | Measure | Before | After |
 |---|---:|---:|
-| Regular files | 31,758 | 28,971 |
-| Directories, including root | 2,884 | 2,459 |
-| Regular-file bytes | 8,271,142,080 | 8,202,275,659 |
-| Files excluding `.venv` | 2,693 | 2,693 |
-| `.venv` files / bytes | 29,065 / 5,182,727,269 | 26,278 / 5,113,860,107 |
-| Default guide + active-state lines | 71 + 222 | 71 + 222 |
+| Regular files | 28,981 | 28,979 |
+| Directories, including root | 2,459 | 2,459 |
+| Regular-file bytes, not allocated blocks | 8,205,140,785 | 8,205,137,706 |
+| Files excluding `.venv` | 2,703 | 2,701 |
+| `.venv` files / bytes | 26,278 / 5,113,860,107 | unchanged |
+| Default guide + active-state lines | 71 + 225 | unchanged |
 
-| Area | Files | Retention / action |
+| Area | Files after | Decision |
 |---|---:|---|
-| `src/` | 586 | Shared/current scientific implementations; unchanged |
-| `scripts/` | 284 | Two duplicate hash bodies consolidated; pre-existing untracked files preserved |
-| `tests/` | 438 | Unique regressions, fixtures and suite documentation preserved |
-| `configs/` | 291 | Distinct task/source/runtime boundaries; no byte-identical YAML copies |
-| `firmware/` | 67 | Sources, generated source headers and hardware build contracts preserved |
-| `docs/` | 7 | Distinct operational/source/safety documents preserved |
-| `outputs/` | 519 | 431 indexed files; 88 historical P1 support files preserved |
-| `runs/` | 118 | All directly indexed |
-| `artifacts/` | 21 | All directly indexed hardware/measurement/support records |
-| `data/` | 5 | All directly indexed |
-| `.researchops/` | 322 | 320 indexed; two small runtime/log files retained |
-| Root / `.agents` / `.codex` / dashboard / cleanup | 35 | Current entrypoints, six historical ZIPs, local derived UI and small handoff |
+| `src/` | 587 | KEEP scientific implementations |
+| `scripts/` | 284 | MERGE 13 writers; preserve untracked work |
+| `tests/` | 438 | KEEP unique regressions, fixtures and suite docs |
+| `configs/` | 291 | KEEP distinct boundaries; no byte-identical copies |
+| `firmware/` | 67 | KEEP source, generated headers and hardware context |
+| `docs/` | 7 | KEEP distinct architecture/source/safety/integration docs |
+| `outputs/` | 526 | DELETE only two proven CSV aliases |
+| `runs/` / `artifacts/` / `data/` | 118 / 21 / 5 | KEEP; all indexed |
+| `.researchops/` | 322 | KEEP 320 indexed + two runtime/log files |
+| Root / `.agents` / `.codex` / dashboard / cleanup | 35 | KEEP entrypoints, six historical ZIPs, derived UI and handoff |
 
-Evidence remains **503 records / 899 references / 895 unique artifacts / 2,910,511,471 B**.
-All paths exist, have their indexed sizes and consistent identities. The five stores contain
-985 files: 895 indexed, 88 P1 support/recovery files (968,937 B), two runtime/log files (953 B).
-Failed native downloads and decisive negative results explain decisions; they are not garbage.
+Evidence: **505 records / 902 references / 898 unique artifacts / 2,912,657,844 B**, unchanged.
+All indexed files exist at declared sizes; raw-result and related-artifact bindings resolve.
+The five stores have 992 files: 898 indexed, 86 P1 support/recovery files (965,985 B), two runtime/log
+files (953 B), six recent geometry/reference files (695,353 B). The latter six belong to interrupted
+research and are preserved, not silently indexed here. Negatives, failed access and separate
+reproduction bundles remain evidence; duplication of bytes alone does not erase their provenance.
 
-Tests remain explicitly layered in the existing Makefile (files / test-function definitions):
-unit **342 / 2,425**; integration **42 / 252**; hardware-host **39 / 226**;
-integrity/confirmatory **3 / 22**; long-run **9 / 91**. Total: **435 test modules / 3,016
-definitions**, not expanded parameterized case counts. Two modules are pre-existing untracked work.
+Test layers (modules / function definitions): unit **342 / 2,430**, integration **42 / 252**,
+hardware-host **39 / 226**, integrity **3 / 24**, long-run **9 / 91**; total **435 / 3,023**,
+not expanded parameterized counts. Two modules are pre-existing untracked work. Every module has
+one Makefile layer. No unique regression was deleted for age or association with a closed route.
 
-## Fresh validation and remaining boundaries
+## Verification and remaining boundaries
 
-- New delegation test first failed for both consumers; after consolidation **164 passed in
-  2.17 s** across provenance, repository hygiene and both affected BattLeDIM suites, including
-  source-free/non-writing CLI checks. **26 passed, four deliberately large store checks deselected
-  in 0.80 s** across index regressions and core data-type tests.
-- **1,298 tracked + four pre-existing untracked Python files compile** without bytecode output;
-  **292 YAML/YML, two JSON and five TOML files parse**. No training/model/hardware suite ran.
-- All-artifact path/size and reference checks are fresh. Index bytes are unchanged. This is not
-  a fresh 2.91 GB hash pass or scientific reproduction. No replacement ledger was created.
-- An initial inventory attempt included a large raw JSON in line counting and hit the existing
-  1 GiB cap. The corrected scan uses metadata only for raw stores and streams source line counts;
-  it completed without raising resource limits. Checks ran serially at nice19/idle I/O, one thread,
-  at most 25 s / 1 GiB per command. Full Torch suites were not claimed to pass under that cap.
-- Preserve the pre-existing `ACTIVE_RESEARCH_STATE.yaml` and `Makefile` diffs and four weekly
-  packaging files byte-for-byte. Three review groups remain: those files, 88 P1 support files,
-  and two repaired weekly ZIPs. The ZIPs have equal sizes but `cmp` confirms different bytes;
-  external delivered identities are unresolved, so both and the original remain.
-- One worktree, no stash and no proven disposable temporary branch. Keep `main`; no branch,
-  worktree, remote history or hardware envelope was removed or changed.
+- New delegation coverage failed before the change. Final combined check: **198 passed,
+  four large checks deselected, 3.94 s** across provenance, repository hygiene, core data types,
+  index regressions and seven source-free Daphnet CLI dry-runs. No reserved subject was opened.
+- The initial 13-module CLI selection hit `MemoryError` during collection at 1 GiB. A direct
+  prefix-teacher CLI check confirmed `libtorch_python.so: failed to map segment`.
+  Six Torch-dependent CLIs remain unexecuted. The cap was not raised and nothing was stubbed.
+  Actual shared-writer tests and all 13 delegation checks passed; this is not a Torch-suite PASS.
+- **1,299 tracked + four untracked Python files compile**, **292 YAML/YML + two JSON + five TOML**
+  parse. No bytecode output. Indexed path/size checks are fresh, not a new 2.91 GB hash pass or
+  scientific reproduction. Protected state/index/config, Makefile and weekly bytes are unchanged.
+- Checks were serial, one numeric thread, nice19/idle I/O, at most 25 s / 1 GiB per command.
+- Existing review queue: three groups (weekly repair files, 86 P1 support files, repaired ZIP pair).
+  Keep them in place; do not treat unknown ownership or archive identities as permission to delete.
+- One worktree, no stash, no proven disposable temporary branch; retain `main` and the research
+  branch. No remote branch/history, physical hardware or ResearchOps behavior was changed.
 
-This is a validated, slightly smaller continuation point, not scientific completion. Further
-route pruning must distinguish inactive reproduction assets from redundant disposable outputs;
-no available evidence justified deleting an indexed result or unique regression merely for age.
+This is a smaller validated engineering starting point, not research completion or a new Goal.
