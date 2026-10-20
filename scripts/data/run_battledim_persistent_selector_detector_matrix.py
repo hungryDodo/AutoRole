@@ -21,7 +21,10 @@ OUTPUT_ROOT = ROOT / "outputs/p1r_battledim"
 
 sys.path.insert(0, str(ROOT / "src"))
 
-from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+from autorole.utils.provenance import (
+    repository_state_lines as _repository_state_lines,
+    strict_json_object as _strict_json,
+)
 
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
@@ -69,25 +72,6 @@ def _repository_bytes(path: Path, *, require_committed: bool) -> bytes:
         if raw != committed:
             raise RuntimeError(f"{relative} differs from the launch commit")
     return raw
-
-
-def _strict_json(raw: bytes, label: str) -> dict[str, Any]:
-    def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
-        value: dict[str, Any] = {}
-        for key, item in items:
-            if key in value:
-                raise ValueError(f"duplicate JSON key in {label}: {key}")
-            value[key] = item
-        return value
-
-    parsed = json.loads(
-        raw,
-        object_pairs_hook=pairs,
-        parse_constant=lambda item: (_ for _ in ()).throw(ValueError(item)),
-    )
-    if not isinstance(parsed, dict):
-        raise ValueError(f"{label} is not a JSON object")
-    return parsed
 
 
 def load_inputs(

@@ -23,6 +23,53 @@ from autorole.utils.provenance import (
 
 
 @pytest.mark.parametrize("script", [
+    "run_battledim_continuous_false_alarm_root_cause.py",
+    "run_battledim_multimodal_data_sufficiency.py",
+    "run_battledim_persistent_selector_detector_matrix.py",
+    "run_battledim_reporter_dropout_opportunity.py",
+    "run_battledim_online_calibration.py",
+    "run_battledim_robust_quantile.py",
+])
+def test_strict_json_runner_delegation(script: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    parser = getattr(provenance, "strict_json_object", None)
+    assert callable(parser)
+    path = Path(__file__).resolve().parents[1] / "scripts/data" / script
+    monkeypatch.syspath_prepend(str(path.parents[2] / "src"))
+    for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        monkeypatch.setenv(name, os.environ.get(name, "1"))
+    spec = importlib.util.spec_from_file_location("strict_json_runner", path)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    assert runner._strict_json is parser
+
+
+@pytest.mark.parametrize("raw,expected,error", [
+    (b'{"nested":{"values":[1,null,true]}}', {"nested": {"values": [1, None, True]}}, None),
+    ('{"word":"é"}'.encode("utf-16"), {"word": "é"}, None),
+    (b'\xef\xbb\xbf{}', {}, None),
+    (b'{"x":1,"x":2}', None, "duplicate JSON key in fixture: x"),
+    (b'{"nested":{"x":1,"x":2}}', None, "duplicate JSON key in fixture: x"),
+    (b'{"x":NaN}', None, "NaN"),
+    (b'{"x":Infinity}', None, "Infinity"),
+    (b'{"x":-Infinity}', None, "-Infinity"),
+    (b'[]', None, "fixture is not a JSON object"),
+    (b'null', None, "fixture is not a JSON object"),
+    (b'{"x":', None, "Expecting value"),
+])
+def test_strict_json_object_preserves_legacy_validation(raw, expected, error) -> None:
+    import autorole.utils.provenance as provenance
+
+    if error is None:
+        assert provenance.strict_json_object(raw, "fixture") == expected
+    else:
+        with pytest.raises(ValueError, match=error):
+            provenance.strict_json_object(raw, "fixture")
+
+
+@pytest.mark.parametrize("script", [
     "run_battledim_common_mode_fault.py",
     "run_battledim_continuous_false_alarm_root_cause.py",
     "run_battledim_continuous_mechanism_matrix.py",

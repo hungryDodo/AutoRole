@@ -1,98 +1,79 @@
 # Repository cleanup checkpoint
 
-2026-10-20; branch `research/p1-data-semantics-20260901`; starting HEAD `bf72631`.
-Maintenance first: no training, evaluation, preprocessing, download or hardware experiment.
-Preserved the pre-existing dirty research state, Makefile, weekly repair work, evidence index,
-source register and infrastructure. Earlier cleanup remains in Git, not a new archive or ledger.
+2026-10-20; branch `research/p1-data-semantics-20260901`; starting HEAD `cb2a526`.
+Scope: whole-tree structural/reference review, proven consolidation, minimal verification.
+No research continuation, training, experimental rerun, preprocessing, download or hardware work.
 
 ## Actual cleanup
 
-- MERGE: four identical JSON-writing bodies in `scripts/data/run_mhealth_paid_tiny_union_aco.py`,
-  `run_opportunity_sequential_anchor_acquisition.py`, `run_opportunity_dynamic_anchor.py` and
-  `run_opportunity_recurrent_acquisition.py` now delegate to the existing
-  `provenance.write_exclusive_json_preserialized`. Their `_plain(value)` conversions remain local.
-  The runners lose **36 lines / 1,380 B**; no dependency, algorithm or config changes.
-- Preserve serialization bytes, validation before parent-directory creation, permissions 0600,
-  exclusive/no-follow creation and partial-write cleanup. Independent review found a portability
-  regression risk: make the shared helper's `O_CLOEXEC` optional, as Python descriptors are already
-  noninheritable. A missing-constant test genuinely failed before this one-line repair.
-- DELETE: four redundant `*.headers` files, **382 B**, in
-  `outputs/p1r_spatial/dechorate_small_v1/`: `annotations`, `first_sofa`,
-  `record_metadata` and `record_hdf5_metadata`. Each byte sequence was verified equal to
-  `"\n".join(record["sanitized_headers"]) + "\n"` in its retained same-stem `.attempt.json`.
-  Restore from that field if needed; do not repeat the HTTP request. All four request records,
-  original bodies, failure/tombstone and their size/SHA bindings remain intact.
-- Update this existing summary only. No additional report/index/archive, source/test file deletion,
-  cache/build deletion or branch deletion. Earlier bytecode, Daphnet-helper and duplicate-CSV
-  cleanup was already committed and is **not counted as fresh work** here.
+- MERGE six BattLeDIM `_strict_json` bodies into `provenance.strict_json_object`, imported
+  under the original alias. Runners: continuous false-alarm root cause, multimodal sufficiency,
+  persistent selector/detector, reporter dropout, online calibration and robust quantile.
+  Production code: **−76 lines / −2,679 B**. No dependency/task/config/metric change.
+- Preserve byte decoding, nested duplicate rejection, NaN/Infinity token rejection, object checks,
+  labels and exception messages, including legacy exponent-overflow behavior.
+- Add two parameterized tests (six real imports + eleven parser cases) to the existing suite.
+  Restore import-time thread variables and Python paths after each case.
+- No further safe whole-file/cache deletion was established. Earlier Daphnet/writer/CSV/header
+  cleanup (`b7d5a64`, `a9e799c`) is already landed and is **not counted again**.
+- Update this summary only: no new archive, ledger, review ZIP or governance files.
 
-## Whole-tree coverage and inventory
+## Whole-tree review
 
-Enumerated all regular files/directories outside `.git`, without following 15 symlinks. Examined
-source AST duplicates, imports/CLI/test references, configs, docs and evidence bindings. Two scouts
-and one bounded writer had disjoint scopes; only one local verification job ran at a time.
-This is complete structural coverage plus targeted semantic review, **not** a claim to reread every
-source line, rehash every large file or independently reproduce all experiments. External Skill
-targets, active dependencies, runtime infrastructure and user/system files were not cleaned.
+Enumerated every regular file/directory outside `.git`, without following 15 symlinks.
+Parsed tracked Python ASTs, checked nonempty tracked files for byte-identical copies, and traced
+imports, CLI/test/config and evidence references before reading relevant fragments.
+This is structural coverage plus targeted semantic review, not line-by-line rereading or
+independent experimental reproduction.
 
 | Measure | Before | After |
 |---|---:|---:|
-| Regular files | 28,992 | 28,988 |
-| Directories, including root | 2,460 | 2,460 |
-| Regular-file bytes, not allocated blocks | 8,206,985,025 | 8,206,986,823 |
-| Files excluding `.venv` | 2,714 | 2,710 |
-| `.venv` files / bytes | 26,278 / 5,113,860,107 | unchanged |
-| Default guide + active-state lines | 71 + 227 | unchanged: 298 |
+| Regular files / directories including root | 29,006 / 2,461 | unchanged |
+| Files / directories excluding `.venv` | 2,728 / 481 | unchanged |
+| Regular-file bytes excluding `.venv`, decimal GB | 3.099 | 3.099 |
+| Installed `.venv` files / bytes | 26,278 / 5,113,860,107 | unchanged |
+| Default guide + research-state lines | 71 + 231 = 302 | unchanged |
+| Non-environment cache/bytecode files | 0 | 0 |
 
-The retained regression tests and updated summary make total bytes slightly larger; this is not
-a disk-space win. Production code loses 1,365 B including the compatibility fix; four files go away.
+Coverage/decisions (regular files): `src` 587, `scripts` 284, `tests` 438, `configs` 291,
+`firmware` 67, `docs` 7, `outputs` 553, `runs` 118, `artifacts` 21, `data` 5,
+`.researchops` 322; remaining root/infrastructure/dashboard/cleanup files 35.
+Retain referenced implementations, CLIs, distinct regression coverage, evaluation boundaries,
+hardware sources, rights and current docs. No nonempty byte-identical tracked files were found.
+Smoke-named configs have formal CLI/export/int8 consumers. Hardware `_safe_json` readers have
+different file/hash/error/top-level semantics and were deliberately not merged.
 
-| Area | Files after | Decision |
-|---|---:|---|
-| `src/` | 587 | KEEP scientific implementations |
-| `scripts/` | 284 | MERGE four writers; preserve untracked work |
-| `tests/` | 438 | KEEP unique regressions, fixtures and suite docs |
-| `configs/` | 291 | KEEP distinct boundaries; no byte-identical copies |
-| `firmware/` | 67 | KEEP source, generated headers and hardware context |
-| `docs/` | 7 | KEEP distinct architecture/source/safety/integration docs |
-| `outputs/` | 535 | DELETE only four redundant header sidecars |
-| `runs/` / `artifacts/` / `data/` | 118 / 21 / 5 | KEEP; all indexed |
-| `.researchops/` | 322 | KEEP 320 indexed + two runtime/log files |
-| Root / `.agents` / `.codex` / dashboard / cleanup | 35 | KEEP entrypoints, six historical ZIPs, derived UI and handoff |
+## Evidence and protected work
 
-Evidence: **507 records / 909 references / 905 unique artifacts / 2,913,358,045 B**, unchanged.
-All indexed files exist at declared sizes; raw-result and related-artifact bindings resolve.
-The five stores have 1,001 files: 905 indexed, 86 P1 support/recovery files, two runtime/log files,
-eight current dEchorate download bodies/request records. The latter eight belong to interrupted
-research and are preserved, not silently indexed here. Negatives, failed access and distinct
-reproduction bundles remain evidence; identical bytes alone do not erase separate provenance.
+- **509 records / 932 artifact references / 928 unique artifacts / 2,920,948,739 B**.
+  Paths/sizes, 432 raw-result bindings and seven related-artifact bindings resolve.
+  This is not a fresh content-hash pass over all 2.92 GB.
+- All **1,019** files in the five evidence stores retain their size/mtime. Index, state, source
+  register and guide retain their bytes. Negative/failed evidence is not disposable.
+- Unindexed outputs: 86 historical P1 support/recovery files (**965,985 B**) plus three current
+  Speech Commands access-failure files (**10,342 B**). Preserve them and all historical ZIPs.
+- Protected and excluded from commit: modified `Makefile`, four untracked weekly repair/
+  validator scripts/tests. All five retain their bytes.
+- Existing review queue remains three groups: weekly repair work, P1 support, repaired ZIP pair.
+  One worktree, no stash, two meaningful branches; no disposable temporary branch established.
+  ResearchOps, hooks, Skills, Goal, remote branches/history and hardware authorization unchanged.
 
-Test layers (modules / function definitions): unit **342 / 2,432**, integration **42 / 252**,
-hardware-host **39 / 226**, integrity **3 / 27**, long-run **9 / 91**; total **435 / 3,028**,
-not expanded parameterized counts. Two modules are pre-existing untracked work. Every module has
-one Makefile layer. No unique regression was deleted for age or association with a closed route.
+## Verification
 
-## Verification and remaining boundaries
+- RED: delegation check failed before extraction. Final: **263 passed, four large integrity
+  checks deselected, 4.29 s**. Suites: provenance; BattLeDIM continuous-false-alarm, multimodal,
+  persistent-selector/detector, reporter-dropout, online-calibration, robust-quantile;
+  repository hygiene, data types and bounded experiment-index checks.
+  Run with `pytest -q -p no:cacheprovider` and filter
+  `-k 'not single_compact_hash_bound_ledger and not paid_rendezvous and not ack_leased_clearing and not shared_ACK_promise'`.
+- **96** old/new parser differential cases agree on values and exceptions. Six source-free CLI
+  dry-runs pass; non-parser runner ASTs match HEAD. Independent review's test-isolation issue fixed.
+- **1,299 tracked + four protected untracked Python files compile** without bytecode;
+  **292 YAML/YML + two JSON + five TOML** parse. `git diff --check` passes.
+- Test layers (modules/functions, not expanded cases): unit **342/2,435**, integration **42/252**,
+  hardware-host **39/226**, integrity **3/28**, long-run **9/91**; total **435/3,032**.
+  Every test module has exactly one Makefile layer; no unique regression removed.
+- Serial checks, one numeric thread, nice19/idle I/O, ≤25 s / 1 GiB per stage. No full training,
+  confirmatory or physical suite. This is a small maintenance reduction, not a disk-space win.
 
-- Four new delegation cases failed before consolidation; the missing-constant case also failed
-  before its fix. Final combined check: **205 passed, four large checks deselected, 2.38 s**:
-  `pytest -q -p no:cacheprovider tests/test_provenance.py tests/test_repository_hygiene.py
-  tests/test_data_types.py tests/test_experiment_index.py tests/test_opportunity_sequential_acquisition.py
-  -k 'not single_compact_hash_bound_ledger and not paid_rendezvous and not ack_leased_clearing
-  and not shared_ACK_promise'`. No reserved subject was opened.
-- Sequential runner's source-free CLI dry-run passed. MHEALTH, dynamic-anchor and recurrent
-  dry-runs could not map `libtorch_python.so` at 1 GiB; their module tests hit collection
-  `MemoryError`. These checks **did not pass**. The cap was not raised and nothing was stubbed.
-- **1,299 tracked + four untracked Python files compile**, **292 YAML/YML + two JSON + five TOML**
-  parse. Other AST in all four runners matches HEAD. No bytecode output. Fresh path/size/binding
-  checks are not a new 2.91 GB hash pass or scientific reproduction. Current download bodies also
-  match their request-record SHA/size. Protected state/index/config, Makefile and weekly bytes
-  are unchanged; the pre-existing lockfile/Python-version resolution issue was not repaired here.
-- Checks were serial, one numeric thread, nice19/idle I/O, at most 25 s / 1 GiB per command.
-- Existing review queue: three groups (weekly repair files, 86 P1 support files, repaired ZIP pair).
-  Keep them in place; do not treat unknown ownership or archive identities as permission to delete.
-- One worktree, no stash, no proven disposable temporary branch; retain `main` and the research
-  branch. No remote branch/history, physical hardware or ResearchOps behavior was changed.
-
-This is a slightly smaller, boundedly checked engineering starting point, not research completion.
-Most remaining disk use is the installed environment and retained evidence, not disposable cache.
+The tree is simpler with relevant checks passing; this checkpoint is not scientific completion.

@@ -34,6 +34,26 @@ def repository_state_lines(root: str | Path) -> tuple[str, tuple[str, ...]]:
     return head, status
 
 
+def strict_json_object(raw: bytes, label: str) -> dict[str, object]:
+    """Parse retained objects with the legacy duplicate/constant rejection rules."""
+    def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+        value: dict[str, object] = {}
+        for key, item in items:
+            if key in value:
+                raise ValueError(f"duplicate JSON key in {label}: {key}")
+            value[key] = item
+        return value
+
+    parsed = json.loads(
+        raw,
+        object_pairs_hook=pairs,
+        parse_constant=lambda item: (_ for _ in ()).throw(ValueError(item)),
+    )
+    if not isinstance(parsed, dict):
+        raise ValueError(f"{label} is not a JSON object")
+    return parsed
+
+
 def write_exclusive_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
