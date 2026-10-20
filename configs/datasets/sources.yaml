@@ -1,4 +1,13 @@
 research_sources:
+  scipy_causal_multirate_reference:
+    title: SciPy FIR design and multirate filtering reference
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.upfirdn.html
+    method: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.firwin.html
+    contrast: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.resample_poly.html
+    verified: "2026-10-20"
+    source_status: Official_documentation_read_for_zero_insertion_FIR_decimation_linearphase_DCscaling_andresample_poly_zerophase_boundary_semantics.
+    consequence: Use_explicit_causal193tap_Kaiser_sinc_withpositive96sample48k_delay_h16equals3times_gconvolve_h48_everythirdsample_not_zerophase_resample_poly;verify_equivalent_pipeline_impulse_delay_andfutureprefix_before_scoring.
+    limitation: Finite_interpolator_is_declared_approximation_not_ideal_bandlimit_anechoic_nativeclock_or_physical_energy_calibration;docs_do_not_establish_task_or_rolevalue.
   tensorflow_micro_speech_reference:
     title: TFLite Micro official Micro Speech and Audio Preprocessor reference
     url: https://github.com/tensorflow/tflite-micro/blob/main/tensorflow/lite/micro/examples/micro_speech/README.md
