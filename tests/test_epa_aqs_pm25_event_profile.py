@@ -10,8 +10,10 @@ import numpy as np
 import pytest
 
 import autorole.data.epa_aqs_pm25_event_profile as profile_module
+import autorole.data.epa_aqs_pm25_causal_acquisition_metrics as acquisition_metrics
 import autorole.data.epa_aqs_pm25_priority_access_experiment as priority_module
 import autorole.data.epa_aqs_pm25_sentinel_factorial as sentinel_module
+import autorole.data.epa_aqs_pm25_tplus2_task_loss_factorial_metrics as task_loss_metrics
 from autorole.data.epa_aqs_pm25_development import EPAAQSFieldTrace
 from autorole.data.epa_aqs_pm25_event_profile import (
     CANDIDATE_LABELS,
@@ -43,11 +45,15 @@ def test_event_runs_preserve_empty_terminal_and_invalid_gap_boundaries(
 ) -> None:
     for module in (profile_module, sentinel_module, priority_module):
         assert module._runs(np.asarray(event, dtype=bool), np.asarray(valid, dtype=bool)) == expected
+    for module in (acquisition_metrics, task_loss_metrics):
+        assert module._episode_runs(np.asarray(event, dtype=bool), np.asarray(valid, dtype=bool)) == expected
 
 
 def test_event_experiments_share_one_episode_segmentation() -> None:
     assert sentinel_module._runs is profile_module._runs
     assert priority_module._runs is profile_module._runs
+    assert acquisition_metrics._episode_runs is profile_module._runs
+    assert task_loss_metrics._episode_runs is profile_module._runs
 
 
 def _trace(deployment: str, year: int, *, seed: int) -> EPAAQSFieldTrace:

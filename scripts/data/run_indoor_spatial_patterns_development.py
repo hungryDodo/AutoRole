@@ -13,20 +13,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
+sys.path.insert(0, str(SRC))
 
 
 def _repository_state() -> tuple[str, str]:
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
-    ).stdout.strip()
-    status = subprocess.run(
-        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    return head, status
+    from autorole.utils.provenance import repository_state
+
+    return repository_state(ROOT)
 
 
 def _exclusive_json(path: Path, payload: object) -> None:
@@ -46,7 +39,6 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
 
     launch_head, launch_status = _repository_state()
-    sys.path.insert(0, str(SRC))
     from autorole.data.indoor_spatial_patterns_development import run_development_matrix
     from autorole.data.indoor_spatial_patterns_matrix_config import (
         DEFAULT_CONFIG,

@@ -7,7 +7,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
-from autorole.data.epa_aqs_pm25_event_profile import LabelData, average_precision
+from autorole.data.epa_aqs_pm25_event_profile import LabelData, _runs as _episode_runs, average_precision
 
 
 def fixed_masks(label: LabelData) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -50,19 +50,6 @@ def _threshold_metrics(
         "false_alarms": int(np.sum(emitted & negative)),
         "false_alarm_rate": float(np.sum(emitted & negative) / max(int(negative.sum()), 1)),
     }
-
-
-def _episode_runs(event: np.ndarray, valid: np.ndarray) -> tuple[tuple[int, int], ...]:
-    runs: list[tuple[int, int]] = []
-    start: int | None = None
-    for index, (active, usable) in enumerate(zip(event, valid)):
-        if usable and active and start is None:
-            start = index
-        if start is not None and (not usable or not active or index == len(event) - 1):
-            stop = index if not usable or not active else index + 1
-            runs.append((start, stop))
-            start = None
-    return tuple(runs)
 
 
 def episode_metrics(

@@ -102,6 +102,36 @@ def test_repository_state_preserves_raw_status_and_fails_closed(tmp_path: Path, 
         repository_state(tmp_path)
 
 
+@pytest.mark.parametrize("script", [
+    "run_batadal_all_scada_modality_capacity_rootcause.py",
+    "run_batadal_all_scada_temporal_accumulation_rootcause.py",
+    "run_batadal_pressure_suitability.py",
+    "run_batadal_tail_calibrated_fusion_rootcause.py",
+    "run_epa_aqs_pm25_exact_conflict_slots.py",
+    "run_epa_aqs_pm25_task_conflict_slots.py",
+])
+def test_private_fsync_writers_delegate_without_touching_the_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: str,
+) -> None:
+    import autorole.utils.provenance as provenance
+
+    source = Path(__file__).resolve().parents[1] / "scripts/data" / script
+    spec = importlib.util.spec_from_file_location(f"cleanup_writer_{source.stem}", source)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    output, payload = tmp_path / "absent" / "result.json", {"a": True}
+    calls = []
+
+    def shared(path, value):
+        calls.append((path, value))
+
+    monkeypatch.setattr(provenance, "write_exclusive_json", shared)
+    runner._exclusive_json(output, payload)
+    assert calls == [(output, payload)]
+    assert not output.parent.exists()
+
+
 @pytest.mark.parametrize("suffix,module,load,run", [
     ("event_profile", "event_profile", "load_event_profile_config", "run_event_profile"),
     ("two_stage", "two_stage", "load_two_stage_config", "run_two_stage_experiment"),
@@ -169,6 +199,10 @@ def test_shared_helpers_leave_runner_actual_preflight_intact(
     "run_uk_air_london_pm25_event_value.py",
     "run_uk_air_london_pm25_context_transfer.py",
     "run_indoor_spatial_active_role_development.py",
+    "run_indoor_spatial_patterns_development.py",
+    "run_indoor_spatial_priority_access_development.py",
+    "run_indoor_spatial_information_access_development.py",
+    "run_indoor_spatial_context_transfer.py",
 ])
 def test_other_runners_reuse_repository_state_with_their_own_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: str,
@@ -194,17 +228,25 @@ def test_other_runners_reuse_repository_state_with_their_own_root(
         assert runner._exclusive_json is write_exclusive_json
 
 
-@pytest.mark.parametrize("script,module,load,run", [
+@pytest.mark.parametrize("script,module,load,run,compute_module", [
     ("uk_air_london_pm25_event_value", "uk_air_london_pm25_event_value_experiment",
-     "load_event_value_config", "run_event_value_experiment"),
+     "load_event_value_config", "run_event_value_experiment", None),
     ("uk_air_london_pm25_context_transfer", "uk_air_london_pm25_context_experiment",
-     "load_context_transfer_config", "run_context_transfer_experiment"),
+     "load_context_transfer_config", "run_context_transfer_experiment", None),
     ("indoor_spatial_active_role_development", "indoor_spatial_patterns_active_role_development",
-     "load_active_role_config", "run_active_role_development_matrix"),
+     "load_active_role_config", "run_active_role_development_matrix", None),
+    ("indoor_spatial_patterns_development", "indoor_spatial_patterns_matrix_config",
+     "load_development_matrix_config", "run_development_matrix", "indoor_spatial_patterns_development"),
+    ("indoor_spatial_priority_access_development", "indoor_spatial_patterns_priority_access_development",
+     "load_priority_access_config", "run_priority_access_development_matrix", None),
+    ("indoor_spatial_information_access_development", "indoor_spatial_patterns_information_access_development",
+     "load_information_access_config", "run_information_access_development", None),
+    ("indoor_spatial_context_transfer", "indoor_spatial_patterns_context_transfer_experiment",
+     "load_context_transfer_config", "run_context_transfer_experiment", None),
 ])
 def test_other_shared_helpers_reach_actual_compute_boundary_without_running_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    script: str, module: str, load: str, run: str,
+    script: str, module: str, load: str, run: str, compute_module: str | None,
 ) -> None:
     source = Path(__file__).resolve().parents[1] / "scripts/data" / f"run_{script}.py"
     spec = importlib.util.spec_from_file_location(f"cleanup_preflight_{script}", source)
@@ -212,6 +254,7 @@ def test_other_shared_helpers_reach_actual_compute_boundary_without_running_it(
     runner = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runner)
     implementation = importlib.import_module(f"autorole.data.{module}")
+    compute = importlib.import_module(f"autorole.data.{compute_module}") if compute_module else implementation
     config_path = tmp_path / "config.yaml"
     config_path.write_text("synthetic fixture\n", encoding="utf-8")
     monkeypatch.setattr(runner, "ROOT", tmp_path)
@@ -233,7 +276,7 @@ def test_other_shared_helpers_reach_actual_compute_boundary_without_running_it(
         raise ComputeBoundaryReached
 
     monkeypatch.setattr(runner.subprocess, "run", ignored)
-    monkeypatch.setattr(implementation, run, forbidden)
+    monkeypatch.setattr(compute, run, forbidden)
     with pytest.raises(ComputeBoundaryReached):
         runner.main(["--actual", "--config", str(config_path)])
     assert checked == [["git", "check-ignore", "-q", str(tmp_path / "outputs/never-created.json")]]
