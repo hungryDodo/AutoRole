@@ -35,6 +35,7 @@ IDS = {
     'actionvalue': 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019',
     'chronological_actionvalue': 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019',
     'chronological_dwell': 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019',
+    'dwell_ceiling': 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -234,6 +235,34 @@ def headline_tables(records, root=ROOT):
                        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in dwell_stages),
                        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in dwell_stages
                                                       if stage['stage'] == 'gate')}
+    ceiling = json.loads(artifact('dwell_ceiling'))
+    ceiling_cells, ceiling_windows = [], []
+    for key, cell in sorted(ceiling['cells'].items()):
+        budget = int(key.rsplit(':', 1)[1])
+        ceiling_cells.append({'budget': budget, 'enumerated': cell['enumerated_windows'],
+            'pruned': cell['pruned_windows'], 'subsets': cell['subsets_per_enumerated_window'],
+            'improving_windows': cell['unique_improving_windows']})
+        for window in cell['windows']:
+            if window['status'] != 'enumerated':
+                continue
+            best = min(window['subsets'], key=lambda row: (row['fn'], row['fp']))
+            ceiling_windows.append({'budget': budget, 'index': window['index'],
+                'decision_hour': window['decision_hour'], 'public': window['controls']['public_periodic'],
+                'compiled': window['controls']['compiled_periodic_hold'],
+                'best_fn': best['fn'], 'best_fp': best['fp'],
+                'winning_subsets': sum(row['win_both_controls'] for row in window['subsets'])})
+    if (ceiling['schema'] != 'autorole.epa_dwell_ceiling.v1'
+            or set(ceiling['cells']) != {'chicago_2022:2', 'chicago_2022:4'}
+            or len(ceiling_windows) != 8 or any(c['enumerated'] != 4 or c['pruned'] != 44
+                or c['improving_windows'] != 3 or c['subsets'] != (28 if c['budget'] == 2 else 70)
+                for c in ceiling_cells)):
+        raise ValueError('dwell ceiling dashboard extraction failed its frozen matrix')
+    ceiling_stages = ceiling['provenance']['stages']
+    ceiling_resources = {'wall_time_seconds': ceiling['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in ceiling_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in ceiling_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in ceiling_stages
+                                       if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -381,6 +410,8 @@ def headline_tables(records, root=ROOT):
                                           'scope_warnings': chronological['scope_warnings']},
             'chronological_dwell': {'rows': dwell_rows, 'resources': dwell_resources,
                                     'decision': dwell['decision'], 'hold_hours': dwell['hold_hours']},
+            'dwell_ceiling': {'cells': ceiling_cells, 'windows': ceiling_windows,
+                              'resources': ceiling_resources, 'decision': ceiling['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

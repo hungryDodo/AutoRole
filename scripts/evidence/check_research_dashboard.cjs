@@ -18,6 +18,7 @@ const historyId = 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019';
 const actionValueId = 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019';
 const chronologicalActionValueId = 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019';
 const chronologicalDwellId = 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019';
+const dwellCeilingId = 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -154,6 +155,28 @@ assert.strictEqual(dwell.decision, 'DIAGNOSE_ACTION_FAMILY_OR_SATURATION');
 assert(frontierRoute.ids.includes(chronologicalDwellId));
 assert(content.experimentPlan.some(row => row.step === 'E2f' && row.state.includes('已完成')));
 assert(resultsPage.includes('不是重新校准的闭环持有策略'));
+const ceiling = data.tables.dwell_ceiling;
+assert.strictEqual(ceiling.cells.length, 2);
+assert.strictEqual(ceiling.windows.length, 8);
+assert(ceiling.cells.every(row => row.enumerated === 4 && row.pruned === 44 &&
+  row.improving_windows === 3 && row.subsets === (row.budget === 2 ? 28 : 70)));
+const expectedCeiling = {
+  '2:0': [11, 3, 4], '2:1': [1, 0, 12], '2:14': [2, 0, 13], '2:15': [2, 2, 0],
+  '4:0': [8, 2, 4], '4:1': [1, 0, 34], '4:14': [3, 0, 35], '4:15': [2, 2, 0],
+};
+for (const row of ceiling.windows) {
+  assert.strictEqual(row.public.fn, 0);
+  assert.strictEqual(row.best_fn, 0);
+  assert.deepStrictEqual([row.public.fp, row.best_fp, row.winning_subsets], expectedCeiling[`${row.budget}:${row.index}`]);
+}
+assert(Math.abs(ceiling.resources.wall_time_seconds - 24.035680102184415) < 1e-9);
+assert(Math.abs(ceiling.resources.gate_wall_time_seconds - 4.414273304864764) < 1e-9);
+assert(Math.abs(ceiling.resources.max_stage_seconds - 11.491706141270697) < 1e-9);
+assert.strictEqual(ceiling.resources.peak_rss_bytes, 93454336);
+assert(frontierRoute.ids.includes(dwellCeilingId));
+assert(content.experimentPlan.some(row => row.step === 'E2g' && row.state.includes('已完成')));
+assert(content.experimentPlan.some(row => row.step === 'E2h' && row.state.includes('计划中')));
+assert(resultsPage.includes('不是完整固定子集前沿'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {
