@@ -223,3 +223,54 @@ def test_coordinator_gate_order_projection_and_failure_retention(tmp_path, monke
         else:
             assert set(failure["partial_cells"]) == {"2"}
             assert set(failure["partial_selections"]) == {"2", "4"}
+
+
+def _saved_fixture():
+    result = {"cells": {}, "selections": {}}
+    for k in (2, 4):
+        selected = selection(k)
+        for row in selected["candidates"]:
+            row.update(validation_fn=0, validation_fp=2, fit_fn=0, fit_fp=2)
+        result["selections"][str(k)] = selected
+        cell = comparison(k)
+        for phase in ("calibration", "probe"):
+            for policy, row in cell[phase].items():
+                row.update(fn=4, fp=0, successes=1458 * k,
+                    acquired=[[1. if node < k else None for node in range(8)] for _ in range(1458)],
+                    episodes={"rows": [{"start": 40, "stop_exclusive": 44}]})
+                if policy == "threshold_brier":
+                    row["scores"] = [2. if t == 100 else 0. for t in range(1458)]
+                    row["threshold"] = 3.
+        result["cells"][str(k)] = cell
+    return result
+
+
+def test_saved_audit_recounts_diagonals_and_crosses_without_refitting():
+    data = _saved_fixture()
+    audit = runner._audit_saved(data)
+    assert audit["native_replay"] is audit["threshold_refit"] is False
+    assert len(audit["crossings"]) == 64
+    assert [len(t["tied_subsets"]) for t in audit["static_ties"]] == [28, 70]
+    crossed = next(r for r in audit["crossings"] if r["budget"] == 4 and r["phase"] == "probe"
+                   and r["score_policy"] == "threshold_brier" and r["threshold_policy"] == "public_periodic")
+    assert (crossed["fn"], crossed["fp"]) == (4, 1)
+    data["cells"]["4"]["probe"]["threshold_brier"]["fn"] = 3
+    with pytest.raises(ValueError, match="recount"):
+        runner._audit_saved(data)
+
+
+def test_saved_audit_cli_never_opens_native_or_parent(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "result.json"
+    source.write_text(json.dumps(_saved_fixture()), encoding="utf-8")
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(runner, "_config", lambda: {"output_json": "result.json"})
+    monkeypatch.setattr(runner, "RESULT_SHA", hashlib.sha256(source.read_bytes()).hexdigest())
+    monkeypatch.setattr(runner, "_stage", lambda *_: pytest.fail("audit reached native stage"))
+    monkeypatch.setattr(runner.frontier, "load_trace", lambda *_: pytest.fail("audit opened native"))
+    monkeypatch.setattr(runner.guard, "_output_path", lambda design: tmp_path / design["output_json"])
+    assert runner.main(["--audit-saved"]) == 0
+    assert json.loads(capsys.readouterr().out)["crossings"] == 64
+    assert (tmp_path / "result.score_audit.json").is_file()
+    source.write_text("changed", encoding="utf-8")
+    with pytest.raises(ValueError, match="identity"):
+        runner.main(["--audit-saved"])

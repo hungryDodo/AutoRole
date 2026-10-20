@@ -1,4 +1,34 @@
 research_sources:
+  angelopoulos_bates_fisch_lei_schuster_crc_2024:
+    title: Conformal Risk Control
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html
+    method: https://arxiv.org/html/2208.02814
+    verified: "2026-10-19"
+    source_status: ICLR2024_metadata_and_primary_arXiv_Section2point1_Theorem1_read;OpenReview_browser_challenge_not_bypassed.
+    supported_claim: Bounded_rightcontinuous_monotone_exchangeable_loss_curves_admit_finite_sample_expected_risk_control_with_the_declared_finite_sample_correction.
+    limitation: Not_a_uniform_policy_ranking_or_joint_FN_FP_guarantee;our_empirical_orderstatistic_and_dependent_policy_histories_do_not_satisfy_this_theorem_automatically.
+    consequence: Keep_empirical_calibration_rates_separate_from_probe_risk;do_not_rebrand_current1percent_calibration_FP_as_conformal_or_deployment_guarantee.
+    search_scope: Focused_calibration_and_model_selection_lookup_after_K4_cross_threshold_counterexample_not_a_new_calibrator_route.
+  farinhas_zerva_ulmer_martins_nonexchangeable_crc_2024:
+    title: Non-Exchangeable Conformal Risk Control
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/hash/de04896f011beff76c91e094f72727f4-Abstract-Conference.html
+    method: https://proceedings.iclr.cc/paper_files/paper/2024/file/de04896f011beff76c91e094f72727f4-Paper-Conference.pdf
+    verified: "2026-10-19"
+    source_status: Primary_ICLR2024_Sections2point3_3_3point1_Theorem1_and3point2_read.
+    supported_claim: Bounded_monotone_loss_expected_risk_bound_adds_weighted_total_variation_distribution_swap_terms;stated_main_theorem_uses_data_independent_weights.
+    limitation: Unknown_shift_terms_are_not_zero_merely_by_recency_weighting;no_ready_EPA_conditional_FPR_or_adaptive_acquisition_guarantee.
+    consequence: Retain_temporally_blocked_sensitivity_and_rare_event_support_limits;do_not_fit_recency_weights_on_consumed_probe_or_import_a_guarantee.
+    search_scope: Temporal_dependence_adversarial_check_for_calibration_transfer_not_a_threshold_tuning_successor.
+  liang_zhu_barber_data_dependent_selection_2026:
+    title: Conformal prediction after data-dependent model selection
+    url: https://arxiv.org/abs/2408.07066
+    method: https://arxiv.org/html/2408.07066v4
+    verified: "2026-10-19"
+    source_status: Primary_preprint_Sections2point1_2point3_3point1_Theorem3point1_read;HTMLv4_metadata16Apr2026_documentdate24Aug2026;no_publication_venue_claim.
+    supported_claim: Reusing_calibration_for_efficiency_based_model_selection_can_lose_coverage;disjoint_selection_calibration_or_symmetrized_ModSel_CP_address_selection_under_their_exchangeability_assumptions.
+    limitation: Prediction_set_width_objective_not_our_active_sensor_FN_FP_task;exchangeability_and_hypothesized_test_label_construction_do_not_authorize_hidden_measurements_or_transfer_a_theorem.
+    consequence: Treat_static_joint_selection_calibration_as_optimistic_development;report_entire_preprobe_tied_set_sensitivity_and_fix_selection_before_any_fresh_blocked_confirmation;not_a_probe_best_baseline.
+    search_scope: Primary_methodology_family_and_recent_selection_work_after16of70_static_ties;excluded_untested2025_reuse_leads_and_any_general_absence_claim.
   bajovic_sinopoli_xavier_event_sensor_selection_2011:
     title: Sensor Selection for Event Detection in Wireless Sensor Networks
     url: https://arxiv.org/abs/1011.4910

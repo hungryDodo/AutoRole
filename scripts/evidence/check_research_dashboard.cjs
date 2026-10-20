@@ -20,6 +20,7 @@ const chronologicalActionValueId = 'autorole-p1r-epa-aqs-pm25-chronological-acti
 const chronologicalDwellId = 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019';
 const dwellCeilingId = 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019';
 const dwellFixedId = 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019';
+const continuousId = 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -177,7 +178,8 @@ assert.strictEqual(ceiling.resources.peak_rss_bytes, 93454336);
 assert(frontierRoute.ids.includes(dwellCeilingId));
 assert(content.experimentPlan.some(row => row.step === 'E2g' && row.state.includes('已完成')));
 assert(content.experimentPlan.some(row => row.step === 'E2h' && row.state.includes('已完成')));
-assert(content.experimentPlan.some(row => row.step === 'E2i' && row.state.includes('计划中')));
+assert(content.experimentPlan.some(row => row.step === 'E2i' && row.state.includes('已完成')));
+assert(content.experimentPlan.some(row => row.step === 'E2j' && row.state.includes('已完成评分交叉')));
 assert(resultsPage.includes('不是完整固定子集前沿'));
 const fixed = data.tables.dwell_fixed;
 assert.strictEqual(fixed.cells.length, 2);
@@ -207,6 +209,62 @@ assert(Math.abs(fixed.resources.max_stage_seconds - 11.496289128437638) < 1e-9);
 assert.strictEqual(fixed.resources.peak_rss_bytes, 96321536);
 assert(frontierRoute.ids.includes(dwellFixedId));
 assert(resultsPage.includes('重置 paid history，非连续持有策略'));
+const continuous = data.tables.continuous;
+assert.strictEqual(continuous.rows.length, 16);
+assert.strictEqual(continuous.selections.length, 2);
+assert.strictEqual(continuous.contrasts.length, 8);
+assert(continuous.selections.every(row => row.candidates === (row.budget === 2 ? 28 : 70) &&
+  row.best_ties === (row.budget === 2 ? 4 : 16)));
+const expectedContinuous = {
+  '2:calibration:fit_static': [3, 13], '2:calibration:public_periodic': [0, 13],
+  '2:calibration:threshold_brier': [2, 13], '2:calibration:variance': [0, 13],
+  '4:calibration:fit_static': [0, 13], '4:calibration:public_periodic': [0, 13],
+  '4:calibration:threshold_brier': [0, 13], '4:calibration:variance': [0, 13],
+  '2:probe:fit_static': [1, 3], '2:probe:public_periodic': [0, 16],
+  '2:probe:threshold_brier': [0, 22], '2:probe:variance': [0, 21],
+  '4:probe:fit_static': [0, 22], '4:probe:public_periodic': [0, 14],
+  '4:probe:threshold_brier': [0, 7], '4:probe:variance': [0, 15],
+};
+for (const row of continuous.rows) {
+  assert.deepStrictEqual([row.fn, row.fp], expectedContinuous[`${row.budget}:${row.phase}:${row.policy}`]);
+  assert.strictEqual(row.attempts, row.budget * 1458);
+  assert.strictEqual(row.invalid, 24);
+  assert.deepStrictEqual([row.positive_valid, row.negative_valid],
+    row.phase === 'calibration' ? [118, 1316] : [52, 1382]);
+}
+const brierContrasts = continuous.contrasts.filter(row => row.budget === 4 && row.candidate === 'threshold_brier');
+assert.strictEqual(brierContrasts.length, 2);
+assert(brierContrasts.every(row => row.fp_rate_difference_ci.interval[0] < 0 &&
+  row.fp_rate_difference_ci.interval[1] >= 0 &&
+  row.fn_rate_difference_ci.status === 'unsupported_fewer_than_5_positive_blocks'));
+assert(Math.abs(continuous.resources.wall_time_seconds - 75.65812495071441) < 1e-9);
+assert(Math.abs(continuous.resources.gate_select_seconds - 16.100663173943758) < 1e-9);
+assert(Math.abs(continuous.resources.gate_rollout_seconds - 10.890106418170035) < 1e-9);
+assert.strictEqual(continuous.resources.peak_rss_bytes, 92184576);
+assert(frontierRoute.ids.includes(continuousId));
+assert(resultsPage.includes('连续运行不同于 E2h 重置分支'));
+const scoreAudit = continuous.score_audit;
+assert.strictEqual(scoreAudit.crossings.length, 64);
+assert.strictEqual(scoreAudit.native_replay, false);
+assert.strictEqual(scoreAudit.threshold_refit, false);
+assert(scoreAudit.static_ties.every(row => row.tied_subsets.length === (row.budget === 2 ? 4 : 16)));
+const crossing = (phase, score, threshold) => scoreAudit.crossings.find(row =>
+  row.budget === 4 && row.phase === phase && row.score_policy === score && row.threshold_policy === threshold);
+for (const [phase, score, threshold, fn, fp] of [
+  ['calibration', 'public_periodic', 'public_periodic', 0, 13],
+  ['calibration', 'public_periodic', 'threshold_brier', 0, 13],
+  ['calibration', 'threshold_brier', 'public_periodic', 0, 17],
+  ['calibration', 'threshold_brier', 'threshold_brier', 0, 13],
+  ['probe', 'public_periodic', 'public_periodic', 0, 14],
+  ['probe', 'public_periodic', 'threshold_brier', 0, 7],
+  ['probe', 'threshold_brier', 'public_periodic', 0, 11],
+  ['probe', 'threshold_brier', 'threshold_brier', 0, 7],
+]) {
+  const row = crossing(phase, score, threshold);
+  assert(row);
+  assert.deepStrictEqual([row.fn, row.fp], [fn, fp]);
+}
+assert(resultsPage.includes('不能归因于采样动作'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {

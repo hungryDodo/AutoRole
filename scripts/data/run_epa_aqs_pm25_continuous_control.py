@@ -34,6 +34,58 @@ PARENT_SHA = '20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b'
 PARENT_CONFIG_SHA = '8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9'
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
 KEYS = ('2', '4')
+RESULT_SHA = '3145e4fdb3738be67e8dd01a4668232095d713cd73a6a4726990d99f32d2a8cb'
+
+
+def _audit_saved(result):
+    """Post-hoc operating-point diagnostic; never refit a threshold or select a winner."""
+    if set(result['cells']) != set(KEYS):
+        raise ValueError('saved audit requires both frozen cells')
+    crossings, ties = [], []
+    for key in KEYS:
+        cell, selection = result['cells'][key], result['selections'][key]
+        _selection_check(selection, int(key))
+        _comparison_check(cell, int(key))
+        rank = lambda r: (r['validation_fn'], r['validation_fp'], r['fit_fn'], r['fit_fp'])
+        best = min(map(rank, selection['candidates']))
+        tied = [r['subset'] for r in selection['candidates'] if rank(r) == best]
+        if selection['selected_subset'] != min(tied):
+            raise ValueError('saved selector violates its frozen tie-break')
+        ties.append({'budget': int(key), 'best_rank': list(best), 'tied_subsets': tied,
+                     'selected_subset': selection['selected_subset']})
+        for phase in ('calibration', 'probe'):
+            rows = cell[phase]
+            base = rows['public_periodic']
+            valid = np.arange(1458) >= 24
+            event = np.zeros(1458, dtype=bool)
+            bounds = [(r['start'], r['stop_exclusive']) for r in base['episodes']['rows']]
+            for left, right in bounds:
+                if not 24 <= left < right <= 1458 or event[left:right].any():
+                    raise ValueError('saved event bounds invalid or overlap')
+                event[left:right] = True
+            for policy, row in rows.items():
+                if (row['invalid'] != 24 or int(event.sum()) != row['positive_valid']
+                        or int((valid & ~event).sum()) != row['negative_valid']
+                        or [(r['start'], r['stop_exclusive']) for r in row['episodes']['rows']] != bounds):
+                    raise ValueError('cannot reconstruct common saved truth with invalid gaps')
+                own = np.asarray(row['scores']) >= row['threshold']
+                if (int(np.sum(valid & event & ~own)), int(np.sum(valid & ~event & own))) != (row['fn'], row['fp']):
+                    raise ValueError('saved own-threshold counts fail independent recount')
+                masks = np.asarray(row['attempted_node_bitmasks'], dtype=int)
+                paid = ((masks[:, None] >> np.arange(8)) & 1).astype(bool)
+                acquired = np.asarray(row['acquired'], dtype=float)
+                if (acquired.shape != (1458, 8) or np.any(np.isfinite(acquired) & ~paid)
+                        or int(np.isfinite(acquired).sum()) != row['successes']):
+                    raise ValueError('saved acquisition accounting changed')
+                for threshold_policy, operating in rows.items():
+                    alarm = np.asarray(row['scores']) >= operating['threshold']
+                    crossings.append({'budget': int(key), 'phase': phase, 'score_policy': policy,
+                        'threshold_policy': threshold_policy, 'threshold': operating['threshold'],
+                        'fn': int(np.sum(valid & event & ~alarm)), 'fp': int(np.sum(valid & ~event & alarm)),
+                        'positive_valid': int(event.sum()), 'negative_valid': int((valid & ~event).sum())})
+    return {'schema': 'autorole.epa_continuous_score_audit.v1',
+            'interpretation': 'posthoc_mechanism_diagnostic_not_a_selected_policy_or_new_confirmation',
+            'native_replay': False, 'threshold_refit': False, 'crossings': crossings, 'static_ties': ties}
 
 
 def _config():
@@ -167,7 +219,9 @@ def _stage(stage, key, directory, data_root, reference_sha=''):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--actual', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--actual', action='store_true')
+    mode.add_argument('--audit-saved', action='store_true', help='Cross saved scores/thresholds without replay or fitting')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker-stage', choices=('gate-select', 'gate-rollout', 'extract', 'select', 'evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--key', default='', help=argparse.SUPPRESS)
@@ -176,6 +230,19 @@ def main(argv=None):
     parser.add_argument('--reference-sha', default='', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     design = _config()
+    if args.audit_saved:
+        if args.worker_stage:
+            parser.error('saved audit cannot run a worker stage')
+        raw = (ROOT / design['output_json']).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != RESULT_SHA:
+            raise ValueError('saved continuous result identity changed')
+        value = _audit_saved(json.loads(raw))
+        value['parent'] = {'path': design['output_json'], 'sha256': RESULT_SHA}
+        target = guard._output_path({'output_json': design['output_json'].replace('.json', '.score_audit.json')})
+        guard._exclusive(target, value)
+        print(json.dumps({'output': str(target), 'crossings': len(value['crossings']),
+                          'static_ties': [len(t['tied_subsets']) for t in value['static_ties']]}))
+        return 0
     if args.worker_stage:
         if not args.temporary or not args.worker_result:
             parser.error('worker temporary and result paths required')

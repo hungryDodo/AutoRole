@@ -37,6 +37,7 @@ IDS = {
     'chronological_dwell': 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019',
     'dwell_ceiling': 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019',
     'dwell_fixed': 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019',
+    'continuous': 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -293,6 +294,43 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in fixed_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in fixed_stages
                                        if stage['stage'] == 'gate')}
+    continuous_raw = artifact('continuous')
+    continuous = json.loads(continuous_raw)
+    score_audit = json.loads(artifact('continuous', '.score_audit.json'))
+    if (score_audit['schema'] != 'autorole.epa_continuous_score_audit.v1'
+            or score_audit['parent']['sha256'] != hashlib.sha256(continuous_raw).hexdigest()
+            or score_audit['native_replay'] is not False or score_audit['threshold_refit'] is not False
+            or len(score_audit['crossings']) != 64
+            or {row['budget']: len(row['tied_subsets']) for row in score_audit['static_ties']} != {2: 4, 4: 16}):
+        raise ValueError('continuous saved-score audit integrity changed')
+    continuous_rows, continuous_selection, continuous_contrasts = [], [], []
+    for key, cell in sorted(continuous['cells'].items()):
+        budget = int(key)
+        selected = continuous['selections'][key]
+        candidates = selected['candidates']
+        rank = lambda row: (row['validation_fn'], row['validation_fp'], row['fit_fn'], row['fit_fp'])
+        best = min(rank(row) for row in candidates)
+        continuous_selection.append({'budget': budget, 'subset': selected['selected_subset'],
+            'candidates': len(candidates), 'best_ties': sum(rank(row) == best for row in candidates)})
+        for phase in ('calibration', 'probe'):
+            for policy, row in cell[phase].items():
+                continuous_rows.append({'budget': budget, 'phase': phase, 'policy': policy,
+                    **{name: row[name] for name in ('fn', 'fp', 'mse', 'unselected_mse', 'positive_valid',
+                        'negative_valid', 'invalid', 'evaluable_onsets', 'evaluable_detected_within6h',
+                        'attempts', 'successes', 'threshold')}})
+        for row in cell['contrasts']:
+            continuous_contrasts.append({'budget': budget, **row})
+    if (continuous['schema'] != 'autorole.epa_continuous_control.v1'
+            or set(continuous['cells']) != {'2', '4'} or len(continuous_rows) != 16
+            or len(continuous_contrasts) != 8 or any(row['best_ties'] != (4 if row['budget'] == 2 else 16)
+                or row['candidates'] != (28 if row['budget'] == 2 else 70) for row in continuous_selection)):
+        raise ValueError('continuous-control dashboard extraction failed its frozen matrix')
+    stages = continuous['provenance']['stages']
+    continuous_resources = {'wall_time_seconds': continuous['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in stages),
+        'gate_select_seconds': next(stage['wall_time_seconds'] for stage in stages if stage['stage'] == 'gate-select'),
+        'gate_rollout_seconds': next(stage['wall_time_seconds'] for stage in stages if stage['stage'] == 'gate-rollout')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -444,6 +482,13 @@ def headline_tables(records, root=ROOT):
                               'resources': ceiling_resources, 'decision': ceiling['decision']},
             'dwell_fixed': {'cells': fixed_cells, 'rows': fixed_rows,
                             'resources': fixed_resources, 'decision': fixed['decision']},
+            'continuous': {'rows': continuous_rows, 'selections': continuous_selection,
+                           'contrasts': continuous_contrasts, 'resources': continuous_resources,
+                           'decision': continuous['decision'],
+                           'score_audit': {'crossings': score_audit['crossings'],
+                               'static_ties': score_audit['static_ties'],
+                               'native_replay': score_audit['native_replay'],
+                               'threshold_refit': score_audit['threshold_refit']}},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],
