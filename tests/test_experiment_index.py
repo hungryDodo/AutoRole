@@ -19,6 +19,34 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_partial_speech_expansion_retains_tls_failure_and_exact_cohort_recovery_plan() -> None:
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-expansion-partial-v1-20261020")
+    assert len(row["artifacts"]) == 462
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert not result["complete"] and len(result["clips"]) == 218
+    assert len(result["missing_indices"]) == 70 and not result["errors"]
+    assert result["body_bytes"] == 7864320 and len(result["attempts"]) == 121
+    assert all(a["complete_verified"] for a in result["attempts"][:-1])
+    failed = result["attempts"][-1]
+    assert (failed["returncode"], failed["body_bytes"], failed["response"]) == (35, 0, {})
+    assert "TLS" in failed["stderr"] and not failed["complete_verified"]
+    old = json.loads((ROOT / "outputs/p1r_spatial/speech_commands_expansion_v1/plan_v1.json").read_bytes())
+    recovery_raw = (ROOT / "outputs/p1r_spatial/speech_commands_recovery_v1/plan_v1.json").read_bytes()
+    recovery = json.loads(recovery_raw)
+    assert hashlib.sha256(recovery_raw).hexdigest() == "8fd9c1695c4bd150ea8eda7db37ce248cdd1964483948c08e0525fe1ca032438"
+    assert recovery["cohort"] == old["cohort"]
+    assert recovery["missing_indices"] == result["missing_indices"]
+    assert all(old["cohort"][i]["phase"] == "pilot_fit" for i in recovery["missing_indices"])
+    assert recovery["old_final_sha256"] == row["raw_result_sha256"]
+    assert recovery["old_terminal_failure"] == failed
+    assert row["boundaries"]["access_failure_not_scientific_negative"]
+    assert not any(row["boundaries"][k] for k in ("old_run_retried", "curve_executed", "reserved_audio_opened", "model_training"))
+
+
 def test_speech_commands_access_failure_is_retained_not_a_task_negative() -> None:
     records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-metadata-access-v1-20261020")
@@ -326,12 +354,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=513, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=514, require_local=True
     )
-    assert summary["unique_ids"] == 513
+    assert summary["unique_ids"] == 514
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1232
-    assert summary["verified_local_artifacts"] == 1232
+    assert summary["unique_artifacts"] == 1598
+    assert summary["verified_local_artifacts"] == 1598
     assert summary["missing_local_artifacts"] == 0
 
 
