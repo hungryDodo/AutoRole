@@ -22,6 +22,7 @@ const dwellCeilingId = 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019';
 const dwellFixedId = 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019';
 const continuousId = 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019';
 const tiedStaticId = 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019';
+const taskReportingId = 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -291,6 +292,32 @@ assert(Math.abs(tiedStatic.resources.gate_wall_time_seconds - 5.6151381162926555
 assert(Math.abs(tiedStatic.resources.max_stage_seconds - 11.490707887336612) < 1e-9);
 assert.strictEqual(tiedStatic.resources.peak_rss_bytes, 116654080);
 assert(frontierRoute.ids.includes(tiedStaticId));
+const reporting = data.tables.task_reporting;
+assert.strictEqual(reporting.rows.length, 36);
+assert(reporting.rows.every(r => r.local_sensing_attempts === 11664 && r.sink_data_listen_slots === 5832));
+for (const phase of ['calibration', 'probe']) {
+  for (const seed of [2026101904, 2026101905, 2026101906]) {
+    for (const probability of [0, .2]) {
+      for (const policy of ['periodic', 'transition', 'transition_heartbeat']) {
+        assert.strictEqual(reporting.rows.filter(r => r.phase === phase && r.seed === seed &&
+          r.erasure_probability === probability && r.policy === policy).length, 1);
+      }
+    }
+  }
+}
+const reportingRow = (phase, policy, seed, probability) => reporting.rows.find(r =>
+  r.phase === phase && r.policy === policy && r.seed === seed && r.erasure_probability === probability);
+const p0 = reportingRow('probe', 'periodic', 2026101904, 0);
+const h0 = reportingRow('probe', 'transition_heartbeat', 2026101904, 0);
+assert.deepStrictEqual([p0.fn, p0.fp, p0.data_tx_bytes + p0.ack_tx_bytes], [2, 2, 157464]);
+assert.deepStrictEqual([h0.fn, h0.fp, h0.data_tx_bytes + h0.ack_tx_bytes], [2, 2, 52839]);
+assert.strictEqual(reportingRow('probe', 'transition', 2026101904, 0).fn, 38);
+for (const [seed, periodicFn, heartbeatFn] of [[2026101904, 0, 0], [2026101905, 2, 4], [2026101906, 4, 6]]) {
+  assert.strictEqual(reportingRow('calibration', 'periodic', seed, .2).fn, periodicFn);
+  assert.strictEqual(reportingRow('calibration', 'transition_heartbeat', seed, .2).fn, heartbeatFn);
+}
+assert(Math.abs(reporting.resources.wall_time_seconds - 13.298455096781254) < 1e-9);
+assert(data.tables.checked_artifacts.some(item => item.id === taskReportingId && item.verified));
 assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
@@ -318,7 +345,10 @@ assert.strictEqual(data.counts.records, data.ledger.length);
 assert.strictEqual(data.counts.missing_artifacts, 0);
 assert(data.tables.checked_artifacts.every(item => item.verified));
 for (const [id, key] of [['li_kontar2022', 'li_kontar_negative_transfer_structure_2022'],
-                        ['wang_li_yue_wu2025', 'wang_li_yue_wu_dynamic_sparse_mgp_2025']]) {
+                        ['wang_li_yue_wu2025', 'wang_li_yue_wu_dynamic_sparse_mgp_2025'],
+                        ...['ngo_durisi_popovski_information_correctness_2025',
+                          'chiariotti_saggese_munari_badia_popovski_push_pull_2025',
+                          'sivan_gabel_schuster_automon_2022'].map(key => [key, key])]) {
   const paper = content.papers.find(p => p.id === id);
   const source = data.references[key];
   assert.strictEqual(paper.title, source.title, `primary-source title ${id}`);

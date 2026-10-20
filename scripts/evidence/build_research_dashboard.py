@@ -39,6 +39,7 @@ IDS = {
     'dwell_fixed': 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019',
     'continuous': 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019',
     'tied_static': 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019',
+    'task_reporting': 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -357,6 +358,30 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in tied_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in tied_stages
                                        if stage['stage'] == 'gate-tied')}
+    reporting = json.loads(artifact('task_reporting'))
+    reporting_rows = []
+    for phase, value in reporting['result']['phases'].items():
+        for row in value['rows']:
+            cost = row['cost']
+            reporting_rows.append({'phase': phase, **{key: row[key] for key in (
+                'policy', 'seed', 'erasure_probability', 'fn', 'fp', 'evaluable_onsets',
+                'evaluable_detected_within6h')}, **{key: cost[key] for key in (
+                'data_tx_bytes', 'ack_tx_bytes', 'source_ack_listen_slots',
+                'sink_data_listen_slots', 'local_sensing_attempts')}})
+    expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
+                for policy in ('periodic', 'transition', 'transition_heartbeat')
+                for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
+    if (reporting['schema'] != 'autorole.epa_task_reporting_result.v1'
+            or reporting['decision'] != 'PAID_TASK_STATE_REPORTING_ANALYTIC_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            or len(reporting_rows) != 36 or {(r['phase'], r['policy'], r['seed'], r['erasure_probability'])
+                                             for r in reporting_rows} != expected):
+        raise ValueError('task-reporting dashboard extraction failed its frozen matrix')
+    reporting_stages = reporting['cost']['stages']
+    reporting_resources = {'wall_time_seconds': reporting['cost']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in reporting_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in reporting_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in reporting_stages
+                                       if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -517,6 +542,8 @@ def headline_tables(records, root=ROOT):
                                'threshold_refit': score_audit['threshold_refit']}},
             'tied_static': {'rows': tied_rows, 'cells': tied_cells, 'resources': tied_resources,
                             'decision': tied['decision']},
+            'task_reporting': {'rows': reporting_rows, 'resources': reporting_resources,
+                               'decision': reporting['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],
@@ -550,7 +577,10 @@ def build_data(as_of, root=ROOT):
             'latest_decision', 'ranked_hypotheses', 'current_experiment', 'hard_blockers', 'next_action')},
         'ledger': ledger, 'tables': headline_tables(records, root), 'featured_ids': IDS,
         'references': {key: {field: sources[key][field] for field in ('title', 'url', 'method', 'verified')}
-                       for key in ('li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025')},
+                       for key in ('li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025',
+                           'ngo_durisi_popovski_information_correctness_2025',
+                           'chiariotti_saggese_munari_badia_popovski_push_pull_2025',
+                           'sivan_gabel_schuster_automon_2022')},
         'boundaries': {'derived_view_only': True, 'index': 'EXPERIMENT_INDEX.jsonl',
             'held_dataset_values_opened': False, 'experiments_rerun': False,
             'headline_hashes_checked_only': True, 'all_artifact_hashes_rechecked': False}}

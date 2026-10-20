@@ -1,4 +1,35 @@
 research_sources:
+  ngo_durisi_popovski_information_correctness_2025:
+    title: Information Age and Correctness for Energy Harvesting Devices with Random Access
+    url: https://arxiv.org/abs/2501.14522
+    method: https://arxiv.org/html/2501.14522v2
+    verified: "2026-10-19"
+    source_status: Primary_v2_15Apr2025_SectionsII_II3_II4_andVI_read;no_unverified_final_venue_claim.
+    supported_claim: Two_state_Markov_sources_use_local_transition_and_battery_conditioned_ALOHA_without_feedback;reactive_random_and_hybrid_controls_distinguish_average_penalty_from_missed_critical_periods.
+    limitation: Independent_source_energy_harvesting_and_noACK_assumptions_are_not_correlated_native_EPA_or_measured_MCU_energy;pernode_AoII_is_not_global_two_origin_event_error.
+    consequence: Retain_duration_FN_FP_and_missed_event_metrics_together;compare_age_only_refresh_and_stateaware_reporting_at_matched_cost_before_learning;no_generic_AoII_hybrid_novelty_claim.
+    search_scope: Task_reporting_pilot_detects_all_onsets_but_transition_ablation_misses38probe_positivehours;age_refresh_rate_confound_requires_new_control.
+  chiariotti_saggese_munari_badia_popovski_push_pull_2025:
+    title: A Combined Push-Pull Access Framework for Digital Twin Alignment and Anomaly Reporting
+    url: https://arxiv.org/abs/2508.21516
+    method: https://arxiv.org/html/2508.21516v1
+    verified: "2026-10-19"
+    source_status: Primary_v1_29Aug2025_SectionsII_III_IV_read;preprint_not_asserted_published.
+    supported_claim: Central_BS_combines_HMM_drift_beliefs_information_gain_pulls_and_local_anomaly_pushes;reactive_and_slow_hysteretic_resource_split_are_explicit_comparators.
+    limitation: Known_models_independent_Markov_anomalies_errorfree_scheduled_pull_and_collision_only_push_with_control_signals_differ_from_our_fixedTDMA_ACKerasures;clusters_are_modelled_DT_objects_not_inferred_permanent_sensor_roles.
+    consequence: Cost_all_control_traffic_and_hold_MAC_fixed_for_information_attribution;slow_push_pull_allocation_or_hysteresis_alone_is_already_priorart_not_AutoRole_role_novelty.
+    search_scope: Adjacent_multirate_taskaware_reporting_after_paid_heartbeat_control;do_not_transfer_paper_performance_numbers_or_free_BS_belief.
+  sivan_gabel_schuster_automon_2022:
+    title: "AutoMon: Automatic Distributed Monitoring for Arbitrary Multivariate Functions"
+    url: https://doi.org/10.1145/3514221.3517866
+    method: https://www.cs.utoronto.ca/~mgabel/papers/SIGMOD2022_AutoMon_camera.pdf
+    code: https://github.com/hsivan/automon
+    verified: "2026-10-19"
+    source_status: Author_SIGMOD2022_PDF_Sections3point1_3point3_3point5_3point7_3point8_and4point1_read;Technion_PDF_open_failed_Toronto_author_copy_used.
+    supported_claim: AD_derived_convex_local_safezones_and_coordinator_sync_monitor_functions_of_aggregate_vectors_without_uploading_every_update;periodic_error_communication_frontiers_are_required_controls.
+    limitation: Correctness_assumes_guaranteed_message_delivery_and_update_resolution_timing;general_ADCD_X_does_not_guarantee_every_function;discontinuous_binary_count_and_lossy_ACK_protocol_need_separate_analysis.
+    consequence: Global_threshold_monitoring_via_local_constraints_is_priorart;account_sync_or_buffer_cost_and_do_not_import_guarantees_into_lossy_monitoring_or_claim_naive_localbits_as_new_roles.
+    search_scope: Functional_monitoring_counterexample_to_generic_taskaware_sparse_reporting_novelty_after_current_analytic_pilot.
   angelopoulos_bates_fisch_lei_schuster_crc_2024:
     title: Conformal Risk Control
     url: https://proceedings.iclr.cc/paper_files/paper/2024/hash/f3549ef9b5ff520a7e41ff3cc306ab2b-Abstract-Conference.html
