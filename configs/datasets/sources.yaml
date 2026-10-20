@@ -1,4 +1,13 @@
 research_sources:
+  tensorflow_micro_speech_reference:
+    title: TFLite Micro official Micro Speech and Audio Preprocessor reference
+    url: https://github.com/tensorflow/tflite-micro/blob/main/tensorflow/lite/micro/examples/micro_speech/README.md
+    method: https://github.com/tensorflow/tflite-micro/blob/main/tensorflow/lite/micro/examples/micro_speech/audio_preprocessor.py
+    verified: "2026-10-20"
+    source_status: Official_README_frontend_architecture_andFeatureParams_generate_feature_for_frame_code_read;not_built_or_reproduced_here.
+    supported_claim: Reference_separates_mono16k16bit_audio_preprocessor_30ms_frames20ms_stride_40int8bands_and49frame_tinyconv_classifier_under20kB_with_silence_unknown_yes_no_outputs;frontend_uses_Hann_FFT_bandpower_spectral_subtraction_PCAN_log_andlegacy_int8_scaling.
+    limitation: Under20kB_is_classifier_model_not_whole_system_Flash_SRAM_p99_energy_or_nRF52840_benchmark;stateful_frontend_and8class_mini_task_differ_from_reference;simple_NumPy_logmel_is_not_bitexact_TFLM_reproduction.
+    consequence: Use_frame_timing_and_smallmodel_as_feasibility_reference_not_novelty_or_boardproof;charge_continuous_feature_work_separately_from_small_classifier_MACs_andkeep_fitonly_calibration_completedclip_cut_before_role_or_int8_claims.
   hu_li_joint_rate_sensor_selection_2025:
     title: Joint Rate Allocation and Sensor Selection for Speech Enhancement in Wireless Acoustic Sensor Networks
     url: https://www.isca-archive.org/interspeech_2025/hu25g_interspeech.pdf

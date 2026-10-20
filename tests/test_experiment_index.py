@@ -70,6 +70,40 @@ def test_mini_speech_admission_binds_ranges_groups_and_only_first_train_audio() 
     assert not any(row["boundaries"][k] for k in ("reserved_audio_opened", "model_training", "task_performance_gain", "persistent_role_necessary"))
 
 
+def test_grouped_mini_batch_preserves_all_fixed_clips_and_speaker_boundaries() -> None:
+    import collections
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-grouped-batch-v1-20261020")
+    assert len(row["artifacts"]) == 288
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    plan_raw = (ROOT / "outputs/p1r_spatial/speech_commands_batch_v1/plan_v1.json").read_bytes()
+    assert hashlib.sha256(plan_raw).hexdigest() == result["plan_sha256"]
+    plan = json.loads(plan_raw)
+    assert result["complete"] and not result["missing_indices"] and not result["errors"]
+    assert len(result["clips"]) == len(plan["cohort"]) == 96
+    counts = collections.Counter((x["label"], x["phase"]) for x in plan["cohort"])
+    assert len(counts) == 16 and set(counts.values()) == {8, 4}
+    groups = {phase: {x["group"] for x in plan["cohort"] if x["phase"] == phase} for phase in ("pilot_fit", "pilot_dev")}
+    assert len(groups["pilot_fit"]) == 21 and len(groups["pilot_dev"]) == 10
+    assert not groups["pilot_fit"] & groups["pilot_dev"]
+    for entry, clip in zip(plan["cohort"], result["clips"], strict=True):
+        assert entry["index"] == clip["index"]
+        bucket = (int(hashlib.sha1(entry["group"].encode()).hexdigest(), 16) % 2**27) * 100 / (2**27 - 1)
+        assert bucket >= 20
+        phase = "pilot_dev" if int(hashlib.sha256(("autorole-mini-pilot-v1/" + entry["group"]).encode()).hexdigest(), 16) % 5 == 0 else "pilot_fit"
+        assert entry["phase"] == phase
+        raw = (ROOT / clip["path"]).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == clip["sha256"] and f"{binascii.crc32(raw):08x}" == entry["crc32"]
+    assert len(result["attempts"]) == 95 and result["body_bytes"] == 6225920 <= 8388608
+    assert all(a["complete_verified"] for a in result["attempts"])
+    assert row["boundaries"]["official_training_only"] and not row["boundaries"]["model_training"]
+    assert not row["boundaries"]["official_reserved_audio_opened"]
+
+
 def test_measured_filter_gaussian_bridge_is_not_native_or_role_evidence() -> None:
     import numpy as np
 
@@ -256,12 +290,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=511, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=512, require_local=True
     )
-    assert summary["unique_ids"] == 511
+    assert summary["unique_ids"] == 512
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 942
-    assert summary["verified_local_artifacts"] == 942
+    assert summary["unique_artifacts"] == 1229
+    assert summary["verified_local_artifacts"] == 1229
     assert summary["missing_local_artifacts"] == 0
 
 
