@@ -19,6 +19,57 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_speech_commands_access_failure_is_retained_not_a_task_negative() -> None:
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-metadata-access-v1-20261020")
+    assert len(row["artifacts"]) == 3
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    attempt = result["metadata_attempt"]
+    assert (attempt["http_status"], attempt["body_bytes"], attempt["retry_count"]) == ("404", 22, 0)
+    assert attempt["returncode"] == 0 and not attempt["complete"]
+    assert result["audio_attempt"] is None and result["decision"] == "ACCESS_UNRESOLVED_NOT_DATA_NEGATIVE"
+    assert row["boundaries"]["access_failure_not_scientific_negative"]
+    assert not row["boundaries"]["task_performance_gain"] and not row["boundaries"]["reserved_audio_opened"]
+
+
+def test_mini_speech_admission_binds_ranges_groups_and_only_first_train_audio() -> None:
+    import io
+    import wave
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-mini-admission-v1-20261020")
+    assert len(row["artifacts"]) == 11
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert len(result["attempts"]) == 4 <= result["max_requests"]
+    assert result["body_bytes"] == sum(a["body_bytes"] for a in result["attempts"]) <= result["body_cap_bytes"]
+    for attempt in result["attempts"]:
+        assert attempt["complete_verified"] and attempt["returncode"] == 0
+        first, last = attempt["range"]
+        assert attempt["body_bytes"] == last - first + 1
+        assert attempt["response"]["content-range"] == f"bytes {first}-{last}/{result['frozen_total_bytes']}"
+        assert attempt["response"]["etag"] == result["frozen_etag"] and attempt["response"]["status"] == "206"
+    assert len(result["members"]) == 16020
+    assert {sum(c.values()) for c in result["class_split_counts"].values()} == {1000}
+    selected = result["selected"]
+    assert selected["speaker_group"] == "004ae714" and selected["split"] == "training" and selected["label"] == "down"
+    bucket = (int(hashlib.sha1(selected["speaker_group"].encode()).hexdigest(), 16) % 2**27) * 100 / (2**27 - 1)
+    assert bucket >= 20
+    clip = (ROOT / result["wav"]["path"]).read_bytes()
+    member = next(m for m in result["members"] if m["name"] == selected["member"])
+    assert f"{binascii.crc32(clip):08x}" == member["crc32"]
+    with wave.open(io.BytesIO(clip), "rb") as wav:
+        assert (wav.getnchannels(), wav.getframerate(), wav.getsampwidth(), wav.getnframes()) == (1, 16000, 2, 16000)
+        assert len(wav.readframes(wav.getnframes())) == 32000
+    assert row["boundaries"]["actual_first_training_WAV_verified"]
+    assert not any(row["boundaries"][k] for k in ("reserved_audio_opened", "model_training", "task_performance_gain", "persistent_role_necessary"))
+
+
 def test_measured_filter_gaussian_bridge_is_not_native_or_role_evidence() -> None:
     import numpy as np
 
@@ -205,12 +256,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=509, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=511, require_local=True
     )
-    assert summary["unique_ids"] == 509
+    assert summary["unique_ids"] == 511
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 928
-    assert summary["verified_local_artifacts"] == 928
+    assert summary["unique_artifacts"] == 942
+    assert summary["verified_local_artifacts"] == 942
     assert summary["missing_local_artifacts"] == 0
 
 
