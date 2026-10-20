@@ -19,20 +19,19 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "configs/tasks/beijing_pm25_task_value_trigger.yaml"
 OUTPUT_ROOT = ROOT / "outputs/p1r_beijing"
 
+sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
-    return (
-        subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-        tuple(subprocess.check_output(
-            ["git", "status", "--porcelain=v1", "--untracked-files=all"], cwd=ROOT, text=True,
-        ).splitlines()),
-    )
+    return _repository_state_lines(ROOT)
 
 
 LAUNCH_STATE = _repository_state()
+
 for _name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_name] = "1"
-sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.beijing_pm25 import ARCHIVE_SHA256, load_beijing_pm25  # noqa: E402
 from autorole.data.beijing_pm25_task_value_trigger_experiment import (  # noqa: E402

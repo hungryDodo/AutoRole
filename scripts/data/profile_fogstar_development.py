@@ -18,20 +18,17 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "configs/tasks/fogstar_event_opportunity_pilot.yaml"
 PROFILE_OUTPUT = ROOT / "outputs/p1r_fogstar/fogstar_development_profile_v1.json"
 
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    status = tuple(subprocess.check_output(
-        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-        cwd=ROOT, text=True,
-    ).splitlines())
-    return head, status
+    return _repository_state_lines(ROOT)
 
 
 LAUNCH_STATE = _repository_state()
-
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.fog_star import (  # noqa: E402
     FIT_SUBJECTS,

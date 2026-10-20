@@ -20,25 +20,21 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "configs/tasks/intel_structured_receiver_posterior_v1.yaml"
 OUTPUT_ROOT = ROOT / "outputs/p1r_intel"
 
+sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
-    return (
-        subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
-        ).strip(),
-        tuple(subprocess.check_output(
-            ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-            cwd=ROOT, text=True,
-        ).splitlines()),
-    )
+    return _repository_state_lines(ROOT)
 
 
 LAUNCH_STATE = _repository_state()
+
 for _variable in (
     "OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS",
 ):
     os.environ[_variable] = "1"
-sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.intel import intel_root, parse_connectivity, parse_readings  # noqa: E402
 from autorole.data.intel_event_expected_value_config import (  # noqa: E402

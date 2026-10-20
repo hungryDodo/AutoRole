@@ -22,6 +22,18 @@ def repository_state(root: str | Path) -> tuple[str, str]:
     return head, status
 
 
+def repository_state_lines(root: str | Path) -> tuple[str, tuple[str, ...]]:
+    """Preserve legacy runner snapshots, including check_output failure semantics."""
+    head = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True,
+    ).strip()
+    status = tuple(subprocess.check_output(
+        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
+        cwd=root, text=True,
+    ).splitlines())
+    return head, status
+
+
 def write_exclusive_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)

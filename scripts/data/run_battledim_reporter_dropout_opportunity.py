@@ -19,21 +19,17 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "configs/tasks/battledim_reporter_dropout_opportunity.yaml"
 OUTPUT_ROOT = ROOT / "outputs/p1r_battledim"
 
+sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
-    return (
-        subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-        tuple(
-            subprocess.check_output(
-                ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-                cwd=ROOT,
-                text=True,
-            ).splitlines()
-        ),
-    )
+    return _repository_state_lines(ROOT)
 
 
 LAUNCH_STATE = _repository_state()
+
 for _thread_variable in (
     "OMP_NUM_THREADS",
     "MKL_NUM_THREADS",
@@ -41,7 +37,6 @@ for _thread_variable in (
     "NUMEXPR_NUM_THREADS",
 ):
     os.environ[_thread_variable] = "1"
-sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.battledim import load_battledim_dataset  # noqa: E402
 from autorole.data.battledim_continuous_matrix_config import (  # noqa: E402

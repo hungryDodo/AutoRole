@@ -286,6 +286,48 @@ def test_repository_state_preserves_raw_status_and_fails_closed(tmp_path: Path, 
         repository_state(tmp_path)
 
 
+@pytest.mark.parametrize("status", ["", " M tracked\n?? untracked\n", "R  old -> new\r\n", "?? 数据\n"])
+def test_repository_state_lines_preserves_historical_calls_and_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: str,
+) -> None:
+    from autorole.utils.provenance import repository_state_lines
+
+    calls = []
+
+    def check_output(command, **kwargs):
+        calls.append((command, kwargs))
+        return " abc123\n" if command[1] == "rev-parse" else status
+
+    monkeypatch.setattr(subprocess, "check_output", check_output)
+    assert repository_state_lines(tmp_path) == ("abc123", tuple(status.splitlines()))
+    assert calls == [
+        (["git", "rev-parse", "HEAD"], {"cwd": tmp_path, "text": True}),
+        (["git", "status", "--porcelain=v1", "--untracked-files=all"], {"cwd": tmp_path, "text": True}),
+    ]
+
+
+@pytest.mark.parametrize("failed_call", [1, 2])
+def test_repository_state_lines_preserves_git_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failed_call: int,
+) -> None:
+    from autorole.utils.provenance import repository_state_lines
+
+    calls = []
+    error = subprocess.CalledProcessError(128, ["git"], output="failure")
+
+    def check_output(command, **kwargs):
+        calls.append(command)
+        if len(calls) == failed_call:
+            raise error
+        return "head\n"
+
+    monkeypatch.setattr(subprocess, "check_output", check_output)
+    with pytest.raises(subprocess.CalledProcessError) as captured:
+        repository_state_lines(tmp_path)
+    assert captured.value is error
+    assert len(calls) == failed_call
+
+
 @pytest.mark.parametrize("script", [
     "run_batadal_all_scada_modality_capacity_rootcause.py",
     "run_batadal_all_scada_temporal_accumulation_rootcause.py",

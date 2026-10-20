@@ -19,25 +19,17 @@ import serial
 
 ROOT = Path(__file__).resolve().parents[2]
 
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
-    head = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-    ).strip()
-    status = tuple(
-        subprocess.check_output(
-            ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-            cwd=ROOT,
-            text=True,
-        ).splitlines()
-    )
-    return head, status
+    return _repository_state_lines(ROOT)
 
 
 LAUNCH_STATE = _repository_state()
-
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.hardware.inventory import discover_boards  # noqa: E402
 from autorole.hardware.runtime_board_profile import (  # noqa: E402

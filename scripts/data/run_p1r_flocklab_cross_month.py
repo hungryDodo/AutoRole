@@ -17,21 +17,17 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 TASK = ROOT / "configs/tasks/flocklab_cross_month.yaml"
 
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    status = tuple(subprocess.check_output(
-        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-        cwd=ROOT,
-        text=True,
-    ).splitlines())
-    return head, status
+    return _repository_state_lines(ROOT)
 
 
 LAUNCH_STATE = _repository_state()
-
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.flocklab_sky_trace import (
     JULY_OCTOBER_COMMON_NODE_IDS,
