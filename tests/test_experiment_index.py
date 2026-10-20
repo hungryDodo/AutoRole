@@ -19,6 +19,42 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_measured_filter_gaussian_bridge_is_not_native_or_role_evidence() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    matches = [r for r in records if r["id"] == "autorole-p1r-dechorate-gaussian-bridge-v1-20261020"]
+    assert len(matches) == 1
+    row = matches[0]
+    artifact, = row["artifacts"]
+    raw = (ROOT / artifact["path"]).read_bytes()
+    assert len(raw) == artifact["size_bytes"]
+    assert hashlib.sha256(raw).hexdigest() == artifact["sha256"] == row["raw_result_sha256"]
+    result = json.loads(raw)
+    assert (result["seed"], result["output_samples"], result["filter_samples"], result["burn_samples"], result["fft_length"]) == (81701, 196608, 48000, 47999, 524288)
+    assert result["input_shape"] == [2, 244607]
+    for item in result["inputs"]:
+        path = ROOT / item["path"]
+        assert path.stat().st_size == item["size_bytes"] and MODULE._sha256(path) == item["sha256"]
+    for case in result["cases"].values():
+        theory = np.asarray(case["theoretical_covariance"])
+        observed = np.asarray(case["sample_uncentered_second_moment"])
+        assert theory.shape == observed.shape == (10, 10)
+        np.testing.assert_allclose(theory, theory.T, rtol=0, atol=1e-15)
+        assert np.linalg.eigvalsh(theory).min() >= case["psd_lower_bound"]
+        assert math.isclose(np.linalg.norm(observed-theory) / np.linalg.norm(theory), case["relative_frobenius_error"])
+        assert case["relative_frobenius_error"] <= 0.15 and case["mc_gate_pass"] and case["psd_gate_pass"]
+        assert [p["output_cut"] for p in case["prefix_checks"]] == [0, 65536, 131072]
+        assert all(p["prefix_pass"] and p["future_changed"] and p["prefix_max_abs_difference"] <= p["tolerance"] for p in case["prefix_checks"])
+    independent = np.asarray(result["cases"]["independent"]["theoretical_covariance"])
+    coherent = np.asarray(result["cases"]["coherent"]["theoretical_covariance"])
+    np.testing.assert_allclose(coherent-independent, result["coherent_minus_independent"], rtol=0, atol=1e-15)
+    energy_only = np.asarray(result["energy_only_approximation"])
+    assert math.isclose(np.linalg.norm(energy_only-independent) / np.linalg.norm(independent), result["energy_only_relative_error_vs_independent"])
+    assert row["boundaries"]["synthetic_linear_gaussian_self_consistency"]
+    assert not any(v for k, v in row["boundaries"].items() if k != "synthetic_linear_gaussian_self_consistency")
+
+
 def test_measured_rir_panel_retains_raws_and_bounds_energy_claims() -> None:
     records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     matches = [r for r in records if r["id"] == "autorole-p1r-dechorate-measured-panel-v1-20261020"]
@@ -169,12 +205,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=508, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=509, require_local=True
     )
-    assert summary["unique_ids"] == 508
+    assert summary["unique_ids"] == 509
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 927
-    assert summary["verified_local_artifacts"] == 927
+    assert summary["unique_artifacts"] == 928
+    assert summary["verified_local_artifacts"] == 928
     assert summary["missing_local_artifacts"] == 0
 
 

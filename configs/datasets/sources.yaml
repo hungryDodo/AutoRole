@@ -1,4 +1,30 @@
 research_sources:
+  hu_li_joint_rate_sensor_selection_2025:
+    title: Joint Rate Allocation and Sensor Selection for Speech Enhancement in Wireless Acoustic Sensor Networks
+    url: https://www.isca-archive.org/interspeech_2025/hu25g_interspeech.pdf
+    doi: 10.21437/Interspeech.2025-893
+    verified: "2026-10-20"
+    source_status: Official_Interspeech2025_5page_PDF_signalmodel_methods_Eqs3to18_setup_results_andconclusion_read;not_our_reproduction.
+    supported_claim: Centralized_FI_RASS_jointly_selects_frequencyinvariant_sensor_groups_andbit_rates_with_reweighted_group_sparsity_SDP_relaxation_thresholding_andrandomrounding;rate0_can_sleep_node;25mic_10x10m_ISM_TIMIT_simulation_not_native_measurement.
+    limitation: Eq5_models_TX_distance_noise_rate_andactivation_selfcost_not_inference_listening_multihop_or_measurednRF_Joules;global_ATF_andnoise_covariance_estimation_needed;no_reported_seed_uncertainty;distributed_extension_is_futurework.
+    consequence: Treat_joint_sensor_selection_rateallocation_anddeactivation_as_strong_priorart_not_role_novelty;include_RA_SS_RASS_FI_RASS_or_taskmatched_analytic_controls_if_SE_selected;prefer_semantic_sharedinference_over_an_unjustified_NN_for_linearGaussian_reconstruction;never_transfer_its_normalized_energy_to_our_boards.
+  cakmak_decentralized_mic_pair_selection_2026:
+    title: Decentralized microphone pair selection for steered response power based localization in wireless acoustic sensor networks
+    url: https://link.springer.com/article/10.1186/s13636-026-00475-0
+    verified: "2026-10-20"
+    source_status: Publisher_metadata_andabstract_only_published12Sep2026;full_PDF_access_failed_not_full_method_verification.
+    supported_claim: Abstract_reports_three_crosscorrelation_based_pairselectors_andgossip_decentralized_topK_for_SRP_with_simulated_andmeasured_RIR_evaluation.
+    limitation: Exact_clock_assumptions_communicationrounds_cost_dataset_counts_andhardware_measurements_unverified_without_fulltext;absence_inabstract_is_not_proof_no_hardware.
+    consequence: Closest_nonNN_control_lead_not_an_implemented_or_reproduced_baseline;obtain_full_method_before_claiming_novelty_or_importing_SRP_synchronization_into_sharedmono_task.
+  warden_speech_commands_2018:
+    title: "Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition"
+    url: https://arxiv.org/html/1804.03209
+    method: https://www.tensorflow.org/datasets/catalog/speech_commands
+    verified: "2026-10-20"
+    source_status: Primary_paper_collection_release_andresource_motivation_read;official_TFDS_features_and2point37GiB_downloadsize_checked;no_audio_downloaded_yet.
+    supported_claim: Author_explicitly_releases_dataset_CC_BY4;mono16k_PCM_word_labelled_clips_andhashed_speakerIDs_support_small_sharedsemantic_inference;recordings_trimmed_to_loudest1second_not_wordalignment_or_native_multinode_stream.
+    limitation: Clips_have_original_room_device_andbackground_response_not_anechoic_drytruth;do_not_infer_instantaneous_speech_or_overlap_count_from_wholeclip_labels;TFDS_webpage_footer_license_is_not_the_data_license_basis.
+    consequence: Rank_sharedmono_keyword_presence_as_a_bounded_next_task_feasibility_candidate_not_a_positive_route_result;preserve_speaker_andutterance_groups_before_convolution_mixtures_andfaults_match_gain_spectrum_andenergyonly_controls;small_source_batches_first_no_full2point37GiB_download_or_training_until_labels_andcosts_admitted.
   di_carlo_dechorate_measured_rir_2021:
     title: "dEchorate: a calibrated room impulse response dataset for echo-aware signal processing"
     url: https://doi.org/10.1186/s13636-021-00229-0

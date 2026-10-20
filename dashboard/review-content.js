@@ -36,13 +36,13 @@ window.AUTOROLE_REVIEW = {
     ['不同任务不能合成一个增益数字','AP、MSE、事件检出、字节、p99 与能耗分别对应不同目标。当前不能把北京的采样节省、LAB1 的时序收益和 Runtime 加速拼成一个 Pareto 结论。']
   ],
   directions: [
-    {id:'history',rank:1,title:'时间对齐的空间共享推理与资源责任',status:'实测响应已核验；任务收益未建立',
+    {id:'history',rank:1,title:'时间对齐的空间共享推理与资源责任',status:'高斯桥接自洽；语义任务待测',
       story:'保留广泛/变密度部署、同构节点、共享 local int8、CTDE 与快慢状态目标；不能以格式检查或简单 VAD 替代联合资源角色。',
       problem:'LibriWASN 连续标签仍未准入；新增 dEchorate 的标题与房间描述冲突，接收器字段也不遵从通用 SOFA 局部坐标解释。不能静默变换或猜测采集条件。',
       mechanism:'以原始实测滤波器与精确匹配的标注坐标构造显式反事实；先核验高斯驱动下的联合协方差和因果卷积，再评估丰富任务的强静态、直接控制与慢状态。物理、网络、实际信息流分开。',
-      evidence:'autorole-p1r-dechorate-measured-panel-v1-20261020 保留四个文件和全部 20 对响应。全频及 300–3400 Hz 的离散平方和能量排序随声源改变；这是滤波器响应，不是焦耳、SNR、任务准确率或角色收益。原始行见 paired_panel_v1.json 的 rows 与 summary；原生共同采集仍未知。',
-      closest:'dEchorate 的实测与合成排序差异提示必须做原生验证；SACC、多延迟分段和分布式 VAD 是强先例。Illinois 分批采集、LibriWASN 分段参考均不能自动给出共同动态真值。',
-      probe:'固定测得的滤波器、合成源种子和长度，比较解析独立源/相干源协方差与实际因果卷积；混合交叉项不能由独立响应能量相加替代。此步骤不是原生场验证，也不启动训练。',
+      evidence:'autorole-p1r-dechorate-measured-panel-v1-20261020 保留全部 20 对响应；能量排序随声源改变。gaussian-bridge-v1 的 cases 保存解析与采样矩阵、固定门槛与因果检查：合成自洽通过，但不是焦耳、SNR、原生协方差、任务准确率或角色收益。两个原始 JSON 和全部输入均在单一索引中。',
+      closest:'dEchorate 提示合成需原生验证；FI-RASS（Interspeech 2025）已联合选择节点与码率，不能把关闭节点本身当创新。SACC 与多延迟分段是共享语义融合的强先例；分批或分段数据不自动给出共同动态真值。',
+      probe:'下一项优先验证真实关键词片段的标签、speaker/utterance 分组与小批量可取得性，不训练单样本。然后比较同一共享模型的 best-local、固定融合、能量/幅度和合法直接控制；逐帧人数路线保留为参考时钟仍不足的备选。',
       metrics:'联合协方差、PSD、有限样本误差与因果前缀；随后才是共享推理质量、best-local / static / direct 和完整资源前沿。',
       success:'有理论依据的合成先通过机制检查，再用真实激励及新鲜验证边界检查排序，之后训练共享模型、检验变密度与 reset / swap / freeze。',
       kill:'响应差异不转化为合法任务机会时诊断根因并调整；不靠更多房间、阈值或模型规模筛选正分数。',
@@ -76,6 +76,7 @@ window.AUTOROLE_REVIEW = {
     {step:'E5',title:'冻结确认与论文故事',state:'当前尚未达到',purpose:'得到可投稿的稳定贡献而非一条漂亮 demo。',design:'新年份/域、跨 N/密度/拓扑/故障，固定 seeds 和边界；置信区间、失败分层、强对照与复现脚本。',cost:'只有 pilot 有信号才扩展；未打开的 held 数据保持封闭。',decision:'在贡献机制、一般性和整系统指标都支持之后形成论文与真实 simulator 演示。'}
   ],
   papers: [
+    {id:'firass2025',date:'2025-08-17',title:'Joint Rate Allocation and Sensor Selection for Speech Enhancement in Wireless Acoustic Sensor Networks',status:'Interspeech 2025 · 全文已核验',url:'https://www.isca-archive.org/interspeech_2025/hu25g_interspeech.pdf',method:'集中 FC，联合码率分配与频率一致的节点组稀疏选择；重加权、凸松弛与整数舍入。',result:'作者仿真在其质量约束下报告更高能效；不是 AutoRole 复现或小板能耗。',use:'将联合节点选择、码率与 sleep 纳入强解析控制；共享模型和慢状态需回答它未检验的内容/责任问题。',limit:'依赖全局声学/噪声统计；模型含 TX 与激活 self-cost，但没有本项目 inference、监听、多跳或实测 nRF 能耗，不能直接搬用焦耳或新颖性结论。'},
     {id:'cord_landwehr_spatiospectral_diarization_2025',date:'2025 v2',verifiedOn:'2026-10-20',title:'Spatio-spectral diarization: TDOA segmentation + embedding clustering',status:'主来源：Interspeech 2025，§2–4 / 表1–3',url:'https://arxiv.org/html/2506.16228v2',method:'先用空间线索分段，再波束形成与 ResNet34 表征聚类；分布式四通道假设 STO/SRO 已校正。',result:'论文分布式平均 DER 为 3.79% / 3.92%，不是本项目复现；低通扬声器会被反射规则误删。',use:'增加源与设备频响、增益和同步成本控制；核对作者 activity_orig 与减2秒 onset 的时钟，不能盲抄标签。',limit:'集中式完整音频和段级全局聚类不是付费因果 MCU；半静态拼接不等于连续移动，也不证明角色必要性。'},
     {id:'mariotte_channel_combination_vad_osd_2024',date:'2024 v1',verifiedOn:'2026-10-20',title:'Channel-Combination Algorithms for Robust Distant VAD and OSD',status:'主来源：arXiv 2402.08312，II–V / IX',url:'https://arxiv.org/html/2402.08312',method:'逐帧 0/1/2+ 分类，SACC 动态通道加权与通道数量不变训练。',result:'任务、动态融合和通道遮蔽已有先例；不是 AutoRole 的新角色结果。',use:'加入计价且合法的动态幅度/后验融合，不只比较固定均值；保持采集、计算、消息和输入时点一致。',limit:'集中式阵列特征不是分布式 mono MCU；相位融合需要有效时钟，BLSTM 和归一化须另审因果性。'},
     {id:'rahou_bredin_multilatency_segmentation_2024',date:'2024',verifiedOn:'2026-10-20',title:'Multi-latency look-ahead for streaming speaker segmentation',status:'主来源：Interspeech 2024，§2–6',url:'https://www.isca-archive.org/interspeech_2024/rahou24_interspeech.pdf',method:'单向递归之外还去掉整段 instance normalization；增益增强与多延迟输出改善流式任务。',result:'论文的输入等待和 host 计算时间不能当作 nRF 推理时延。',use:'核对归一化、差分特征、窗口标签、warmup 和输出延迟；当前训练池化固定统计通过双节点回归，不据此证明整个 actor 因果。',limit:'600k 参数的 host 模型和 AMI 分段结果，不是共享 int8 多节点或真实传感器前端验证。'},
