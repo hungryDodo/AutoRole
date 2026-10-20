@@ -1,0 +1,45 @@
+schema: autorole.epa_continuous_control.v1
+id: epa_aqs_pm25_continuous_control_v1
+stage: exploratory_consumed_development_not_confirmation
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_chronological_dwell_value_v1.json
+  sha256: 20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b
+  config: configs/tasks/epa_aqs_pm25_chronological_dwell_value.yaml
+  config_sha256: 8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9
+scope:
+  deployment: chicago
+  source_year: 2022
+  budgets: [2, 4]
+  nodes: 8
+  raw_cut_indices: [0, 2916, 4374, 5832]
+  excluded: [2023, 2024, detroit, unsupported_origins, original_calibration_suffix]
+design:
+  hypothesis: Better_constant_node_choice_may_explain_branch_opportunity_without_adaptation
+  inherited: train_first2916_model_and_mixture_only_not_old_threshold_or_probe_outcomes
+  static_candidates: all_28_K2_and70_K4_not_probe_derived_shortlist
+  endpoint_grid: floor_linspace_24_to_length_minus1_256_labelblind_each_fit_calibration
+  candidate_thresholds: separate_fit_and_validation_negative_orderstatistics_at_most1percent_FP
+  static_selection: lex_validation_FN_FP_fit_FN_FP_subset_at_corresponding_thresholds
+  calibration_boundary: joint_subset_selection_and_calibration_is_optimistic_development_not_independent
+  policies: [fit_static, public_periodic, variance, threshold_brier]
+  decoder: frozen_full_diagonal_mixture_rollingmean_second_largest_not_probability
+  histories: independent_cold_calibration_and_probe_own_continuous_paid_history
+  failed_attempts: charged_K_every_hour_including_warmup_and_missing
+  warmup_hours: 24
+  per_policy_threshold: full_calibration_negative_orderstatistic_at_most1percent_FP_then_frozen
+  support: grids_and_fullcal_require_atleast2_positive_and100_negative_valid_hours
+  primary: same_dynamic_policy_strict_FN_FP_Pareto_vs_both_controls_no6h_detection_loss_atleast2_evaluable_onsets
+  censoring: known_onset_and_not_rightcensored_or_observed_duration_atleast7_hours
+  uncertainty: paired48h_blocks1000draws_seed2026101903_FNR_unsupported_below5positiveblocks
+  interpretation: grid_selected_baseline_not_full_optimality_or_local_role_energy_evidence
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: full_N8_K4_all70x256x2_static_scores_then_four_full1458_calibration_probe_rollouts
+  projection: elapsed_gate_plus2times_gate_cost_plus25second_extraction_plus5second_serialization
+  on_failure: retain_partial_stop_without_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_continuous_control_v1.json
