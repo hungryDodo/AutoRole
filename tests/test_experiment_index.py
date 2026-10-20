@@ -19,6 +19,40 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_matched_invariance_replays_same_capacity_and_all_mechanisms() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-semantic-matched-invariance-v1-20261020")
+    assert len(row["artifacts"]) == 3
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    expected = {"A_linear": .375, "A_mlp": .53125, "B_linear": .40625, "B_mlp": .46875, "AB_linear": .375, "AB_mlp": .6875, "AB_shuffle": .15625}
+    assert {k: v[0]["dev"]["accuracy"] for k, v in result["results"].items()} == expected
+    assert result["optimizer_budget"]["linear_example_presentations"] == 51200
+    assert result["optimizer_budget"]["mlp_example_presentations"] == 76800
+    assert len(result["eval_views"]) == 8
+    parent = json.loads((ROOT / "outputs/p1r_spatial/mini_semantic_curve_v1/summary_v1.json").read_bytes())
+    with np.load(ROOT / result["arrays"]["path"], allow_pickle=False) as data, np.load(ROOT / parent["array_artifact"]["path"], allow_pickle=False) as old:
+        x = (data["eval_spectral_features"] - old["256_spectral_mean"]) / old["256_spectral_std"]
+        dev, labels = data["dev_mask"], data["labels"]
+        assert (data["fit_mask"].sum(), dev.sum()) == (256, 32)
+        for name in expected:
+            weights = [data[f"{name}_weight_{i}"] for i in range(2 if name.endswith("linear") else 4)]
+            assert sum(w.size for w in weights) == (2248 if len(weights) == 2 else 9256)
+            logits = x @ weights[0] + weights[1] if len(weights) == 2 else np.maximum(x @ weights[0] + weights[1], 0) @ weights[2] + weights[3]
+            p = np.exp(logits - logits.max(axis=-1, keepdims=True)); p /= p.sum(axis=-1, keepdims=True)
+            np.testing.assert_allclose(p, data[name + "_probabilities"], rtol=0, atol=1e-12)
+            for k in range(8):
+                assert np.mean(p[k, dev].argmax(axis=1) == labels[dev]) == result["results"][name][k]["dev"]["accuracy"]
+    plan = json.loads((ROOT / "outputs/p1r_spatial/speech_commands_validation_v1/plan_v1.json").read_bytes())
+    assert plan["model_summary_sha256"] == row["raw_result_sha256"] and plan["validation_unique_groups"] == 25
+    assert len(plan["cohort"]) == 64 and {x["source_split"] for x in plan["cohort"]} == {"validation"}
+    assert not row["boundaries"]["fresh_confirmation"] and not row["boundaries"]["persistent_role_necessary"]
+
+
 def test_frozen_nuisance_keeps_all_cases_and_paired_crop_strata() -> None:
     import numpy as np
 
@@ -440,12 +474,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=517, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=518, require_local=True
     )
-    assert summary["unique_ids"] == 517
+    assert summary["unique_ids"] == 518
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1811
-    assert summary["verified_local_artifacts"] == 1811
+    assert summary["unique_artifacts"] == 1814
+    assert summary["verified_local_artifacts"] == 1814
     assert summary["missing_local_artifacts"] == 0
 
 
