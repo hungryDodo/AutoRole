@@ -1,4 +1,12 @@
 research_sources:
+  kaldi_feature_mean_adaptation_reference:
+    title: Feature and model-space transforms in Kaldi
+    url: https://kaldi-asr.org/doc/transform.html
+    verified: "2026-10-20"
+    source_status: Official_global_affine_transforms_speakerindependent_vsperutterance_andCMVN_sections_read;Kaldi_supports_but_doesnotparticularly_recommend_simpleCMVN_andprefers_modelbased_methods.
+    supported_claim: Mean_offsets_andglobal_shared_feature_transforms_are_established_controls_not_AutoRole_novelty;scope_andstatistics_unit_must_be_explicit.
+    consequence: After_measuredtransfer_loss_compare_trainingonly_one_global_logmel_offset_vs40sharedband_offsets_withfrozenclassifiers_before_newmodeltraining;do_not_use_test_or_pernode_sourceID_statistics.
+    limitation: Our_logmel_mean_alignment_is_not_exact_Kaldi_CMVN_fMLLR_or_full_CORAL_covariance_alignment;no_guarantee_of_quality_or_roomgeneralization.
   scipy_causal_multirate_reference:
     title: SciPy FIR design and multirate filtering reference
     url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.upfirdn.html

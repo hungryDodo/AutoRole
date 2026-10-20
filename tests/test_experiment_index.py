@@ -19,6 +19,43 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_measured_transfer_retains_frozen_controls_and_opportunity_boundary() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-measured-transfer-v1-20261020")
+    assert len(row["artifacts"]) == 13
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    folder = ROOT / "outputs/p1r_spatial/mini_measured_transfer_v1"
+    prepare = json.loads((folder / "prepare_v1.json").read_bytes())
+    audit = json.loads((folder / "audit_v1.json").read_bytes())
+    assert prepare["delay_16k_samples"] == 32 and prepare["h16_shape"] == [2, 10, 16064]
+    with np.load(folder / "filters_v1.npz", allow_pickle=False) as filters:
+        assert filters["h48"].shape == (2, 10, 48000) and filters["h16"].shape == (2, 10, 16064)
+        assert filters["g"].shape == (193,) and np.argmax(abs(filters["reference_h16"])) == 32
+    assert len(result["results"]) == audit["policy_rows_verified"] == 56
+    assert result["static_selections"]["unit_filter_l2:AB_mlp:K2"]["global"] == [2, 3]
+    assert not result["primary"]["interest_not_novelty"] and not row["boundaries"]["interest_gate_passed"]
+    assert audit["sentinel_count"] == 32 and audit["filter_max_abs_delta"] == audit["max_probability_delta"] == audit["max_sentinel_feature_delta"] == 0
+    assert audit["max_sentinel_probability_delta"] < 1e-12
+    assert "not full independent reproduction" in audit["scope"] and "native joint" in result["scope"]
+    with np.load(folder / "final_arrays_v1.npz", allow_pickle=False) as data:
+        labels, groups, fit, dev = data["labels"], data["groups"], data["fit_mask"], data["dev_mask"]
+        assert data["probabilities"].shape == (2, 2, 10, 288, 4, 8)
+        assert (fit.sum(), dev.sum(), len(set(groups[dev]))) == (256, 32, 10)
+        assert not np.any(fit & dev) and not set(groups[fit]).intersection(groups[dev])
+        for policy, correct in (("mean_K10", 27), ("global_K2", 29), ("illegal_oracle_K2", 34), ("source_aware_K2", 30)):
+            p = data["unit_filter_l2:AB_mlp:" + policy][:, dev]
+            assert np.sum(p.argmax(axis=-1) == labels[dev][None, :]) == correct
+        assert np.sum(data["stored_scale:AB_mlp:global_K2"][:, dev].argmax(axis=-1) == labels[dev][None, :]) == 35
+    assert result["reference_metrics"]["dry"]["AB_mlp"]["pilot_dev"]["accuracy"] == 22 / 32
+    assert result["reference_metrics"]["reference"]["AB_mlp"]["pilot_dev"]["accuracy"] == 23 / 32
+    assert row["boundaries"]["illegal_oracle_not_deployable"] and not row["boundaries"]["persistent_role_necessary"]
+
+
 def test_fresh_validation_source_preserves_preselected_speaker_cohort() -> None:
     import numpy as np
 
@@ -541,12 +578,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=520, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=521, require_local=True
     )
-    assert summary["unique_ids"] == 520
+    assert summary["unique_ids"] == 521
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2001
-    assert summary["verified_local_artifacts"] == 2001
+    assert summary["unique_artifacts"] == 2014
+    assert summary["verified_local_artifacts"] == 2014
     assert summary["missing_local_artifacts"] == 0
 
 
