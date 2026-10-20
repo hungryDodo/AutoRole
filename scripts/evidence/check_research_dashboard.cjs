@@ -17,6 +17,7 @@ const ids = new Set(data.ledger.map(row => row.id));
 const historyId = 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019';
 const actionValueId = 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019';
 const chronologicalActionValueId = 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019';
+const chronologicalDwellId = 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -131,6 +132,28 @@ assert.strictEqual(chronologicalActionvalue.decision, 'DIAGNOSE_ACTION_FAMILY_OR
 assert(frontierRoute.ids.includes(chronologicalActionValueId));
 assert(content.experimentPlan.some(row => row.step === 'E2e' && row.state.includes('已完成')));
 assert(resultsPage.includes('时间顺序 cold-probe'));
+const dwell = data.tables.chronological_dwell;
+assert.strictEqual(dwell.hold_hours, 24);
+assert.strictEqual(dwell.rows.length, 8);
+assert(dwell.rows.every(row => row.fit_id === 'chicago_2022' && row.positive_valid === 40 &&
+  row.negative_valid === 1112 && row.invalid_endpoints === 0 && row.unique_improving_windows === 1));
+const expectedDwell = {
+  '2:public_periodic': [0, 16, 0], '2:compiled_periodic_hold': [2, 17, 0],
+  '2:variance': [1, 17, 0], '2:threshold_brier': [0, 18, 1],
+  '4:public_periodic': [0, 14, 0], '4:compiled_periodic_hold': [0, 19, 0],
+  '4:variance': [0, 18, 1], '4:threshold_brier': [0, 18, 0],
+};
+for (const row of dwell.rows) {
+  assert.deepStrictEqual([row.FN, row.FP, row.pareto_wins_both_controls], expectedDwell[`${row.budget}:${row.arm}`]);
+}
+assert(Math.abs(dwell.resources.wall_time_seconds - 28.328048798255622) < 1e-9);
+assert(Math.abs(dwell.resources.gate_wall_time_seconds - 6.780916859395802) < 1e-9);
+assert(Math.abs(dwell.resources.max_stage_seconds - 11.395199440419674) < 1e-9);
+assert.strictEqual(dwell.resources.peak_rss_bytes, 275206144);
+assert.strictEqual(dwell.decision, 'DIAGNOSE_ACTION_FAMILY_OR_SATURATION');
+assert(frontierRoute.ids.includes(chronologicalDwellId));
+assert(content.experimentPlan.some(row => row.step === 'E2f' && row.state.includes('已完成')));
+assert(resultsPage.includes('不是重新校准的闭环持有策略'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {

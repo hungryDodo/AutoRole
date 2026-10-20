@@ -34,6 +34,7 @@ IDS = {
     'history': 'autorole-p1r-epa-aqs-pm25-history-observability-v1-20261019',
     'actionvalue': 'autorole-p1r-epa-aqs-pm25-action-value-v1-20261019',
     'chronological_actionvalue': 'autorole-p1r-epa-aqs-pm25-chronological-action-value-v1-20261019',
+    'chronological_dwell': 'autorole-p1r-epa-aqs-pm25-chronological-dwell-value-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -203,6 +204,36 @@ def headline_tables(records, root=ROOT):
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in chronological['provenance']['stages']
                                        if stage['stage'] == 'gate'),
     }
+    dwell = json.loads(artifact('chronological_dwell'))
+    dwell_rows = []
+    for cell, value in dwell['cells'].items():
+        fit_id, budget = cell.split(':K')
+        if value['status'] != 'complete' or value['hold_hours'] != 24:
+            raise ValueError('incomplete dwell action-value cell')
+        for arm, result in value['arms'].items():
+            summary = result['summary']
+            dwell_rows.append({'cell': cell, 'fit_id': fit_id, 'budget': int(budget), 'arm': arm,
+                'FN': summary['fn'], 'FP': summary['fp'],
+                'positive_valid': summary['positive_valid_count'],
+                'negative_valid': summary['negative_valid_count'],
+                'invalid_endpoints': 1152 - summary['positive_valid_count'] - summary['negative_valid_count'],
+                'pareto_wins': summary['pareto_wins'],
+                'pareto_wins_both_controls': summary['pareto_wins_both_controls'],
+                'unique_improving_windows': dwell['decision_windows_with_any_nonbaseline_pareto'][cell]})
+    dwell_rows.sort(key=lambda row: (row['budget'], row['arm']))
+    if (dwell['schema'] != 'autorole.epa_chronological_dwell_value.v1' or dwell['hold_hours'] != 24
+            or set(dwell['cells']) != {'chicago_2022:K2', 'chicago_2022:K4'} or len(dwell_rows) != 8
+            or any(row['positive_valid'] != 40 or row['negative_valid'] != 1112
+                   or row['invalid_endpoints'] != 0 or row['unique_improving_windows'] != 1 for row in dwell_rows)
+            or set(row['arm'] for row in dwell_rows) != {
+                'public_periodic', 'compiled_periodic_hold', 'variance', 'threshold_brier'}):
+        raise ValueError('dwell action-value dashboard extraction failed its frozen matrix')
+    dwell_stages = dwell['provenance']['stages']
+    dwell_resources = {'wall_time_seconds': dwell['provenance']['wall_time_seconds'],
+                       'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in dwell_stages),
+                       'max_stage_seconds': max(stage['wall_time_seconds'] for stage in dwell_stages),
+                       'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in dwell_stages
+                                                      if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -348,6 +379,8 @@ def headline_tables(records, root=ROOT):
                                           'resources': chronological_resources,
                                           'decision': chronological['decision'],
                                           'scope_warnings': chronological['scope_warnings']},
+            'chronological_dwell': {'rows': dwell_rows, 'resources': dwell_resources,
+                                    'decision': dwell['decision'], 'hold_hours': dwell['hold_hours']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],
