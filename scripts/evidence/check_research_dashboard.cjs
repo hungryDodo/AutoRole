@@ -431,6 +431,40 @@ for (const field of estimatorFields) {
   }
 }
 assert.strictEqual(data.tables.beijing.length, 64);
+const semantic = data.tables.semantic_curve;
+assert.strictEqual(semantic.rows.length, 9);
+assert.deepStrictEqual(Array.from(semantic.rows, r => [r.fit_clips, r.model, r.fit_groups, r.dev_clips]),
+  [64, 128, 256].flatMap((n, i) => ['cheap_linear', 'spectral_linear', 'spectral_mlp'].map(m => [n, m, [21, 51, 88][i], 32])));
+assert.deepStrictEqual(Array.from(semantic.rows, r => r.dev_accuracy), [0.28125, 0.28125, 0.375, 0.3125, 0.34375, 0.375, 0.28125, 0.40625, 0.40625]);
+assert.strictEqual(semantic.dev_groups, 10);
+assert.strictEqual(semantic.boundaries.same_consumed_dev, true);
+assert.strictEqual(semantic.boundaries.fresh_confirmation, false);
+assert.strictEqual(semantic.boundaries.feasibility_gate_passed, false);
+assert(data.tables.checked_artifacts.some(item => item.id === semantic.source_id && item.sha256 === semantic.source_sha256 && item.verified));
+const invariant = data.tables.semantic_invariance;
+assert.deepStrictEqual(Array.from(invariant.rows, r => [r.model, r.dev_accuracy, r.dev_clips]), [
+  ['baseline_linear', 0.40625, 32], ['baseline_mlp', 0.40625, 32],
+  ['A_linear', 0.375, 32], ['A_mlp', 0.53125, 32], ['B_linear', 0.40625, 32],
+  ['B_mlp', 0.46875, 32], ['AB_linear', 0.375, 32], ['AB_mlp', 0.6875, 32], ['AB_shuffle', 0.15625, 32]]);
+assert.strictEqual(invariant.optimizer_budget.mlp_example_presentations, 76800);
+assert(data.tables.checked_artifacts.some(item => item.id === invariant.source_id && item.sha256 === invariant.source_sha256 && item.verified));
+const fresh = data.tables.semantic_fresh;
+assert.deepStrictEqual(Array.from(fresh.rows, r => [r.model, r.accuracy, r.clips]), [
+  ['cheap_linear', 13/64, 64], ['baseline_linear', 36/64, 64], ['baseline_mlp', 31/64, 64],
+  ['A_linear', 31/64, 64], ['A_mlp', 40/64, 64], ['B_linear', 33/64, 64],
+  ['B_mlp', 39/64, 64], ['AB_linear', 31/64, 64], ['AB_mlp', 42/64, 64], ['AB_shuffle', 11/64, 64]]);
+assert.strictEqual(fresh.speaker_groups, 25);
+assert.strictEqual(fresh.primary.preselected_model, 'AB_mlp');
+assert.strictEqual(fresh.boundaries.official_validation64_consumed, true);
+assert.strictEqual(fresh.boundaries.official_testing_unopened, true);
+assert.strictEqual(fresh.boundaries.persistent_role_necessary, false);
+assert(data.tables.checked_artifacts.some(item => item.id === fresh.source_id && item.sha256 === fresh.source_sha256 && item.verified));
+const resultsHtml = model.renderers['evidence/results']();
+const semanticSvg = resultsHtml.match(/<svg[^>]*aria-label="探索性语义学习曲线[^>]*>[\s\S]*?<\/svg>/);
+assert(semanticSvg, 'semantic curve SVG');
+assert.strictEqual((semanticSvg[0].match(/<polyline /g) || []).length, 3);
+assert.strictEqual((semanticSvg[0].match(/<circle /g) || []).length, 9);
+for (const id of [semantic.source_id, invariant.source_id, fresh.source_id]) assert(resultsHtml.includes(`data-record="${id}"`));
 assert.strictEqual(data.tables.batadal_gate.count_arm_gate_pass, true);
 assert.strictEqual(data.tables.batadal_gate.ewma_arm_gate_pass, true);
 assert.strictEqual(data.counts.records, data.ledger.length);
@@ -517,5 +551,5 @@ if (process.argv.includes('--browser-fixture')) {
   console.log(JSON.stringify({browser_fixture:output, expected:'BROWSER PASS', no_experiments:true}));
 }
 console.log(JSON.stringify({status: 'PASS', pages: rendered, navigation_and_filters: true,
-  charts: 3, source_ids_resolve: true, headline_tables_and_batadal_gates: true,
+  charts: 4, source_ids_resolve: true, headline_tables_and_batadal_gates: true,
   escaping: true, standalone_assets: true, experiments_run: false}));

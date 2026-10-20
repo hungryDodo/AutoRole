@@ -19,6 +19,73 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_fresh_validation_source_preserves_preselected_speaker_cohort() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-fresh-validation-source-v1-20261020")
+    final_raw = (ROOT / row["raw_result"]).read_bytes()
+    assert hashlib.sha256(final_raw).hexdigest() == row["raw_result_sha256"]
+    final = json.loads(final_raw)
+    plan_raw = (ROOT / "outputs/p1r_spatial/speech_commands_validation_v1/plan_v1.json").read_bytes()
+    plan = json.loads(plan_raw)
+    assert final["complete"] and not final["errors"] and not final["missing_indices"]
+    assert final["plan_sha256"] == hashlib.sha256(plan_raw).hexdigest()
+    assert len(plan["cohort"]) == len(final["clips"]) == 64
+    assert [x["index"] for x in final["clips"]] == list(range(64))
+    assert {x["source_split"] for x in plan["cohort"]} == {"validation"}
+    assert sorted(sum(x["label"] == label for x in plan["cohort"]) for label in {x["label"] for x in plan["cohort"]}) == [8] * 8
+    for label in {x["label"] for x in plan["cohort"]}:
+        assert len({x["group"] for x in plan["cohort"] if x["label"] == label}) == 8
+    for item in plan["cohort"]:
+        assert Path(item["name"]).name.split("_nohash_")[0] == item["group"]
+        bucket = (int(hashlib.sha1(item["group"].encode()).hexdigest(), 16) % 2**27) * 100 / (2**27 - 1)
+        assert bucket < 10
+    for item, clip in zip(plan["cohort"], final["clips"]):
+        raw = (ROOT / clip["path"]).read_bytes()
+        assert len(raw) == clip["size_bytes"] == item["size_bytes"]
+        assert hashlib.sha256(raw).hexdigest() == clip["sha256"]
+        assert f"{binascii.crc32(raw) & 0xffffffff:08x}" == item["crc32"]
+    groups = {x["group"] for x in plan["cohort"]}
+    with np.load(ROOT / "outputs/p1r_spatial/mini_semantic_curve_v1/models_features_v1.npz", allow_pickle=False) as old:
+        assert len(groups) == 25 and len(set(old["groups"])) == 98 and not groups.intersection(old["groups"])
+
+
+def test_fresh_validation_replays_all_frozen_models_and_preselected_primary() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-semantic-fresh-speaker-validation-v1-20261020")
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    plan = json.loads((ROOT / "outputs/p1r_spatial/speech_commands_validation_v1/plan_v1.json").read_bytes())
+    assert result["primary"]["preselected_model"] == "AB_mlp" and result["primary"]["passes_both"]
+    assert plan["model_summary_sha256"] == result["model_summary_sha256"]
+    assert plan["model_arrays_sha256"] == result["model_arrays_sha256"]
+    model_path = ROOT / "outputs/p1r_spatial/mini_semantic_invariance_v1/arrays_v1.npz"
+    curve_path = ROOT / "outputs/p1r_spatial/mini_semantic_curve_v1/models_features_v1.npz"
+    assert hashlib.sha256(model_path.read_bytes()).hexdigest() == result["model_arrays_sha256"]
+    assert hashlib.sha256(curve_path.read_bytes()).hexdigest() == result["curve_arrays_sha256"]
+    with np.load(ROOT / result["arrays"]["path"], allow_pickle=False) as fresh, np.load(model_path, allow_pickle=False) as model, np.load(curve_path, allow_pickle=False) as curve:
+        labels = fresh["labels"]
+        cheap = (fresh["cheap_features"] - curve["256_cheap_mean"]) / curve["256_cheap_std"]
+        spectral = (fresh["spectral_features"] - curve["256_spectral_mean"]) / curve["256_spectral_std"]
+        specs = [("cheap_linear", cheap, curve, "256_cheap_linear", 2)]
+        specs += [("baseline_" + n, spectral, curve, "256_spectral_" + n, 2 if n == "linear" else 4) for n in ("linear", "mlp")]
+        specs += [(n, spectral, model, n, 2 if n.endswith("linear") else 4) for n in ("A_linear", "A_mlp", "B_linear", "B_mlp", "AB_linear", "AB_mlp", "AB_shuffle")]
+        assert len(specs) == len(result["models"]) == 10
+        for name, x, parent, prefix, count in specs:
+            weights = [parent[f"{prefix}_weight_{i}"] for i in range(count)]
+            logits = x @ weights[0] + weights[1] if count == 2 else np.maximum(x @ weights[0] + weights[1], 0) @ weights[2] + weights[3]
+            p = np.exp(logits - logits.max(axis=1, keepdims=True)); p /= p.sum(axis=1, keepdims=True)
+            np.testing.assert_allclose(p, fresh[name + "_probabilities"], rtol=0, atol=1e-12)
+            assert np.mean(p.argmax(axis=1) == labels) == result["models"][name]["accuracy"]
+    assert result["models"]["AB_mlp"]["accuracy"] == 42 / 64
+    assert not row["boundaries"]["persistent_role_necessary"] and not row["boundaries"]["augmentation_novelty_claim"]
+
+
 def test_matched_invariance_replays_same_capacity_and_all_mechanisms() -> None:
     import numpy as np
 
@@ -474,12 +541,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=518, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=520, require_local=True
     )
-    assert summary["unique_ids"] == 518
+    assert summary["unique_ids"] == 520
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1814
-    assert summary["verified_local_artifacts"] == 1814
+    assert summary["unique_artifacts"] == 2001
+    assert summary["verified_local_artifacts"] == 2001
     assert summary["missing_local_artifacts"] == 0
 
 

@@ -3,6 +3,8 @@
 2026-10-20; branch `research/p1-data-semantics-20260901`; starting HEAD `23616d5`.
 Scope: code, test/config consumers, experiment/evidence stores, docs and startup state.
 This refresh replaces the previous cleanup summary; no second report/index/archive is added.
+Counts below describe this cleanup checkpoint, not subsequent research additions; current
+evidence totals and decisions remain in `ACTIVE_RESEARCH_STATE.yaml` and the single index.
 
 ## Actual consolidation
 
@@ -86,5 +88,7 @@ Evidence protection:
 - Low-priority, single-numeric-thread checks with 25-second / 1-GiB per-stage limits. No data
   download, preprocessing, model fit, experimental rerun or physical operation in this cleanup.
 
-Maintenance is complete. Research Goal remains ACTIVE and scientifically incomplete; next work
-must diagnose the retained acquisition failure before declaring a new bounded diagnostic.
+Maintenance completed at `48aa3286`. Research Goal remains ACTIVE and scientifically incomplete.
+Subsequent recovery/diagnosis and frozen fresh-speaker results are in the current state/index,
+not backfilled into the cleanup statistics. Follow-up found no disposable new raw artifacts;
+obsolete pending/retry instructions were replaced in place, not copied into another summary.

@@ -36,13 +36,13 @@ window.AUTOROLE_REVIEW = {
     ['不同任务不能合成一个增益数字','AP、MSE、事件检出、字节、p99 与能耗分别对应不同目标。当前不能把北京的采样节省、LAB1 的时序收益和 Runtime 加速拼成一个 Pareto 结论。']
   ],
   directions: [
-    {id:'history',rank:1,title:'时间对齐的空间共享推理与资源责任',status:'首轮语义泛化未过门槛；扩样获取已中断',
+    {id:'history',rank:1,title:'时间对齐的空间共享推理与资源责任',status:'源恢复完成；增强后探索性可行性通过',
       story:'保留广泛/变密度部署、同构节点、共享 local int8、CTDE 与快慢状态目标；不能以格式检查或简单 VAD 替代联合资源角色。',
       problem:'LibriWASN 连续标签仍未准入；新增 dEchorate 的标题与房间描述冲突，接收器字段也不遵从通用 SOFA 局部坐标解释。不能静默变换或猜测采集条件。',
       mechanism:'以原始实测滤波器与精确匹配的标注坐标构造显式反事实；先核验高斯驱动下的联合协方差和因果卷积，再评估丰富任务的强静态、直接控制与慢状态。物理、网络、实际信息流分开。',
-      evidence:'单一索引中的 mini-semantic-content-pilot-v1 保留首轮真实词分类：固定 64 fit / 32 dev，cheap 与 spectral linear 均为 9/32（28.125%），MLP 为 12/32（37.5%），打乱 fit 标签为 4/32（12.5%）。MLP 拟合为 64/64，不等于泛化；预定可行性门槛失败。dechorate 实测 20 对响应及 Gaussian 桥接仍是合成校准，不是原生任务或角色收益。',
+      evidence:'固定 64 / 128 / 256 fit 的 cheap、spectral linear、MLP 在同一已消费 32 片段 / 10 speaker groups dev 上分别为 28.125 / 28.125 / 37.5%、31.25 / 34.375 / 37.5%、28.125 / 40.625 / 40.625%；256 shuffle 为 12.5%。MLP 256−64 为 +3.125 pp，探索性配对 speaker-group bootstrap 95% 区间 [−20.690, 29.277] pp；256 终点未达到 50% 门槛。dechorate 实测 20 对响应及 Gaussian 桥接仍是合成校准，不是原生任务或角色收益。',
       closest:'dEchorate 提示合成需原生验证；FI-RASS（Interspeech 2025）已联合选择节点与码率，不能把关闭节点本身当创新。SACC 与多延迟分段是共享语义融合的强先例；分批或分段数据不自动给出共同动态真值。',
-      probe:'原 96 条真实片段及 speaker 分组已核验。扩样获取因单次 range 请求失败终止在 218/288，尚未执行 128/256 学习曲线；保留 finalize_v1.json，不重试、改选或把不完整集合当终点评分。下一步先诊断已保存请求，再单独声明一个 bounded 后继；网络失败不是任务负结果。之后才比较 best-local、固定融合、能量/幅度与合法直接控制。',
+      probe:'精确 288 片段队列已恢复完整。匹配增强的 AB MLP 在已消费 32 片段 dev 达到 68.75%；冻结模型在 64 片段 / 25 个新 speaker group 上为 65.625%，A MLP 为 62.5%，仅相差 2/64。增强为已有方法，不能据此声称联合增强必要；新 speaker 子集已消费，原生 RIR 和角色验证仍待完成。',
       metrics:'联合协方差、PSD、有限样本误差与因果前缀；随后才是共享推理质量、best-local / static / direct 和完整资源前沿。',
       success:'有理论依据的合成先通过机制检查，再用真实激励及新鲜验证边界检查排序，之后训练共享模型、检验变密度与 reset / swap / freeze。',
       kill:'响应差异不转化为合法任务机会时诊断根因并调整；不靠更多房间、阈值或模型规模筛选正分数。',

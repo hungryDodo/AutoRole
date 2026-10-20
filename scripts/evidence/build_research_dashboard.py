@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[2]
 UI = ROOT / 'dashboard'
 MARKER = '<!-- AutoRole generated research dashboard -->'
 IDS = {
+    'semantic_curve': 'autorole-p1r-mini-semantic-coverage-curve-v1-20261020',
+    'semantic_invariance': 'autorole-p1r-mini-semantic-matched-invariance-v1-20261020',
+    'semantic_fresh': 'autorole-p1r-mini-semantic-fresh-speaker-validation-v1-20261020',
     'p1': 'autorole-p1-data-semantics-headroom-20260901',
     'beijing': 'autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905',
     'lab': 'autorole-p1r-indoor-local-timing-validation-v1-20260912',
@@ -92,6 +95,72 @@ def headline_tables(records, root=ROOT):
                         'size_bytes': len(raw), 'verified': True})
         return raw
 
+    curve = json.loads(artifact('semantic_curve'))
+    curve_record = by_id[IDS['semantic_curve']]
+    if checked[-1]['sha256'] != curve_record['raw_result_sha256']:
+        raise ValueError('semantic curve raw result hash mismatch')
+    boundaries = curve_record['boundaries']
+    if not boundaries['same_consumed_dev'] or boundaries['fresh_confirmation'] or boundaries['feasibility_gate_passed']:
+        raise ValueError('semantic curve boundary mismatch')
+    curve_rows = []
+    for size, groups in ((64, 21), (128, 51), (256, 88)):
+        for model in ('cheap_linear', 'spectral_linear', 'spectral_mlp'):
+            result = curve['results'][f'{size}_{model}']
+            denominator = sum(map(sum, result['dev']['confusion']))
+            if denominator != 32 or result['fit_unique_groups'] != groups:
+                raise ValueError('semantic curve cohort mismatch')
+            curve_rows.append({'fit_clips': size, 'model': model, 'fit_groups': result['fit_unique_groups'],
+                               'fit_accuracy': result['fit']['accuracy'], 'dev_accuracy': result['dev']['accuracy'],
+                               'dev_clips': denominator})
+    interval = curve['paired_intervals']['256_minus_64_spectral_mlp']
+    if interval['dev_groups'] != 10:
+        raise ValueError('semantic curve dev group mismatch')
+    semantic_curve = {'rows': curve_rows, 'dev_groups': interval['dev_groups'],
+                      'shuffle_dev_accuracy': curve['results']['256_shuffle']['dev']['accuracy'],
+                      'mlp_256_minus_64': interval, 'scope': curve['scope'],
+                      'criterion': curve['criterion'], 'boundaries': boundaries,
+                      'source_id': curve_record['id'], 'source_sha256': curve_record['raw_result_sha256'],
+                      'accuracy_unit': 'fraction', 'difference_unit': 'fraction'}
+    invariance = json.loads(artifact('semantic_invariance'))
+    invariance_record = by_id[IDS['semantic_invariance']]
+    if checked[-1]['sha256'] != invariance_record['raw_result_sha256'] or invariance['eval_views'][0] != [0, 1.0]:
+        raise ValueError('semantic invariance source or identity view mismatch')
+    invariant_rows = []
+    for name, result in [(f'baseline_{name}', invariance['baseline_metrics'][name][0]) for name in ('linear', 'mlp')] + [
+            (name, invariance['results'][name][0]) for name in ('A_linear', 'A_mlp', 'B_linear', 'B_mlp', 'AB_linear', 'AB_mlp', 'AB_shuffle')]:
+        denominator = sum(map(sum, result['dev']['confusion']))
+        if denominator != 32:
+            raise ValueError('semantic invariance dev cohort mismatch')
+        invariant_rows.append({'model': name, 'fit_accuracy': result.get('fit', result.get('fit_true'))['accuracy'],
+                               'dev_accuracy': result['dev']['accuracy'], 'dev_clips': denominator})
+    semantic_invariance = {'rows': invariant_rows, 'optimizer_budget': invariance['optimizer_budget'],
+                           'scope': invariance['scope'], 'primary': invariance['primary'],
+                           'source_id': invariance_record['id'], 'source_sha256': invariance_record['raw_result_sha256'],
+                           'accuracy_unit': 'fraction'}
+    fresh = json.loads(artifact('semantic_fresh'))
+    fresh_record = by_id[IDS['semantic_fresh']]
+    if (checked[-1]['sha256'] != fresh_record['raw_result_sha256'] or fresh['speaker_group_count'] != 25
+            or fresh['primary']['preselected_model'] != 'AB_mlp'
+            or not fresh_record['boundaries']['official_validation64_consumed']
+            or not fresh_record['boundaries']['official_testing_unopened']):
+        raise ValueError('fresh speaker source or group count mismatch')
+    fresh_rows = []
+    for name in ('cheap_linear', 'baseline_linear', 'baseline_mlp', 'A_linear', 'A_mlp',
+                 'B_linear', 'B_mlp', 'AB_linear', 'AB_mlp', 'AB_shuffle'):
+        model = fresh['models'][name]
+        denominator = sum(map(sum, model['confusion']))
+        if denominator != 64:
+            raise ValueError('fresh speaker denominator mismatch')
+        fresh_rows.append({'model': name, 'accuracy': model['accuracy'], 'clips': denominator,
+                           'parameters': model['classifier_parameters'], 'classifier_macs_per_clip': model['classifier_macs_per_clip']})
+    if any(fresh['paired_intervals'][name]['dev_groups'] != 25 for name in ('baseline_mlp', 'A_mlp', 'B_mlp')):
+        raise ValueError('fresh speaker interval group mismatch')
+    semantic_fresh = {'rows': fresh_rows, 'speaker_groups': fresh['speaker_group_count'],
+                      'primary': fresh['primary'], 'paired_intervals': fresh['paired_intervals'],
+                      'scope': fresh['scope'], 'frontend_cost_proxy': fresh['frontend_cost_proxy'],
+                      'boundaries': fresh_record['boundaries'],
+                      'source_id': fresh_record['id'], 'source_sha256': fresh_record['raw_result_sha256'],
+                      'accuracy_unit': 'fraction', 'difference_unit': 'fraction'}
     p1 = list(csv.DictReader(artifact('p1', '/headroom/summary.csv').decode().splitlines()))
     p1_rows = [{k: (float(v) if k in ('reference_test_mse', 'o2_lite_test_mse',
                                     'relative_improvement', 'paired_bootstrap_95_low',
@@ -629,7 +698,7 @@ def headline_tables(records, root=ROOT):
         'wall_time_seconds': prequential['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in prequential['provenance']['stages']),
     }
-    return {'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
+    return {'semantic_curve': semantic_curve, 'semantic_invariance': semantic_invariance, 'semantic_fresh': semantic_fresh, 'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
             'estimator': {'rows': estimator_rows, 'decision': estimator['decision'],
