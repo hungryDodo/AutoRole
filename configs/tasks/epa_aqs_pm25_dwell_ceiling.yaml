@@ -1,0 +1,31 @@
+schema: autorole.epa_dwell_ceiling.v1
+id: epa_aqs_pm25_dwell_ceiling_v1
+stage: exploratory_consumed_development_illegal_hindsight_only
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_chronological_dwell_value_v1.json
+  sha256: 20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b
+  config: configs/tasks/epa_aqs_pm25_chronological_dwell_value.yaml
+  config_sha256: 8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9
+scope:
+  fit_ids: [chicago_2022]
+  source_years: [2022]
+  budgets: [2, 4]
+  excluded: [2023, 2024, detroit, unsupported_origins, original_calibration_suffix]
+design:
+  decisions_per_cell: 48
+  hold_hours: 24
+  maximum_enumerated_windows_per_cell: 4
+  pruning: zero_error_either_control_makes_strict_Pareto_improvement_impossible
+  controls: [public_periodic, compiled_periodic_hold]
+  interpretation: illegal_future_hindsight_only_not_teacher_training_target_policy_or_full_fixed_subset_frontier
+  decision_rule: below_two_unique_wins_in_either_budget_rejects_original_D24_gate_within_frozen_held_subset_family
+  positive_next_step: global_fixed_subset_frontier_then_legal_predictability_not_oracle_argmax_distillation
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  on_failure: preserve_partial_and_stop_without_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_dwell_ceiling_v1.json

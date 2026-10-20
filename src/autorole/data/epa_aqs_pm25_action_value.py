@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, replace
 from datetime import timedelta
+from itertools import combinations
+from math import comb
 import numpy as np
 
 from autorole.data.epa_aqs_pm25_paid_history import PaidView, _integer, _readonly
@@ -359,3 +361,126 @@ def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
     result["hindsight_oracle_only"] = True
     result["causal_policy_or_validation"] = False
     return result
+
+
+def exact_dwell_ceiling(trace, model: GaussianWindowModel, *, budget: int, full_weight: float,
+                        threshold: float, reference: dict, count: int = 48,
+                        force_enumeration: bool = False, max_enumerated_windows: int = 4) -> dict[str, object]:
+    """Exact per-cut D24 hindsight opportunities, not a policy or fixed-subset frontier."""
+    raw = _real_matrix(trace.values, "trace values", nodes=len(model.mean))
+    budget = _integer(budget, "budget", minimum=1)
+    cap = _integer(max_enumerated_windows, "max_enumerated_windows", minimum=1)
+    if (cap > 4 or model.window != 24 or len(model.mean) < 2 or budget > len(model.mean)
+            or not np.isfinite(threshold) or not isinstance(force_enumeration, bool)):
+        raise ValueError("invalid exact dwell ceiling parameters")
+    alpha = _weight(full_weight)
+    chronological = reference.get("chronological")
+    parameters = (chronological.get("parameters") if isinstance(chronological, dict)
+                  else reference.get("reference_parameters"))
+    if (not isinstance(parameters, dict) or parameters.get("model") != _json_model(model)
+            or parameters.get("full_weight") != alpha or parameters.get("threshold") != threshold):
+        raise ValueError("dwell reference parameter binding mismatch")
+    grid = decision_grid(len(raw), count=count, window=24)
+    if force_enumeration and (len(grid) != 4 or not getattr(trace, "audit", {}).get("source_free")):
+        raise ValueError("forced enumeration is restricted to the four-window source-free gate")
+    truth = rolling_truth(trace)
+    event, valid = np.asarray(truth.field_event, dtype=bool), np.asarray(truth.field_valid, dtype=bool)
+    names = ARMS + (DWELL_ARM,)
+    if (reference.get("hold_hours") != 24 or reference.get("decision_hours") != grid.tolist()
+            or set(reference.get("arms", {})) != set(names)):
+        raise ValueError("dwell reference grid or arm identity changed")
+
+    def replay(view, future, action, hold, ref_name, index, labels, mask):
+        branch = rollout_branch(future, model, view, selected=action, budget=budget,
+                                full_weight=alpha, hold_hours=hold)
+        alarm = np.asarray(branch["scores"]) >= threshold
+        fn, fp, pos, neg = _counts(labels, mask, alarm)
+        acquired = np.asarray(branch["acquired"])
+        expected = {"scores": np.asarray(branch["scores"]).tolist(),
+                    "means": np.asarray(branch["means"]).tolist(),
+                    "attempted": np.asarray(branch["attempted"]).tolist(),
+                    "acquired": np.where(np.isfinite(acquired), acquired, None).tolist(),
+                    "alarm": alarm.tolist(), "fn": fn, "fp": fp,
+                    "positive_valid_count": pos, "negative_valid_count": neg,
+                    "future_attempt_counts": int(np.asarray(branch["attempted"]).sum()),
+                    "success_counts": int(np.isfinite(acquired).sum())}
+        row = reference["arms"][ref_name]
+        if any(len(row.get(key, ())) != len(grid) or row[key][index] != value
+               for key, value in expected.items()):
+            raise ValueError(f"dwell reference replay mismatch: {ref_name} window {index}")
+        if expected["future_attempt_counts"] != 24 * budget:
+            raise ValueError("dwell branch changed attempted acquisition cost")
+        return fn, fp
+
+    windows, eligible = [], []
+    for index, decision in enumerate(grid):
+        t = int(decision)
+        view = _schedule_window(raw, t - 1, budget=budget, stride=budget)
+        proposals = propose_actions(model, view, budget=budget)
+        proposals[DWELL_ARM] = proposals["public_periodic"]
+        labels, mask = event[t:t + 24], valid[t:t + 24]
+        features = paid_features(view)
+        if (view.total_attempts != 24 * budget or len(reference.get("features", ())) != len(grid)
+                or sum(node["paid_count"] for node in features["nodes"]) != view.total_successes
+                or reference["features"][index] != features
+                or len(reference.get("actions", ())) != len(grid)
+                or reference["actions"][index] != {name: list(proposals[name]) for name in names}
+                or len(reference.get("distinct_action_count", ())) != len(grid)
+                or reference["distinct_action_count"][index] != len(set(proposals.values()))
+                or len(reference.get("event", ())) != len(grid) or reference["event"][index] != labels.tolist()
+                or len(reference.get("valid", ())) != len(grid) or reference["valid"][index] != mask.tolist()):
+            raise ValueError(f"dwell reference paid history, action or truth mismatch: window {index}")
+        future = raw[t:t + 24]
+        public = replay(view, future, proposals["public_periodic"], 1, "public_periodic", index, labels, mask)
+        compiled = replay(view, future, proposals[DWELL_ARM], 24, DWELL_ARM, index, labels, mask)
+        zero_controls = [name for name, errors in (("public_periodic", public), (DWELL_ARM, compiled))
+                         if sum(errors) == 0]
+        record = {"index": index, "decision_hour": t, "controls": {
+            "public_periodic": {"fn": public[0], "fp": public[1]},
+            DWELL_ARM: {"fn": compiled[0], "fp": compiled[1]}}}
+        if zero_controls and not force_enumeration:
+            record.update(status="pruned", reason="zero_error_control_strict_pareto_impossible",
+                          zero_error_controls=zero_controls, evaluated_subsets=0)
+        else:
+            eligible.append((record, view, future, proposals, labels, mask, public, compiled))
+        windows.append(record)
+    if len(eligible) > cap:
+        raise ValueError("exact dwell enumeration window cap exceeded")
+
+    subset_count = comb(len(model.mean), budget)
+    for record, view, future, proposals, labels, mask, public, compiled in eligible:
+        rows = []
+        for subset in combinations(range(len(model.mean)), budget):
+            branch = rollout_branch(future, model, view, selected=subset, budget=budget,
+                                    full_weight=alpha, hold_hours=24)
+            alarm = np.asarray(branch["scores"]) >= threshold
+            fn, fp, _, _ = _counts(labels, mask, alarm)
+            if int(np.asarray(branch["attempted"]).sum()) != 24 * budget:
+                raise ValueError("dwell branch changed attempted acquisition cost")
+            wins = [fn <= control[0] and fp <= control[1] and (fn < control[0] or fp < control[1])
+                    for control in (public, compiled)]
+            for name in (DWELL_ARM, "variance", "threshold_brier"):
+                if set(subset) == set(proposals[name]):
+                    replay(view, future, subset, 24, name, record["index"], labels, mask)
+            rows.append({"subset": list(subset), "fn": fn, "fp": fp,
+                         "win_vs_public": wins[0], "win_vs_compiled": wins[1],
+                         "win_both_controls": all(wins),
+                         "attempts": int(np.asarray(branch["attempted"]).sum()),
+                         "successes": int(np.isfinite(branch["acquired"]).sum())})
+        if len(rows) != subset_count:
+            raise ValueError("incomplete exact subset coverage")
+        frontier = [row for row in rows if not any(
+            other["fn"] <= row["fn"] and other["fp"] <= row["fp"]
+            and (other["fn"] < row["fn"] or other["fp"] < row["fp"]) for other in rows)]
+        record.update(status="enumerated", evaluated_subsets=len(rows), expected_subsets=subset_count,
+                      subsets=rows, best_frontier=frontier,
+                      any_win_both_controls=any(row["win_both_controls"] for row in rows))
+    return {"windows": windows, "unique_improving_windows": sum(
+        bool(row.get("any_win_both_controls")) for row in windows),
+        "enumerated_windows": len(eligible), "pruned_windows": len(windows) - len(eligible),
+        "subsets_per_enumerated_window": subset_count, "hold_hours": 24,
+        "hindsight_oracle_only": True, "causal_policy_or_validation": False,
+        "training_target": False, "full_fixed_subset_frontier": False,
+        "scope_warnings": ["illegal_hindsight_not_teacher_or_training_target",
+                           "per_window_opportunity_not_global_policy_optimality",
+                           "pruned_windows_not_evaluated_for_fixed_subset_frontier"]}

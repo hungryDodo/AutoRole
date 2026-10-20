@@ -299,6 +299,148 @@ def test_dwell_reward_requires_strict_pareto_against_both_controls(monkeypatch):
     assert strict["arms"]["variance"]["summary"]["pareto_wins_both_controls"] == 1
 
 
+def test_exact_dwell_ceiling_prunes_zero_control_and_enumerates_all_subsets(monkeypatch):
+    raw = np.ones((96, 3))
+    raw[72:96, 1] = np.nan
+    trace = SimpleNamespace(values=raw)
+    monkeypatch.setattr(action_value, "rolling_truth", lambda _: SimpleNamespace(
+        field_event=np.zeros(96, dtype=bool), field_valid=np.ones(96, dtype=bool)))
+    monkeypatch.setattr(action_value, "propose_actions", lambda *_args, **_kwargs: {
+        "public_periodic": (0,), "variance": (1,), "threshold_brier": (2,)})
+    def branch(future, model, view, *, selected, budget, full_weight, hold_hours):
+        t = int(view.hours[-1]) + 1
+        attempted = np.zeros((24, 3), dtype=bool)
+        for step in range(24):
+            node = selected[0] if step < hold_hours else (t + step) % 3
+            attempted[step, node] = True
+        acquired = np.where(attempted, future, np.nan)
+        # First cut has a zero-error public control; at the second, nodes 1/2 beat both controls.
+        score = -1. if t == 24 and hold_hours == 1 else (1. if selected == (0,) else -1.)
+        return {"scores": np.full(24, score), "means": np.zeros((24, 3)),
+                "attempted": attempted, "acquired": acquired}
+    monkeypatch.setattr(action_value, "rollout_branch", branch)
+    reference = sample_action_values(trace, _model(), budget=1, full_weight=.5, threshold=0.,
+                                     count=2, hold_hours=24)
+    reference["reference_parameters"] = {"model": action_value._json_model(_model()),
+                                         "full_weight": .5, "threshold": 0.}
+    result = action_value.exact_dwell_ceiling(trace, _model(), budget=1, full_weight=.5,
+                                              threshold=0., count=2, reference=reference)
+    first, second = result["windows"]
+    assert first["status"] == "pruned" and first["zero_error_controls"] == ["public_periodic"]
+    assert "subsets" not in first and "fn" not in first
+    assert second["status"] == "enumerated" and second["expected_subsets"] == 3
+    assert [row["subset"] for row in second["subsets"]] == [[0], [1], [2]]
+    assert [(row["fn"], row["fp"], row["win_both_controls"]) for row in second["subsets"]] == [
+        (0, 24, False), (0, 0, True), (0, 0, True)]
+    assert second["subsets"][1]["attempts"] == 24 and second["subsets"][1]["successes"] == 0
+    assert result["unique_improving_windows"] == result["enumerated_windows"] == result["pruned_windows"] == 1
+    assert result["hindsight_oracle_only"] and not result["training_target"]
+    assert not result["full_fixed_subset_frontier"] and not result["causal_policy_or_validation"]
+    assert len(second["best_frontier"]) == 2
+    import copy
+    for mutate in (lambda ref: ref["event"][0].__setitem__(0, True),
+                   lambda ref: ref["arms"]["public_periodic"]["scores"][0].__setitem__(0, 99.),
+                   lambda ref: ref["arms"]["variance"]["attempted"][1][0].__setitem__(1, False)):
+        corrupt = copy.deepcopy(reference)
+        mutate(corrupt)
+        with pytest.raises(ValueError, match="reference"):
+            action_value.exact_dwell_ceiling(trace, _model(), budget=1, full_weight=.5,
+                                             threshold=0., count=2, reference=corrupt)
+    with pytest.raises(ValueError, match="source-free"):
+        action_value.exact_dwell_ceiling(trace, _model(), budget=1, full_weight=.5,
+                                         threshold=0., count=2, reference=reference, force_enumeration=True)
+
+
+def test_exact_ceiling_requires_same_subset_to_beat_each_control(monkeypatch):
+    raw = np.ones((96, 3))
+    trace = SimpleNamespace(values=raw)
+    events = np.zeros(96, dtype=bool)
+    events[24:36] = True
+    monkeypatch.setattr(action_value, "rolling_truth", lambda _: SimpleNamespace(
+        field_event=events, field_valid=np.ones(96, dtype=bool)))
+    monkeypatch.setattr(action_value, "propose_actions", lambda *_args, **_kwargs: {
+        "public_periodic": (0,), "variance": (1,), "threshold_brier": (2,)})
+    def branch(future, model, view, *, selected, budget, full_weight, hold_hours):
+        fn, fp = ((4, 4) if hold_hours == 1 else
+                  {(0,): (2, 6), (1,): (3, 3), (2,): (2, 5)}[selected])
+        alarm = np.zeros(24, dtype=bool)
+        alarm[fn:12] = True
+        alarm[12:12 + fp] = True
+        attempted = np.zeros((24, 3), dtype=bool)
+        attempted[:, selected[0]] = True
+        return {"scores": np.where(alarm, 1., -1.), "means": np.zeros((24, 3)),
+                "attempted": attempted, "acquired": np.where(attempted, future, np.nan)}
+    monkeypatch.setattr(action_value, "rollout_branch", branch)
+    reference = sample_action_values(trace, _model(), budget=1, full_weight=.5, threshold=0.,
+                                     count=1, hold_hours=24)
+    reference["reference_parameters"] = {"model": action_value._json_model(_model()),
+                                         "full_weight": .5, "threshold": 0.}
+    result = action_value.exact_dwell_ceiling(trace, _model(), budget=1, full_weight=.5,
+                                              threshold=0., count=1, reference=reference)
+    rows = result["windows"][0]["subsets"]
+    assert rows[1]["win_vs_public"] and not rows[1]["win_vs_compiled"]
+    assert rows[2]["win_vs_compiled"] and not rows[2]["win_vs_public"]
+    assert result["unique_improving_windows"] == 0
+
+
+def test_exact_ceiling_parameter_binding_and_real_four_window_enumeration():
+    from autorole.data.epa_aqs_pm25_partial_history import rolling_truth
+
+    source = _trace(120)
+    hours = np.arange(120, dtype=float)
+    values = 15. + 3. * np.sin(hours[:, None] / 9. + np.arange(3))
+    values[::7, 0] = np.nan
+    values[::11, 1] = np.nan
+    trace = SimpleNamespace(timestamps_gmt=source.timestamps_gmt, values=values,
+        observed=np.isfinite(values), qualifiers=np.full(values.shape, "", dtype="<U1"),
+        node_ids=source.node_ids, audit={"source_free": True})
+    model = _model()
+    reference = sample_action_values(trace, model, budget=1, full_weight=.5, threshold=15.,
+                                     count=4, hold_hours=24)
+    reference["reference_parameters"] = {"model": action_value._json_model(model),
+                                         "full_weight": .5, "threshold": 15.}
+    kwargs = dict(budget=1, full_weight=.5, threshold=15., reference=reference, count=4)
+    forced = action_value.exact_dwell_ceiling(trace, model, force_enumeration=True, **kwargs)
+    ordinary = action_value.exact_dwell_ceiling(trace, model, **kwargs)
+    assert forced["enumerated_windows"] == 4 and forced["subsets_per_enumerated_window"] == 3
+    assert forced["unique_improving_windows"] == ordinary["unique_improving_windows"]
+    truth = rolling_truth(trace)
+    for window in forced["windows"]:
+        t = window["decision_hour"]
+        view = _schedule_window(values, t - 1, budget=1, stride=1)
+        assert [row["subset"] for row in window["subsets"]] == [[0], [1], [2]]
+        for row in window["subsets"]:
+            branch = rollout_branch(values[t:t + 24], model, view, selected=tuple(row["subset"]),
+                                    budget=1, full_weight=.5, hold_hours=24)
+            fn, fp, _, _ = _counts(truth.field_event[t:t + 24], truth.field_valid[t:t + 24],
+                                    np.asarray(branch["scores"]) >= 15.)
+            assert (row["fn"], row["fp"]) == (fn, fp)
+            assert row["attempts"] == 24
+            assert row["successes"] == int(np.isfinite(branch["acquired"]).sum())
+    assert any(row["successes"] < row["attempts"] for window in forced["windows"]
+               for row in window["subsets"])
+
+    # The tiny threshold change leaves every sampled arm alarm unchanged.
+    shifted = np.nextafter(15., np.inf)
+    assert all(np.array_equal(np.asarray(arm["scores"]) >= 15.,
+                              np.asarray(arm["scores"]) >= shifted)
+               for arm in reference["arms"].values())
+    covariance = model.spatial_covariance.copy()
+    covariance[0, 0] += .01
+    for changed_model, alpha, threshold in (
+        (model, .5, shifted), (model, .51, 15.),
+        (replace(model, spatial_covariance=covariance), .5, 15.),
+        (replace(model, rho=.41), .5, 15.),
+        (replace(model, nugget_fraction=2e-6), .5, 15.),
+    ):
+        with pytest.raises(ValueError, match="parameter binding"):
+            action_value.exact_dwell_ceiling(trace, changed_model, budget=1, full_weight=alpha,
+                threshold=threshold, reference=reference, count=4)
+    del reference["reference_parameters"]
+    with pytest.raises(ValueError, match="parameter binding"):
+        action_value.exact_dwell_ceiling(trace, model, **kwargs)
+
+
 def test_chronological_blocks_use_fixed_floor_cuts_and_reject_timestamp_gaps():
     fit, calibration, probe, cuts = chronological_blocks(_trace(101))
     assert cuts == (0, 50, 75, 101)
