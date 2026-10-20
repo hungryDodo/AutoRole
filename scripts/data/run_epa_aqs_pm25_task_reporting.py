@@ -29,7 +29,7 @@ from autorole.data.epa_aqs_pm25_task_reporting import (
     POLICIES, POSITIVE_POLICIES, REFRESH_POLICIES, RENDEZVOUS_POLICIES,
     evaluate_flag_reporting, evaluate_reporting,
 )
-from autorole.data.epa_aqs_pm25_rendezvous import LEASE_POLICIES
+from autorole.data.epa_aqs_pm25_rendezvous import LEASE_POLICIES, PROMISE_POLICIES
 
 CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_task_reporting.yaml'
 CONFIG_SHA = '5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726'
@@ -41,13 +41,16 @@ RENDEZVOUS_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_rendezvous.yaml'
 RENDEZVOUS_CONFIG_SHA = 'dd24ed41172265763897e55190b1e996feaa7ed78347b9592284912296838f15'
 LEASE_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_ack_leased_clearing.yaml'
 LEASE_CONFIG_SHA = '8fdacf5aed9098045be34ead4926d851730bee7aeda0904bee4f429dbbf636af'
+PROMISE_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_ack_shared_promise.yaml'
+PROMISE_CONFIG_SHA = '531f800e78edbcde71d1e2d4ddfa1bc66c833ca20998fa3a7f485ff50bdcc766'
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
 SEEDS = (2026101904, 2026101905, 2026101906)
 PROBABILITIES = (0., .2)
 
 
-def _config(refresh_control=False, positive_control=False, rendezvous_control=False, lease_control=False):
-    if sum((refresh_control, positive_control, rendezvous_control, lease_control)) > 1:
+def _config(refresh_control=False, positive_control=False, rendezvous_control=False, lease_control=False,
+            promise_control=False):
+    if sum((refresh_control, positive_control, rendezvous_control, lease_control, promise_control)) > 1:
         raise ValueError('reporting control modes are mutually exclusive')
     path, expected = (REFRESH_CONFIG, REFRESH_CONFIG_SHA) if refresh_control else (CONFIG, CONFIG_SHA)
     if positive_control:
@@ -56,6 +59,8 @@ def _config(refresh_control=False, positive_control=False, rendezvous_control=Fa
         path, expected = RENDEZVOUS_CONFIG, RENDEZVOUS_CONFIG_SHA
     if lease_control:
         path, expected = LEASE_CONFIG, LEASE_CONFIG_SHA
+    if promise_control:
+        path, expected = PROMISE_CONFIG, PROMISE_CONFIG_SHA
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('frozen task-reporting design changed')
@@ -102,6 +107,21 @@ def _native_blocks(directory, reference_sha):
     return calibration, probe, plan
 
 
+def _packet_accounting(row):
+    wire, cost = row['wire'], row['cost']
+    ack = 7 if row['policy'] == 'ack_promise2' else 3
+    if (wire['synthetic_header_bytes'] != 8 or wire['data_payload_bytes'] != 8
+            or wire['data_frame_bytes'] != 16 or wire['ack_payload_bytes'] != ack
+            or wire['ack_frame_bytes'] != ack + 8):
+        raise ValueError('task-reporting packet accounting wire changed')
+    for name, count, payload in (('data_tx', cost['data_tx_attempts'], 8),
+            ('data_rx', cost['data_rx_successes'], 8), ('ack_tx', cost['ack_tx_attempts'], ack),
+            ('ack_rx', cost['ack_rx_successes'], ack)):
+        if any(cost[name + suffix] != count * size for suffix, size in
+               (('_bytes', payload + 8), ('_payload_bytes', payload), ('_header_bytes', 8))):
+            raise ValueError('task-reporting packet accounting bytes changed')
+
+
 def _rendezvous_accounting(row, sent, delivered):
     """Independently reconstruct paid radio modes from transaction and beacon traces."""
     detail, hours, nodes = row['rendezvous'], *sent.shape
@@ -120,7 +140,7 @@ def _rendezvous_accounting(row, sent, delivered):
         awake = bool(plan & (1 << (hour % 6)))
         known = detail['known_plan_masks'][hour]
         if (detail['control_hours'][hour] != control or detail['awake_hours'][hour] != awake
-                or plan not in ((3, 63) if row['policy'] == 'ack_clear2' else
+                or plan not in ((3, 63) if row['policy'] in ('ack_clear2', 'ack_promise2') else
                     (7, 63) if row['policy'] == 'paid_watch' else
                     ({'fixed_dense': 63, 'fixed_sparse2': 3, 'fixed_sparse3': 7}[row['policy']],))
                 or len(known) != nodes or any(mask & ~plan for mask in known)):
@@ -163,6 +183,26 @@ def _rendezvous_accounting(row, sent, delivered):
             or row['cost']['sink_data_listen_slots'] != listens
             or recount['radio_tx_subslots'] != int(sent.sum() + delivered.sum()) + controls):
         raise ValueError('rendezvous radio accounting changed')
+    if row['policy'] == 'ack_promise2':
+        offers = np.asarray(detail['offered_deadlines'])
+        if (offers.shape != sent.shape or offers.dtype.kind not in 'iu'
+                or np.any(offers < 0) or np.any(offers >= 2**32) or np.any(offers[~delivered])):
+            raise ValueError('rendezvous ACK promise trace invalid')
+        maximum, extensions = 0, 0
+        for hour in range(hours):
+            if detail['binding_sink_until'][hour] != (maximum if hour < maximum else 0):
+                raise ValueError('rendezvous receiver promise was revoked')
+            current = max(maximum, int(offers[hour].max()))
+            extensions += current > maximum
+            maximum = current
+        tail = max(0, maximum - hours)
+        if (detail['boundary'] != {'phase_hours': hours, 'outstanding_promise_until': maximum if tail else 0,
+                                  'unpaid_tail_hours': tail, 'costs_horizon_censored': bool(tail)}
+                or detail['cost']['promise_offers'] != int(delivered.sum())
+                or detail['cost']['promise_decodes'] != row['cost']['ack_rx_successes']
+                or detail['cost']['receiver_plan_updates'] != hours
+                or detail['cost']['promise_extensions'] != extensions):
+            raise ValueError('rendezvous promise cost or horizon boundary changed')
 
 
 def _compact(result, policies=POLICIES, rendezvous=False):
@@ -202,6 +242,7 @@ def _compact(result, policies=POLICIES, rendezvous=False):
                 raise ValueError('task-reporting accounting or wire identity changed')
             if rendezvous:
                 _rendezvous_accounting(row, sent, delivered)
+            _packet_accounting(row)
             row['cache_state_codes'] = (cache @ (1 << (2 * np.arange(nodes)))).tolist()
     result['encoding'] = {
         'node_bitmasks': 'node j is bit j; all hourly masks retained',
@@ -278,7 +319,7 @@ def _positive_parity(result, reference=None):
             'strict_tx_savings_pairs': strict}
 
 
-def _lease_parity(result, design):
+def _lease_parity(result, design, policies=RENDEZVOUS_POLICIES):
     """Read old outcomes only after computation; exact full rows, not selected metrics."""
     paired = design['paired_reference']
     raw = (ROOT / paired['artifact']).read_bytes()
@@ -288,8 +329,9 @@ def _lease_parity(result, design):
     for name, group in old['phases'].items():
         key = lambda r: (r['seed'], r['erasure_probability'], r['policy'])
         current = {key(row): row for row in result['phases'][name]['rows']
-                   if row['policy'] in RENDEZVOUS_POLICIES}
-        if len(current) != 24 or len(group['rows']) != 24 or any(current.get(key(r)) != r for r in group['rows']):
+                   if row['policy'] in policies}
+        expected = len(SEEDS) * len(PROBABILITIES) * len(policies)
+        if len(current) != expected or len(group['rows']) != expected or any(current.get(key(r)) != r for r in group['rows']):
             raise ValueError('retained rendezvous full row changed')
         count += len(group['rows'])
     return {'retained_rendezvous_exact_rows': count}
@@ -316,8 +358,9 @@ def _saved_flags(design):
 
 
 def _stage(stage, directory, data_root, reference_sha='', refresh_control=False, positive_control=False,
-           rendezvous_control=False, lease_control=False):
-    design = (_config(lease_control=True) if lease_control else
+           rendezvous_control=False, lease_control=False, promise_control=False):
+    design = (_config(promise_control=True) if promise_control else
+              _config(lease_control=True) if lease_control else
               _config(rendezvous_control=True) if rendezvous_control else
               _config(positive_control=True) if positive_control else _config(refresh_control))
     policies = REFRESH_POLICIES if refresh_control else POLICIES
@@ -326,10 +369,10 @@ def _stage(stage, directory, data_root, reference_sha='', refresh_control=False,
     options = {'policies': policies, 'control_policy': 'age_refresh'} if refresh_control else {}
     if positive_control:
         options = {'policies': policies, 'control_policy': 'transition_heartbeat'}
-    if rendezvous_control or lease_control:
-        policies = LEASE_POLICIES if lease_control else RENDEZVOUS_POLICIES
+    if rendezvous_control or lease_control or promise_control:
+        policies = PROMISE_POLICIES if promise_control else LEASE_POLICIES if lease_control else RENDEZVOUS_POLICIES
         options = {'policies': policies, 'control_policy': 'fixed_dense', 'rendezvous': True}
-    radio = rendezvous_control or lease_control
+    radio = rendezvous_control or lease_control or promise_control
     if stage == 'gate':
         if reference_sha:
             raise ValueError('source-free gate cannot receive native identity')
@@ -341,7 +384,7 @@ def _stage(stage, directory, data_root, reference_sha='', refresh_control=False,
         if positive_control:
             _positive_parity(value)
         size = len(json.dumps(value, allow_nan=False))
-        return {'source_free': True, 'rows': 60 if lease_control else 48 if radio else 36, 'phases': 2, 'phase_hours': 1458,
+        return {'source_free': True, 'rows': 72 if promise_control else 60 if lease_control else 48 if radio else 36, 'phases': 2, 'phase_hours': 1458,
                 'serialized_bytes': size, 'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY'}
     if stage == 'extract':
         if positive_control or radio:
@@ -381,6 +424,8 @@ def _run_stage(args, directory, started, costs, stage, reference_sha=''):
         command.append('--rendezvous-control')
     if getattr(args, 'lease_control', False):
         command.append('--lease-control')
+    if getattr(args, 'promise_control', False):
+        command.append('--promise-control')
     elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
     value = json.loads(target.read_text())
     peak = max(peak, int(value.pop('worker_peak_rss_bytes')))
@@ -397,13 +442,15 @@ def main(argv=None):
     mode.add_argument('--positive-control', action='store_true', help='Replay task-sufficient refresh from hash-bound saved flags')
     mode.add_argument('--rendezvous-control', action='store_true', help='Compare paid beacon schedule with strong public calendars')
     mode.add_argument('--lease-control', action='store_true', help='Replay ACK-leased clearing against retained rendezvous controls')
+    mode.add_argument('--promise-control', action='store_true', help='Replay binding ACK awake promises with paid payload and RX holds')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker-stage', choices=('gate', 'extract', 'evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--temporary', help=argparse.SUPPRESS)
     parser.add_argument('--worker-result', help=argparse.SUPPRESS)
     parser.add_argument('--reference-sha', default='', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    design = (_config(lease_control=True) if args.lease_control else
+    design = (_config(promise_control=True) if args.promise_control else
+              _config(lease_control=True) if args.lease_control else
               _config(rendezvous_control=True) if args.rendezvous_control else
               _config(positive_control=True) if args.positive_control else
               _config(True) if args.refresh_control else _config())
@@ -415,7 +462,8 @@ def main(argv=None):
             raise RuntimeError('task reporting requires one numerical thread')
         _desktop_ready()
         stage_arguments = (args.worker_stage, Path(args.temporary), args.data_root, args.reference_sha)
-        value = (_stage(*stage_arguments, lease_control=True) if args.lease_control else
+        value = (_stage(*stage_arguments, promise_control=True) if args.promise_control else
+                 _stage(*stage_arguments, lease_control=True) if args.lease_control else
                  _stage(*stage_arguments, rendezvous_control=True) if args.rendezvous_control else
                  _stage(*stage_arguments, positive_control=True) if args.positive_control else
                  _stage(*stage_arguments, refresh_control=True) if args.refresh_control else _stage(*stage_arguments))
@@ -424,7 +472,7 @@ def main(argv=None):
         return 0
     if not args.actual:
         print(json.dumps({'opens_source': False, 'opens_parent': False, 'writes_output': False,
-                          'phases': 2, 'policy_seed_erasure_rows': 60 if args.lease_control else 48 if args.rendezvous_control else 36, 'stage_seconds': STAGE_SECONDS,
+                          'phases': 2, 'policy_seed_erasure_rows': 72 if args.promise_control else 60 if args.lease_control else 48 if args.rendezvous_control else 36, 'stage_seconds': STAGE_SECONDS,
                           'total_seconds': TOTAL_SECONDS, 'memory_bytes': BYTES}))
         return 0
     if estimator._numerical_dirty():
@@ -439,11 +487,11 @@ def main(argv=None):
             directory = Path(temporary)
             gate = _run_stage(args, directory, started, costs, 'gate')
             if (gate.get('decision') != 'SOURCE_FREE_RESOURCE_GATE_ONLY'
-                    or gate.get('rows') != (60 if args.lease_control else 48 if args.rendezvous_control else 36)):
+                    or gate.get('rows') != (72 if args.promise_control else 60 if args.lease_control else 48 if args.rendezvous_control else 36)):
                 raise ValueError('task-reporting full-matrix source-free gate failed')
             if time.monotonic() - started + costs[0]['wall_time_seconds'] + 30 > TOTAL_SECONDS:
                 raise TimeoutError('task-reporting projected cost exceeds frozen cap')
-            if args.positive_control or args.rendezvous_control or args.lease_control:
+            if args.positive_control or args.rendezvous_control or args.lease_control or args.promise_control:
                 active = 'evaluate'
                 result = _run_stage(args, directory, started, costs, 'evaluate')
                 if args.positive_control:
@@ -453,6 +501,9 @@ def main(argv=None):
                 if args.lease_control:
                     active = 'paired-parity'
                     result['parity'] = _lease_parity(result, design)
+                if args.promise_control:
+                    active = 'paired-parity'
+                    result['parity'] = _lease_parity(result, design, LEASE_POLICIES)
                 result['source_reuse'] = {'artifact': design['parent']['artifact'],
                     'sha256': design['parent']['sha256'], 'native_source_reread': False}
             else:
@@ -484,16 +535,19 @@ def main(argv=None):
             decision = 'PAID_RENDEZVOUS_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
         if args.lease_control:
             decision = 'ACK_LEASED_CLEARING_CONTROL_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        if args.promise_control:
+            decision = 'ACK_SHARED_AWAKE_PROMISE_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
         error = None
     except Exception as exc:
         decision, error = 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE', {
             'type': type(exc).__name__, 'message': str(exc), 'stage': active}
-    record = {'schema': ('autorole.epa_ack_leased_clearing_result.v1' if args.lease_control else
+    record = {'schema': ('autorole.epa_ack_shared_promise_result.v1' if args.promise_control else
+                        'autorole.epa_ack_leased_clearing_result.v1' if args.lease_control else
                         'autorole.epa_rendezvous_result.v1' if args.rendezvous_control else
                         'autorole.epa_positive_refresh_control_result.v1' if args.positive_control else
                         'autorole.epa_reporting_refresh_control_result.v1' if args.refresh_control
                          else 'autorole.epa_task_reporting_result.v1'),
-        'config_sha256': (LEASE_CONFIG_SHA if args.lease_control else RENDEZVOUS_CONFIG_SHA if args.rendezvous_control else POSITIVE_CONFIG_SHA if args.positive_control
+        'config_sha256': (PROMISE_CONFIG_SHA if args.promise_control else LEASE_CONFIG_SHA if args.lease_control else RENDEZVOUS_CONFIG_SHA if args.rendezvous_control else POSITIVE_CONFIG_SHA if args.positive_control
                          else REFRESH_CONFIG_SHA if args.refresh_control else CONFIG_SHA),
         'decision': decision, 'result': result, 'source_free_gate': gate, 'error': error,
         'cost': {'wall_time_seconds': time.monotonic() - started, 'stages': costs,

@@ -5,6 +5,7 @@ import numpy as np
 
 RENDEZVOUS_POLICIES = ('fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch')
 LEASE_POLICIES = (*RENDEZVOUS_POLICIES, 'ack_clear2')
+PROMISE_POLICIES = (*LEASE_POLICIES, 'ack_promise2')
 BEACON = struct.Struct('<IB')
 BEACON_BYTES = BEACON.size + 8
 
@@ -13,8 +14,10 @@ class Rendezvous:
     """Receiver uses its expired cache; each source sees only its own state and ACKs."""
     def __init__(self, policy, shape, budget, beacon_erased):
         self.hours, self.nodes = shape
-        if policy not in LEASE_POLICIES or self.nodes != 8 or budget != 4:
+        if policy not in PROMISE_POLICIES or self.nodes != 8 or budget != 4:
             raise ValueError('rendezvous requires declared N8 K4 policy')
+        if policy == 'ack_promise2' and self.hours + 5 > 2**32 - 1:
+            raise ValueError('promise deadline exceeds uint32 clock')
         self.policy, self.budget = policy, budget
         self.erased = np.asarray(beacon_erased)
         if self.erased.dtype != np.bool_ or self.erased.shape != shape:
@@ -31,6 +34,12 @@ class Rendezvous:
         if policy == 'ack_clear2':
             self.lease_until = np.full(self.nodes, -1, dtype=np.int64)
             self.lease_grants = self.lease_revocations = 0
+        if policy == 'ack_promise2':
+            self.known_until = np.full(self.nodes, -1, dtype=np.int64)
+            self.sink_until = 0
+            self.binding_history = []
+            self.offered_deadlines = np.zeros(shape, dtype=np.uint32)
+            self.promise_offers = self.promise_decodes = self.promise_extensions = 0
 
     def owner(self, hour, slot):
         return (self.budget * hour + slot + hour // 6) % self.nodes
@@ -55,6 +64,10 @@ class Rendezvous:
                         decode |= bit
                         self.known[node] = self.plan
                         self.beacon_rx += 1
+        elif self.policy == 'ack_promise2':
+            self.plan = 63 if np.any(cache == 2) or hour < self.sink_until else 3
+            self.known[:] = np.where(hour < self.known_until, 63, 3)
+            self.binding_history.append(self.sink_until if hour < self.sink_until else 0)
         elif self.policy == 'ack_clear2':
             self.plan = 63 if np.any(cache == 2) else 3
             self.known[:] = np.where(hour < self.lease_until, 63, 3)
@@ -81,7 +94,9 @@ class Rendezvous:
             sink = 1 << self.nodes
             self.rx[hour, 2 * slot] |= sink
             self.sink_listens += 1
-        if self.policy == 'ack_clear2':
+        if self.policy == 'ack_promise2':
+            permitted = hour % 6 < 2 or hour < self.known_until[node]
+        elif self.policy == 'ack_clear2':
             permitted = hour % 6 < 2 or (flag != 2 and hour < self.lease_until[node])
         else:
             permitted = active and bool(int(self.known[node]) & (1 << (hour % 6)))
@@ -96,10 +111,25 @@ class Rendezvous:
                 self.lease_revocations += 1
             self.lease_until[node] = -1
 
-    def acknowledge(self, hour, node, flag):
+    def offer_ack(self, hour, node, cache):
+        if self.policy != 'ack_promise2':
+            return 0
+        if np.any(cache == 2):
+            new_until = max(self.sink_until, hour + 6)
+            self.promise_extensions += new_until > self.sink_until
+            self.sink_until = new_until
+        deadline = self.sink_until if hour < self.sink_until else 0
+        self.offered_deadlines[hour, node] = deadline
+        self.promise_offers += 1
+        return deadline
+
+    def acknowledge(self, hour, node, flag, deadline=0):
         if self.policy == 'ack_clear2' and flag == 2:
             self.lease_until[node] = hour + 6
             self.lease_grants += 1
+        elif self.policy == 'ack_promise2':
+            self.known_until[node] = deadline
+            self.promise_decodes += 1
 
     def transaction(self, hour, slot, node, sent, delivered):
         if self.control[-1] and slot == 0:
@@ -157,4 +187,17 @@ class Rendezvous:
             result['cost'].update(receiver_plan_updates=self.hours,
                 lease_grants=self.lease_grants, lease_revocations=self.lease_revocations)
             result['scope_warnings'].append('unannounced_sink_reset_invalidates_ack_lease_guarantee')
+        if self.policy == 'ack_promise2':
+            result['binding_sink_until'] = self.binding_history
+            result['offered_deadlines'] = self.offered_deadlines.tolist()
+            tail = max(0, self.sink_until - self.hours)
+            result['boundary'] = {'phase_hours': self.hours,
+                'outstanding_promise_until': self.sink_until if tail else 0,
+                'unpaid_tail_hours': tail, 'costs_horizon_censored': bool(tail)}
+            result['encoding']['plan_masks'] = 'current-hour 3/63 state, not an announced future cycle; ACK deadlines are exclusive'
+            result['cost'].update(receiver_plan_updates=self.hours, promise_offers=self.promise_offers,
+                                  promise_decodes=self.promise_decodes, promise_extensions=self.promise_extensions)
+            result['scope_warnings'].extend(['unannounced_sink_reset_invalidates_promise_guarantee',
+                                             'outstanding_tail_disclosed_not_charged_or_truncated',
+                                             'synthetic_15_byte_ack_fits_fixed_16_byte_subslot'])
         return result

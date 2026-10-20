@@ -10,7 +10,7 @@ import numpy as np
 from autorole.data.epa_aqs_pm25_paid_history import _integer
 from autorole.data.epa_aqs_pm25_partial_history import rolling_truth
 from autorole.data.epa_aqs_pm25_partial_history_metrics import episode_table
-from autorole.data.epa_aqs_pm25_rendezvous import LEASE_POLICIES, RENDEZVOUS_POLICIES, Rendezvous
+from autorole.data.epa_aqs_pm25_rendezvous import PROMISE_POLICIES, LEASE_POLICIES, RENDEZVOUS_POLICIES, Rendezvous
 
 UNKNOWN, NEGATIVE, POSITIVE = 0, 1, 2
 DATA = struct.Struct("<IBBH")
@@ -116,16 +116,21 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                 controller.transaction(hour, j, node, True, True)
             cache[node], received_at[node] = flag, hour
             ACK.pack(node, seq)
+            deadline = controller.offer_ack(hour, node, cache) if controller else 0
+            if rendezvous == 'ack_promise2':
+                struct.pack('<I', deadline)
             if not ack_erased[hour, node]:
                 acknowledged[hour, node] = True
                 ack_flag[node], ack_time[node] = flag, hour
                 pending[node] = False
                 if controller:
-                    controller.acknowledge(hour, node, flag)
+                    controller.acknowledge(hour, node, flag, deadline)
         cache_history[hour] = cache
         age_history[hour] = np.where(received_at >= 0, hour - received_at, -1)
     data_attempts, data_successes = int(sent.sum()), int(delivered.sum())
     ack_successes = int(acknowledged.sum())
+    ack_payload_bytes = ACK.size + (4 if rendezvous == 'ack_promise2' else 0)
+    ack_frame_bytes = ack_payload_bytes + HEADER_BYTES
     result = {
         "policy": policy, "budget": budget, "heartbeat": heartbeat, "expiry": expiry,
         "send_masks": sent.tolist(), "delivered_masks": delivered.tolist(),
@@ -136,14 +141,14 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                  "data_tx_attempts": data_attempts, "data_rx_successes": data_successes,
                  "data_tx_bytes": data_attempts * DATA_BYTES, "data_rx_bytes": data_successes * DATA_BYTES,
                  "ack_tx_attempts": data_successes, "ack_rx_successes": ack_successes,
-                 "ack_tx_bytes": data_successes * ACK_BYTES, "ack_rx_bytes": ack_successes * ACK_BYTES,
+                 "ack_tx_bytes": data_successes * ack_frame_bytes, "ack_rx_bytes": ack_successes * ack_frame_bytes,
                  "data_tx_payload_bytes": data_attempts * DATA.size,
                  "data_tx_header_bytes": data_attempts * HEADER_BYTES,
                  "data_rx_payload_bytes": data_successes * DATA.size,
                  "data_rx_header_bytes": data_successes * HEADER_BYTES,
-                 "ack_tx_payload_bytes": data_successes * ACK.size,
+                 "ack_tx_payload_bytes": data_successes * ack_payload_bytes,
                  "ack_tx_header_bytes": data_successes * HEADER_BYTES,
-                 "ack_rx_payload_bytes": ack_successes * ACK.size,
+                 "ack_rx_payload_bytes": ack_successes * ack_payload_bytes,
                  "ack_rx_header_bytes": ack_successes * HEADER_BYTES,
                  "data_losses": data_attempts - data_successes,
                  "ack_losses": data_successes - ack_successes,
@@ -151,9 +156,9 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                  "source_ack_listen_slots": data_attempts, "sink_data_listen_slots": hours * budget,
                  "sink_listen_without_data_delivery": hours * budget - data_successes,
                  "relay_transmissions": 0},
-        "wire": {"data_payload_bytes": DATA.size, "ack_payload_bytes": ACK.size,
+        "wire": {"data_payload_bytes": DATA.size, "ack_payload_bytes": ack_payload_bytes,
                  "synthetic_header_bytes": HEADER_BYTES, "data_frame_bytes": DATA_BYTES,
-                 "ack_frame_bytes": ACK_BYTES, "sequence_modulus": 65536,
+                 "ack_frame_bytes": ack_frame_bytes, "sequence_modulus": 65536,
                  "topology": "logical_one_hop_no_relays_not_measured_radio"},
         "scope_warnings": ["nonalarm_not_negative_certificate", "cached_state_not_current_truth",
                            "synthetic_transport_not_measured_radio_or_energy",
@@ -220,7 +225,7 @@ def evaluate_flag_reporting(phases, *, seeds=(2026101904, 2026101905, 2026101906
     probabilities = tuple(float(p) for p in erasure_probabilities)
     policies = tuple(policies)
     if (not policies or len(set(policies)) != len(policies)
-            or any(policy not in (LEASE_POLICIES if rendezvous else (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES)) for policy in policies)
+            or any(policy not in (PROMISE_POLICIES if rendezvous else (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES)) for policy in policies)
             or control_policy not in policies):
         raise ValueError("invalid reporting policy matrix or control")
     if (not seeds or len(set(seeds)) != len(seeds) or not probabilities

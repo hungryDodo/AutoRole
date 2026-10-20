@@ -1,4 +1,14 @@
 research_sources:
+  sun_du_gurewitz_johnson_dwmac_2008:
+    title: "DW-MAC: A Low Latency, Energy Efficient Demand-Wakeup MAC Protocol for Wireless Sensor Networks"
+    url: https://doi.org/10.1145/1374618.1374627
+    method: https://www.cs.rice.edu/~dbj/pubs/mobihoc08-dwmac.pdf
+    verified: "2026-10-20"
+    source_status: Primary_MobiHoc2008_author_PDF_Sections3point1_to3point5_and4_setup_read;not_recent_or_an_AutoRole_result.
+    supported_claim: Synchronized_CSMA_SCH_exchange_maps_Data_period_time_to_reserved_Sleep_intervals_without_timingbits;unicast_requires_confirmation_SCH_and_DATA_ACK;SCH14B_in_simulation_carries_crosslayer_addresses_and_request_confirmation_flags.
+    limitation: Only_DATA_DATA_collision_argument_not_ACK_collision_impossibility;ns2_evaluation_omits_routing_synchronization_CPU_and_memory_energy;CC1000_like_power_and_synthetic_ranges_are_not_nRF_measurements_or_native_geometry.
+    consequence: Reservation_and_demandwake_are_strong_analytic_priorart_not_role_novelty;our_ACK4B_binding_hold_is_not_DWMAC_reproduction;charge_failedACK_issued_hold_and_UNUSED_RX;later_spatial_tests_need_costed_routing_sync_and_fixed_rotating_relays.
+    search_scope: Focused_DWMAC_DMAC_queries_after_ACKclear_stalevote_FN_rootcause;Rice_author_copy_succeeded_after_scout_CiteSeer502;D_MAC_not_fullprimary_verified_and_secondary_survey_details_not_used.
   tang_sun_gurewitz_johnson_pwmac_2011:
     title: "PW-MAC: An Energy-Efficient Predictive-Wakeup MAC Protocol for Wireless Sensor Networks"
     url: https://doi.org/10.1109/INFCOM.2011.5934913

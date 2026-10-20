@@ -250,3 +250,122 @@ def test_ack_clear_prefix_and_sixty_row_matrix():
     assert sum(len(p['rows']) for p in result['phases'].values()) == 60
     assert all(row['source_policy'] == 'positive_heartbeat'
                for phase in result['phases'].values() for row in phase['rows'])
+
+
+def promise_states(hours=8):
+    states = np.ones((hours, 8), dtype=np.uint8)
+    states[:2, 0] = 2
+    states[2:4, 1:3] = 2
+    return states
+
+
+def test_ack_promise_new_positive_and_binding_clear_hold():
+    states = promise_states()
+    promised = replay(states, 'ack_promise2')
+    cleared = replay(states, 'ack_clear2')
+    assert promised['ack_masks'][0][1] and promised['ack_masks'][0][2]
+    assert promised['rendezvous']['offered_deadlines'][0][1] == 6
+    assert promised['delivered_masks'][2][0]
+    assert promised['delivered_masks'][2][1] and promised['delivered_masks'][2][2]
+    assert not cleared['send_masks'][2][1] and not cleared['send_masks'][2][2]
+    only_one = np.ones((8, 8), dtype=np.uint8)
+    only_one[:2, 0] = 2
+    one = replay(only_one, 'ack_promise2')
+    assert one['delivered_masks'][2][0] and one['cache_states'][2][0] == 1
+    # The hour-1 ACKs see origin 0 still POSITIVE and extend its initial deadline 6 to 7.
+    assert one['rendezvous']['binding_sink_until'][2] == 7
+    assert one['rendezvous']['awake_hours'][2:7] == [True] * 5
+    assert one['rendezvous']['plan_masks'][7] == 3
+
+
+def test_ack_promise_lost_ack_does_not_cancel_receiver_commitment():
+    states = promise_states()
+    ack = np.zeros(states.shape, dtype=bool)
+    ack[0, 1] = True
+    result = replay(states, 'ack_promise2', ack=ack)
+    assert result['delivered_masks'][0][1] and not result['ack_masks'][0][1]
+    assert result['rendezvous']['offered_deadlines'][0][1] == 6
+    assert result['rendezvous']['binding_sink_until'][2] == 7
+    assert not result['send_masks'][2][1] and result['send_masks'][2][2]
+    cost = result['cost']
+    assert result['wire']['ack_payload_bytes'] == 7 and result['wire']['ack_frame_bytes'] == 15
+    assert cost['ack_tx_payload_bytes'] == 7 * cost['ack_tx_attempts']
+    assert cost['ack_rx_payload_bytes'] == 7 * cost['ack_rx_successes']
+    assert cost['ack_tx_bytes'] == 15 * cost['ack_tx_attempts']
+    assert cost['ack_rx_bytes'] == 15 * cost['ack_rx_successes']
+
+
+def test_ack_promise_deadline_expires_at_exact_hour():
+    from autorole.data.epa_aqs_pm25_rendezvous import Rendezvous
+    control = Rendezvous('ack_promise2', (7, 8), 4, np.zeros((7, 8), dtype=bool))
+    control.known_until[0] = control.sink_until = 6
+    cache = np.zeros(8, dtype=np.uint8)
+    flags = np.ones(8, dtype=np.uint8)
+    pending = np.zeros(8, dtype=bool)
+    control.begin(5, cache, flags, flags, pending)
+    assert control.awake[-1] and control.known_history[-1][0] == 63
+    control.begin(6, cache, flags, flags, pending)
+    assert control.plan == 3 and control.known_history[-1][0] == 3
+
+
+def test_ack_promise_outstanding_tail_is_explicit_not_lifetime_cost():
+    result = replay(np.full((2, 8), 2, dtype=np.uint8), 'ack_promise2')
+    boundary = result['rendezvous']['boundary']
+    assert boundary == {'phase_hours': 2, 'outstanding_promise_until': 7,
+                        'unpaid_tail_hours': 5, 'costs_horizon_censored': True}
+
+
+def test_ack_promise_known_awake_subset_of_actual_under_losses():
+    rng = np.random.default_rng(913)
+    for _ in range(5):
+        states = rng.integers(0, 3, size=(24, 8), dtype=np.uint8)
+        data = rng.random(states.shape) < .2
+        ack = rng.random(states.shape) < .2
+        rv = replay(states, 'ack_promise2', data=data, ack=ack)['rendezvous']
+        assert all(not (known & ~actual) for actual, row in zip(rv['plan_masks'], rv['known_plan_masks'])
+                   for known in row)
+
+
+@pytest.mark.parametrize('reset', ['source', 'sink'])
+def test_ack_promise_reset_charges_stale_attempt(monkeypatch, reset):
+    from autorole.data.epa_aqs_pm25_rendezvous import Rendezvous
+    begin = Rendezvous.begin
+    def reset_at_two(self, hour, cache, flags, ack_flags, pending):
+        if hour == 2:
+            if reset == 'source':
+                self.known_until[1] = -1
+            else:
+                self.sink_until = 0
+                cache[:] = 0
+        return begin(self, hour, cache, flags, ack_flags, pending)
+    monkeypatch.setattr(Rendezvous, 'begin', reset_at_two)
+    result = replay(promise_states(), 'ack_promise2')
+    if reset == 'source':
+        assert not result['send_masks'][2][1]
+    else:
+        assert result['send_masks'][2][1] and not result['delivered_masks'][2][1]
+        assert result['rendezvous']['radio_tx_masks'][2][2] & (1 << 1)
+        assert result['rendezvous']['radio_rx_masks'][2][3] & (1 << 1)
+        assert result['cost']['data_losses'] >= 1 and result['cost']['ack_timeouts'] >= 1
+
+
+def test_ack_promise_prefix_and_seventy_two_row_matrix():
+    states = promise_states(30)
+    changed = states.copy()
+    changed[10:] = 2
+    a, b = replay(states, 'ack_promise2'), replay(changed, 'ack_promise2')
+    for key in ('send_masks', 'delivered_masks', 'ack_masks', 'cache_states', 'alarm'):
+        assert a[key][:10] == b[key][:10]
+    stamps = [(datetime(2022, 1, 1) + timedelta(hours=h)).isoformat() for h in range(30)]
+    flags = np.ones((30, 8), dtype=np.uint8)
+    flags[:24] = 0
+    phase = {'hours': 30, 'node_ids': list(range(8)), 'timestamps_gmt': stamps,
+             'local_flags': flags, 'truth_valid': [False] * 24 + [True] * 6,
+             'truth_event': [False] * 30, 'local_sensing_successes': 240}
+    result = evaluate_flag_reporting({'calibration': phase, 'probe': phase}, seeds=(4, 5, 6),
+        erasure_probabilities=(0., .2), budget=4, rendezvous=True,
+        policies=('fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch', 'ack_clear2', 'ack_promise2'),
+        control_policy='fixed_dense')
+    assert sum(len(p['rows']) for p in result['phases'].values()) == 72
+    assert all(row['source_policy'] == 'positive_heartbeat'
+               for phase in result['phases'].values() for row in phase['rows'])
