@@ -439,9 +439,10 @@ def test_rendezvous_dry_run_and_frozen_design(runner, monkeypatch, tmp_path, cap
         runner._config(rendezvous_control=True)
 
 
+@pytest.mark.parametrize('lease', [False, True])
 @pytest.mark.parametrize('failure', [None, 'gate', 'evaluate'])
 def test_rendezvous_campaign_uses_48row_gate_without_native_extraction(
-    runner, tmp_path, monkeypatch, failure,
+    runner, tmp_path, monkeypatch, failure, lease,
 ):
     design = {'parent': {'artifact': 'parent.json', 'sha256': 'a' * 64}, 'design': {}}
     monkeypatch.setattr(runner, '_config', lambda **kwargs: design)
@@ -458,33 +459,76 @@ def test_rendezvous_campaign_uses_48row_gate_without_native_extraction(
     monkeypatch.setattr(runner, '_saved_flags', forbidden)
     monkeypatch.setattr(runner.frontier, 'stage_work', forbidden)
     monkeypatch.setattr(runner.guard, '_exclusive', lambda p, v: records.append(v))
+    if lease:
+        monkeypatch.setattr(runner, '_lease_parity', lambda result, design: {'retained_rendezvous_exact_rows': 48})
     def stage(args, directory, started, costs, name, reference_sha=''):
         seen.append(name)
-        assert args.rendezvous_control and not reference_sha
+        assert (args.lease_control if lease else args.rendezvous_control) and not reference_sha
         costs.append({'stage': name, 'wall_time_seconds': 1, 'peak_rss_bytes': 1})
         if name == failure: raise ValueError('synthetic failure')
-        return {'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'rows': 48} if name == 'gate' else {}
+        return {'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'rows': 60 if lease else 48} if name == 'gate' else {}
     monkeypatch.setattr(runner, '_run_stage', stage)
-    status = runner.main(['--rendezvous-control', '--actual'])
+    status = runner.main(['--lease-control' if lease else '--rendezvous-control', '--actual'])
     assert seen == (['gate'] if failure == 'gate' else ['gate', 'evaluate'])
-    assert records[0]['schema'] == 'autorole.epa_rendezvous_result.v1'
+    assert records[0]['schema'] == ('autorole.epa_ack_leased_clearing_result.v1' if lease else 'autorole.epa_rendezvous_result.v1')
     if failure:
         assert status == 1 and records[0]['error']['stage'] == failure
     else:
-        assert status == 0 and records[0]['decision'] == 'PAID_RENDEZVOUS_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        assert status == 0 and records[0]['decision'] == ('ACK_LEASED_CLEARING_CONTROL_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            if lease else 'PAID_RENDEZVOUS_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE')
         assert not records[0]['result']['source_reuse']['native_source_reread']
 
 
-def test_rendezvous_source_free_full_gate_cannot_open_saved_flags(runner, tmp_path, monkeypatch):
+@pytest.mark.parametrize('lease', [False, True])
+def test_rendezvous_source_free_full_gate_cannot_open_saved_flags(runner, tmp_path, monkeypatch, lease):
     def forbidden(*args, **kwargs):
         raise AssertionError('source-free gate opened native/saved parent')
     monkeypatch.setattr(runner, '_saved_flags', forbidden)
     monkeypatch.setattr(runner, '_reference', forbidden)
     monkeypatch.setattr(runner.frontier, 'stage_work', forbidden)
-    result = runner._stage('gate', tmp_path, 'absent', rendezvous_control=True)
-    assert result['source_free'] and result['rows'] == 48 and result['phase_hours'] == 1458
+    mode = {'lease_control': True} if lease else {'rendezvous_control': True}
+    result = runner._stage('gate', tmp_path, 'absent', **mode)
+    assert result['source_free'] and result['rows'] == (60 if lease else 48) and result['phase_hours'] == 1458
     with pytest.raises(ValueError, match='extraction'):
-        runner._stage('extract', tmp_path, 'absent', rendezvous_control=True)
+        runner._stage('extract', tmp_path, 'absent', **mode)
+
+
+def test_lease_dry_run_frozen_design_without_parent(runner, monkeypatch, tmp_path, capsys):
+    assert runner._config(lease_control=True)['design']['policies'] == list(runner.LEASE_POLICIES)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('unexpected parent or output access')
+    monkeypatch.setattr(runner, '_saved_flags', forbidden)
+    monkeypatch.setattr(runner, '_run_stage', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', forbidden)
+    assert runner.main(['--lease-control']) == 0
+    assert json.loads(capsys.readouterr().out)['policy_seed_erasure_rows'] == 60
+    with pytest.raises(SystemExit):
+        runner.main(['--lease-control', '--rendezvous-control'])
+    changed = tmp_path / 'changed.yaml'
+    changed.write_text('changed')
+    monkeypatch.setattr(runner, 'LEASE_CONFIG', changed)
+    with pytest.raises(ValueError, match='design changed'):
+        runner._config(lease_control=True)
+
+
+@pytest.mark.parametrize('tamper', [None, 'row', 'hash', 'missing'])
+def test_lease_old48_fullrow_parity_checked_postcomputation(runner, tmp_path, monkeypatch, tamper):
+    old = {'phases': {phase: {'rows': [dict(seed=s, erasure_probability=p, policy=pol, proof=[1, 2])
+        for s in runner.SEEDS for p in runner.PROBABILITIES for pol in runner.RENDEZVOUS_POLICIES]}
+        for phase in ('calibration', 'probe')}}
+    result = copy.deepcopy(old)
+    result['phases']['probe']['rows'].append({'policy': 'ack_clear2'})
+    reference = tmp_path / 'reference.json'
+    reference.write_text(json.dumps({'result': old}))
+    design = {'paired_reference': {'artifact': reference.name, 'sha256': hashlib.sha256(reference.read_bytes()).hexdigest()}}
+    monkeypatch.setattr(runner, 'ROOT', tmp_path)
+    if tamper == 'row': result['phases']['probe']['rows'][0]['proof'][1] = 3
+    if tamper == 'hash': reference.write_text('changed')
+    if tamper == 'missing': result['phases']['probe']['rows'].pop(0)
+    if tamper:
+        with pytest.raises(ValueError): runner._lease_parity(result, design)
+    else:
+        assert runner._lease_parity(result, design) == {'retained_rendezvous_exact_rows': 48}
 
 
 @pytest.mark.parametrize('tamper', [None, 'radio', 'bytes', 'rx', 'wake', 'control', 'known'])

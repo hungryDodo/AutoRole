@@ -1,0 +1,62 @@
+schema: autorole.epa_ack_leased_clearing.v1
+id: epa_aqs_pm25_ack_leased_clearing_v1
+stage: exploratory_consumed_saved_flags_analytic_control_not_role_confirmation
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_task_reporting_v1.json
+  sha256: d716532d8a65efffbd43b23c4e70fcc137aaf72d0d11845fae140f1fb194aa08
+  config: configs/tasks/epa_aqs_pm25_task_reporting.yaml
+  config_sha256: 5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726
+paired_reference:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_rendezvous_v1.json
+  sha256: 24578a5a596f3e1fb31b62fb90b1d84f024192d69a742bc7d30daa24d891faf8
+scope:
+  deployment: chicago
+  year: 2022
+  nodes: 8
+  raw_cut_indices: [0, 2916, 4374, 5832]
+  evaluated_phases: [calibration, probe]
+  phase_hours: 1458
+  source: exact_saved_local_flags_truth_clock_and_sensing_success_count_only
+  cold_local_sender_receiver_and_calendar_state_each_phase: true
+  excluded: [native_source_reread, 2023, 2024, detroit, other_deployments, sink_reset_guarantee]
+design:
+  hypothesis: existing_paid_ACK_and_public_cache_hold_protocol_can_authorize_early_NONPOS_clearing_without_periodic_beacons
+  policies: [fixed_dense, fixed_sparse2, fixed_sparse3, paid_watch, ack_clear2]
+  control_policy: fixed_dense
+  inherited_protocol: configs/tasks/epa_aqs_pm25_rendezvous.yaml
+  source_policy: positive_heartbeat_ACKrelative_change_or_pending_or_positive_ACKage_ge6
+  budget: four_shared_transactions_per_hour_each_DATA_and_ACK_subslot
+  owner: node_index_equals_4times_hour_plus_slot_plus_floor_hour_over6_mod_N
+  receiver_plan: every_hour_after_cache_expiry_past_POSITIVE_means_dense63_else_public_base3
+  lease_grant: own_successful_POSITIVE_ACK_at_hour_a_guarantees_awake_until_h_strictly_less_than_a_plus6
+  lease_use: authorize_one_NONPOS_clearing_from_PRE_attempt_lease_then_revoke_BEFORE_DATA_ACK_outcome
+  revocation: any_attempted_NONPOS_report_unconditionally_invalidates_lease_even_if_DATA_or_ACK_lost
+  no_renewal_claim: stable_POSITIVE_next_due_at6_exactly_lease_expiry
+  fallback: source_without_valid_lease_uses_only_public_sparse2_never_actual_receiver_awake
+  resets: source_reset_clears_lease_unannounced_sink_reset_breaks_guarantee_test_as_charged_stale_attempt_not_suppression
+  ordering: expire_then_past_cache_plan_then_source_knowledge_then_owned_DATA_ACK_then_alarm
+  receiver_expiry_hours: 6
+  heartbeat_hours: 6
+  synthetic_DATA_ACK_beacon_erasure_probabilities: [0.0, 0.2]
+  seeds: [2026101904, 2026101905, 2026101906]
+  tapes: independent_SeedSequence_seed_phase_stream0_DATA_1_ACK_2_beacon_common_all_policies
+  no_new_payload: ACK_already_paid_protocol_semantics_not_hidden_beacon_WuR_or_extra_state_packet
+  radio_accounting: all_source_and_sink_TX_RX_subslots_empty_listen_ACKwait_wake_sleep_mode_switches
+  compute_accounting: receiver_plan_updates_source_slot_decisions_and_lease_grants_revocations_are_logical_counts_not_CPUcycles
+  clock_and_wait: synchronous_public_TDMA_OFF_gaps_no_CCA_contention_or_active_wait
+  sensing: ALL8_11664_attempts_and_updates_perphase_unchanged_not_sensing_savings
+  primary: all60rows_FN_FP_episode_delay_DATA_ACK_beacon_bytes_radio_modes_and_logical_work
+  criterion: establish_legal_knowledge_and_complete_quality_cost_frontier_no_threshold_tuning_or_scalar_energy_weights
+  parity: all48_old_policy_fullrows_exact_against_paired_reference_after_computation_only
+  failure_action: retain_all_outcomes_and_diagnose_no_threshold_or_heartbeat_rescue
+  claim_boundary: stronger_analytic_MAC_control_not_new_role_PW_MAC_reproduction_novelty_or_measured_energy
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: full60row_N8_1458hourperphase_sourcefree_before_any_saved_parent
+  on_failure: retain_partial_stop_no_automatic_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_ack_leased_clearing_v1.json

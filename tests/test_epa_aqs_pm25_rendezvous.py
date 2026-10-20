@@ -168,3 +168,85 @@ def test_saved_flag_evaluation_48_rows_and_default_unchanged():
     for phase in result['phases'].values():
         assert len(phase['comparisons']) == 18
         assert all('rendezvous' in row for row in phase['rows'])
+
+
+def test_ack_clear_lease_allows_clearing_then_revokes_even_when_ack_lost():
+    states = np.ones((7, 8), dtype=np.uint8)
+    states[0:2, 0] = 2
+    states[4:, 0] = 2
+    ack = np.zeros(states.shape, dtype=bool)
+    ack[2, 0] = True
+    result = replay(states, 'ack_clear2', ack=ack)
+    assert result['ack_masks'][0][0]
+    assert result['send_masks'][2][0] and result['delivered_masks'][2][0]
+    assert not result['ack_masks'][2][0]
+    assert not result['send_masks'][4][0]
+    assert result['rendezvous']['deferred_masks'][4] & 1
+    assert result['rendezvous']['known_plan_masks'][6][0] == 3
+    cost = result['rendezvous']['cost']
+    assert cost['receiver_plan_updates'] == len(states)
+    assert cost['lease_grants'] == 1 and cost['lease_revocations'] == 1
+    assert cost['beacon_tx_bytes'] == cost['beacon_listen_attempts'] == 0
+
+
+def test_ack_clear_lease_expires_at_exact_six_hour_boundary():
+    from autorole.data.epa_aqs_pm25_rendezvous import Rendezvous
+
+    control = Rendezvous('ack_clear2', (7, 8), 4, np.zeros((7, 8), dtype=bool))
+    control.acknowledge(0, 0, 2)
+    cache = np.zeros(8, dtype=np.uint8)
+    flags = np.ones(8, dtype=np.uint8)
+    pending = np.zeros(8, dtype=bool)
+    control.begin(5, cache, flags, flags, pending)
+    assert control.known_history[-1][0] == 63
+    control.begin(6, cache, flags, flags, pending)
+    assert control.known_history[-1][0] == 3
+
+
+@pytest.mark.parametrize('reset', ['source', 'sink'])
+def test_ack_clear_reset_does_not_hide_sleeping_sink_attempt(monkeypatch, reset):
+    from autorole.data.epa_aqs_pm25_rendezvous import Rendezvous
+
+    begin = Rendezvous.begin
+    def reset_at_two(self, hour, cache, flags, ack_flags, pending):
+        if hour == 2:
+            if reset == 'source':
+                self.lease_until[0] = -1
+            else:
+                cache[:] = 0
+        return begin(self, hour, cache, flags, ack_flags, pending)
+    monkeypatch.setattr(Rendezvous, 'begin', reset_at_two)
+    states = np.ones((3, 8), dtype=np.uint8)
+    states[:2, 0] = 2
+    result = replay(states, 'ack_clear2')
+    assert result['ack_masks'][0][0]
+    if reset == 'source':
+        assert not result['send_masks'][2][0]
+    else:
+        assert result['send_masks'][2][0] and not result['delivered_masks'][2][0]
+        assert result['cost']['data_losses'] >= 1 and result['cost']['ack_timeouts'] >= 1
+        assert result['rendezvous']['radio_tx_masks'][2][0] & 1
+        assert result['rendezvous']['radio_rx_masks'][2][1] & 1
+
+
+def test_ack_clear_prefix_and_sixty_row_matrix():
+    states = np.ones((30, 8), dtype=np.uint8)
+    states[0:2, 0] = 2
+    changed = states.copy()
+    changed[10:] = 2
+    a, b = replay(states, 'ack_clear2'), replay(changed, 'ack_clear2')
+    for key in ('send_masks', 'delivered_masks', 'ack_masks', 'cache_states', 'alarm'):
+        assert a[key][:10] == b[key][:10]
+    stamps = [(datetime(2022, 1, 1) + timedelta(hours=h)).isoformat() for h in range(30)]
+    flags = np.ones((30, 8), dtype=np.uint8)
+    flags[:24] = 0
+    phase = {'hours': 30, 'node_ids': list(range(8)), 'timestamps_gmt': stamps,
+             'local_flags': flags, 'truth_valid': [False] * 24 + [True] * 6,
+             'truth_event': [False] * 30, 'local_sensing_successes': 240}
+    result = evaluate_flag_reporting({'calibration': phase, 'probe': phase}, seeds=(4, 5, 6),
+        erasure_probabilities=(0., .2), budget=4, rendezvous=True,
+        policies=('fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch', 'ack_clear2'),
+        control_policy='fixed_dense')
+    assert sum(len(p['rows']) for p in result['phases'].values()) == 60
+    assert all(row['source_policy'] == 'positive_heartbeat'
+               for phase in result['phases'].values() for row in phase['rows'])

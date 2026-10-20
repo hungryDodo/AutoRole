@@ -10,7 +10,7 @@ import numpy as np
 from autorole.data.epa_aqs_pm25_paid_history import _integer
 from autorole.data.epa_aqs_pm25_partial_history import rolling_truth
 from autorole.data.epa_aqs_pm25_partial_history_metrics import episode_table
-from autorole.data.epa_aqs_pm25_rendezvous import RENDEZVOUS_POLICIES, Rendezvous
+from autorole.data.epa_aqs_pm25_rendezvous import LEASE_POLICIES, RENDEZVOUS_POLICIES, Rendezvous
 
 UNKNOWN, NEGATIVE, POSITIVE = 0, 1, 2
 DATA = struct.Struct("<IBBH")
@@ -94,18 +94,20 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                          or (policy == "positive_heartbeat" and flag == POSITIVE and due)
                          or (policy == "public_refresh" and hour % heartbeat == node // budget))
             wants = bool(pending[node] or scheduled)
-            if controller and not controller.slot(hour, j, node, wants):
+            if controller and not controller.slot(hour, j, node, wants, flag):
                 controller.transaction(hour, j, node, False, False)
                 continue
             if not wants:
                 continue
+            if controller:
+                controller.attempt(node, flag)
             pending[node] = True
             seq = int(sequence[node])
             sequence[node] = (seq + 1) % 65536
             DATA.pack(hour, node, flag, seq)
             sent[hour, node] = True
             sequence_history[hour, node] = seq
-            if data_erased[hour, node]:
+            if data_erased[hour, node] or (controller and not controller.awake[-1]):
                 if controller:
                     controller.transaction(hour, j, node, True, False)
                 continue
@@ -118,6 +120,8 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
                 acknowledged[hour, node] = True
                 ack_flag[node], ack_time[node] = flag, hour
                 pending[node] = False
+                if controller:
+                    controller.acknowledge(hour, node, flag)
         cache_history[hour] = cache
         age_history[hour] = np.where(received_at >= 0, hour - received_at, -1)
     data_attempts, data_successes = int(sent.sum()), int(delivered.sum())
@@ -216,7 +220,7 @@ def evaluate_flag_reporting(phases, *, seeds=(2026101904, 2026101905, 2026101906
     probabilities = tuple(float(p) for p in erasure_probabilities)
     policies = tuple(policies)
     if (not policies or len(set(policies)) != len(policies)
-            or any(policy not in (RENDEZVOUS_POLICIES if rendezvous else (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES)) for policy in policies)
+            or any(policy not in (LEASE_POLICIES if rendezvous else (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES)) for policy in policies)
             or control_policy not in policies):
         raise ValueError("invalid reporting policy matrix or control")
     if (not seeds or len(set(seeds)) != len(seeds) or not probabilities

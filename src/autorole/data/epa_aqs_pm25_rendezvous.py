@@ -4,6 +4,7 @@ import struct
 import numpy as np
 
 RENDEZVOUS_POLICIES = ('fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch')
+LEASE_POLICIES = (*RENDEZVOUS_POLICIES, 'ack_clear2')
 BEACON = struct.Struct('<IB')
 BEACON_BYTES = BEACON.size + 8
 
@@ -12,7 +13,7 @@ class Rendezvous:
     """Receiver uses its expired cache; each source sees only its own state and ACKs."""
     def __init__(self, policy, shape, budget, beacon_erased):
         self.hours, self.nodes = shape
-        if policy not in RENDEZVOUS_POLICIES or self.nodes != 8 or budget != 4:
+        if policy not in LEASE_POLICIES or self.nodes != 8 or budget != 4:
             raise ValueError('rendezvous requires declared N8 K4 policy')
         self.policy, self.budget = policy, budget
         self.erased = np.asarray(beacon_erased)
@@ -27,6 +28,9 @@ class Rendezvous:
         self.tx = np.zeros((self.hours, 2 * budget), dtype=np.int64)
         self.rx = np.zeros_like(self.tx)
         self.beacon_attempts = self.beacon_rx = self.sink_listens = 0
+        if policy == 'ack_clear2':
+            self.lease_until = np.full(self.nodes, -1, dtype=np.int64)
+            self.lease_grants = self.lease_revocations = 0
 
     def owner(self, hour, slot):
         return (self.budget * hour + slot + hour // 6) % self.nodes
@@ -51,6 +55,9 @@ class Rendezvous:
                         decode |= bit
                         self.known[node] = self.plan
                         self.beacon_rx += 1
+        elif self.policy == 'ack_clear2':
+            self.plan = 63 if np.any(cache == 2) else 3
+            self.known[:] = np.where(hour < self.lease_until, 63, 3)
         elif self.policy != 'paid_watch':
             self.plan = {'fixed_dense': 63, 'fixed_sparse2': 3, 'fixed_sparse3': 7}[self.policy]
             self.known[:] = self.plan
@@ -63,7 +70,7 @@ class Rendezvous:
         self.decode.append(decode)
         self.known_history.append(self.known.tolist())
 
-    def slot(self, hour, slot, node, wants):
+    def slot(self, hour, slot, node, wants, flag=None):
         if self.control[-1] and slot == 0:
             if wants:
                 self.deferred += 1
@@ -74,21 +81,35 @@ class Rendezvous:
             sink = 1 << self.nodes
             self.rx[hour, 2 * slot] |= sink
             self.sink_listens += 1
-        permitted = active and bool(int(self.known[node]) & (1 << (hour % 6)))
+        if self.policy == 'ack_clear2':
+            permitted = hour % 6 < 2 or (flag != 2 and hour < self.lease_until[node])
+        else:
+            permitted = active and bool(int(self.known[node]) & (1 << (hour % 6)))
         if wants and not permitted:
             self.deferred += 1
             self.deferred_masks[hour] |= 1 << node
         return bool(wants and permitted)
 
+    def attempt(self, node, flag):
+        if self.policy == 'ack_clear2' and flag != 2:
+            if self.lease_until[node] >= 0:
+                self.lease_revocations += 1
+            self.lease_until[node] = -1
+
+    def acknowledge(self, hour, node, flag):
+        if self.policy == 'ack_clear2' and flag == 2:
+            self.lease_until[node] = hour + 6
+            self.lease_grants += 1
+
     def transaction(self, hour, slot, node, sent, delivered):
         if self.control[-1] and slot == 0:
-            return
-        if not self.awake[-1]:
             return
         sink = 1 << self.nodes
         if sent:
             self.tx[hour, 2 * slot] |= 1 << node
             self.rx[hour, 2 * slot + 1] |= 1 << node
+        if not self.awake[-1]:
+            return
         if delivered:
             self.tx[hour, 2 * slot + 1] |= sink
         else:
@@ -106,7 +127,7 @@ class Rendezvous:
                     switches += previous != 0 and mode != 0 and previous != mode
                     previous = mode
                 sleeps += previous != 0
-        return {'awake_hours': self.awake, 'control_hours': self.control, 'plan_masks': self.plans,
+        result = {'awake_hours': self.awake, 'control_hours': self.control, 'plan_masks': self.plans,
                 'known_plan_masks': self.known_history, 'beacon_listen_masks': self.listen,
                 'beacon_decode_masks': self.decode, 'radio_tx_masks': self.tx.tolist(),
                 'radio_rx_masks': self.rx.tolist(), 'deferred_masks': self.deferred_masks, 'cost': {
@@ -132,3 +153,8 @@ class Rendezvous:
                 'scope_warnings': ['synchronous_public_clock', 'forced_off_gap_after_each_hour',
                     'synthetic_fixed_13_byte_beacon', 'exclusive_tdma_no_cca_or_active_wait',
                     'not_ri_mac_implementation', 'not_measured_energy_or_joules']}
+        if self.policy == 'ack_clear2':
+            result['cost'].update(receiver_plan_updates=self.hours,
+                lease_grants=self.lease_grants, lease_revocations=self.lease_revocations)
+            result['scope_warnings'].append('unannounced_sink_reset_invalidates_ack_lease_guarantee')
+        return result
