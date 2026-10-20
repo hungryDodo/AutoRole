@@ -19,12 +19,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=500, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=501, require_local=True
     )
-    assert summary["unique_ids"] == 500
+    assert summary["unique_ids"] == 501
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 867
-    assert summary["verified_local_artifacts"] == 867
+    assert summary["unique_artifacts"] == 869
+    assert summary["verified_local_artifacts"] == 869
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -81,6 +81,25 @@ def test_libriwasn_bounded_access_retains_annotation_not_role_or_clock_proof() -
     assert "_session0_" in annotation["path"]
     assert result["task_review"]["binary_vad_is_control"]
     assert not result["task_review"]["zero_overlap_proves_overlap_headroom"]
+
+
+def test_libriwasn_short_prefix_is_retained_but_not_scored_as_clock_evidence() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-libriwasn-dev-reference-clock-probe-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    prefix_path = ROOT / result["prefix_artifact"]["path"]
+    assert MODULE._sha256(prefix_path) == result["prefix_artifact"]["sha256"]
+    prefix = json.loads(prefix_path.read_bytes())
+    assert len(base64.b64decode(prefix["body_base64"], validate=True)) == 133040
+    assert prefix["curl_returncode"] == 28
+    assert result["fixed_protocol"]["seconds"] == 10
+    assert result["observed_WAV_header"]["available_seconds"] == 1.0223125
+    assert not result["hypothesis_assessed"] and not result["clock_or_quality_verified"]
+    assert result["overall_decision"] == "NOT_ASSESSED_INCOMPLETE_TRANSFER_NOT_A_SCIENTIFIC_NEGATIVE"
+    assert result["analysis"]["decision"] == "INCONCLUSIVE_INSUFFICIENT_COMPLETE_AUDIO"
+    assert "controls" not in result["analysis"] and "log_rms" not in result["analysis"]
 
 
 def test_paid_rendezvous_retains_all_controls_and_full_radio_costs() -> None:
