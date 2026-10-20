@@ -19,6 +19,40 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_frozen_nuisance_keeps_all_cases_and_paired_crop_strata() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-semantic-frozen-nuisance-v1-20261020")
+    assert len(row["artifacts"]) == 2
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert result["identity_feature_max_abs_delta"] == 0
+    assert set(result["identity_probability_max_abs_delta"].values()) == {0.0}
+    with np.load(ROOT / result["array_artifact"]["path"], allow_pickle=False) as data:
+        p, labels, fit, dev = data["probabilities"], data["labels"], data["fit_mask"], data["dev_mask"]
+        assert p.shape == (5, 3, 288, 8) and (fit.sum(), dev.sum()) == (256, 32)
+        for k, case in enumerate(result["cases"]):
+            for j, model in enumerate(result["models"]):
+                record = result["results"][model + ":" + case]
+                for phase, mask in (("fit", fit), ("dev", dev)):
+                    before, after = p[0, j].argmax(axis=1), p[k, j].argmax(axis=1)
+                    assert np.mean(after[mask] == labels[mask]) == record[phase]["accuracy"]
+                    assert np.sum(before[mask] != after[mask]) == record[phase]["class_flips"]
+                    stratum = mask & (data["crop_energy_fraction"][k] <= 0.01)
+                    assert stratum.sum() == record[phase]["crop_le_1_percent_stratum"]["n"]
+                    if stratum.any():
+                        paired = record[phase]["crop_le_1_percent_stratum"]
+                        assert np.mean(before[stratum] == labels[stratum]) == paired["identity_metrics"]["accuracy"]
+                        assert np.mean(after[stratum] == labels[stratum]) == paired["modified_metrics"]["accuracy"]
+    gain = result["results"]["spectral_mlp:gain_0.25"]["dev"]
+    assert gain["accuracy"] == 0.40625 and gain["class_flips"] == 16
+    assert gain["correct_to_wrong"] == gain["wrong_to_correct"] == 5
+    assert row["boundaries"]["no_retraining"] and not row["boundaries"]["explains_all_generalization_failure"]
+
+
 def test_semantic_coverage_curve_preserves_fixed_models_and_failed_gate() -> None:
     import numpy as np
 
@@ -406,12 +440,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=516, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=517, require_local=True
     )
-    assert summary["unique_ids"] == 516
+    assert summary["unique_ids"] == 517
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1809
-    assert summary["verified_local_artifacts"] == 1809
+    assert summary["unique_artifacts"] == 1811
+    assert summary["verified_local_artifacts"] == 1811
     assert summary["missing_local_artifacts"] == 0
 
 
