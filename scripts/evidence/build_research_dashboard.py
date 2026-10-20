@@ -38,6 +38,7 @@ IDS = {
     'dwell_ceiling': 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019',
     'dwell_fixed': 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019',
     'continuous': 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019',
+    'tied_static': 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -331,6 +332,31 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in stages),
         'gate_select_seconds': next(stage['wall_time_seconds'] for stage in stages if stage['stage'] == 'gate-select'),
         'gate_rollout_seconds': next(stage['wall_time_seconds'] for stage in stages if stage['stage'] == 'gate-rollout')}
+    tied = json.loads(artifact('tied_static'))
+    tied_rows, tied_cells = [], []
+    for key, cell in sorted(tied['cells'].items()):
+        budget = int(key)
+        tied_cells.append({'budget': budget, 'members': len(cell['members']),
+                           'original_member_parity': cell['original_member_parity']})
+        if [member['subset'] for member in cell['members']] != tied['membership'][key]:
+            raise ValueError('tied-static membership changed')
+        for member in cell['members']:
+            row = {'budget': budget, 'subset': member['subset']}
+            for phase in ('calibration', 'probe'):
+                row[phase] = {name: member[phase][name] for name in (
+                    'fn', 'fp', 'mse', 'unselected_mse', 'threshold', 'attempts', 'successes',
+                    'evaluable_onsets', 'evaluable_detected_within6h', 'positive_valid', 'negative_valid', 'invalid')}
+            tied_rows.append(row)
+    if (tied['schema'] != 'autorole.epa_tied_static.v1' or set(tied['cells']) != {'2', '4'}
+            or len(tied_rows) != 20 or any(not row['original_member_parity']
+                or row['members'] != (4 if row['budget'] == 2 else 16) for row in tied_cells)):
+        raise ValueError('tied-static dashboard extraction failed its frozen matrix')
+    tied_stages = tied['provenance']['stages']
+    tied_resources = {'wall_time_seconds': tied['provenance']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in tied_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in tied_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in tied_stages
+                                       if stage['stage'] == 'gate-tied')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -489,6 +515,8 @@ def headline_tables(records, root=ROOT):
                                'static_ties': score_audit['static_ties'],
                                'native_replay': score_audit['native_replay'],
                                'threshold_refit': score_audit['threshold_refit']}},
+            'tied_static': {'rows': tied_rows, 'cells': tied_cells, 'resources': tied_resources,
+                            'decision': tied['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

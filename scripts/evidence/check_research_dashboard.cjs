@@ -21,6 +21,7 @@ const chronologicalDwellId = 'autorole-p1r-epa-aqs-pm25-chronological-dwell-valu
 const dwellCeilingId = 'autorole-p1r-epa-aqs-pm25-dwell-ceiling-v1-20261019';
 const dwellFixedId = 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019';
 const continuousId = 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019';
+const tiedStaticId = 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -265,6 +266,32 @@ for (const [phase, score, threshold, fn, fp] of [
   assert.deepStrictEqual([row.fn, row.fp], [fn, fp]);
 }
 assert(resultsPage.includes('不能归因于采样动作'));
+const tiedStatic = data.tables.tied_static;
+assert.strictEqual(tiedStatic.rows.length, 20);
+assert.strictEqual(tiedStatic.cells.length, 2);
+assert(tiedStatic.cells.every(row => row.original_member_parity &&
+  row.members === (row.budget === 2 ? 4 : 16)));
+for (const budget of [2, 4]) {
+  const rows = tiedStatic.rows.filter(row => row.budget === budget);
+  assert(rows.every(row => row.probe.evaluable_onsets === 2 &&
+    row.probe.evaluable_detected_within6h === 2 && row.probe.attempts === 1458 * budget &&
+    row.calibration.attempts === 1458 * budget));
+  assert.strictEqual(Math.min(...rows.map(row => row.probe.fn)), 0);
+  assert.strictEqual(Math.max(...rows.map(row => row.probe.fn)), budget === 2 ? 3 : 2);
+  assert.strictEqual(Math.min(...rows.map(row => row.probe.fp)), budget === 2 ? 3 : 7);
+  assert.strictEqual(Math.max(...rows.map(row => row.probe.fp)), budget === 2 ? 14 : 26);
+}
+for (const [budget, subset, fp] of [[2, '1,4', 14], [4, '2,3,4,5', 7]]) {
+  const row = tiedStatic.rows.find(row => row.budget === budget && row.subset.join(',') === subset);
+  assert(row);
+  assert.deepStrictEqual([row.probe.fn, row.probe.fp], [0, fp]);
+}
+assert(Math.abs(tiedStatic.resources.wall_time_seconds - 43.543012098409235) < 1e-9);
+assert(Math.abs(tiedStatic.resources.gate_wall_time_seconds - 5.6151381162926555) < 1e-9);
+assert(Math.abs(tiedStatic.resources.max_stage_seconds - 11.490707887336612) < 1e-9);
+assert.strictEqual(tiedStatic.resources.peak_rss_bytes, 116654080);
+assert(frontierRoute.ids.includes(tiedStaticId));
+assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);
 for (const field of estimatorFields) {
