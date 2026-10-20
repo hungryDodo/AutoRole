@@ -51,7 +51,8 @@ IDS = {
 
 
 def family(identifier):
-    for keyword, label in [('p1-data-semantics', 'P1 数据语义'), ('beijing', '北京 PM2.5'),
+    for keyword, label in [('libriwasn', '空间音频 / 标注准入'), ('spatial-audio', '空间音频 / 标注准入'),
+                           ('p1-data-semantics', 'P1 数据语义'), ('beijing', '北京 PM2.5'),
                            ('battledim', 'BattLeDIM'), ('exathlon', '迁移 / Exathlon'),
                            ('indoor', '室内 LAB1'), ('epa', 'EPA AQS'), ('batadal', 'BATADAL'),
                            ('flocklab', 'FlockLab 通信'), ('runtime', 'Runtime / 硬件'),

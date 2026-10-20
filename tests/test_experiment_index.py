@@ -1,4 +1,7 @@
 import importlib.util
+import base64
+import binascii
+import hashlib
 import json
 from pathlib import Path
 
@@ -16,12 +19,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=499, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=500, require_local=True
     )
-    assert summary["unique_ids"] == 499
+    assert summary["unique_ids"] == 500
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 866
-    assert summary["verified_local_artifacts"] == 866
+    assert summary["unique_artifacts"] == 867
+    assert summary["verified_local_artifacts"] == 867
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -52,6 +55,32 @@ def test_spatial_audio_readiness_is_not_native_performance_or_license_acceptance
     assert table["T60_800ms"]["Sys3_one_array_masks_all_devices_beamforming"][-1] == 4.47
     assert not row["boundaries"]["native_experiment"]
     assert not row["boundaries"]["all_critical_paths_hard_blocked"]
+
+
+def test_libriwasn_bounded_access_retains_annotation_not_role_or_clock_proof() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-libriwasn-v2-bounded-access-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    assert result["schema"] == "autorole.libriwasn_v2_bounded_access.v1"
+    boundary = result["measurement_boundary"]
+    assert boundary["audio_body_bytes_downloaded"] == 0
+    assert boundary["annotations_downloaded"]
+    assert not any(boundary[key] for key in (
+        "whole_archive_downloaded", "training_or_evaluation_run",
+        "cross_device_clock_alignment_verified", "new_role_performance_claim",
+    ))
+    archive = result["archive"]
+    assert (archive["archive_total_bytes"], archive["members"], archive["wav_files"]) == (4375877496, 131, 90)
+    annotation = result["annotation"]
+    original = base64.b64decode(annotation["original_body_base64"], validate=True)
+    assert len(original) == annotation["size_bytes"] == 976
+    assert hashlib.sha256(original).hexdigest() == annotation["sha256"]
+    assert f"{binascii.crc32(original):08x}" == annotation["crc32"] == "fa3f23f4"
+    assert "_session0_" in annotation["path"]
+    assert result["task_review"]["binary_vad_is_control"]
+    assert not result["task_review"]["zero_overlap_proves_overlap_headroom"]
 
 
 def test_paid_rendezvous_retains_all_controls_and_full_radio_costs() -> None:
