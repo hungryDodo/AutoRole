@@ -19,6 +19,43 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_measured_mean_alignment_is_shared_fit_only_and_retained() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-measured-mean-alignment-v1-20261020")
+    assert len(row["artifacts"]) == 3
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    folder = ROOT / "outputs/p1r_spatial/mini_measured_mean_alignment_v1"
+    transfer = ROOT / "outputs/p1r_spatial/mini_measured_transfer_v1"
+    audit = json.loads((folder / "audit_v1.json").read_bytes())
+    assert (len(result["results"]), len(result["individual_nodes"])) == (84, 240)
+    assert (audit["policy_rows_verified"], audit["individual_rows_verified"]) == (84, 240)
+    assert audit["max_probability_delta"] == audit["max_offset_delta"] == 0
+    assert result["primary"]["interest_not_novelty"] and not row["boundaries"]["persistent_role_necessary"]
+    with np.load(folder / "arrays_v1.npz", allow_pickle=False) as data, np.load(ROOT / "outputs/p1r_spatial/mini_semantic_curve_v1/models_features_v1.npz", allow_pickle=False) as curve:
+        fit, dev, labels = data["fit_mask"], data["dev_mask"], data["labels"]
+        assert (fit.sum(), dev.sum()) == (256, 32) and not np.any(fit & dev)
+        assert data["probabilities"].shape == (2, 2, 2, 10, 288, 3, 8)
+        means = []
+        for j in range(4):
+            with np.load(transfer / f"stage{j}_v1.npz", allow_pickle=False) as stage:
+                assert np.array_equal(stage["fit_mask"], fit)
+                means.append(stage["spectral_features"][:, :, fit].reshape(2, 5, 256, 7, 40).mean(axis=(1, 2, 3)))
+        band = np.mean(means, axis=0) - curve["256_spectral_mean"].reshape(7, 40).mean(axis=0)
+        np.testing.assert_allclose(data["offsets"][:, 1], band, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(data["offsets"][:, 0], np.broadcast_to(band.mean(axis=1)[:, None], (2, 40)), rtol=0, atol=1e-12)
+        for policy, correct in (("global_K2", 40), ("mean_K10", 39)):
+            p = data["unit_filter_l2:band40:AB_mlp:" + policy][:, dev]
+            assert np.sum(p.argmax(axis=-1) == labels[dev][None, :]) == correct
+        p = data["unit_filter_l2:scalar:AB_mlp:global_K2"][:, dev]
+        assert np.sum(p.argmax(axis=-1) == labels[dev][None, :]) == 32
+    assert row["boundaries"]["known_alignment_not_novelty"] and row["boundaries"]["saved_replay_not_full_independent_experiment"]
+
+
 def test_measured_transfer_retains_frozen_controls_and_opportunity_boundary() -> None:
     import numpy as np
 
@@ -578,12 +615,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=521, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=522, require_local=True
     )
-    assert summary["unique_ids"] == 521
+    assert summary["unique_ids"] == 522
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2014
-    assert summary["verified_local_artifacts"] == 2014
+    assert summary["unique_artifacts"] == 2017
+    assert summary["verified_local_artifacts"] == 2017
     assert summary["missing_local_artifacts"] == 0
 
 

@@ -24,6 +24,8 @@ IDS = {
     'semantic_curve': 'autorole-p1r-mini-semantic-coverage-curve-v1-20261020',
     'semantic_invariance': 'autorole-p1r-mini-semantic-matched-invariance-v1-20261020',
     'semantic_fresh': 'autorole-p1r-mini-semantic-fresh-speaker-validation-v1-20261020',
+    'semantic_transfer': 'autorole-p1r-mini-measured-transfer-v1-20261020',
+    'semantic_alignment': 'autorole-p1r-mini-measured-mean-alignment-v1-20261020',
     'p1': 'autorole-p1-data-semantics-headroom-20260901',
     'beijing': 'autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905',
     'lab': 'autorole-p1r-indoor-local-timing-validation-v1-20260912',
@@ -161,6 +163,51 @@ def headline_tables(records, root=ROOT):
                       'boundaries': fresh_record['boundaries'],
                       'source_id': fresh_record['id'], 'source_sha256': fresh_record['raw_result_sha256'],
                       'accuracy_unit': 'fraction', 'difference_unit': 'fraction'}
+    transfer = json.loads(artifact('semantic_transfer'))
+    transfer_record = by_id[IDS['semantic_transfer']]
+    if (checked[-1]['sha256'] != transfer_record['raw_result_sha256'] or len(transfer['results']) != 56
+            or transfer['primary']['interest_not_novelty'] or transfer_record['boundaries']['interest_gate_passed']):
+        raise ValueError('measured transfer source or gate mismatch')
+    transfer_rows = []
+    for result in transfer['results']:
+        if result['model'] != 'AB_mlp':
+            continue
+        if (sum(map(sum, result['dev']['confusion'])) != 64 or len(result['fit_by_source']) != 2 or len(result['dev_by_source']) != 2
+                or any(sum(map(sum, s['confusion'])) != 32 for s in result['dev_by_source'])):
+            raise ValueError('measured transfer cohort mismatch')
+        transfer_rows.append({'view': result['view'], 'policy': result['policy'],
+                              'fit_accuracy': result['fit']['accuracy'], 'dev_accuracy': result['dev']['accuracy'],
+                              'fit_by_source': [s['accuracy'] for s in result['fit_by_source']],
+                              'dev_by_source': [s['accuracy'] for s in result['dev_by_source']]})
+    if len(transfer_rows) != 14 or any(v['dev_groups'] != 10 for v in transfer['paired_intervals'].values()):
+        raise ValueError('measured transfer matrix mismatch')
+    semantic_transfer = {'rows': transfer_rows, 'primary': transfer['primary'],
+                         'paired_intervals': transfer['paired_intervals'], 'scope': transfer['scope'],
+                         'source_id': transfer_record['id'], 'source_sha256': transfer_record['raw_result_sha256'],
+                         'accuracy_unit': 'fraction', 'raw_row_count': len(transfer['results'])}
+    alignment = json.loads(artifact('semantic_alignment'))
+    alignment_record = by_id[IDS['semantic_alignment']]
+    if (checked[-1]['sha256'] != alignment_record['raw_result_sha256']
+            or alignment['parent_sha256'] != transfer_record['raw_result_sha256']
+            or len(alignment['results']) != 84 or len(alignment['individual_nodes']) != 240
+            or not alignment['primary']['interest_not_novelty']):
+        raise ValueError('mean alignment source or primary mismatch')
+    policies = ('global_K2', 'mean_K10', 'illegal_oracle_K2')
+    aligned_rows = [{'correction': 'parent', 'policy': r['policy'], 'fit_accuracy': r['fit_accuracy'],
+                     'dev_accuracy': r['dev_accuracy']} for r in transfer_rows
+                    if r['view'] == 'unit_filter_l2' and r['policy'] in policies]
+    for r in alignment['results']:
+        if r['model'] == 'AB_mlp' and r['view'] == 'unit_filter_l2' and r['policy'] in policies:
+            if sum(map(sum, r['dev']['confusion'])) != 64:
+                raise ValueError('mean alignment dev denominator mismatch')
+            aligned_rows.append({'correction': r['correction'], 'policy': r['policy'],
+                                 'fit_accuracy': r['fit']['accuracy'], 'dev_accuracy': r['dev']['accuracy']})
+    if len(aligned_rows) != 9 or any(v['dev_groups'] != 10 for v in alignment['paired_intervals'].values()):
+        raise ValueError('mean alignment matrix mismatch')
+    semantic_alignment = {'rows': aligned_rows, 'primary': alignment['primary'],
+                          'paired_intervals': alignment['paired_intervals'], 'scope': alignment['scope'],
+                          'boundaries': alignment_record['boundaries'], 'source_id': alignment_record['id'],
+                          'source_sha256': alignment_record['raw_result_sha256'], 'accuracy_unit': 'fraction'}
     p1 = list(csv.DictReader(artifact('p1', '/headroom/summary.csv').decode().splitlines()))
     p1_rows = [{k: (float(v) if k in ('reference_test_mse', 'o2_lite_test_mse',
                                     'relative_improvement', 'paired_bootstrap_95_low',
@@ -698,7 +745,7 @@ def headline_tables(records, root=ROOT):
         'wall_time_seconds': prequential['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in prequential['provenance']['stages']),
     }
-    return {'semantic_curve': semantic_curve, 'semantic_invariance': semantic_invariance, 'semantic_fresh': semantic_fresh, 'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
+    return {'semantic_curve': semantic_curve, 'semantic_invariance': semantic_invariance, 'semantic_fresh': semantic_fresh, 'semantic_transfer': semantic_transfer, 'semantic_alignment': semantic_alignment, 'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
             'estimator': {'rows': estimator_rows, 'decision': estimator['decision'],

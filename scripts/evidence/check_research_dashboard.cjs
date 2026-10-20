@@ -459,12 +459,36 @@ assert.strictEqual(fresh.boundaries.official_validation64_consumed, true);
 assert.strictEqual(fresh.boundaries.official_testing_unopened, true);
 assert.strictEqual(fresh.boundaries.persistent_role_necessary, false);
 assert(data.tables.checked_artifacts.some(item => item.id === fresh.source_id && item.sha256 === fresh.source_sha256 && item.verified));
+const transfer = data.tables.semantic_transfer;
+assert.strictEqual(transfer.rows.length, 14);
+assert.strictEqual(transfer.raw_row_count, 56);
+for (const view of ['stored_scale', 'unit_filter_l2']) {
+  assert.deepStrictEqual(Array.from(transfer.rows.filter(r => r.view === view), r => r.policy).sort(),
+    ['global_K1', 'global_K2', 'illegal_oracle_K1', 'illegal_oracle_K2', 'mean_K10', 'source_aware_K1', 'source_aware_K2']);
+}
+for (const [view, policy, correct] of [['unit_filter_l2', 'mean_K10', 27], ['unit_filter_l2', 'global_K2', 29],
+  ['unit_filter_l2', 'illegal_oracle_K2', 34], ['unit_filter_l2', 'source_aware_K2', 30], ['stored_scale', 'global_K2', 35]]) {
+  assert.strictEqual(transfer.rows.find(r => r.view === view && r.policy === policy).dev_accuracy, correct / 64);
+}
+assert.strictEqual(transfer.primary.interest_not_novelty, false);
+assert(data.tables.checked_artifacts.some(item => item.id === transfer.source_id && item.sha256 === transfer.source_sha256 && item.verified));
+const alignment = data.tables.semantic_alignment;
+assert.strictEqual(alignment.rows.length, 9);
+for (const [correction, values] of [['parent', [29, 27, 34]], ['scalar', [32, 28, 34]], ['band40', [40, 39, 46]]]) {
+  for (const [i, policy] of ['global_K2', 'mean_K10', 'illegal_oracle_K2'].entries()) {
+    assert.strictEqual(alignment.rows.find(r => r.correction === correction && r.policy === policy).dev_accuracy, values[i] / 64);
+  }
+}
+assert.strictEqual(alignment.primary.interest_not_novelty, true);
+for (const key of ['fit_only_shared_offsets', 'same_consumeddev', 'no_new_classifier_fit', 'known_alignment_not_novelty', 'no_role_or_energy_claim']) assert.strictEqual(alignment.boundaries[key], true);
+assert.strictEqual(alignment.boundaries.fresh_confirmation, false);
+assert(data.tables.checked_artifacts.some(item => item.id === alignment.source_id && item.sha256 === alignment.source_sha256 && item.verified));
 const resultsHtml = model.renderers['evidence/results']();
 const semanticSvg = resultsHtml.match(/<svg[^>]*aria-label="探索性语义学习曲线[^>]*>[\s\S]*?<\/svg>/);
 assert(semanticSvg, 'semantic curve SVG');
 assert.strictEqual((semanticSvg[0].match(/<polyline /g) || []).length, 3);
 assert.strictEqual((semanticSvg[0].match(/<circle /g) || []).length, 9);
-for (const id of [semantic.source_id, invariant.source_id, fresh.source_id]) assert(resultsHtml.includes(`data-record="${id}"`));
+for (const id of [semantic.source_id, invariant.source_id, fresh.source_id, transfer.source_id, alignment.source_id]) assert(resultsHtml.includes(`data-record="${id}"`));
 assert.strictEqual(data.tables.batadal_gate.count_arm_gate_pass, true);
 assert.strictEqual(data.tables.batadal_gate.ewma_arm_gate_pass, true);
 assert.strictEqual(data.counts.records, data.ledger.length);
