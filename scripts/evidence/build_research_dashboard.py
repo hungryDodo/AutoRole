@@ -44,6 +44,7 @@ IDS = {
     'positive_refresh': 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019',
     'rendezvous': 'autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020',
     'ack_clearing': 'autorole-p1r-epa-aqs-pm25-ack-leased-clearing-v1-20261020',
+    'ack_promise': 'autorole-p1r-epa-aqs-pm25-ack-shared-promise-v1-20261020',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -432,6 +433,10 @@ def headline_tables(records, root=ROOT):
             row['receiver_plan_updates'] = raw['rendezvous']['cost']['receiver_plan_updates']
             row['lease_grants'] = raw['rendezvous']['cost'].get('lease_grants', 0)
             row['lease_revocations'] = raw['rendezvous']['cost'].get('lease_revocations', 0)
+            if row['policy'] == 'ack_promise2':
+                row.update({key: raw['rendezvous']['cost'][key] for key in
+                            ('promise_offers', 'promise_decodes', 'promise_extensions')})
+                row['boundary'] = raw['rendezvous']['boundary']
         return rows
     rendezvous = json.loads(artifact('rendezvous'))
     rendezvous_rows = rendezvous_table(rendezvous)
@@ -449,6 +454,8 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in rendezvous_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in rendezvous_stages
                                        if stage['stage'] == 'gate')}
+    rendezvous_decision = rendezvous['decision']
+    del rendezvous
     ack_clearing = json.loads(artifact('ack_clearing'))
     ack_rows = rendezvous_table(ack_clearing)
     ack_expected = rendezvous_expected | {(phase, 'ack_clear2', seed, probability)
@@ -466,6 +473,40 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in ack_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in ack_stages
                                        if stage['stage'] == 'gate')}
+    ack_decision, ack_parity = ack_clearing['decision'], ack_clearing['result']['parity']
+    del ack_clearing
+    promise = json.loads(artifact('ack_promise'))
+    promise_rows = rendezvous_table(promise)
+    promise_expected = ack_expected | {(phase, 'ack_promise2', seed, probability)
+        for phase in ('calibration', 'probe') for seed in (2026101904, 2026101905, 2026101906)
+        for probability in (0., .2)}
+    if (promise['schema'] != 'autorole.epa_ack_shared_promise_result.v1'
+            or promise['decision'] != 'ACK_SHARED_AWAKE_PROMISE_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            or promise['result']['parity'] != {'retained_rendezvous_exact_rows': 60}
+            or len(promise_rows) != 72 or {(r['phase'], r['policy'], r['seed'], r['erasure_probability'])
+                                           for r in promise_rows} != promise_expected):
+        raise ValueError('ACK-promise dashboard extraction failed its frozen matrix or parity')
+    promise_stages = promise['cost']['stages']
+    promise_resources = {'wall_time_seconds': promise['cost']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in promise_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in promise_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in promise_stages
+                                       if stage['stage'] == 'gate')}
+    promise_decision, promise_parity = promise['decision'], promise['result']['parity']
+    promise_attribution = {'paired_rows': 0, 'extra_positive_reports': 0, 'exact_alarm_paths': 0}
+    for phase in promise['result']['phases'].values():
+        controls = {(r['seed'], r['erasure_probability']): r for r in phase['rows'] if r['policy'] == 'ack_clear2'}
+        for row in phase['rows']:
+            if row['policy'] != 'ack_promise2': continue
+            control = controls[row['seed'], row['erasure_probability']]
+            promise_attribution['paired_rows'] += 1
+            promise_attribution['exact_alarm_paths'] += row['alarm'] == control['alarm']
+            for new, old, flags in zip(row['send_node_bitmasks'], control['send_node_bitmasks'], phase['local_flags']):
+                positive_mask = sum(1 << j for j, flag in enumerate(flags) if flag == 2)
+                promise_attribution['extra_positive_reports'] += (new & ~old & positive_mask).bit_count()
+    if promise_attribution != {'paired_rows': 12, 'extra_positive_reports': 0, 'exact_alarm_paths': 11}:
+        raise ValueError('ACK-promise posthoc attribution differs from retained evidence')
+    del promise
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -633,9 +674,11 @@ def headline_tables(records, root=ROOT):
             'positive_refresh': {'rows': positive_rows, 'resources': positive_resources,
                                  'parity': positive['result']['parity'], 'decision': positive['decision']},
             'rendezvous': {'rows': rendezvous_rows, 'resources': rendezvous_resources,
-                           'decision': rendezvous['decision']},
+                           'decision': rendezvous_decision},
             'ack_clearing': {'rows': ack_rows, 'resources': ack_resources,
-                             'parity': ack_clearing['result']['parity'], 'decision': ack_clearing['decision']},
+                             'parity': ack_parity, 'decision': ack_decision},
+            'ack_promise': {'rows': promise_rows, 'resources': promise_resources,
+                            'parity': promise_parity, 'decision': promise_decision, 'posthoc_attribution': promise_attribution},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

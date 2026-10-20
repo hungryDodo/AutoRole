@@ -27,6 +27,7 @@ const refreshId = 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-202610
 const positiveId = 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019';
 const rendezvousId = 'autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020';
 const ackClearingId = 'autorole-p1r-epa-aqs-pm25-ack-leased-clearing-v1-20261020';
+const ackPromiseId = 'autorole-p1r-epa-aqs-pm25-ack-shared-promise-v1-20261020';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -391,6 +392,24 @@ for (const [phase, fn, fp, tx, rx, wake] of [['probe', 6, 1, 1944, 4248, 603],
 assert(data.tables.checked_artifacts.some(item => item.id === ackClearingId && item.verified));
 assert(frontierRoute.ids.includes(ackClearingId));
 assert(content.experimentPlan.some(row => row.step === 'E2o' && row.state.includes('已完成')));
+const ackPromise = data.tables.ack_promise;
+assert.strictEqual(ackPromise.rows.length, 72);
+assert.strictEqual(ackPromise.parity.retained_rendezvous_exact_rows, 60);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(ackPromise.posthoc_attribution)),
+  {paired_rows: 12, extra_positive_reports: 0, exact_alarm_paths: 11});
+for (const phase of ['calibration', 'probe']) for (const seed of [2026101904, 2026101905, 2026101906])
+  for (const probability of [0, .2]) for (const policy of ['fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch', 'ack_clear2', 'ack_promise2'])
+    assert.strictEqual(ackPromise.rows.filter(r => r.phase === phase && r.seed === seed &&
+      r.erasure_probability === probability && r.policy === policy).length, 1);
+const promiseProbe = ackPromise.rows.find(r => r.phase === 'probe' && r.seed === 2026101904 &&
+  r.erasure_probability === 0 && r.policy === 'ack_promise2');
+assert.deepStrictEqual([promiseProbe.fn, promiseProbe.fp, promiseProbe.data_tx_bytes + promiseProbe.ack_tx_bytes +
+  promiseProbe.beacon_tx_bytes, promiseProbe.radio_rx_subslots], [6, 1, 2232, 4288]);
+assert(ackPromise.rows.filter(r => r.policy === 'ack_promise2').every(r =>
+  r.boundary.unpaid_tail_hours === 0 && !r.boundary.costs_horizon_censored));
+assert(data.tables.checked_artifacts.some(item => item.id === ackPromiseId && item.verified));
+assert(frontierRoute.ids.includes(ackPromiseId));
+assert(content.experimentPlan.some(row => row.step === 'E2p' && row.state.includes('已完成')));
 assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);

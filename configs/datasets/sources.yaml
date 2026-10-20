@@ -1,4 +1,14 @@
 research_sources:
+  dekkers_sins_dcase2018_multinode_suitability:
+    title: "DCASE 2018 Task 5: Monitoring of domestic activities based on multi-channel acoustics"
+    url: https://dcase.community/challenge2018/task-monitoring-domestic-activities
+    method: https://arxiv.org/pdf/1807.11246
+    verified: "2026-10-20"
+    source_status: Official_author_task_dataset_schema_split_and_baseline_setup_read;not_new_paper_or_rawdata_license_acceptance.
+    supported_claim: Original13_fourmicrophone_nodes_in5rooms_task_uses7_development4;shared_singlechannel_CNN_then4microphone_posterior_average;native_session_groups_preserved_for_crossvalidation.
+    limitation: Official_schema_explicitly_says_same_session_segmentIDs_are_NOT_synchronized_between_nodes;node_positions_hidden_from_participants_and_majorityclass_subsampling_removes_shared_times;42point6GB_dev_no_download_or_rights_assumption.
+    consequence: Do_not_align_DevNodeX_exSession_segmentID_files_as_simultaneous_multinode_events_or_invent_radio_geometry;original_timestamped_SINS_would_need_separate_alignment_rights_and_smallrange_access_check_before_cooperative_pilot.
+    search_scope: Focused_genuine_sharedNN_fixedspatial_task_after_ACKpromise_zero_extraPOS_reports;DCASE2026_newer_tasks_not_assumed_to_offer_synchronized_distributed_nodes;no_models_or_audio_downloaded.
   sun_du_gurewitz_johnson_dwmac_2008:
     title: "DW-MAC: A Low Latency, Energy Efficient Demand-Wakeup MAC Protocol for Wireless Sensor Networks"
     url: https://doi.org/10.1145/1374618.1374627

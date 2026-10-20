@@ -16,12 +16,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=497, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=498, require_local=True
     )
-    assert summary["unique_ids"] == 497
-    assert summary["unique_contract_ids"] == 437
-    assert summary["unique_artifacts"] == 864
-    assert summary["verified_local_artifacts"] == 864
+    assert summary["unique_ids"] == 498
+    assert summary["unique_contract_ids"] == 438
+    assert summary["unique_artifacts"] == 865
+    assert summary["verified_local_artifacts"] == 865
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -68,6 +68,32 @@ def test_ack_leased_clearing_retains_all60_rows_and_quality_harms() -> None:
              if r["seed"] == 2026101904}
     assert (probe["ack_clear2", 0.]["fn"], probe["ack_clear2", 0.]["fp"]) == (6, 1)
     assert probe["ack_clear2", .2]["fn"] == 8 > probe["fixed_sparse2", .2]["fn"] == 6
+
+
+def test_shared_ACK_promise_retains72rows_costs_tail_and_absent_newPOS_gain() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    entry = next(r for r in rows if r["id"] == "autorole-p1r-epa-aqs-pm25-ack-shared-promise-v1-20261020")
+    raw = ROOT / entry["raw_result"]
+    assert raw.stat().st_size == 92559727 and MODULE._sha256(raw) == entry["raw_result_sha256"]
+    record = json.loads(raw.read_bytes())
+    assert record["error"] is None and record["source_free_gate"]["rows"] == 72
+    assert record["result"]["parity"]["retained_rendezvous_exact_rows"] == 60
+    exact = 0
+    for group in record["result"]["phases"].values():
+        assert len(group["rows"]) == 36
+        base = {(r["seed"], r["erasure_probability"]): r for r in group["rows"] if r["policy"] == "ack_clear2"}
+        for r in group["rows"]:
+            if r["policy"] != "ack_promise2": continue
+            b = base[r["seed"], r["erasure_probability"]]
+            assert r["rendezvous"]["boundary"]["unpaid_tail_hours"] == 0
+            assert r["wire"]["ack_frame_bytes"] == 15
+            assert r["cost"]["ack_tx_bytes"] == 15 * r["cost"]["ack_tx_attempts"]
+            assert r["fn"] == b["fn"]
+            exact += r["alarm"] == b["alarm"]
+            for h, (new, old) in enumerate(zip(r["send_node_bitmasks"], b["send_node_bitmasks"])):
+                positive = sum(1 << j for j, flag in enumerate(group["local_flags"][h]) if flag == 2)
+                assert not (new & ~old & positive)
+    assert exact == 11
 
 
 def test_experiment_index_does_not_embed_retired_governance_payloads() -> None:

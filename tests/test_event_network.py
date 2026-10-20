@@ -66,6 +66,36 @@ def test_airtime_serializes_one_radio_and_trace_is_canonical():
     assert {event["scenario_hash"] for event in trace} == {backend.scenario_hash}
 
 
+def test_relay_fanin_and_backlogged_forward_share_one_phy_at_original_deadline():
+    """Reuse endpoint scheduling, not a new MAC or a PHY-collision experiment."""
+    trace: list[dict] = []
+    backend = DetailedEventNetworkBackend(
+        _scenario((0, 1), (1, 0), (2, 1), (1, 2), (1, 3), (3, 1)),
+        RadioProfile(bitrate_bps=250_000, frame_overhead_bytes=9, ack_bytes=5,
+            propagation_delay_us=1, ack_turnaround_us=192, retry_backoff_us=320,
+            max_retries=2),
+        trace_sink=trace.append,
+    )
+    # Forwarding payload was already buffered before this burst, not a future RX.
+    backend.submit([TxRequest('left', 0, 0, 1, b'L', ack=True, deadline_us=300_000),
+                    TxRequest('right', 0, 2, 1, b'R', ack=True, deadline_us=300_000),
+                    TxRequest('backlog', 0, 1, 3, b'B', ack=True, deadline_us=300_000)])
+    outcomes = backend.run_until_idle()
+    assert len(outcomes) == 3 and all(o.status == 'delivered' and o.attempts == 1 for o in outcomes)
+    intervals = []
+    for event in trace:
+        if event['event'] not in ('tx_start', 'ack_start'): continue
+        sender = event['src'] if event['event'] == 'tx_start' else event['dst']
+        # ACK reception completes at another endpoint after this relay has stopped TX.
+        # Check this PHY's airtime, not the entire transaction's remote completion.
+        start = event['time_us'] + (0 if sender == 1 else 1)
+        intervals.append((start, start + event['airtime_us']))
+    intervals.sort()
+    assert len(intervals) == 6  # DATA plus ACK, incoming or outgoing at relay 1.
+    assert all(end <= following for (_, end), (following, _) in zip(intervals, intervals[1:]))
+    assert intervals[-1][1] < 300_000  # This tiny workload does NOT demonstrate scarcity.
+
+
 def test_ack_transaction_has_priority_over_queued_data():
     trace: list[dict] = []
     backend = DetailedEventNetworkBackend(
