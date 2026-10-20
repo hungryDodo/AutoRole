@@ -13,18 +13,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
+sys.path.insert(0, str(SRC))
 
 
 def _repository_state() -> tuple[str, str]:
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
-        capture_output=True, text=True,
-    ).stdout.strip()
-    status = subprocess.run(
-        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
-    ).stdout
-    return head, status
+    from autorole.utils.provenance import repository_state
+
+    return repository_state(ROOT)
 
 
 def _exclusive_json(path: Path, payload: object) -> None:
@@ -42,7 +37,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--actual", action="store_true")
     arguments = parser.parse_args(argv)
     launch_state = _repository_state()
-    sys.path.insert(0, str(SRC))
     from autorole.data.uk_air_london_pm25_context_experiment import (
         DEFAULT_CONFIG,
         load_context_transfer_config,
