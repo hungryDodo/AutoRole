@@ -96,6 +96,40 @@ def test_relay_fanin_and_backlogged_forward_share_one_phy_at_original_deadline()
     assert intervals[-1][1] < 300_000  # This tiny workload does NOT demonstrate scarcity.
 
 
+def test_freiburg_no_loss_serial_service_envelope_fits_original_deadline():
+    """Conditional capacity bound, not native task/energy or burst-loss evidence."""
+    import yaml
+    from autorole.data.spatial_event_finite_hop import _budget_k
+    design = yaml.safe_load((ROOT / 'configs/tasks/spatial_event_finite_hop_pilot.yaml').read_bytes())
+    parent = yaml.safe_load((ROOT / design['parent_task']['path']).read_bytes())
+    transport = design['transport']
+    assert transport['profiles']['no_loss']['good_drop_probability'] == 0.0
+    assert transport['profiles']['no_loss']['bad_drop_probability'] == 0.0
+    radio = RadioProfile(bitrate_bps=transport['bitrate_bps'],
+            frame_overhead_bytes=transport['data_frame_overhead_bytes'], ack_bytes=transport['ack_bytes'],
+            propagation_delay_us=transport['propagation_delay_us'], ack_turnaround_us=transport['ack_turnaround_us'])
+    depth, slot, deadline = design['graph_layers']['maximum_tree_hops'], transport['scheduled_receive_window_us'], transport['deadline_us']
+    assert (depth, slot, deadline) == (3, 2_000, 300_000)
+    envelopes = {}
+    for nodes in (21, 41):
+        for budget in design['pilot_matrix']['budgets']:
+            k = _budget_k(parent, budget, nodes)
+            maximum_payload = max(design['score_codec']['moment_summary_bytes'], 1 + 2 * k)
+            full_exchange = (radio.data_airtime_us(maximum_payload) + radio.ack_airtime_us()
+                             + radio.ack_turnaround_us + 2 * radio.propagation_delay_us)
+            assert full_exchange <= slot
+            # Global serialization avoids interference. All possible receives are reserved;
+            # no actual send times, free intent, compression benefit or sleep gain is assumed.
+            assignments = depth * k
+            individual = slot * (depth * (nodes - 1) + assignments)
+            aggregated = slot * ((nodes - 1) + assignments)
+            assert individual <= deadline and aggregated <= deadline
+            envelopes[nodes, budget] = individual, aggregated
+    assert envelopes[41, 'fixed_fraction_20pct'] == (288_000, 128_000)
+    assert envelopes[41, 'fixed_k_4'] == (264_000, 104_000)
+    assert envelopes[21, 'fixed_k_4'] == (144_000, 64_000)
+
+
 def test_ack_transaction_has_priority_over_queued_data():
     trace: list[dict] = []
     backend = DetailedEventNetworkBackend(
