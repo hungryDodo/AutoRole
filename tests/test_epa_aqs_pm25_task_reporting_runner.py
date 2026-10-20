@@ -1,0 +1,209 @@
+import hashlib
+import importlib.util
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+
+@pytest.fixture
+def runner():
+    path = Path(__file__).resolve().parents[1] / 'scripts/data/run_epa_aqs_pm25_task_reporting.py'
+    spec = importlib.util.spec_from_file_location('task_reporting_runner_test', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_dry_run_does_not_access_parent_or_native(runner, monkeypatch, capsys):
+    monkeypatch.setattr(runner, '_config', lambda: {})
+    def forbidden(*args, **kwargs):
+        raise AssertionError('unexpected source access')
+    monkeypatch.setattr(runner, '_reference', forbidden)
+    monkeypatch.setattr(runner, '_run_stage', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', forbidden)
+    assert runner.main([]) == 0
+    assert json.loads(capsys.readouterr().out)['opens_parent'] is False
+
+
+def test_frozen_config_mutation_rejected(runner, tmp_path, monkeypatch):
+    config = tmp_path / 'design.yaml'
+    config.write_text('changed')
+    monkeypatch.setattr(runner, 'CONFIG', config)
+    with pytest.raises(ValueError, match='design changed'):
+        runner._config()
+
+
+def _parent_fixture(tmp_path):
+    identity = {'node_ids': list(range(8)), 'coordinates_lat_lon': [[i, i] for i in range(8)],
+                'fit_id': 'chicago_2022', 'offset': -6, 'training_hours': 5832,
+                'calibration_hours': 1458, 'calibration_start_month': 7, 'model': 'secret'}
+    parent = {'cells': {'chicago_2022:K4': {'chronological': {'parameters': {
+        'raw_cut_indices': [0, 2916, 4374, 5832], 'threshold': 'secret', 'probe': 'secret'}}}},
+        'frozen_parameters': {'chicago_2022': {'4': identity}}}
+    path = tmp_path / 'parent.json'
+    path.write_text(json.dumps(parent))
+    return path, parent
+
+
+def test_reference_identity_only_and_hash_cuts(runner, tmp_path, monkeypatch):
+    path, parent = _parent_fixture(tmp_path)
+    monkeypatch.setattr(runner, 'ROOT', tmp_path)
+    design = {'parent': {'artifact': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}}
+    reference = runner._reference(design)
+    assert set(reference) == {'node_ids', 'coordinates_lat_lon', 'fit_id', 'offset', 'training_hours',
+                              'calibration_hours', 'calibration_start_month'}
+    assert 'secret' not in json.dumps(reference)
+    path.write_text('changed')
+    with pytest.raises(ValueError, match='parent changed'):
+        runner._reference(design)
+    parent['cells']['chicago_2022:K4']['chronological']['parameters']['raw_cut_indices'][1] = 0
+    path.write_text(json.dumps(parent))
+    design['parent']['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='cuts changed'):
+        runner._reference(design)
+
+
+@dataclass
+class Trace:
+    values: object
+    observed: object
+    qualifiers: object
+    timestamps_gmt: object
+    deployment: str = 'chicago'
+    year: int = 2022
+    node_ids: tuple = tuple(range(8))
+    coordinates_lat_lon: object = None
+
+
+def test_native_identity_fixed_prefix_and_transport(runner, tmp_path, monkeypatch):
+    path, parent = _parent_fixture(tmp_path)
+    plan = parent['frozen_parameters']['chicago_2022']['4']
+    plan.pop('model')
+    identity = tmp_path / 'reference.json'
+    identity.write_text(json.dumps(plan))
+    digest = hashlib.sha256(identity.read_bytes()).hexdigest()
+    trace = Trace(np.zeros((8760, 8)), np.zeros((8760, 8), bool), np.zeros((8760, 8)),
+                  tuple(range(8760)), coordinates_lat_lon=np.array(plan['coordinates_lat_lon']))
+    monkeypatch.setattr(runner.frontier, 'load_trace', lambda _: trace)
+    seen = []
+    monkeypatch.setattr(runner, 'calibration_slice', lambda t, p: seen.append(('validate', len(t.values))))
+    monkeypatch.setattr(runner, 'chronological_blocks', lambda t: (seen.append(('prefix', len(t.values))) or
+        (None, 'calibration', 'probe', (0, 2916, 4374, 5832))))
+    assert runner._native_blocks(tmp_path, digest)[:2] == ('calibration', 'probe')
+    assert seen == [('validate', 8760), ('prefix', 5832)]
+    with pytest.raises(ValueError, match='transport'):
+        runner._native_blocks(tmp_path, 'bad')
+    trace.year = 2024
+    with pytest.raises(ValueError, match='identity'):
+        runner._native_blocks(tmp_path, digest)
+
+
+def test_controller_preflight_refusals(runner, monkeypatch):
+    monkeypatch.setattr(runner, '_config', lambda: {})
+    monkeypatch.setattr(runner.estimator, '_numerical_dirty', lambda: True)
+    with pytest.raises(RuntimeError, match='commit numerical'):
+        runner.main(['--actual'])
+    monkeypatch.setattr(runner.estimator, '_numerical_dirty', lambda: False)
+    for name in runner.guard.THREADS:
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(RuntimeError, match='one numerical thread'):
+        runner.main(['--actual'])
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_state', lambda: ('head', ''))
+    monkeypatch.setattr(runner.guard, '_output_path', lambda _: (_ for _ in ()).throw(FileExistsError()))
+    with pytest.raises(FileExistsError):
+        runner.main(['--actual'])
+
+
+def test_worker_limits_and_stage_arguments(runner, tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, '_config', lambda: {})
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    seen = []
+    monkeypatch.setattr(runner.frontier, 'worker_limits', lambda: seen.append('limits'))
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: seen.append('desktop'))
+    monkeypatch.setattr(runner, '_stage', lambda *args: (seen.append(args) or {}))
+    monkeypatch.setattr(runner.guard, '_exclusive', lambda path, value: seen.append(('write', path, value)))
+    output = tmp_path / 'worker.json'
+    assert runner.main(['--worker-stage', 'evaluate', '--temporary', str(tmp_path), '--worker-result',
+                        str(output), '--data-root', 'absent', '--reference-sha', 'hash']) == 0
+    assert seen[:3] == ['limits', 'desktop', ('evaluate', tmp_path, 'absent', 'hash')]
+    assert seen[3][0:2] == ('write', output)
+
+
+def test_compact_checks_complete_36_rows_and_wire_accounting(runner):
+    hours, nodes = 1458, 8
+    def phase():
+        rows = []
+        for seed in runner.SEEDS:
+            for probability in runner.PROBABILITIES:
+                for policy in runner.POLICIES:
+                    rows.append({'seed': seed, 'erasure_probability': probability, 'policy': policy,
+                        'send_masks': [[False] * nodes for _ in range(hours)],
+                        'delivered_masks': [[False] * nodes for _ in range(hours)],
+                        'ack_masks': [[False] * nodes for _ in range(hours)],
+                        'sequence_numbers': [[-1] * nodes for _ in range(hours)],
+                        'cache_states': [[0] * nodes for _ in range(hours)],
+                        'receiver_ages': [[-1] * nodes for _ in range(hours)], 'alarm': [False] * hours,
+                        'cost': {'local_sensing_attempts': hours * nodes, 'sink_data_listen_slots': 4 * hours,
+                                 'data_tx_attempts': 0, 'ack_tx_attempts': 0, 'ack_rx_successes': 0,
+                                 'relay_transmissions': 0}})
+        return {'hours': hours, 'node_ids': list(range(nodes)), 'rows': rows, 'truth_valid': [False] * hours}
+    result = {'phases': {'calibration': phase(), 'probe': phase()}}
+    compact = runner._compact(result)
+    assert sum(len(p['rows']) for p in compact['phases'].values()) == 36
+    assert compact['phases']['probe']['rows'][0]['send_node_bitmasks'] == [0] * hours
+    incomplete = {'phases': {'calibration': phase(), 'probe': phase()}}
+    incomplete['phases']['probe']['rows'].pop()
+    with pytest.raises(ValueError, match='incomplete'):
+        runner._compact(incomplete)
+
+
+@pytest.mark.parametrize('failure', [None, 'gate', 'projection', 'extract', 'evaluate'])
+def test_campaign_gate_order_and_partial_failure(runner, tmp_path, monkeypatch, failure):
+    design = {'parent': {}, 'design': {}}
+    monkeypatch.setattr(runner, '_config', lambda: design)
+    monkeypatch.setattr(runner.estimator, '_numerical_dirty', lambda: False)
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_state', lambda: ('head', ''))
+    output = tmp_path / 'output.json'
+    monkeypatch.setattr(runner.guard, '_output_path', lambda _: output)
+    seen, records = [], []
+    def exclusive(path, value):
+        if path == output:
+            records.append(value)
+        else:
+            path.write_text(json.dumps(value))
+    monkeypatch.setattr(runner.guard, '_exclusive', exclusive)
+    monkeypatch.setattr(runner, '_reference', lambda _: (seen.append('parent') or {'identity': 1}))
+    def stage(args, directory, started, costs, name, reference_sha=''):
+        seen.append(name)
+        costs.append({'stage': name, 'wall_time_seconds': 100 if failure == 'projection' else 1, 'peak_rss_bytes': 1})
+        if failure == name and name != 'gate':
+            raise RuntimeError('synthetic failure')
+        if name == 'gate':
+            return {'decision': 'bad' if failure == 'gate' else 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'rows': 36}
+        if name == 'evaluate':
+            assert reference_sha == hashlib.sha256((directory / 'reference.json').read_bytes()).hexdigest()
+        return {'stage': name}
+    monkeypatch.setattr(runner, '_run_stage', stage)
+    status = runner.main(['--actual'])
+    record = records[0]
+    if failure:
+        assert status == 1 and record['decision'] == 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE'
+        assert record['error']['stage'] == ('gate' if failure in ('gate', 'projection') else failure)
+        assert record['cost']['stages']
+        if failure in ('gate', 'projection'):
+            assert seen == ['gate']
+    else:
+        assert status == 0 and seen == ['gate', 'parent', 'extract', 'evaluate']
+        assert record['source_free_gate']['rows'] == 36
+        assert record['result']['source_extraction'] == {'stage': 'extract'}

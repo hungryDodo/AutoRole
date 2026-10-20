@@ -1,0 +1,63 @@
+schema: autorole.epa_task_reporting.v1
+id: epa_aqs_pm25_task_reporting_v1
+stage: exploratory_consumed_development_analytic_control_frontier_not_role_evidence
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_chronological_dwell_value_v1.json
+  sha256: 20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b
+  config: configs/tasks/epa_aqs_pm25_chronological_dwell_value.yaml
+  config_sha256: 8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9
+  use: node_coordinates_identity_and_consumed_prefix_only_no_model_policy_threshold_or_outcome_transfer
+scope:
+  deployment: chicago
+  year: 2022
+  nodes: 8
+  raw_cut_indices: [0, 2916, 4374, 5832]
+  evaluated_phases: [calibration, probe]
+  phase_hours: 1458
+  cold_local_and_receiver_state_each_phase: true
+  excluded: [2023, 2024, detroit, other_deployments, original_calibration_suffix]
+task:
+  local_state: own_paid_24h_min18_observations_mean_ge15_ug_m3_UNKNOWN_NEG_POS
+  global_label: at_least2_valid_positive_origins_with_atleast2_valid_origins
+  warmup_hours: 24
+  all_nodes_sense_and_update_every_hour: true
+  unobserved_native_samples: failed_but_charged
+  receiver: only_delivered_state_packets_non_alarm_not_negative_certificate
+transport:
+  topology: declared_logical_single_hop_not_native_radio
+  data_transaction_opportunities_per_hour: 4
+  owner: node_index_equals_4times_hour_plus_slot_mod_N
+  opportunity_unit: one_DATA_attempt_and_conditional_ACK_not_four_total_packets
+  ordering: expire_receiver_cache_then_owned_transactions_then_alarm
+  receiver_expiry_hours: 6
+  heartbeat_hours: 6
+  data_payload: little_endian_uint32_hour_uint8_node_uint8_state_uint16_sequence
+  ack_payload: little_endian_uint8_node_uint16_sequence
+  synthetic_header_bytes_per_frame: 8
+  ack: only_after_DATA_arrival_no_free_feedback
+  retry: any_unacknowledged_attempt_forces_next_owned_slot_current_state_even_after_ABA
+  data_and_ack_erasure_probabilities: [0.0, 0.2]
+  seeds: [2026101904, 2026101905, 2026101906]
+  tapes: independent_uniform_DATA_ACK_SeedSequence_seed_phase_index_stream_0or1_common_policies_nested_probabilities
+  zero_loss_seeds: deterministic_repeats_not_independent_evidence
+design:
+  hypothesis: explicit_delivery_state_and_refresh_trade_quality_for_task_reporting_cost
+  policies: [periodic, transition, transition_heartbeat]
+  transition_only: nonrefreshing_finite_expiry_ablation_not_strong_sustained_monitoring_control
+  controls: no_message_and_unmatched_ideal_all_report_separately_labelled
+  fit_or_policy_selection: none_all_18_rows_per_phase_retained
+  primary: paired_FN_FP_sixhour_onset_detection_and_DATA_ACK_TXbytes_listening_timeouts
+  decision: establish_analytic_frontier_only_no_learning_role_or_energy_gain_gate
+  continuation: require_taskaware_gain_at_matched_full_cost_beyond_analytic_direct_controls_before_learning
+  retain: truth_flags_all_seed_phase_policy_outcomes_episodes_packet_masks_costs_and_scope
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: full_18_policy_seed_erasure_rows_per1458h_phase_N8_before_any_parent_native_read
+  projection: elapsed_gate_plus_gate_cost_plus30seconds_extraction_and_serialization
+  on_failure: preserve_partial_no_automatic_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_task_reporting_v1.json

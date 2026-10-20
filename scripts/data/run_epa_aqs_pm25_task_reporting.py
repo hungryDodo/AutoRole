@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Serial paid task-state reporting control frontier, not role or radio evidence."""
+from __future__ import annotations
+
+import argparse
+from dataclasses import replace
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import sys
+import tempfile
+import time
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / 'src'), str(Path(__file__).resolve().parent)]
+import run_epa_aqs_pm25_estimator_control as estimator
+import run_epa_aqs_pm25_periodic_frontier as frontier
+import run_epa_aqs_pm25_task_loss_factorial as guard
+from audit_epa_aqs_pm25_native_windows import _desktop_ready
+from autorole.data.epa_aqs_pm25_action_value import chronological_blocks
+from autorole.data.epa_aqs_pm25_estimator_control import calibration_slice
+from autorole.data.epa_aqs_pm25_task_reporting import POLICIES, evaluate_reporting
+
+CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_task_reporting.yaml'
+CONFIG_SHA = '5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726'
+STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
+SEEDS = (2026101904, 2026101905, 2026101906)
+PROBABILITIES = (0., .2)
+
+
+def _config():
+    raw = CONFIG.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != CONFIG_SHA:
+        raise ValueError('frozen task-reporting design changed')
+    design = yaml.safe_load(raw)
+    parent = design['parent']
+    if hashlib.sha256((ROOT / parent['config']).read_bytes()).hexdigest() != parent['config_sha256']:
+        raise ValueError('task-reporting parent design changed')
+    return design
+
+
+def _reference(design):
+    """Transport only identity and calendar cuts, never model, labels or old thresholds."""
+    raw = (ROOT / design['parent']['artifact']).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != design['parent']['sha256']:
+        raise ValueError('task-reporting identity parent changed')
+    parent = json.loads(raw)
+    parameters = parent['cells']['chicago_2022:K4']['chronological']['parameters']
+    if parameters['raw_cut_indices'] != [0, 2916, 4374, 5832]:
+        raise ValueError('task-reporting parent cuts changed')
+    plan = parent['frozen_parameters']['chicago_2022']['4']
+    return {key: plan[key] for key in ('node_ids', 'coordinates_lat_lon', 'fit_id', 'offset',
+        'training_hours', 'calibration_hours', 'calibration_start_month')}
+
+
+def _native_blocks(directory, reference_sha):
+    raw = (directory / 'reference.json').read_bytes()
+    if not reference_sha or hashlib.sha256(raw).hexdigest() != reference_sha:
+        raise ValueError('task-reporting private identity transport changed')
+    plan = json.loads(raw)
+    trace = frontier.load_trace(directory / 'chicago_2022.npz')
+    if (len(trace.values) != 8760 or trace.values.shape[1] != 8
+            or trace.deployment != 'chicago' or trace.year != 2022
+            or trace.node_ids != tuple(plan['node_ids'])
+            or not np.array_equal(trace.coordinates_lat_lon, plan['coordinates_lat_lon'])
+            or plan['fit_id'] != 'chicago_2022' or plan['training_hours'] != 5832
+            or plan['offset'] != -6):
+        raise ValueError('task-reporting native identity changed')
+    calibration_slice(trace, plan)
+    prefix = replace(trace, timestamps_gmt=trace.timestamps_gmt[:5832],
+        values=trace.values[:5832], observed=trace.observed[:5832], qualifiers=trace.qualifiers[:5832])
+    _, calibration, probe, cuts = chronological_blocks(prefix)
+    if cuts != (0, 2916, 4374, 5832):
+        raise ValueError('task-reporting fixed cuts changed')
+    return calibration, probe, plan
+
+
+def _compact(result):
+    """Lossless mask/state encoding; sequence/age traces derive from delivered/send masks."""
+    expected = {(seed, probability, policy) for seed in SEEDS for probability in PROBABILITIES
+                for policy in POLICIES}
+    for phase in result['phases'].values():
+        hours, nodes = phase['hours'], len(phase['node_ids'])
+        if (hours != 1458 or nodes != 8 or len(phase['rows']) != len(expected)
+                or {(r['seed'], r['erasure_probability'], r['policy']) for r in phase['rows']} != expected
+                or phase['truth_valid'][:24] != [False] * 24):
+            raise ValueError('incomplete task-reporting matrix or cold boundary')
+        for row in phase['rows']:
+            masks = {}
+            for name in ('send', 'delivered', 'ack'):
+                matrix = np.asarray(row.pop(name + '_masks'), dtype=bool)
+                if matrix.shape != (hours, nodes):
+                    raise ValueError('task-reporting mask clock changed')
+                masks[name] = matrix
+                row[name + '_node_bitmasks'] = (matrix @ (1 << np.arange(nodes))).tolist()
+            sent, delivered, ack = (masks[name] for name in ('send', 'delivered', 'ack'))
+            sequences = np.asarray(row.pop('sequence_numbers'))
+            expected_sequence = np.where(sent, (np.cumsum(sent, axis=0) - 1) % 65536, -1)
+            cache = np.asarray(row.pop('cache_states'))
+            ages = np.asarray(row.pop('receiver_ages'))
+            cost = row['cost']
+            if (np.any(delivered & ~sent) or np.any(ack & ~delivered)
+                    or not np.array_equal(sequences, expected_sequence)
+                    or cache.shape != (hours, nodes) or ages.shape != (hours, nodes)
+                    or not np.array_equal(np.asarray(row['alarm']), (cache == 2).sum(axis=1) >= 2)
+                    or cost['local_sensing_attempts'] != hours * nodes
+                    or cost['sink_data_listen_slots'] != 4 * hours
+                    or cost['data_tx_attempts'] != int(sent.sum())
+                    or cost['ack_tx_attempts'] != int(delivered.sum())
+                    or cost['ack_rx_successes'] != int(ack.sum())
+                    or cost['relay_transmissions'] != 0):
+                raise ValueError('task-reporting accounting or wire identity changed')
+            row['cache_state_codes'] = (cache @ (1 << (2 * np.arange(nodes)))).tolist()
+    result['encoding'] = {
+        'node_bitmasks': 'node j is bit j; all hourly masks retained',
+        'cache_state_codes': 'node j is bits 2j..2j+1; 0unknown 1negative 2positive',
+        'sequence': 'per-node cumulative send count minus1 modulo65536 at send; -1 otherwise',
+        'receiver_age': 'hour minus most recent delivered hour, or -1 if absent/expired at6h',
+        'tapes': 'regenerate from saved seeds and SeedSequence rule; numpy version recorded',
+    }
+    if set(result['phases']) != {'calibration', 'probe'}:
+        raise ValueError('task-reporting phases changed')
+    return result
+
+
+def _stage(stage, directory, data_root, reference_sha=''):
+    _config()
+    if stage == 'gate':
+        if reference_sha:
+            raise ValueError('source-free gate cannot receive native identity')
+        from run_epa_aqs_pm25_continuous_control import _synthetic_blocks
+        (_, calibration, probe), _ = _synthetic_blocks()
+        value = _compact(evaluate_reporting(calibration, probe))
+        size = len(json.dumps(value, allow_nan=False))
+        return {'source_free': True, 'rows': 36, 'phases': 2, 'phase_hours': 1458,
+                'serialized_bytes': size, 'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY'}
+    if stage == 'extract':
+        if reference_sha:
+            raise ValueError('extraction cannot receive identity outcomes')
+        return frontier.stage_work('extract', '2022', directory, data_root)
+    if stage != 'evaluate':
+        raise ValueError('task-reporting stage outside frozen scope')
+    calibration, probe, identity = _native_blocks(directory, reference_sha)
+    value = _compact(evaluate_reporting(calibration, probe))
+    value['identity'] = identity
+    return value
+
+
+def _run_stage(args, directory, started, costs, stage, reference_sha=''):
+    _desktop_ready()
+    remaining = TOTAL_SECONDS - (time.monotonic() - started)
+    if remaining <= 0:
+        raise TimeoutError('task-reporting campaign budget exhausted')
+    target = directory / (stage + '.json')
+    command = ['nice', '-n', '19', 'ionice', '-c', '3', sys.executable,
+        str(Path(__file__).resolve()), '--worker-stage', stage, '--temporary', str(directory),
+        '--data-root', args.data_root, '--worker-result', str(target), '--reference-sha', reference_sha]
+    elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
+    value = json.loads(target.read_text())
+    peak = max(peak, int(value.pop('worker_peak_rss_bytes')))
+    costs.append({'stage': stage, 'wall_time_seconds': elapsed, 'peak_rss_bytes': peak})
+    print(json.dumps(costs[-1]), flush=True)
+    return value
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--actual', action='store_true')
+    parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
+    parser.add_argument('--worker-stage', choices=('gate', 'extract', 'evaluate'), help=argparse.SUPPRESS)
+    parser.add_argument('--temporary', help=argparse.SUPPRESS)
+    parser.add_argument('--worker-result', help=argparse.SUPPRESS)
+    parser.add_argument('--reference-sha', default='', help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    design = _config()
+    if args.worker_stage:
+        if not args.temporary or not args.worker_result:
+            parser.error('worker requires private temporary and result paths')
+        frontier.worker_limits()
+        if any(os.environ.get(name) != '1' for name in guard.THREADS):
+            raise RuntimeError('task reporting requires one numerical thread')
+        _desktop_ready()
+        value = _stage(args.worker_stage, Path(args.temporary), args.data_root, args.reference_sha)
+        value['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        guard._exclusive(Path(args.worker_result), value)
+        return 0
+    if not args.actual:
+        print(json.dumps({'opens_source': False, 'opens_parent': False, 'writes_output': False,
+                          'phases': 2, 'policy_seed_erasure_rows': 36, 'stage_seconds': STAGE_SECONDS,
+                          'total_seconds': TOTAL_SECONDS, 'memory_bytes': BYTES}))
+        return 0
+    if estimator._numerical_dirty():
+        raise RuntimeError('commit numerical implementation and design before task-reporting pilot')
+    if any(os.environ.get(name) != '1' for name in guard.THREADS):
+        raise RuntimeError('task-reporting controller requires one numerical thread')
+    _desktop_ready()
+    launch, output = guard._state(), guard._output_path(design)
+    started, costs, gate, result, active = time.monotonic(), [], None, None, 'gate'
+    try:
+        with tempfile.TemporaryDirectory(prefix='autorole-task-reporting-') as temporary:
+            directory = Path(temporary)
+            gate = _run_stage(args, directory, started, costs, 'gate')
+            if gate.get('decision') != 'SOURCE_FREE_RESOURCE_GATE_ONLY' or gate.get('rows') != 36:
+                raise ValueError('task-reporting full-matrix source-free gate failed')
+            if time.monotonic() - started + costs[0]['wall_time_seconds'] + 30 > TOTAL_SECONDS:
+                raise TimeoutError('task-reporting projected cost exceeds frozen cap')
+            active = 'identity'
+            guard._exclusive(directory / 'reference.json', _reference(design))
+            reference_sha = hashlib.sha256((directory / 'reference.json').read_bytes()).hexdigest()
+            active = 'extract'
+            extraction = _run_stage(args, directory, started, costs, 'extract')
+            active = 'evaluate'
+            result = _run_stage(args, directory, started, costs, 'evaluate', reference_sha)
+            result['source_extraction'] = extraction
+        if time.monotonic() - started > TOTAL_SECONDS:
+            raise TimeoutError('task-reporting total cost exceeded')
+        if guard._state() != launch:
+            raise RuntimeError('repository changed during task-reporting pilot')
+        decision = 'PAID_TASK_STATE_REPORTING_ANALYTIC_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        error = None
+    except Exception as exc:
+        decision, error = 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE', {
+            'type': type(exc).__name__, 'message': str(exc), 'stage': active}
+    record = {'schema': 'autorole.epa_task_reporting_result.v1', 'config_sha256': CONFIG_SHA,
+        'decision': decision, 'result': result, 'source_free_gate': gate, 'error': error,
+        'cost': {'wall_time_seconds': time.monotonic() - started, 'stages': costs,
+                 'workers': 1, 'numerical_threads': 1, 'stage_seconds_cap': STAGE_SECONDS,
+                 'total_seconds_cap': TOTAL_SECONDS, 'address_space_bytes': BYTES},
+        'provenance': {'launch': launch, 'created_at': datetime.now(timezone.utc).isoformat(),
+            'command': list(argv if argv is not None else sys.argv[1:]), 'numpy_version': np.__version__,
+            'parent': design['parent'], 'source_years': [2022], 'held_2024_Detroit_opened': False},
+        'boundaries': design['design']}
+    guard._exclusive(output, record)
+    print(json.dumps({'decision': decision, 'output': str(output), 'error': error}), flush=True)
+    return int(error is not None)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
