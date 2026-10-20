@@ -4,6 +4,10 @@
 #include "sensor_source_quantize.h"
 
 #if AUTOROLE_ONCHIP_TEMP
+#include "weights_autorole.h"
+#if defined(AUTOROLE_SENSOR_FRONTEND_AFFINE_Q7) && AUTOROLE_SENSOR_FRONTEND_AFFINE_Q7 == 1
+#error "Affine Q7 TEMP source requires an explicit model channel and units mapping"
+#endif
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/sensor.h>

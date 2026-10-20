@@ -51,10 +51,19 @@ q7[c] = saturate_int8(round_half_away(normalized[c] * 128))
 ```
 
 The exporter writes those arrays and `AUTOROLE_SENSOR_FRONTEND_AFFINE_Q7=1` into the weights
-header. `quantize_raw_sensor_q7` is the Python reference for adapter/driver tests. The current
-replay/relay and power-profile paths already supply Q0.7 inputs; a future physical sensor driver
-must implement this front end or provide an independently golden-tested integer-equivalent
-calibration. Historical configs without the field are explicitly labelled
+header. `quantize_raw_sensor_q7` is the Torch-free NumPy reference for adapter/driver tests; its
+shared primitives live in `autorole.utils.q7` and remain re-exported by `models.quant`.
+`sensor_source_quantize_affine_q7` provides the matching generic C++ scalar conversion, including
+the reference's floating-point operation order near half ties. Host goldens exercise calibration,
+saturation and invalid inputs, not MCU timing or physical sensor identity.
+
+The current replay/relay and power-profile paths already supply Q0.7 inputs. The optional TEMP
+driver instead emits legacy quarter-Celsius counts: these are not calibrated Q7 model inputs.
+An affine weights header combined with raw TEMP is now rejected at compilation until an explicit
+channel/unit mapping is implemented; indexed mean/denominator arrays do not identify temperature.
+A physical driver must bind those units and implement the frontend or an independently
+golden-tested integer equivalent. No board, Flash/stack, latency or energy claim follows from the
+host-only double-precision helper. Historical configs without the field are explicitly labelled
 `prequantized_q0.7_legacy_unspecified_frontend`; they are not silently promoted.
 
 The exporter writes contract and provenance macros into `weights_autorole.h`. Export without

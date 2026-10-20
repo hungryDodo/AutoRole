@@ -19,13 +19,48 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=503, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=505, require_local=True
     )
-    assert summary["unique_ids"] == 503
+    assert summary["unique_ids"] == 505
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 895
-    assert summary["verified_local_artifacts"] == 895
+    assert summary["unique_artifacts"] == 898
+    assert summary["verified_local_artifacts"] == 898
     assert summary["missing_local_artifacts"] == 0
+
+
+def test_sensor_affine_host_boundary_is_not_physical_role_or_export_evidence() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-sensor-affine-q7-host-boundary-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    assert result["schema"] == "autorole.sensor_affine_q7_host_boundary.v1"
+    assert result["validation"]["returncode"] == 0
+    assert result["numeric_goldens"]["total_compared_int8_values"] == 15516
+    assert result["numeric_goldens"]["mismatch_count"] == 0
+    assert result["numeric_goldens"]["discovered_pre_fix_failure"]["mismatches"] == 4
+    assert result["driver_cases"]["affine_temp_without_channel_unit_mapping"] == "compile_rejected"
+    boundary = result["measurement_boundary"]
+    assert boundary["host_cpp_and_numpy_only"]
+    assert not any(value for key, value in boundary.items() if key != "host_cpp_and_numpy_only")
+
+
+def test_spatial_metadata_audit_does_not_certify_native_clock_or_invalidate_paper() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-spatial-audio-reference-metadata-audit-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    assert result["schema"] == "autorole.spatial_audio_reference_metadata_audit.v1"
+    assert not any(result["measurement_boundary"].values())
+    assert not result["observations"]["native_three_integer_csv_mapping_verified"]
+    assert len(result["retained_author_material"]) == 2
+    for source in result["retained_author_material"]:
+        raw = source["original_utf8_body"].encode()
+        assert source["returncode"] == 0 and source["http_status"] == "200"
+        assert len(raw) == source["size_bytes"]
+        assert hashlib.sha256(raw).hexdigest() == source["sha256"]
+        assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == source["expected_git_blob"]
 
 
 def test_spatial_audio_readiness_is_not_native_performance_or_license_acceptance() -> None:

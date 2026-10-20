@@ -1,4 +1,26 @@
 research_sources:
+  cord_landwehr_spatiospectral_diarization_2025:
+    title: Spatio-spectral diarization of meetings by combining TDOA-based segmentation and speaker embedding-based clustering
+    url: https://arxiv.org/abs/2506.16228v2
+    method: https://arxiv.org/html/2506.16228v2
+    code: https://github.com/fgnt/spatiospectral_diarization
+    preparation: https://raw.githubusercontent.com/fgnt/spatiospectral_diarization/main/spatiospectral_diarization/examples/data_preparation.py
+    doi: 10.21437/Interspeech.2025-1663
+    verified: "2026-10-20"
+    source_status: Primary_v2_29Aug2025_Sections2_3_4_Tables1_2_3_and_authorREADME_read;not_our_reproduction.
+    supported_claim: Local_TDOA_segmentation_plus_beamforming_ResNet34_embeddings_globalclustering_handles_semistatic_position_changes;four_distributed_channels_assume_STO_andSRO_synchronized;Table1_distributed_avgDER3point79_and3point92percent_for200ms_and800ms_rooms.
+    limitation: Centralized_fullaudio_andsegment_clustering_not_causal_paidMCU_roles;one_LibriCSS_loudspeaker_lowpasses_above1point5kHz_and_breaks_reflection_filter;semistatic_test_concatenates_two10minute_meetings_not_continuous_motion.
+    consequence: Before_any_sharedmono_pilot_separate_source_spectrum_anddevice_response_from_position;add_matched_bandresponse_andgain_controls_andreport_perdevice;charge_sync_context_andpairwise_features;do_not_infer_nativeCSV_clock_or_role_novelty_from_spatialsegmentation.
+    search_scope: Targeted_native_speakerCSV_lookup_reached_author2025_pipeline;preparation11227B_andMITlicense1121B_match_API_tree_blobs16680f57_andc37e0077;activity_orig_is_created_inLibriCSS_clock_thencopied_while_onset_is_shifted;static_inconsistency_not_proven_downstream_orpaper_error;no_nativeCSV_mapping_ornewaudio.
+  chen_yoshioka_libricss_reference_2020:
+    title: Continuous speech separation dataset and analysis
+    url: https://github.com/chenzhuo1011/libri_css
+    method: https://raw.githubusercontent.com/chenzhuo1011/libri_css/master/dataprep/python/dataprep.py
+    verified: "2026-10-20"
+    source_status: Correct_author_repo_README_anddataprep_parser_verified_after_incorrect_microsoft_LibriCSS_URL404;not_an_access_failure_of_the_real_repository.
+    supported_claim: Author_release_has_separate7channel_andmonaural_continuous_evaluation;dataprep_reads_utterance_transcription_twofields_not_nativeLibriWASN_CSV;fgnt_create_json_separately_reads5field_meeting_info_seconds_at16k.
+    limitation: No_small_meeting_info_or_nativeCSV_clockmap_found_in_loaded_sources;MIT_code_doesnot_establish_data_redistribution_terms;sample_CTM_is_ASR_output_not_groundtruth;no_data_download_or_metadata_identity_claim.
+    consequence: Use_only_explicit_author_interval_metadata_for_label_admission;do_not_treat_repo404_or_CTM_predictions_as_source_failure_orGT;nativeCSV_clock_remains_unresolved_andno_learner_run_is_admitted.
   mariotte_channel_combination_vad_osd_2024:
     title: Channel-Combination Algorithms for Robust Distant Voice Activity and Overlapped Speech Detection
     url: https://arxiv.org/abs/2402.08312

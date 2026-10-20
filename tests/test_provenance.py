@@ -217,7 +217,8 @@ def test_lazy_file_hash_consumers_delegate_without_opening_files(script, tmp_pat
     assert not source.exists()
 
 
-@pytest.mark.parametrize("payload", [b"", b"source bytes\x00\xff", b"x" * (2 * 1024 * 1024 + 7)])
+@pytest.mark.parametrize("payload", [b"", b"source bytes\x00\xff", b"x" * (2 * 1024 * 1024 + 7)],
+                         ids=["empty", "binary", "two-stream-chunks-plus-seven"])
 def test_shared_file_hash_streaming_boundaries(tmp_path: Path, payload: bytes) -> None:
     path = tmp_path / "source.bin"
     path.write_bytes(payload)

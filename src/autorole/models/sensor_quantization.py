@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from autorole.data.types import validated_normalization_stats
-from autorole.models.quant import quantize_array_q7
+from autorole.utils.q7 import quantize_array_q7
 
 
 SCHEMA = "autorole.sensor-input-quantization"
