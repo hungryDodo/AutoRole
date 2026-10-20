@@ -41,6 +41,7 @@ IDS = {
     'tied_static': 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019',
     'task_reporting': 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019',
     'reporting_refresh': 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019',
+    'positive_refresh': 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -359,16 +360,15 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in tied_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in tied_stages
                                        if stage['stage'] == 'gate-tied')}
-    reporting = json.loads(artifact('task_reporting'))
-    reporting_rows = []
-    for phase, value in reporting['result']['phases'].items():
-        for row in value['rows']:
-            cost = row['cost']
-            reporting_rows.append({'phase': phase, **{key: row[key] for key in (
+    def reporting_table(result):
+        return [{'phase': phase, **{key: row[key] for key in (
                 'policy', 'seed', 'erasure_probability', 'fn', 'fp', 'evaluable_onsets',
-                'evaluable_detected_within6h')}, **{key: cost[key] for key in (
+                'evaluable_detected_within6h')}, **{key: row['cost'][key] for key in (
                 'data_tx_bytes', 'ack_tx_bytes', 'source_ack_listen_slots',
-                'sink_data_listen_slots', 'local_sensing_attempts')}})
+                'sink_data_listen_slots', 'local_sensing_attempts', 'sink_listen_without_data_delivery')}}
+                for phase, value in result['result']['phases'].items() for row in value['rows']]
+    reporting = json.loads(artifact('task_reporting'))
+    reporting_rows = reporting_table(reporting)
     expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
                 for policy in ('periodic', 'transition', 'transition_heartbeat')
                 for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
@@ -384,14 +384,7 @@ def headline_tables(records, root=ROOT):
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in reporting_stages
                                        if stage['stage'] == 'gate')}
     refresh = json.loads(artifact('reporting_refresh'))
-    refresh_rows = []
-    for phase, value in refresh['result']['phases'].items():
-        for row in value['rows']:
-            refresh_rows.append({'phase': phase, **{key: row[key] for key in (
-                'policy', 'seed', 'erasure_probability', 'fn', 'fp', 'evaluable_onsets',
-                'evaluable_detected_within6h')}, **{key: row['cost'][key] for key in (
-                'data_tx_bytes', 'ack_tx_bytes', 'source_ack_listen_slots',
-                'sink_data_listen_slots', 'local_sensing_attempts')}})
+    refresh_rows = reporting_table(refresh)
     refresh_expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
                         for policy in ('age_refresh', 'public_refresh', 'transition_heartbeat')
                         for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
@@ -407,6 +400,24 @@ def headline_tables(records, root=ROOT):
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in refresh_stages),
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in refresh_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in refresh_stages
+                                       if stage['stage'] == 'gate')}
+    positive = json.loads(artifact('positive_refresh'))
+    positive_rows = reporting_table(positive)
+    positive_expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
+                         for policy in ('transition', 'transition_heartbeat', 'positive_heartbeat')
+                         for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
+    if (positive['schema'] != 'autorole.epa_positive_refresh_control_result.v1'
+            or positive['decision'] != 'POSITIVE_REFRESH_TASK_SUFFICIENCY_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            or len(positive_rows) != 36 or {(r['phase'], r['policy'], r['seed'], r['erasure_probability'])
+                                          for r in positive_rows} != positive_expected
+            or positive['result']['parity'] != {'positive_path_exact_pairs': 12,
+                'retained_control_exact_rows': 24, 'strict_tx_savings_pairs': 12}):
+        raise ValueError('positive-refresh dashboard extraction failed its frozen matrix or parity')
+    positive_stages = positive['cost']['stages']
+    positive_resources = {'wall_time_seconds': positive['cost']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in positive_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in positive_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in positive_stages
                                        if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
@@ -572,6 +583,8 @@ def headline_tables(records, root=ROOT):
                                'decision': reporting['decision']},
             'reporting_refresh': {'rows': refresh_rows, 'resources': refresh_resources,
                                   'parity': refresh['result']['parity'], 'decision': refresh['decision']},
+            'positive_refresh': {'rows': positive_rows, 'resources': positive_resources,
+                                 'parity': positive['result']['parity'], 'decision': positive['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

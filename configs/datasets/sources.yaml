@@ -1,4 +1,15 @@
 research_sources:
+  sun_gurewitz_johnson_rimac_2008:
+    title: "RI-MAC: A Receiver-Initiated Asynchronous Duty Cycle MAC Protocol for Dynamic Traffic Loads in Wireless Sensor Networks"
+    url: https://doi.org/10.1145/1460412.1460414
+    method: https://userpages.cs.umbc.edu/younis/Sensor_Networks/Reading_Assignments/1.pdf
+    author_copy: https://www.cs.rice.edu/~dbj/pubs/sensys08-rimac.pdf
+    verified: "2026-10-20"
+    source_status: Original_SenSys2008_paper_Sections3point1_to3point5_read_academic_mirror;Rice_fetch_connection_failed;not_a_recent_method_or_new_AutoRole_contribution.
+    supported_claim: Receiver_periodically_wakes_CCA_beacons_and_waits;pending_senders_listen_until_beacon;ACKbeacon_can_invite_nextDATA;collision_backoff_and_adaptive_dwell_have_explicit_costs.
+    limitation: TinyOS_MICAz_CC2420_and_ns2_unicast_not_nRF52840_taskinference_or_sharedint8;pending_sender_wait_is_not_sleep_or_free_rendezvous;do_not_transfer_performance_numbers.
+    consequence: Charge_beaconTX_RX_sender_wait_CCA_ACK_dwell_retries_and_switches;fixedcalendar_and_receiverinitiated_controls_before_taskaware_role;no_posthoc_awake_calendar_from_realized_sendtimes.
+    search_scope: Focused_paid_rendezvous_MAC_control_after_positive_refresh_reducedTXbut_left5832sinklisten_slots;sourcefree_onset_skip_counterexample_detects_delay_without_claiming_energy.
   ngo_durisi_popovski_information_correctness_2025:
     title: Information Age and Correctness for Energy Harvesting Devices with Random Access
     url: https://arxiv.org/abs/2501.14522

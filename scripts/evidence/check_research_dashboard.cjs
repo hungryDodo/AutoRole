@@ -24,6 +24,7 @@ const continuousId = 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019';
 const tiedStaticId = 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019';
 const taskReportingId = 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019';
 const refreshId = 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019';
+const positiveId = 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -335,6 +336,22 @@ assert(Math.abs(refresh.resources.wall_time_seconds - 13.365042880177498) < 1e-9
 assert(data.tables.checked_artifacts.some(item => item.id === refreshId && item.verified));
 assert(frontierRoute.ids.includes(refreshId));
 assert(content.experimentPlan.some(row => row.step === 'E2l' && row.state.includes('已完成')));
+const positive = data.tables.positive_refresh;
+assert.strictEqual(positive.rows.length, 36);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(positive.parity)),
+  {positive_path_exact_pairs: 12, retained_control_exact_rows: 24, strict_tx_savings_pairs: 12});
+for (const phase of ['calibration', 'probe']) for (const seed of [2026101904, 2026101905, 2026101906])
+  for (const probability of [0, .2]) for (const policy of ['transition', 'transition_heartbeat', 'positive_heartbeat'])
+    assert.strictEqual(positive.rows.filter(r => r.phase === phase && r.seed === seed &&
+      r.erasure_probability === probability && r.policy === policy).length, 1);
+assert(positive.rows.every(r => r.local_sensing_attempts === 11664 && r.sink_data_listen_slots === 5832));
+const positiveProbe = positive.rows.find(r => r.phase === 'probe' && r.seed === 2026101904 &&
+  r.erasure_probability === 0 && r.policy === 'positive_heartbeat');
+assert.deepStrictEqual([positiveProbe.fn, positiveProbe.fp, positiveProbe.data_tx_bytes + positiveProbe.ack_tx_bytes], [2, 2, 2133]);
+assert(Math.abs(positive.resources.wall_time_seconds - 1.8274539019912481) < 1e-9);
+assert(data.tables.checked_artifacts.some(item => item.id === positiveId && item.verified));
+assert(frontierRoute.ids.includes(positiveId));
+assert(content.experimentPlan.some(row => row.step === 'E2m' && row.state.includes('已完成')));
 assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);

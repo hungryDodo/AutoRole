@@ -342,6 +342,27 @@ def test_positive_heartbeat_exhaustive_owned_slots_and_loss_outcomes():
             _assert_positive_equivalence(states, data, ack, heartbeat=2, expiry=2)
 
 
+def test_past_silence_does_not_make_a_skipped_receiver_slot_free():
+    """A paid rendezvous trades delay or signaling, not a future-aware awake calendar."""
+    quiet = np.tile([14., 20.], (30, 1))
+    onset = quiet.copy()
+    onset[26, 0] = 40.  # Valid 24h mean crossing, with identical past samples.
+    quiet_flags, flags = local_task_states(quiet), local_task_states(onset)
+    quiet_run = replay(quiet_flags, budget=2, policy='positive_heartbeat')
+    full = replay(flags, budget=2, policy='positive_heartbeat')
+    erased = np.zeros(flags.shape, dtype=bool)
+    erased[26] = True  # Off receiver: no DATA or ACK, not a free wake-up channel.
+    missed = replay(flags, budget=2, policy='positive_heartbeat', data=erased)
+    assert quiet_run['send_masks'][:26] == full['send_masks'][:26]
+    assert quiet_run['cache_states'][:26] == full['cache_states'][:26]
+    assert flags[26].tolist() == [2, 2]
+    assert full['alarm'][26] and not missed['alarm'][26]
+    assert missed['alarm'][27] and missed['send_masks'][27][0]
+    assert missed['cost']['source_ack_listen_slots'] > full['cost']['source_ack_listen_slots']
+    # Masking delivery alone does not implement receiver duty-cycle accounting.
+    assert missed['cost']['sink_data_listen_slots'] == full['cost']['sink_data_listen_slots'] == 60
+
+
 def test_saved_flags_evaluator_matches_raw_evaluator_without_raw_values():
     from autorole.data.epa_aqs_pm25_task_reporting import evaluate_flag_reporting, evaluate_reporting
     values = np.full((32, 2), 20.)
