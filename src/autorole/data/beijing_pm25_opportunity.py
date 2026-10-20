@@ -13,6 +13,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.beijing_pm25 import BeijingPM25Trace, STATIONS
 from autorole.data.beijing_pm25_state_space import (
     ForecastModel,
@@ -39,16 +41,6 @@ SELECTORS = (
     "noncausal_future_oracle_k3",
 )
 DECODERS = ("cache_linear", "state_space_kalman")
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_opportunity_config(path: str | Path = DEFAULT_CONFIG) -> dict:

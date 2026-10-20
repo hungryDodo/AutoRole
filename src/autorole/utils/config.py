@@ -1,10 +1,37 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, Iterable
 
 import yaml
+
+
+def canonical_config_value(value: object) -> object:
+    """Preserve the existing config hash convention, including string fallbacks."""
+    if isinstance(value, Mapping):
+        return {str(key): canonical_config_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [canonical_config_value(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def exact_config_equal(actual: object, expected: object) -> bool:
+    """Compare frozen config values without conflating bool, int or float."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(
+            exact_config_equal(actual[key], item) for key, item in expected.items()
+        )
+    if isinstance(expected, list):
+        return len(actual) == len(expected) and all(
+            exact_config_equal(item, reference) for item, reference in zip(actual, expected)
+        )
+    return actual == expected
 
 
 def _deep_update(base: Dict[str, Any], update: Dict[str, Any]) -> Dict[str, Any]:

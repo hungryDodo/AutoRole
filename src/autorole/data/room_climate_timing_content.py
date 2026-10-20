@@ -14,6 +14,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.room_climate import LOCATION_NODES, RoomClimateMeasurement
 from autorole.data.room_climate_reporting import ReportingDynamics
 from autorole.data.room_climate_reporting_models import RidgeLogistic
@@ -22,16 +24,6 @@ from autorole.data.room_climate_reporting_models import RidgeLogistic
 DEFAULT_CONFIG = Path("configs/tasks/room_climate_reporting_timing_content_factorial.yaml")
 MAXIMUM_NODES = 4
 PAYLOAD_CHANNELS = 2
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_timing_content_config(path: str | Path = DEFAULT_CONFIG) -> dict:

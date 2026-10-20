@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.intel_event_mechanisms import (
     ALL_ARMS,
     EVENT_ARMS,
@@ -28,16 +30,6 @@ from autorole.data.intel_wall_clock import build_wall_clock_node_tensor
 
 DEFAULT_CONFIG = Path("configs/tasks/intel_wall_clock_event_frontier.yaml")
 RANGE_KEYS = ("model_fit", "trigger_fit", "mechanism_select", "consumed_audit")
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_intel_event_frontier_config(path: str | Path = DEFAULT_CONFIG) -> dict:

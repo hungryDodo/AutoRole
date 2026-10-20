@@ -10,6 +10,16 @@ import subprocess
 from typing import Iterable
 
 
+def safe_ignored_output(path: Path, output_root: Path, repository_root: Path) -> Path:
+    resolved = path.resolve(strict=False)
+    ignored = subprocess.run(
+        ["git", "check-ignore", "-q", str(path)], cwd=repository_root, check=False,
+    ).returncode == 0
+    if resolved.parent != output_root.resolve() or path.exists() or path.is_symlink() or not ignored:
+        raise FileExistsError(f"unsafe, tracked, or existing output: {path}")
+    return resolved
+
+
 def repository_state(root: str | Path) -> tuple[str, str]:
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, check=True,
@@ -260,6 +270,7 @@ __all__ = [
     "file_evidence",
     "generator_provenance",
     "repository_state",
+    "safe_ignored_output",
     "sha256_path",
     "source_snapshot",
     "verify_file_evidence",

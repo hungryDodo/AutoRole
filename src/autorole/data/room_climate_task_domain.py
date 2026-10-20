@@ -14,6 +14,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.room_climate import RoomClimateMeasurement
 from autorole.data.room_climate_event_code_evaluation import SPLITS
 from autorole.data.room_climate_reporting_metrics import average_precision, balanced_accuracy
@@ -40,16 +42,6 @@ MECHANISMS = (
     ("signed_ewma_residual_int4x2", "periodic"),
     ("signed_ewma_residual_int4x2", "persistent_burst_30s"),
 )
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_task_domain_config(path: str | Path = DEFAULT_CONFIG) -> dict:

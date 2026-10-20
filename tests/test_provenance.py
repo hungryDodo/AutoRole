@@ -8,6 +8,7 @@ from pathlib import Path
 import os
 import stat
 import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -20,6 +21,80 @@ from autorole.utils.provenance import (
     verify_file_evidence,
     write_exclusive_json,
 )
+
+
+@pytest.mark.parametrize('case', ['ignored', 'outside', 'existing', 'broken_symlink', 'live_symlink', 'unignored', 'git_failure'])
+def test_safe_ignored_output_contract(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str) -> None:
+    import autorole.utils.provenance as provenance
+    root = tmp_path / 'repo'; output = root / 'outputs'; output.mkdir(parents=True)
+    path = output / 'result.json'
+    if case == 'outside': path = root / 'outside.json'
+    if case == 'existing': path.write_text('unchanged')
+    if case == 'broken_symlink': path.symlink_to(root / 'missing')
+    if case == 'live_symlink':
+        target = root / 'target'; target.write_text('unchanged'); path.symlink_to(target)
+    calls = []
+    def run(args, *, cwd, check):
+        calls.append((args, cwd, check))
+        if case == 'git_failure': raise OSError('git failed')
+        return SimpleNamespace(returncode=1 if case == 'unignored' else 0)
+    monkeypatch.setattr(provenance.subprocess, 'run', run)
+    if case == 'ignored':
+        assert provenance.safe_ignored_output(path, output, root) == path.resolve(strict=False)
+        assert not path.exists()
+    elif case == 'git_failure':
+        with pytest.raises(OSError, match='git failed'): provenance.safe_ignored_output(path, output, root)
+    else:
+        with pytest.raises(FileExistsError, match='unsafe, tracked, or existing output'):
+            provenance.safe_ignored_output(path, output, root)
+    assert calls == [(['git', 'check-ignore', '-q', str(path)], root, False)]
+    if case == 'existing': assert path.read_text() == 'unchanged'
+    if case == 'live_symlink': assert target.read_text() == 'unchanged' and path.is_symlink()
+    if case == 'broken_symlink': assert path.is_symlink() and not (root / 'missing').exists()
+
+
+def test_safe_ignored_output_runner_delegates_current_roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import autorole.utils.provenance as provenance
+    path = Path(__file__).resolve().parents[1] / 'scripts/data/run_beijing_pm25_loss_sensitivity.py'
+    saved_path = list(sys.path)
+    envkeys = ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUMEXPR_NUM_THREADS')
+    saved_env = {k: os.environ.get(k) for k in envkeys}
+    try:
+        spec = importlib.util.spec_from_file_location('safe_output_runner_test', path)
+        assert spec is not None and spec.loader is not None
+        runner = importlib.util.module_from_spec(spec); spec.loader.exec_module(runner)
+    finally:
+        sys.path[:] = saved_path
+        for key, value in saved_env.items():
+            if value is None: os.environ.pop(key, None)
+            else: os.environ[key] = value
+    captured = []
+    monkeypatch.setattr(provenance, 'safe_ignored_output', lambda *args: captured.append(args) or tmp_path)
+    monkeypatch.setattr(runner, 'ROOT', tmp_path / 'new-root')
+    monkeypatch.setattr(runner, 'OUTPUT_ROOT', tmp_path / 'new-output')
+    candidate = tmp_path / 'value'
+    assert runner._safe_output(candidate) == tmp_path
+    assert captured == [(candidate, runner.OUTPUT_ROOT, runner.ROOT)]
+
+
+def test_safe_ignored_output_respects_real_git_tracking_without_creating_output(tmp_path: Path) -> None:
+    from autorole.utils.provenance import safe_ignored_output
+
+    repository = tmp_path / "repository"
+    subprocess.run(["git", "init", "--quiet", str(repository)], check=True)
+    (repository / ".gitignore").write_text("outputs/\n", encoding="utf-8")
+    output = repository / "outputs"
+    candidate = output / "result.json"
+    assert safe_ignored_output(candidate, output, repository) == candidate
+    assert not output.exists()
+    output.mkdir()
+    tracked = output / "tracked.json"
+    tracked.write_text("protected", encoding="utf-8")
+    subprocess.run(["git", "add", "--force", "outputs/tracked.json"], cwd=repository, check=True)
+    tracked.unlink()  # Still tracked in the index despite having an ignored parent.
+    with pytest.raises(FileExistsError, match="unsafe, tracked, or existing output"):
+        safe_ignored_output(tracked, output, repository)
+    assert not tracked.exists() and not candidate.exists()
 
 
 @pytest.mark.parametrize("script", [

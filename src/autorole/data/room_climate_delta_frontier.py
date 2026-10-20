@@ -9,6 +9,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.room_climate import RoomClimateMeasurement
 from autorole.data.room_climate_event_code_evaluation import SPLITS
 from autorole.data.room_climate_reporting_metrics import paired_bootstrap_gain
@@ -26,16 +28,6 @@ RATES = (0.10, 0.16, 0.25)
 SCHEDULES = ("periodic", "stateless_innovation", "persistent_burst_30s")
 CONTROL_SCHEDULES = ("periodic", "stateless_innovation")
 WINDOW_SECONDS = 180
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_delta_frontier_config(path: str | Path = DEFAULT_CONFIG) -> dict:

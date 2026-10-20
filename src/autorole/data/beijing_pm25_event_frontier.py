@@ -11,6 +11,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.beijing_pm25 import BeijingPM25Trace, STATIONS
 from autorole.data.beijing_pm25_event import (
     ARM_NAMES,
@@ -36,16 +38,6 @@ EXPECTED_RANGES = {
     "consumed_audit": ("2015-03-01T00:00:00", "2016-03-01T00:00:00"),
     "reserved_evaluation": ("2016-03-01T00:00:00", "2017-03-01T00:00:00"),
 }
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_event_frontier_config(path: str | Path = DEFAULT_CONFIG) -> dict:

@@ -9,21 +9,13 @@ from pathlib import Path
 
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 
 DEFAULT_CONFIG = Path("configs/tasks/intel_event_expected_value_frontier.yaml")
 EXPECTED_CANONICAL_SHA256 = (
     "e7a193cda41a9c47108ce08b736bd5a313cc20d76815511a0f628a9339b1d624"
 )
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def canonical_config_sha256(value: Mapping[str, object]) -> str:

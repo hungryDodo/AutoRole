@@ -8,6 +8,8 @@ from typing import Mapping
 
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.intel_event_attribution import REFERENCE_SELECTORS
 
 
@@ -17,16 +19,6 @@ EXPECTED_NODE_ROSTER = (
     "18", "23", "35", "38", "44", "36", "37", "24", "26", "25",
 )
 RANGE_KEYS = ("model_fit", "trigger_fit", "mechanism_select", "consumed_audit")
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def _same(section: Mapping[str, object], expected: Mapping[str, object]) -> bool:

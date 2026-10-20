@@ -9,6 +9,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.room_climate import RoomClimateMeasurement
 from autorole.data.room_climate_reporting import ReportingDynamics
 from autorole.data.room_climate_reporting_models import (
@@ -36,16 +38,6 @@ FAMILIES = (
     "state_change_age_event_code",
     "transition_hazard_event_code",
 )
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_event_code_config(path: str | Path = DEFAULT_CONFIG) -> dict:

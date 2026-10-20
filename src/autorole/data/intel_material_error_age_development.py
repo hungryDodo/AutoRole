@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.intel_directed_link import parse_selected_prr_matrix
 from autorole.data.intel_event_attribution import build_action_trace
 from autorole.data.intel_event_expected_value_frontier import (
@@ -49,16 +51,6 @@ PRIMARY_WORK_AXES = (
     "ack_frame_bytes", "tx_bytes", "rx_bytes", "hop_attempts", "retries",
     "listener_opportunity_units", "maximum_node_tx_bytes", "maximum_node_rx_bytes",
 )
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def canonical_config_sha256(value: Mapping[str, object]) -> str:

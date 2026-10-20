@@ -7,6 +7,8 @@ from typing import Any
 
 import yaml
 
+from autorole.utils.config import exact_config_equal as _exact
+
 
 SCHEMA = "autorole.batadal-tail-calibrated-fusion-rootcause.v1"
 FUSION_NAMES = ("equal_weight_cauchy", "minp_maxlog")
@@ -41,20 +43,6 @@ EXPECTED: dict[str, Any] = {
     "output_json": "outputs/p1r_batadal/batadal_tail_calibrated_fusion_rootcause_v1.json",
     "boundaries": {"dataset04_is_consumed_development_not_confirmation": True, "no_dataset04_tuning_or_reselection": True, "sealed_test_not_opened": True, "pressure_only_primary_modality": True, "ideal_current_topk_is_nondeployable_and_unpriced": True, "shift_null_is_anti_alignment_exploratory_not_confirmatory": True, "no_role_radio_energy_int8_hardware_or_deployment_claim": True},
 }
-
-
-def _exact(actual: object, expected: object) -> bool:
-    if type(actual) is not type(expected):
-        return False
-    if isinstance(expected, dict):
-        return actual.keys() == expected.keys() and all(
-            _exact(actual[key], item) for key, item in expected.items()
-        )
-    if isinstance(expected, list):
-        return len(actual) == len(expected) and all(
-            _exact(item, reference) for item, reference in zip(actual, expected)
-        )
-    return actual == expected
 
 
 def load_text(text: str) -> dict[str, Any]:

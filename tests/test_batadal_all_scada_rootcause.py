@@ -29,6 +29,36 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/batadal_all_scada_modality_capacity_rootcause_v1.yaml"
 
 
+@pytest.mark.parametrize("value,expected", [
+    ({1: (None, True, 1, 1.5, "é")}, {"1": [None, True, 1, 1.5, "é"]}),
+    ({1: "first", "1": "last"}, {"1": "last"}),
+    (({"nested": (2,)},), [{"nested": [2]}]),
+    (Path("source/input"), "source/input"),
+    (np.int64(3), "3"),
+])
+def test_shared_config_canonicalization_preserves_legacy_values(value, expected) -> None:
+    from autorole.utils.config import canonical_config_value
+
+    assert canonical_config_value(value) == expected
+
+
+@pytest.mark.parametrize("actual,expected,equal", [
+    ({"a": [1, True], "b": None}, {"b": None, "a": [1, True]}, True),
+    ({True: 2}, {1: 2}, True),  # Legacy dict-key equality, not key-type coercion.
+    (True, 1, False),
+    (1, 1.0, False),
+    ([1, 2], [2, 1], False),
+    ([1], (1,), False),
+    ({"a": [True]}, {"a": [1]}, False),
+    ({"a": 1}, {"a": 1, "b": 2}, False),
+    (float("nan"), float("nan"), False),
+])
+def test_shared_config_comparison_preserves_strict_value_types(actual, expected, equal) -> None:
+    from autorole.utils.config import exact_config_equal
+
+    assert exact_config_equal(actual, expected) is equal
+
+
 def _hours(length: int) -> np.ndarray:
     return np.datetime64("2020-01-01T00:00:00", "h") + np.arange(length)
 

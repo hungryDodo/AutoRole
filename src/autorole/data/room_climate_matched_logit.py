@@ -8,6 +8,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.room_climate import RoomClimateMeasurement
 from autorole.data.room_climate_reporting import (
     ReportingDynamics,
@@ -24,16 +26,6 @@ from autorole.data.room_climate_timing_content import (
 
 
 DEFAULT_CONFIG = Path("configs/tasks/room_climate_matched_logit_selector_matrix.yaml")
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_matched_logit_config(path: str | Path = DEFAULT_CONFIG) -> dict:

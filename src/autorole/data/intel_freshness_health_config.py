@@ -9,6 +9,8 @@ from pathlib import Path
 
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 
 DEFAULT_CONFIG = Path("configs/tasks/intel_freshness_health_factorial.yaml")
 MECHANISMS = (
@@ -25,16 +27,6 @@ MECHANISMS = (
 UNIFORM_CANDIDATES = MECHANISMS[1:5]
 PATH_PRICE_CANDIDATES = MECHANISMS[5:]
 PERIODIC = MECHANISMS[0]
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def canonical_config_sha256(value: Mapping[str, object]) -> str:

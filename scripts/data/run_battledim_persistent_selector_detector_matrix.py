@@ -106,13 +106,9 @@ def load_inputs(
 
 
 def _safe_output(path: Path) -> Path:
-    resolved = path.resolve(strict=False)
-    ignored = subprocess.run(
-        ["git", "check-ignore", "-q", str(path)], cwd=ROOT, check=False
-    ).returncode == 0
-    if resolved.parent != OUTPUT_ROOT.resolve() or path.exists() or path.is_symlink() or not ignored:
-        raise FileExistsError(f"unsafe, tracked, or existing output: {path}")
-    return resolved
+    from autorole.utils.provenance import safe_ignored_output
+
+    return safe_ignored_output(path, OUTPUT_ROOT, ROOT)
 
 
 from autorole.utils.provenance import write_exclusive_json_preserialized as _exclusive_json

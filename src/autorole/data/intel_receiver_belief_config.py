@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 
 DEFAULT_CONFIG = Path("configs/tasks/intel_receiver_belief_feedback_factorial.yaml")
 EXPECTED_CANONICAL_SHA256 = (
@@ -33,16 +35,6 @@ CANDIDATES = (
 MECHANISMS = CONTROLS + CANDIDATES
 DESIGN_SEEDS = tuple(range(2026090401, 2026090409))
 AUDIT_SEEDS = tuple(range(2026090501, 2026090509))
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def canonical_config_sha256(value: Mapping[str, object]) -> str:

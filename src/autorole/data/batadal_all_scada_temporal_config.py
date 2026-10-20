@@ -7,6 +7,8 @@ from typing import Any
 
 import yaml
 
+from autorole.utils.config import exact_config_equal as _exact
+
 
 SCHEMA = "autorole.batadal-all-scada-temporal-accumulation-rootcause.v1"
 
@@ -44,16 +46,6 @@ EXPECTED: dict[str, Any] = {
     "output_json": "outputs/p1r_batadal/batadal_all_scada_temporal_accumulation_rootcause_v1.json",
     "boundaries": {"dataset04_is_consumed_post_inspection_development_only": True, "temporal_parameters_use_dataset03_selector_and_monitor_only": True, "no_fresh_validation": True, "no_novelty_claim": True, "no_arl_claim": True, "no_eprocess": True, "no_role_claim": True, "no_topology_claim": True, "no_radio_claim": True, "no_energy_claim": True, "no_int8_claim": True, "no_hardware_claim": True, "no_deployment_claim": True, "no_sealed_test": True},
 }
-
-
-def _exact(actual: object, expected: object) -> bool:
-    if type(actual) is not type(expected):
-        return False
-    if isinstance(expected, dict):
-        return actual.keys() == expected.keys() and all(_exact(actual[key], item) for key, item in expected.items())
-    if isinstance(expected, list):
-        return len(actual) == len(expected) and all(_exact(item, reference) for item, reference in zip(actual, expected))
-    return actual == expected
 
 
 def validate(value: object) -> dict[str, Any]:

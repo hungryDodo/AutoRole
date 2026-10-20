@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.intel_event_attribution import (
     EVENT_DECODERS,
     EVENT_SELECTORS,
@@ -32,16 +34,6 @@ EXPECTED_NODE_ROSTER = (
     "22", "48", "47", "7", "21", "45", "28", "20", "31", "46",
     "18", "23", "35", "38", "44", "36", "37", "24", "26", "25",
 )
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_intel_event_attribution_config(path: str | Path = DEFAULT_CONFIG) -> dict:

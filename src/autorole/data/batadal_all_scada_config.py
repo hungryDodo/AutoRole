@@ -7,6 +7,8 @@ from typing import Any
 
 import yaml
 
+from autorole.utils.config import exact_config_equal as _exact
+
 
 SCHEMA = "autorole.batadal-all-scada-modality-capacity-rootcause.v1"
 
@@ -34,16 +36,6 @@ EXPECTED: dict[str, Any] = {
     "output_json": "outputs/p1r_batadal/batadal_all_scada_modality_capacity_rootcause_v1.json",
     "boundaries": {"no_k4_arm": True, "no_oracle_arm": True, "no_shift_null": True, "no_role_claim": True, "sealed_test_not_opened": True, "all_scada_is_centralized_rootcause_only": True, "pressure12_is_matched_homogeneous_node_control": True, "dataset04_is_consumed_development_not_confirmation": True, "no_dataset04_tuning_or_reselection": True},
 }
-
-
-def _exact(actual: object, expected: object) -> bool:
-    if type(actual) is not type(expected):
-        return False
-    if isinstance(expected, dict):
-        return actual.keys() == expected.keys() and all(_exact(actual[key], item) for key, item in expected.items())
-    if isinstance(expected, list):
-        return len(actual) == len(expected) and all(_exact(item, reference) for item, reference in zip(actual, expected))
-    return actual == expected
 
 
 def load_text(text: str) -> dict[str, Any]:

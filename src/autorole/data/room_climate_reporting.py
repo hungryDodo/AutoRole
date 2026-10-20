@@ -9,6 +9,8 @@ from typing import Mapping, Sequence
 import numpy as np
 import yaml
 
+from autorole.utils.config import canonical_config_value as _canonical
+
 from autorole.data.room_climate import RoomClimateMeasurement
 from autorole.data.room_climate_reporting_models import (
     FeatureNormalizer,
@@ -22,16 +24,6 @@ DEFAULT_CONFIG = Path("configs/tasks/room_climate_native_reporting_matrix.yaml")
 MAXIMUM_NODES = 4
 SINK_FEATURES = 14
 LOCAL_FEATURES = 11
-
-
-def _canonical(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {str(key): _canonical(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_canonical(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
 
 
 def load_reporting_config(path: str | Path = DEFAULT_CONFIG) -> dict:
