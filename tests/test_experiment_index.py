@@ -19,6 +19,55 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_measured_rir_panel_retains_raws_and_bounds_energy_claims() -> None:
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    matches = [r for r in records if r["id"] == "autorole-p1r-dechorate-measured-panel-v1-20261020"]
+    assert len(matches) == 1
+    row = matches[0]
+    assert len(row["artifacts"]) == 22
+    for artifact in row["artifacts"]:
+        path = ROOT / artifact["path"]
+        assert path.stat().st_size == artifact["size_bytes"]
+        assert MODULE._sha256(path) == artifact["sha256"]
+    panel = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert panel["schema"] == "autorole.dechorate_paired_panel.v1"
+    assert panel["versions"] == {"h5py": "3.14.0", "numpy": "2.5.1", "hdf5": "1.14.6"}
+    assert panel["scope"]["filter_energy_is_not_snr_accuracy_or_role_gain"]
+    assert all(panel["scope"][key] for key in ("no_training", "no_native_joint", "no_radio", "no_role_gain"))
+    assert not panel["scope"]["wall_conditions_known"] and not panel["scope"]["shared_capture_verified"]
+    rows = panel["rows"]
+    assert len(rows) == 20
+    assert {(r["source_index_zero_based"], r["microphone_index_zero_based"]) for r in rows} == {
+        (source, mic) for source in range(2) for mic in range(10)
+    }
+    for item in rows:
+        assert 0 < item["speechband_300_3400hz_energy"] <= item["full_energy"]
+        assert math.isclose(item["full_energy"], item["parseval_full_energy"], rel_tol=1e-12)
+        assert item["global_abs_peak_seconds"] == item["global_abs_peak_sample"] / 48000
+    for metric, groups in panel["summary"].items():
+        for source in range(2):
+            subset = [r for r in rows if r["source_index_zero_based"] == source]
+            assert math.isclose(groups[str(source)]["across_ten_mean"], sum(r[metric] for r in subset) / 10)
+            for array in range(2):
+                values = [r[metric] for r in subset if r["array_index_zero_based"] == array]
+                assert len(values) == 5
+                assert math.isclose(groups[str(source)]["array_means"][str(array)], sum(values) / 5)
+            best = max(subset, key=lambda r: r[metric])["microphone_index_zero_based"]
+            assert groups[str(source)]["mic_rank_zero_based"][0] == best
+        assert groups["0"]["array_rank"] == [0, 1] and groups["1"]["array_rank"] == [1, 0]
+    base = ROOT / "outputs/p1r_spatial/dechorate_small_v1"
+    failure = json.loads((base / "failed_reader_v1.json").read_bytes())
+    assert failure["error_type"] == "TypeError" and "Reference" in failure["error"]
+    assert json.loads((base / "record_metadata.json").read_bytes())["status"] == 410
+    assert json.loads((base / "record_hdf5_metadata.json").read_bytes())["metadata"]["license"]["id"] == "cc-by-4.0"
+    geometry = json.loads((base / "geometry_timing_v1.json").read_bytes())
+    assert geometry["interpretations"]["receiver_as_global"]["inside_room_count"] == 5
+    assert geometry["interpretations"]["receiver_as_listener_local"]["inside_room_count"] == 0
+    assert all("room000000" in f["root_attrs"]["Title"] and "room_code:020002" in f["root_attrs"]["RoomDescription"] for f in panel["files"])
+    assert row["boundaries"]["measured_static_filter_panel_verified"]
+    assert not any(value for key, value in row["boundaries"].items() if key != "measured_static_filter_panel_verified")
+
+
 def test_native_geometry_retains_document_roster_and_physical_points_only() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-libriwasn-native-geometry-v1-20261020")
@@ -120,12 +169,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=507, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=508, require_local=True
     )
-    assert summary["unique_ids"] == 507
+    assert summary["unique_ids"] == 508
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 905
-    assert summary["verified_local_artifacts"] == 905
+    assert summary["unique_artifacts"] == 927
+    assert summary["verified_local_artifacts"] == 927
     assert summary["missing_local_artifacts"] == 0
 
 
