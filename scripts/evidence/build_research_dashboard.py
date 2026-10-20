@@ -43,6 +43,7 @@ IDS = {
     'reporting_refresh': 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019',
     'positive_refresh': 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019',
     'rendezvous': 'autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020',
+    'ack_clearing': 'autorole-p1r-epa-aqs-pm25-ack-leased-clearing-v1-20261020',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -420,14 +421,20 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in positive_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in positive_stages
                                        if stage['stage'] == 'gate')}
+    def rendezvous_table(result):
+        rows = reporting_table(result)
+        raw_rows = [row for value in result['result']['phases'].values() for row in value['rows']]
+        for row, raw in zip(rows, raw_rows):
+            row.update({key: raw['rendezvous']['cost'][key] for key in (
+                'beacon_tx_bytes', 'radio_tx_subslots', 'radio_rx_subslots', 'radio_wake_events',
+                'radio_sleep_events', 'radio_tx_rx_switches', 'beacon_listen_attempts', 'deferred_opportunities')})
+            row['onset_delays'] = raw['episodes']['rows']
+            row['receiver_plan_updates'] = raw['rendezvous']['cost']['receiver_plan_updates']
+            row['lease_grants'] = raw['rendezvous']['cost'].get('lease_grants', 0)
+            row['lease_revocations'] = raw['rendezvous']['cost'].get('lease_revocations', 0)
+        return rows
     rendezvous = json.loads(artifact('rendezvous'))
-    rendezvous_rows = reporting_table(rendezvous)
-    raw_rows = [row for value in rendezvous['result']['phases'].values() for row in value['rows']]
-    for row, raw in zip(rendezvous_rows, raw_rows):
-        row.update({key: raw['rendezvous']['cost'][key] for key in (
-            'beacon_tx_bytes', 'radio_tx_subslots', 'radio_rx_subslots', 'radio_wake_events',
-            'radio_sleep_events', 'radio_tx_rx_switches', 'beacon_listen_attempts', 'deferred_opportunities')})
-        row['onset_delays'] = raw['episodes']['rows']
+    rendezvous_rows = rendezvous_table(rendezvous)
     rendezvous_expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
                            for policy in ('fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch')
                            for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
@@ -441,6 +448,23 @@ def headline_tables(records, root=ROOT):
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in rendezvous_stages),
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in rendezvous_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in rendezvous_stages
+                                       if stage['stage'] == 'gate')}
+    ack_clearing = json.loads(artifact('ack_clearing'))
+    ack_rows = rendezvous_table(ack_clearing)
+    ack_expected = rendezvous_expected | {(phase, 'ack_clear2', seed, probability)
+        for phase in ('calibration', 'probe') for seed in (2026101904, 2026101905, 2026101906)
+        for probability in (0., .2)}
+    if (ack_clearing['schema'] != 'autorole.epa_ack_leased_clearing_result.v1'
+            or ack_clearing['decision'] != 'ACK_LEASED_CLEARING_CONTROL_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            or ack_clearing['result']['parity'] != {'retained_rendezvous_exact_rows': 48}
+            or len(ack_rows) != 60 or {(r['phase'], r['policy'], r['seed'], r['erasure_probability'])
+                                       for r in ack_rows} != ack_expected):
+        raise ValueError('ACK-clearing dashboard extraction failed its frozen matrix or parity')
+    ack_stages = ack_clearing['cost']['stages']
+    ack_resources = {'wall_time_seconds': ack_clearing['cost']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in ack_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in ack_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in ack_stages
                                        if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
@@ -610,6 +634,8 @@ def headline_tables(records, root=ROOT):
                                  'parity': positive['result']['parity'], 'decision': positive['decision']},
             'rendezvous': {'rows': rendezvous_rows, 'resources': rendezvous_resources,
                            'decision': rendezvous['decision']},
+            'ack_clearing': {'rows': ack_rows, 'resources': ack_resources,
+                             'parity': ack_clearing['result']['parity'], 'decision': ack_clearing['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

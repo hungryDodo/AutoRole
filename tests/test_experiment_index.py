@@ -16,12 +16,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=496, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=497, require_local=True
     )
-    assert summary["unique_ids"] == 496
-    assert summary["unique_contract_ids"] == 436
-    assert summary["unique_artifacts"] == 863
-    assert summary["verified_local_artifacts"] == 863
+    assert summary["unique_ids"] == 497
+    assert summary["unique_contract_ids"] == 437
+    assert summary["unique_artifacts"] == 864
+    assert summary["verified_local_artifacts"] == 864
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -47,6 +47,27 @@ def test_paid_rendezvous_retains_all_controls_and_full_radio_costs() -> None:
              if r["seed"] == 2026101904 and r["erasure_probability"] == 0}
     assert (probe["paid_watch"]["fn"], probe["paid_watch"]["fp"]) == (7, 1)
     assert (probe["fixed_sparse2"]["fn"], probe["fixed_sparse2"]["fp"]) == (6, 4)
+
+
+def test_ack_leased_clearing_retains_all60_rows_and_quality_harms() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-epa-aqs-pm25-ack-leased-clearing-v1-20261020")
+    raw = ROOT / row["raw_result"]
+    assert raw.stat().st_size == 74036706 and MODULE._sha256(raw) == row["raw_result_sha256"]
+    record = json.loads(raw.read_bytes())
+    assert record["error"] is None and record["source_free_gate"]["rows"] == 60
+    assert record["result"]["parity"]["retained_rendezvous_exact_rows"] == 48
+    assert not row["boundaries"]["role_gain"] and not row["boundaries"]["unannounced_sink_reset_guarantee"]
+    for phase in record["result"]["phases"].values():
+        assert len(phase["rows"]) == 30
+        for r in phase["rows"]:
+            if r["policy"] == "ack_clear2":
+                assert r["rendezvous"]["cost"]["beacon_tx_bytes"] == 0
+                assert r["rendezvous"]["cost"]["receiver_plan_updates"] == 1458
+    probe = {(r["policy"], r["erasure_probability"]): r for r in record["result"]["phases"]["probe"]["rows"]
+             if r["seed"] == 2026101904}
+    assert (probe["ack_clear2", 0.]["fn"], probe["ack_clear2", 0.]["fp"]) == (6, 1)
+    assert probe["ack_clear2", .2]["fn"] == 8 > probe["fixed_sparse2", .2]["fn"] == 6
 
 
 def test_experiment_index_does_not_embed_retired_governance_payloads() -> None:

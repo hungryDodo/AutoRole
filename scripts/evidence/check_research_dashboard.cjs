@@ -26,6 +26,7 @@ const taskReportingId = 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019';
 const refreshId = 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019';
 const positiveId = 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019';
 const rendezvousId = 'autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020';
+const ackClearingId = 'autorole-p1r-epa-aqs-pm25-ack-leased-clearing-v1-20261020';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -373,6 +374,23 @@ assert.strictEqual(rendezvous.rows.find(r => r.phase === 'probe' && r.seed === 2
 assert(data.tables.checked_artifacts.some(item => item.id === rendezvousId && item.verified));
 assert(frontierRoute.ids.includes(rendezvousId));
 assert(content.experimentPlan.some(row => row.step === 'E2n' && row.state.includes('已完成')));
+const ackClearing = data.tables.ack_clearing;
+assert.strictEqual(ackClearing.rows.length, 60);
+assert.strictEqual(ackClearing.parity.retained_rendezvous_exact_rows, 48);
+for (const phase of ['calibration', 'probe']) for (const seed of [2026101904, 2026101905, 2026101906])
+  for (const probability of [0, .2]) for (const policy of ['fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch', 'ack_clear2'])
+    assert.strictEqual(ackClearing.rows.filter(r => r.phase === phase && r.seed === seed &&
+      r.erasure_probability === probability && r.policy === policy).length, 1);
+for (const [phase, fn, fp, tx, rx, wake] of [['probe', 6, 1, 1944, 4248, 603],
+  ['calibration', 7, 0, 4077, 4616, 728]]) {
+  const row = ackClearing.rows.find(r => r.phase === phase && r.seed === 2026101904 &&
+    r.erasure_probability === 0 && r.policy === 'ack_clear2');
+  assert.deepStrictEqual([row.fn, row.fp, row.data_tx_bytes + row.ack_tx_bytes + row.beacon_tx_bytes,
+    row.radio_rx_subslots, row.radio_wake_events], [fn, fp, tx, rx, wake]);
+}
+assert(data.tables.checked_artifacts.some(item => item.id === ackClearingId && item.verified));
+assert(frontierRoute.ids.includes(ackClearingId));
+assert(content.experimentPlan.some(row => row.step === 'E2o' && row.state.includes('已完成')));
 assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);

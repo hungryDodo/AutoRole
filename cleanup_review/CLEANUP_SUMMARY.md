@@ -74,8 +74,10 @@ disposable temporary branch. `main` is not removed.
 - Checks ran serially, one numerical thread, nice19/idle I/O, at most 25 s / 1 GiB per command.
   No training, native evaluation, data preprocessing, long confirmatory or hardware experiment ran.
 - Unrelated work is preserved and excluded from the cleanup commit: four weekly-package files
-  and their two Makefile integration mappings. The rendezvous draft also remains uncommitted.
-  No reset, worktree creation, remote deletion or Agent/ResearchOps configuration change occurred.
+  and their two Makefile integration mappings. At cleanup time the rendezvous draft was uncommitted.
+  These were the cleanup-time draft/status; later validated continuation commits retain the
+  protocol and its regressions. No reset, worktree creation, remote deletion or Agent/ResearchOps
+  configuration change occurred.
 
 The cleanup is a validated smaller continuation point, not research completion or a claim of an
 all-green unfinished development tree. Keep the existing Goal; resume the named development task
