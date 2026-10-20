@@ -25,18 +25,21 @@ import run_epa_aqs_pm25_task_loss_factorial as guard
 from audit_epa_aqs_pm25_native_windows import _desktop_ready
 from autorole.data.epa_aqs_pm25_action_value import chronological_blocks
 from autorole.data.epa_aqs_pm25_estimator_control import calibration_slice
-from autorole.data.epa_aqs_pm25_task_reporting import POLICIES, evaluate_reporting
+from autorole.data.epa_aqs_pm25_task_reporting import POLICIES, REFRESH_POLICIES, evaluate_reporting
 
 CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_task_reporting.yaml'
 CONFIG_SHA = '5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726'
+REFRESH_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_reporting_refresh_control.yaml'
+REFRESH_CONFIG_SHA = '1e426e4087e1ade639ecc0185beabb03d68eb73c7259e14093cbfea839aa4d9e'
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
 SEEDS = (2026101904, 2026101905, 2026101906)
 PROBABILITIES = (0., .2)
 
 
-def _config():
-    raw = CONFIG.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != CONFIG_SHA:
+def _config(refresh_control=False):
+    path, expected = (REFRESH_CONFIG, REFRESH_CONFIG_SHA) if refresh_control else (CONFIG, CONFIG_SHA)
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('frozen task-reporting design changed')
     design = yaml.safe_load(raw)
     parent = design['parent']
@@ -81,10 +84,10 @@ def _native_blocks(directory, reference_sha):
     return calibration, probe, plan
 
 
-def _compact(result):
+def _compact(result, policies=POLICIES):
     """Lossless mask/state encoding; sequence/age traces derive from delivered/send masks."""
     expected = {(seed, probability, policy) for seed in SEEDS for probability in PROBABILITIES
-                for policy in POLICIES}
+                for policy in policies}
     for phase in result['phases'].values():
         hours, nodes = phase['hours'], len(phase['node_ids'])
         if (hours != 1458 or nodes != 8 or len(phase['rows']) != len(expected)
@@ -129,14 +132,41 @@ def _compact(result):
     return result
 
 
-def _stage(stage, directory, data_root, reference_sha=''):
-    _config()
+def _refresh_parity(result, reference=None):
+    """Check duplicate zero-loss controls and, after computation only, frozen heartbeat rows."""
+    zero, retained = 0, 0
+    for phase, group in result['phases'].items():
+        rows = {(r['seed'], r['erasure_probability'], r['policy']): r for r in group['rows']}
+        for seed in SEEDS:
+            age = rows[seed, 0., 'age_refresh']
+            public = rows[seed, 0., 'public_refresh']
+            if {k: v for k, v in age.items() if k != 'policy'} != {k: v for k, v in public.items() if k != 'policy'}:
+                raise ValueError('zero-loss refresh control trajectories differ')
+            zero += 1
+        if reference is not None:
+            old = {(r['seed'], r['erasure_probability'], r['policy']): r
+                   for r in reference['phases'][phase]['rows']}
+            for seed in SEEDS:
+                for probability in PROBABILITIES:
+                    key = seed, probability, 'transition_heartbeat'
+                    if rows[key] != old[key]:
+                        raise ValueError('frozen heartbeat reference row changed')
+                    retained += 1
+    return {'zero_loss_age_public_exact_pairs': zero, 'retained_heartbeat_exact_rows': retained}
+
+
+def _stage(stage, directory, data_root, reference_sha='', refresh_control=False):
+    _config(refresh_control)
+    policies = REFRESH_POLICIES if refresh_control else POLICIES
+    options = {'policies': policies, 'control_policy': 'age_refresh'} if refresh_control else {}
     if stage == 'gate':
         if reference_sha:
             raise ValueError('source-free gate cannot receive native identity')
         from run_epa_aqs_pm25_continuous_control import _synthetic_blocks
         (_, calibration, probe), _ = _synthetic_blocks()
-        value = _compact(evaluate_reporting(calibration, probe))
+        value = _compact(evaluate_reporting(calibration, probe, **options), policies)
+        if refresh_control:
+            _refresh_parity(value)
         size = len(json.dumps(value, allow_nan=False))
         return {'source_free': True, 'rows': 36, 'phases': 2, 'phase_hours': 1458,
                 'serialized_bytes': size, 'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY'}
@@ -147,7 +177,9 @@ def _stage(stage, directory, data_root, reference_sha=''):
     if stage != 'evaluate':
         raise ValueError('task-reporting stage outside frozen scope')
     calibration, probe, identity = _native_blocks(directory, reference_sha)
-    value = _compact(evaluate_reporting(calibration, probe))
+    value = _compact(evaluate_reporting(calibration, probe, **options), policies)
+    if refresh_control:
+        _refresh_parity(value)
     value['identity'] = identity
     return value
 
@@ -161,6 +193,8 @@ def _run_stage(args, directory, started, costs, stage, reference_sha=''):
     command = ['nice', '-n', '19', 'ionice', '-c', '3', sys.executable,
         str(Path(__file__).resolve()), '--worker-stage', stage, '--temporary', str(directory),
         '--data-root', args.data_root, '--worker-result', str(target), '--reference-sha', reference_sha]
+    if args.refresh_control:
+        command.append('--refresh-control')
     elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
     value = json.loads(target.read_text())
     peak = max(peak, int(value.pop('worker_peak_rss_bytes')))
@@ -172,13 +206,14 @@ def _run_stage(args, directory, started, costs, stage, reference_sha=''):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--actual', action='store_true')
+    parser.add_argument('--refresh-control', action='store_true', help='Compare same-six-hour age and calendar controls')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker-stage', choices=('gate', 'extract', 'evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--temporary', help=argparse.SUPPRESS)
     parser.add_argument('--worker-result', help=argparse.SUPPRESS)
     parser.add_argument('--reference-sha', default='', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    design = _config()
+    design = _config(True) if args.refresh_control else _config()
     if args.worker_stage:
         if not args.temporary or not args.worker_result:
             parser.error('worker requires private temporary and result paths')
@@ -186,7 +221,8 @@ def main(argv=None):
         if any(os.environ.get(name) != '1' for name in guard.THREADS):
             raise RuntimeError('task reporting requires one numerical thread')
         _desktop_ready()
-        value = _stage(args.worker_stage, Path(args.temporary), args.data_root, args.reference_sha)
+        stage_arguments = (args.worker_stage, Path(args.temporary), args.data_root, args.reference_sha)
+        value = _stage(*stage_arguments, refresh_control=True) if args.refresh_control else _stage(*stage_arguments)
         value['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         guard._exclusive(Path(args.worker_result), value)
         return 0
@@ -217,17 +253,28 @@ def main(argv=None):
             extraction = _run_stage(args, directory, started, costs, 'extract')
             active = 'evaluate'
             result = _run_stage(args, directory, started, costs, 'evaluate', reference_sha)
+            if args.refresh_control:
+                active = 'paired-parity'
+                paired = design['paired_reference']
+                raw = (ROOT / paired['artifact']).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != paired['sha256']:
+                    raise ValueError('frozen reporting reference identity changed')
+                result['parity'] = _refresh_parity(result, json.loads(raw)['result'])
             result['source_extraction'] = extraction
         if time.monotonic() - started > TOTAL_SECONDS:
             raise TimeoutError('task-reporting total cost exceeded')
         if guard._state() != launch:
             raise RuntimeError('repository changed during task-reporting pilot')
         decision = 'PAID_TASK_STATE_REPORTING_ANALYTIC_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        if args.refresh_control:
+            decision = 'REPORTING_REFRESH_ATTRIBUTION_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
         error = None
     except Exception as exc:
         decision, error = 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE', {
             'type': type(exc).__name__, 'message': str(exc), 'stage': active}
-    record = {'schema': 'autorole.epa_task_reporting_result.v1', 'config_sha256': CONFIG_SHA,
+    record = {'schema': ('autorole.epa_reporting_refresh_control_result.v1' if args.refresh_control
+                         else 'autorole.epa_task_reporting_result.v1'),
+        'config_sha256': REFRESH_CONFIG_SHA if args.refresh_control else CONFIG_SHA,
         'decision': decision, 'result': result, 'source_free_gate': gate, 'error': error,
         'cost': {'wall_time_seconds': time.monotonic() - started, 'stages': costs,
                  'workers': 1, 'numerical_threads': 1, 'stage_seconds_cap': STAGE_SECONDS,

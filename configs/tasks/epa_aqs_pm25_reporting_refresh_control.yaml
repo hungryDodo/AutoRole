@@ -1,0 +1,55 @@
+schema: autorole.epa_reporting_refresh_control.v1
+id: epa_aqs_pm25_reporting_refresh_control_v1
+stage: exploratory_consumed_development_refresh_attribution_not_role_evidence
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_chronological_dwell_value_v1.json
+  sha256: 20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b
+  config: configs/tasks/epa_aqs_pm25_chronological_dwell_value.yaml
+  config_sha256: 8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9
+paired_reference:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_task_reporting_v1.json
+  sha256: d716532d8a65efffbd43b23c4e70fcc137aaf72d0d11845fae140f1fb194aa08
+  use: postcomputation_all12_heartbeat_rows_exact_fullrow_parity_only_not_actor_input
+scope:
+  deployment: chicago
+  year: 2022
+  nodes: 8
+  raw_cut_indices: [0, 2916, 4374, 5832]
+  evaluated_phases: [calibration, probe]
+  phase_hours: 1458
+  cold_local_sender_receiver_state_each_phase: true
+  excluded: [2023, 2024, detroit, other_deployments, original_calibration_suffix]
+design:
+  hypothesis: state_changes_add_monitoring_quality_beyond_the_same6h_generic_refresh_rule
+  policies: [age_refresh, public_refresh, transition_heartbeat]
+  control_policy: age_refresh
+  inherited: original18of24_WHO15_task_first24invalid_ALL8sensing_failedattempts_charged
+  access: same4owned_DATAplusconditionalACK_transactions_perhour_no_free_priority
+  transport: same16B_DATA_11B_ACK_payload_header_timeout_listening_zero_relay_costs
+  expiry_hours: 6
+  heartbeat_hours: 6
+  age_refresh: infinite_age_before_firstACK_then_ACKage_ge6_or_pending_only_no_flag_condition
+  public_refresh: hour_mod6_equals_node_div4_or_pending_only_no_ACKclock_reschedule
+  calendar_guard: N_divisible_by_K_and6_divisible_by_NoverK
+  pending: retry_current_state_next_owned_slot_even_after_ABA_until_successful_ACK
+  zero_erasure: age_and_public_refresh_physical_rows_must_match_and_are_not_independent_controls
+  synthetic_DATA_ACK_erasure_probabilities: [0.0, 0.2]
+  seeds: [2026101904, 2026101905, 2026101906]
+  tapes: same_SeedSequence_seed_phase_stream_as_v1_common_policies_and_nested_probabilities
+  fit_or_policy_selection: none_no_threshold_tuning_no_probe_best_selection
+  primary: all36_rows_FN_FP_positivehours_onset_delays_and_full_TXbytes_listen_cost_vector
+  criterion: distinguish_content_trigger_quality_from_refresh_cadence;report_any_regressions_and_cost_increases
+  claim_boundary: same6h_parameter_not_equal_actual_traffic;no_role_learning_energy_radio_or_fresh_confirmation
+  continue_if: task_signal_can_support_a_legal_taskaware_mechanism_beyond_strong_analytic_controls
+  negative_action: diagnose_rate_or_timing_or_task_loss_without_ending_fullGoal_or_threshold_only_sweeps
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: complete36row_N8_1458hourperphase_sourcefree_before_any_parent_or_native
+  projection: elapsed_gate_plus_gate_cost_plus30seconds_extraction_and_serialization
+  on_failure: retain_partial_stop_no_automatic_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_reporting_refresh_control_v1.json

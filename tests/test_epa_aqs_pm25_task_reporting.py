@@ -149,6 +149,89 @@ def test_invalid_local_values(raw):
         local_task_states(raw)
 
 
+@pytest.mark.parametrize('policy', ['age_refresh', 'public_refresh'])
+def test_refresh_tdma_calendar_and_ignores_state_changes(policy):
+    states = np.ones((14, 4), dtype=np.uint8)
+    original = replay(states, budget=2, policy=policy)
+    changed = states.copy()
+    changed[2:, :] = 2
+    other = replay(changed, budget=2, policy=policy)
+    assert original['send_masks'] == other['send_masks']
+    assert [i for i, row in enumerate(original['send_masks']) if row[0]] == [0, 6, 12]
+    assert [i for i, row in enumerate(original['send_masks']) if row[2]] == [1, 7, 13]
+
+
+def test_public_clock_does_not_reset_after_ack_loss():
+    states = np.ones((10, 4), dtype=np.uint8)
+    ack = np.zeros(states.shape, dtype=bool)
+    ack[0, 0] = True
+    age = replay(states, budget=2, policy='age_refresh', ack=ack)
+    public = replay(states, budget=2, policy='public_refresh', ack=ack)
+    assert age['send_masks'][2][0] and public['send_masks'][2][0]
+    assert public['send_masks'][6][0] and not age['send_masks'][6][0]
+    assert age['send_masks'][8][0] and not public['send_masks'][8][0]
+
+
+def test_zero_erasure_refresh_controls_have_identical_physical_traces():
+    states = np.tile(np.array([0, 1, 2, 1], dtype=np.uint8), (15, 1))
+    age = replay(states, budget=2, policy='age_refresh')
+    public = replay(states, budget=2, policy='public_refresh')
+    for key in ('send_masks', 'delivered_masks', 'ack_masks', 'sequence_numbers', 'cache_states',
+                'receiver_ages', 'alarm', 'cost'):
+        assert age[key] == public[key]
+
+
+@pytest.mark.parametrize('policy', ['age_refresh', 'public_refresh'])
+def test_refresh_pending_aba_retries_current_value_without_delivery_oracle(policy):
+    states = np.ones((10, 4), dtype=np.uint8)
+    states[6, 0] = 2
+    ack, data = np.zeros(states.shape, bool), np.zeros(states.shape, bool)
+    ack[6, 0], data[6, 0] = True, True
+    delivered = replay(states, budget=2, policy=policy, ack=ack)
+    lost = replay(states, budget=2, policy=policy, data=data)
+    assert delivered['cache_states'][6][0] == 2 and lost['cache_states'][6][0] == 0
+    assert delivered['send_masks'][8][0] and lost['send_masks'][8][0]
+    assert delivered['cache_states'][8][0] == lost['cache_states'][8][0] == 1
+
+
+@pytest.mark.parametrize('nodes,budget,heartbeat', [(5, 2, 6), (4, 2, 5)])
+def test_public_refresh_rejects_incompatible_tdma_calendar(nodes, budget, heartbeat):
+    states = np.ones((8, nodes), dtype=np.uint8)
+    with pytest.raises(ValueError):
+        replay(states, budget=budget, policy='public_refresh', heartbeat=heartbeat)
+
+
+def test_refresh_evaluation_matrix_and_default_compatibility():
+    from autorole.data.epa_aqs_pm25_task_reporting import evaluate_reporting
+
+    trace = _trace(np.full((30, 4), 15.))
+    default = evaluate_reporting(trace, trace, budget=2, seeds=(4,), erasure_probabilities=(0.,))
+    explicit = evaluate_reporting(trace, trace, budget=2, seeds=(4,), erasure_probabilities=(0.,),
+                                  policies=('periodic', 'transition', 'transition_heartbeat'),
+                                  control_policy='periodic')
+    assert default == explicit
+    result = evaluate_reporting(trace, trace, budget=2, seeds=(4,), erasure_probabilities=(0.,),
+                                policies=('age_refresh', 'public_refresh', 'transition_heartbeat'),
+                                control_policy='age_refresh')
+    for phase in result['phases'].values():
+        assert [row['policy'] for row in phase['rows']] == ['age_refresh', 'public_refresh', 'transition_heartbeat']
+        assert [row['policy'] for row in phase['comparisons']] == ['public_refresh', 'transition_heartbeat']
+        assert all(row['cache_states'][0][2:] == [0, 0] for row in phase['rows'])
+
+
+@pytest.mark.parametrize('policies,control', [
+    (('age_refresh', 'age_refresh'), 'age_refresh'),
+    (('age_refresh', 'unknown'), 'age_refresh'),
+    (('age_refresh',), 'periodic'),
+])
+def test_evaluation_rejects_invalid_policy_matrix(policies, control):
+    from autorole.data.epa_aqs_pm25_task_reporting import evaluate_reporting
+
+    trace = _trace(np.full((30, 4), 15.))
+    with pytest.raises(ValueError):
+        evaluate_reporting(trace, trace, budget=2, seeds=(4,), policies=policies, control_policy=control)
+
+
 def _trace(values):
     from datetime import datetime, timedelta
     from types import SimpleNamespace

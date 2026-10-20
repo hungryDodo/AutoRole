@@ -16,6 +16,7 @@ ACK = struct.Struct("<BH")
 HEADER_BYTES = 8
 DATA_BYTES, ACK_BYTES = DATA.size + HEADER_BYTES, ACK.size + HEADER_BYTES
 POLICIES = ("periodic", "transition", "transition_heartbeat")
+REFRESH_POLICIES = ("age_refresh", "public_refresh", "transition_heartbeat")
 
 
 def local_task_states(raw):
@@ -48,8 +49,10 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
     heartbeat = _integer(heartbeat, "heartbeat", minimum=1)
     expiry = _integer(expiry, "expiry", minimum=1)
     hours, nodes = states.shape
-    if budget > nodes or policy not in POLICIES:
+    if budget > nodes or policy not in (*POLICIES, *REFRESH_POLICIES):
         raise ValueError("invalid reporting budget or policy")
+    if policy == "public_refresh" and (nodes % budget or heartbeat % (nodes // budget)):
+        raise ValueError("public refresh requires a compatible TDMA calendar")
     data_erased, ack_erased = np.asarray(data_erased), np.asarray(ack_erased)
     if (data_erased.shape != states.shape or ack_erased.shape != states.shape
             or data_erased.dtype != np.bool_ or ack_erased.dtype != np.bool_):
@@ -74,8 +77,11 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
             flag = int(states[hour, node])
             changed = flag != ack_flag[node]
             due = ack_time[node] < 0 or hour - ack_time[node] >= heartbeat
-            if not (policy == "periodic" or pending[node] or changed
-                    or (policy == "transition_heartbeat" and due)):
+            scheduled = (policy == "periodic"
+                         or (policy in ("transition", "transition_heartbeat") and changed)
+                         or (policy in ("transition_heartbeat", "age_refresh") and due)
+                         or (policy == "public_refresh" and hour % heartbeat == node // budget))
+            if not (pending[node] or scheduled):
                 continue
             pending[node] = True
             seq = int(sequence[node])
@@ -145,10 +151,16 @@ def _metrics(valid, event, alarm, months):
 
 
 def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 2026101906),
-                       erasure_probabilities=(0., .2), budget=4, heartbeat=6, expiry=6):
+                       erasure_probabilities=(0., .2), budget=4, heartbeat=6, expiry=6,
+                       policies=POLICIES, control_policy="periodic"):
     """Cold phase replays with paired independent synthetic data/ACK erasure tapes."""
     seeds = tuple(_integer(seed, "seed", minimum=0) for seed in seeds)
     probabilities = tuple(float(p) for p in erasure_probabilities)
+    policies = tuple(policies)
+    if (not policies or len(set(policies)) != len(policies)
+            or any(policy not in (*POLICIES, *REFRESH_POLICIES) for policy in policies)
+            or control_policy not in policies):
+        raise ValueError("invalid reporting policy matrix or control")
     if (not seeds or len(set(seeds)) != len(seeds) or not probabilities
             or len(set(probabilities)) != len(probabilities)
             or any(not np.isfinite(p) or not 0 <= p <= 1 for p in probabilities)):
@@ -180,7 +192,7 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
                      for stream in (0, 1)]
             for probability in probabilities:
                 paired = {}
-                for policy in POLICIES:
+                for policy in policies:
                     replay = reporting_replay(flags, budget=budget, policy=policy,
                         data_erased=tapes[0] < probability, ack_erased=tapes[1] < probability,
                         heartbeat=heartbeat, expiry=expiry)
@@ -189,8 +201,8 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
                     replay["cost"]["local_sensing_successes"] = int(observed.sum())
                     rows.append(replay)
                     paired[policy] = replay
-                control = paired["periodic"]
-                for policy in ("transition", "transition_heartbeat"):
+                control = paired[control_policy]
+                for policy in (policy for policy in policies if policy != control_policy):
                     candidate = paired[policy]
                     fn, fp = candidate["fn"] - control["fn"], candidate["fp"] - control["fp"]
                     total = lambda row: row["cost"]["data_tx_bytes"] + row["cost"]["ack_tx_bytes"]

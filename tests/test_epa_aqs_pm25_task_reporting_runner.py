@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import copy
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -137,13 +138,15 @@ def test_worker_limits_and_stage_arguments(runner, tmp_path, monkeypatch):
     assert seen[3][0:2] == ('write', output)
 
 
-def test_compact_checks_complete_36_rows_and_wire_accounting(runner):
+@pytest.mark.parametrize('refresh', [False, True])
+def test_compact_checks_complete_36_rows_and_wire_accounting(runner, refresh):
     hours, nodes = 1458, 8
+    policies = runner.REFRESH_POLICIES if refresh else runner.POLICIES
     def phase():
         rows = []
         for seed in runner.SEEDS:
             for probability in runner.PROBABILITIES:
-                for policy in runner.POLICIES:
+                for policy in policies:
                     rows.append({'seed': seed, 'erasure_probability': probability, 'policy': policy,
                         'send_masks': [[False] * nodes for _ in range(hours)],
                         'delivered_masks': [[False] * nodes for _ in range(hours)],
@@ -156,13 +159,13 @@ def test_compact_checks_complete_36_rows_and_wire_accounting(runner):
                                  'relay_transmissions': 0}})
         return {'hours': hours, 'node_ids': list(range(nodes)), 'rows': rows, 'truth_valid': [False] * hours}
     result = {'phases': {'calibration': phase(), 'probe': phase()}}
-    compact = runner._compact(result)
+    compact = runner._compact(result, policies=policies)
     assert sum(len(p['rows']) for p in compact['phases'].values()) == 36
     assert compact['phases']['probe']['rows'][0]['send_node_bitmasks'] == [0] * hours
     incomplete = {'phases': {'calibration': phase(), 'probe': phase()}}
     incomplete['phases']['probe']['rows'].pop()
     with pytest.raises(ValueError, match='incomplete'):
-        runner._compact(incomplete)
+        runner._compact(incomplete, policies=policies)
 
 
 @pytest.mark.parametrize('failure', [None, 'gate', 'projection', 'extract', 'evaluate'])
@@ -207,3 +210,94 @@ def test_campaign_gate_order_and_partial_failure(runner, tmp_path, monkeypatch, 
         assert status == 0 and seen == ['gate', 'parent', 'extract', 'evaluate']
         assert record['source_free_gate']['rows'] == 36
         assert record['result']['source_extraction'] == {'stage': 'extract'}
+
+
+def test_refresh_dry_run_and_config_mutation(runner, tmp_path, monkeypatch, capsys):
+    config = tmp_path / 'refresh.yaml'
+    config.write_text('changed')
+    monkeypatch.setattr(runner, 'REFRESH_CONFIG', config)
+    with pytest.raises(ValueError, match='design changed'):
+        runner._config(True)
+    seen = []
+    monkeypatch.setattr(runner, '_config', lambda refresh=False: (seen.append(refresh) or {}))
+    def forbidden(*args, **kwargs):
+        raise AssertionError('unexpected source access')
+    monkeypatch.setattr(runner, '_reference', forbidden)
+    monkeypatch.setattr(runner, '_run_stage', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', forbidden)
+    assert runner.main([]) == 0
+    old = json.loads(capsys.readouterr().out)
+    assert runner.main(['--refresh-control']) == 0
+    refresh = json.loads(capsys.readouterr().out)
+    assert old == refresh and seen == [False, True]
+    assert not refresh['opens_parent'] and not refresh['opens_source'] and not refresh['writes_output']
+
+
+def _refresh_rows(runner):
+    phases = {}
+    for phase in ('calibration', 'probe'):
+        rows = [{'seed': seed, 'erasure_probability': probability, 'policy': policy, 'payload': [1, 2, 3]}
+                for seed in runner.SEEDS for probability in runner.PROBABILITIES for policy in runner.REFRESH_POLICIES]
+        phases[phase] = {'rows': rows}
+    return {'phases': phases}
+
+
+def test_refresh_exact_paired_parity_and_tampering(runner):
+    result = _refresh_rows(runner)
+    reference = copy.deepcopy(result)
+    assert runner._refresh_parity(result, reference) == {
+        'zero_loss_age_public_exact_pairs': 6, 'retained_heartbeat_exact_rows': 12}
+    broken = copy.deepcopy(result)
+    broken['phases']['probe']['rows'][0]['payload'] = [9]
+    with pytest.raises(ValueError, match='zero-loss'):
+        runner._refresh_parity(broken, reference)
+    broken = copy.deepcopy(reference)
+    next(row for row in broken['phases']['probe']['rows'] if row['policy'] == 'transition_heartbeat')['payload'] = [9]
+    with pytest.raises(ValueError, match='heartbeat'):
+        runner._refresh_parity(result, broken)
+
+
+@pytest.mark.parametrize('corrupted', [False, True])
+def test_refresh_campaign_reads_paired_reference_after_evaluation(runner, tmp_path, monkeypatch, corrupted):
+    monkeypatch.setattr(runner, 'ROOT', tmp_path)
+    paired = tmp_path / 'paired.json'
+    payload = json.dumps({'result': _refresh_rows(runner)})
+    expected = hashlib.sha256(payload.encode()).hexdigest()
+    design = {'parent': {}, 'design': {}, 'paired_reference': {'artifact': paired.name, 'sha256': expected}}
+    monkeypatch.setattr(runner, '_config', lambda refresh=False: design)
+    monkeypatch.setattr(runner.estimator, '_numerical_dirty', lambda: False)
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_state', lambda: ('head', ''))
+    output = tmp_path / 'output.json'
+    monkeypatch.setattr(runner.guard, '_output_path', lambda _: output)
+    records, seen = [], []
+    def exclusive(path, value):
+        if path == output:
+            records.append(value)
+        else:
+            path.write_text(json.dumps(value))
+    monkeypatch.setattr(runner.guard, '_exclusive', exclusive)
+    monkeypatch.setattr(runner, '_reference', lambda _: (seen.append('identity') or {'identity': 1}))
+    def stage(args, directory, started, costs, name, reference_sha=''):
+        seen.append(name)
+        assert args.refresh_control and not paired.exists()
+        costs.append({'stage': name, 'wall_time_seconds': 1, 'peak_rss_bytes': 1})
+        if name == 'gate':
+            return {'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'rows': 36}
+        if name == 'evaluate':
+            assert reference_sha == hashlib.sha256((directory / 'reference.json').read_bytes()).hexdigest()
+            paired.write_text('corrupted' if corrupted else payload)
+            return _refresh_rows(runner)
+        return {'stage': name}
+    monkeypatch.setattr(runner, '_run_stage', stage)
+    status = runner.main(['--actual', '--refresh-control'])
+    assert seen == ['gate', 'identity', 'extract', 'evaluate']
+    record = records[0]
+    if corrupted:
+        assert status == 1 and record['error']['stage'] == 'paired-parity'
+        assert record['decision'] == 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE'
+    else:
+        assert status == 0
+        assert record['result']['parity'] == {'zero_loss_age_public_exact_pairs': 6, 'retained_heartbeat_exact_rows': 12}
