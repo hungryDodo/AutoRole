@@ -19,6 +19,38 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_semantic_coverage_curve_preserves_fixed_models_and_failed_gate() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-semantic-coverage-curve-v1-20261020")
+    assert len(row["artifacts"]) == 3
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert result["original_96_feature_max_abs_difference"] == 0
+    assert set(result["original_96_probability_max_abs_difference"].values()) == {0.0}
+    expected = {"cheap_linear": [0.28125, 0.3125, 0.28125], "spectral_linear": [0.28125, 0.34375, 0.40625], "spectral_mlp": [0.375, 0.375, 0.40625]}
+    with np.load(ROOT / result["array_artifact"]["path"], allow_pickle=False) as data:
+        labels, dev = data["labels"], data["phases"] == "pilot_dev"
+        assert dev.sum() == 32 and len(set(data["groups"][dev])) == 10
+        for position, size in enumerate((64, 128, 256)):
+            fit = data[f"{size}_fit_mask"]
+            assert fit.sum() == size and not np.any(fit & dev)
+            assert [np.sum(fit & (labels == k)) for k in range(8)] == [size // 8] * 8
+            for name, values in expected.items():
+                feature = "cheap" if name == "cheap_linear" else "spectral"
+                matrix = data[feature + "_features"]
+                np.testing.assert_allclose(data[f"{size}_{feature}_mean"], matrix[fit].mean(axis=0), rtol=0, atol=1e-12)
+                p = data[f"{size}_{name}_probabilities"]
+                assert np.mean(p[dev].argmax(axis=1) == labels[dev]) == values[position]
+                assert result["results"][f"{size}_{name}"]["dev"]["accuracy"] == values[position]
+    assert result["results"]["256_shuffle"]["dev"]["accuracy"] == 0.125
+    assert result["results"]["256_shuffle"]["fit_permuted_labels"]["accuracy"] == 1.0
+    assert not row["boundaries"]["feasibility_gate_passed"] and not row["boundaries"]["fresh_confirmation"]
+
+
 def test_exact_speech_recovery_completes_original_cohort_without_reselection() -> None:
     records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-exact-recovery-v1-20261020")
@@ -374,12 +406,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=515, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=516, require_local=True
     )
-    assert summary["unique_ids"] == 515
+    assert summary["unique_ids"] == 516
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1806
-    assert summary["verified_local_artifacts"] == 1806
+    assert summary["unique_artifacts"] == 1809
+    assert summary["verified_local_artifacts"] == 1809
     assert summary["missing_local_artifacts"] == 0
 
 
