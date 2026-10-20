@@ -19,6 +19,26 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_exact_speech_recovery_completes_original_cohort_without_reselection() -> None:
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-exact-recovery-v1-20261020")
+    assert len(row["artifacts"]) == 426
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert result["complete"] and not result["missing_indices"] and not result["errors"]
+    assert [c["index"] for c in result["clips"]] == list(range(288))
+    assert len(result["attempts"]) == 68 and result["body_bytes"] == 4456448 <= 5 * 1024**2
+    assert all(a["complete_verified"] and a["returncode"] == 0 for a in result["attempts"])
+    old = json.loads((ROOT / "outputs/p1r_spatial/speech_commands_expansion_v1/finalize_v1.json").read_bytes())
+    recovered = {c["index"]: c for c in result["clips"]}
+    assert all(recovered[c["index"]] == c for c in old["clips"])
+    assert sum("speech_commands_recovery_v1/clip_" in c["path"] for c in result["clips"]) == 70
+    assert row["boundaries"]["old_failure_preserved"] and row["boundaries"]["same_consumed_dev"]
+    assert not any(row["boundaries"][k] for k in ("reserved_audio_opened", "reselection", "model_training", "task_performance_gain"))
+
+
 def test_partial_speech_expansion_retains_tls_failure_and_exact_cohort_recovery_plan() -> None:
     records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in records if r["id"] == "autorole-p1r-speech-commands-expansion-partial-v1-20261020")
@@ -354,12 +374,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=514, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=515, require_local=True
     )
-    assert summary["unique_ids"] == 514
+    assert summary["unique_ids"] == 515
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 1598
-    assert summary["verified_local_artifacts"] == 1598
+    assert summary["unique_artifacts"] == 1806
+    assert summary["verified_local_artifacts"] == 1806
     assert summary["missing_local_artifacts"] == 0
 
 
