@@ -19,12 +19,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=501, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=503, require_local=True
     )
-    assert summary["unique_ids"] == 501
+    assert summary["unique_ids"] == 503
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 869
-    assert summary["verified_local_artifacts"] == 869
+    assert summary["unique_artifacts"] == 895
+    assert summary["verified_local_artifacts"] == 895
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -100,6 +100,76 @@ def test_libriwasn_short_prefix_is_retained_but_not_scored_as_clock_evidence() -
     assert result["overall_decision"] == "NOT_ASSESSED_INCOMPLETE_TRANSFER_NOT_A_SCIENTIFIC_NEGATIVE"
     assert result["analysis"]["decision"] == "INCONCLUSIVE_INSUFFICIENT_COMPLETE_AUDIO"
     assert "controls" not in result["analysis"] and "log_rms" not in result["analysis"]
+
+
+def test_libriwasn_resume_preserves_contiguous_bytes_and_frozen_clock_boundary() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-libriwasn-dev-reference-clock-resume-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    parent = json.loads((ROOT / "outputs/p1r_spatial/libriwasn_dev_reference_clock_probe_v1.json").read_bytes())
+    assert result["frozen_protocol"] == parent["fixed_protocol"]
+    assert result["instrument_source"] == parent["instrument_source"]
+    assert not result["clock_verified"] and not result["role_gain"]
+    assert 1 <= result["attempt_count"] <= 30
+    assert result["combined_compressed_bytes"] <= 2 * 1024 * 1024
+    next_start, body_bytes = 1779769702, 0
+    for binding in result["chunks"]:
+        chunk_path = ROOT / binding["path"]
+        assert MODULE._sha256(chunk_path) == binding["sha256"]
+        chunk = json.loads(chunk_path.read_bytes())
+        body = base64.b64decode(chunk["body_base64"], validate=True)
+        assert hashlib.sha256(body).hexdigest() == chunk["body_sha256"]
+        assert len(body) == chunk["body_bytes"] == binding["body_bytes"]
+        assert chunk["start"] == next_start
+        assert chunk["end"] == min(next_start + 65535, 1781733937)
+        if chunk["decision"] == "COMPLETE_ADVANCE_CONTIGUOUS_ONLY":
+            assert chunk["headers_verified_before_read"] and chunk["curl_returncode"] == 0
+            assert len(body) == chunk["end"] - chunk["start"] + 1
+            final = chunk["response_history"][-1]
+            assert final["status"] == 206
+            assert final["headers"]["content-range"] == f"bytes {next_start}-{chunk['end']}/4375877496"
+            next_start = chunk["end"] + 1
+            body_bytes += len(body)
+        else:
+            assert binding is result["chunks"][-1]
+    assert result["combined_compressed_bytes"] == 132916 + body_bytes
+    analysis = result["analysis"]
+    assert result["hypothesis_assessed"] == (analysis["decision"] in {"ZERO_OFFSET_SUPPORT", "ZERO_OFFSET_NOT_SUPPORTED"})
+    if analysis["decision"] != "INCONCLUSIVE_INSUFFICIENT_COMPLETE_AUDIO":
+        assert analysis["decision"] in {"ZERO_OFFSET_SUPPORT", "ZERO_OFFSET_NOT_SUPPORTED", "INCONCLUSIVE_MISSING_LABEL_CLASS"}
+        assert len(analysis["log_rms"]) == 250 and all(len(frame) == 8 for frame in analysis["log_rms"])
+        assert [c["offset_seconds"] for c in analysis["controls"]] == [-2, 0, 2]
+        for control in analysis["controls"]:
+            assert control["positive_frames"] + control["negative_frames"] == 250
+            assert len(control["labels"]) == 250 and len(control["channels"]) == 8
+            for channel in control["channels"]:
+                values = [frame[channel["channel"]] for frame in analysis["log_rms"]]
+                on = [v for v, active in zip(values, control["labels"]) if active]
+                off = [v for v, active in zip(values, control["labels"]) if not active]
+                if on and off:
+                    expected = sum(on) / len(on) - sum(off) / len(off)
+                    assert abs(channel["log_rms_contrast"] - expected) < 1e-10
+                else:
+                    assert channel["log_rms_contrast"] is None and channel["point_biserial"] is None
+    else:
+        assert analysis["decision"].startswith("INCONCLUSIVE")
+        assert "log_rms" not in analysis and "controls" not in analysis
+
+
+def test_shared_input_review_is_not_a_physical_or_whole_actor_causality_claim() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-shared-input-causal-cut-audit-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    assert result["tests"]["passed"] == 17
+    assert result["tests"]["new_parameterized_multinode_cases"] == 3
+    assert not any(result["boundaries"].values())
+    assert len(result["observations"]) == 3
+    source = next(s for s in result["provenance"]["source_files"] if s["path"] == "tests/test_data_types.py")
+    assert MODULE._sha256(ROOT / source["path"]) == source["sha256"] or git_history_has_config(source["path"], source["sha256"])
 
 
 def test_paid_rendezvous_retains_all_controls_and_full_radio_costs() -> None:

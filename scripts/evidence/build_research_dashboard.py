@@ -52,6 +52,7 @@ IDS = {
 
 def family(identifier):
     for keyword, label in [('libriwasn', '空间音频 / 标注准入'), ('spatial-audio', '空间音频 / 标注准入'),
+                           ('shared-input', '共享输入 / 因果边界'),
                            ('p1-data-semantics', 'P1 数据语义'), ('beijing', '北京 PM2.5'),
                            ('battledim', 'BattLeDIM'), ('exathlon', '迁移 / Exathlon'),
                            ('indoor', '室内 LAB1'), ('epa', 'EPA AQS'), ('batadal', 'BATADAL'),
@@ -713,7 +714,9 @@ def build_data(as_of, root=ROOT):
             'latest_decision', 'ranked_hypotheses', 'current_experiment', 'hard_blockers', 'next_action')},
         'ledger': ledger, 'tables': headline_tables(records, root), 'featured_ids': IDS,
         'references': {key: {field: sources[key][field] for field in ('title', 'url', 'method', 'verified')}
-                       for key in ('li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025',
+                       for key in ('mariotte_channel_combination_vad_osd_2024',
+                           'rahou_bredin_multilatency_segmentation_2024',
+                           'li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025',
                            'ngo_durisi_popovski_information_correctness_2025',
                            'chiariotti_saggese_munari_badia_popovski_push_pull_2025',
                            'sivan_gabel_schuster_automon_2022',

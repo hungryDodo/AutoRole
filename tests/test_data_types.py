@@ -123,6 +123,43 @@ def test_q7_robust_normalization_is_train_only_and_round_trips(tmp_path) -> None
     np.testing.assert_allclose(loaded.normalization.std, stats.std)
 
 
+@pytest.mark.parametrize("unobserved", [1000.0, 1_000_000.0, -1_000_000.0])
+def test_shared_ctde_normalization_pools_train_nodes_but_not_unpaid_runtime_peers(
+    unobserved: float,
+) -> None:
+    values = np.asarray(
+        [[0.0, 4.0], [2.0, unobserved], [6.0, unobserved], [unobserved, -unobserved]],
+        dtype=np.float32,
+    )[..., None]
+    mask = np.ones_like(values)
+    mask[1, 1, 0] = 0.0
+    data = SensorGraphData(
+        x=values,
+        mask=mask,
+        timestamps=np.arange(4),
+        node_ids=["node0", "node1"],
+        channel_names=["value"],
+        split=SplitInfo(train=np.asarray([0, 1]), val=np.asarray([2]), test=np.asarray([3])),
+    )
+    stats = data.fit_normalization()
+    # Centralized training pools only the observed training values [0, 4, 2].
+    assert stats.mean.shape == stats.std.shape == (1,)
+    assert stats.mean[0] == pytest.approx(2.0)
+    assert stats.std[0] == pytest.approx(float(np.std([0.0, 4.0, 2.0])) + 1e-6)
+    assert stats.contract["fit_split"] == "train_only"
+    first = data.normalized_copy()
+    assert first.x[1, 1, 0] == 0.0 and first.mask[1, 1, 0] == 0.0
+    assert first.x[2, 0, 0] == pytest.approx(4.0 / stats.std[0])
+
+    # Fixed deployment constants do not consult the current peer or future frames.
+    data.x[2, 1, 0] = -unobserved
+    data.x[3] *= -1.0
+    second = data.normalized_copy()
+    assert second.normalization is stats
+    np.testing.assert_array_equal(first.x[:2], second.x[:2])
+    assert first.x[2, 0, 0] == second.x[2, 0, 0]
+
+
 def test_mixed_q7_normalization_centers_binary_channels_and_is_train_only(
     tmp_path,
 ) -> None:
