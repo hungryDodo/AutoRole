@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import struct
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -17,6 +18,7 @@ HEADER_BYTES = 8
 DATA_BYTES, ACK_BYTES = DATA.size + HEADER_BYTES, ACK.size + HEADER_BYTES
 POLICIES = ("periodic", "transition", "transition_heartbeat")
 REFRESH_POLICIES = ("age_refresh", "public_refresh", "transition_heartbeat")
+POSITIVE_POLICIES = ("transition", "transition_heartbeat", "positive_heartbeat")
 
 
 def local_task_states(raw):
@@ -49,7 +51,7 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
     heartbeat = _integer(heartbeat, "heartbeat", minimum=1)
     expiry = _integer(expiry, "expiry", minimum=1)
     hours, nodes = states.shape
-    if budget > nodes or policy not in (*POLICIES, *REFRESH_POLICIES):
+    if budget > nodes or policy not in (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES):
         raise ValueError("invalid reporting budget or policy")
     if policy == "public_refresh" and (nodes % budget or heartbeat % (nodes // budget)):
         raise ValueError("public refresh requires a compatible TDMA calendar")
@@ -78,8 +80,9 @@ def reporting_replay(states, *, budget, policy, data_erased, ack_erased, heartbe
             changed = flag != ack_flag[node]
             due = ack_time[node] < 0 or hour - ack_time[node] >= heartbeat
             scheduled = (policy == "periodic"
-                         or (policy in ("transition", "transition_heartbeat") and changed)
+                         or (policy in ("transition", "transition_heartbeat", "positive_heartbeat") and changed)
                          or (policy in ("transition_heartbeat", "age_refresh") and due)
+                         or (policy == "positive_heartbeat" and flag == POSITIVE and due)
                          or (policy == "public_refresh" and hour % heartbeat == node // budget))
             if not (pending[node] or scheduled):
                 continue
@@ -154,22 +157,11 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
                        erasure_probabilities=(0., .2), budget=4, heartbeat=6, expiry=6,
                        policies=POLICIES, control_policy="periodic"):
     """Cold phase replays with paired independent synthetic data/ACK erasure tapes."""
-    seeds = tuple(_integer(seed, "seed", minimum=0) for seed in seeds)
-    probabilities = tuple(float(p) for p in erasure_probabilities)
-    policies = tuple(policies)
-    if (not policies or len(set(policies)) != len(policies)
-            or any(policy not in (*POLICIES, *REFRESH_POLICIES) for policy in policies)
-            or control_policy not in policies):
-        raise ValueError("invalid reporting policy matrix or control")
-    if (not seeds or len(set(seeds)) != len(seeds) or not probabilities
-            or len(set(probabilities)) != len(probabilities)
-            or any(not np.isfinite(p) or not 0 <= p <= 1 for p in probabilities)):
-        raise ValueError("seeds and erasure probabilities must be distinct and valid")
     phases = {}
     node_ids = tuple(calibration.node_ids)
     if tuple(probe.node_ids) != node_ids:
         raise ValueError("phase node identities differ")
-    for phase_index, (name, trace) in enumerate((("calibration", calibration), ("probe", probe))):
+    for name, trace in (("calibration", calibration), ("probe", probe)):
         values, observed = np.asarray(trace.values), np.asarray(trace.observed)
         if (values.ndim != 2 or observed.shape != values.shape or observed.dtype != np.bool_
                 or values.shape[1] != len(node_ids) or len(trace.timestamps_gmt) != len(values)
@@ -184,11 +176,59 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
             raise ValueError("local flags differ from rolling truth")
         valid = truth.field_valid.copy()
         valid[:24] = False
-        event = truth.field_event & valid
-        months = [stamp.strftime("%Y-%m") for stamp in trace.timestamps_gmt]
+        phases[name] = {"hours": len(values), "node_ids": list(node_ids),
+            "timestamps_gmt": [stamp.isoformat() for stamp in trace.timestamps_gmt],
+            "local_flags": flags, "truth_valid": valid, "truth_event": truth.field_event & valid,
+            "local_sensing_successes": int(observed.sum())}
+    return evaluate_flag_reporting(phases, seeds=seeds, erasure_probabilities=erasure_probabilities,
+                                   budget=budget, heartbeat=heartbeat, expiry=expiry,
+                                   policies=policies, control_policy=control_policy)
+
+
+def evaluate_flag_reporting(phases, *, seeds=(2026101904, 2026101905, 2026101906),
+                            erasure_probabilities=(0., .2), budget=4, heartbeat=6, expiry=6,
+                            policies=POLICIES, control_policy="periodic"):
+    """Replay saved origin flags, with truth used only by the evaluator."""
+    seeds = tuple(_integer(seed, "seed", minimum=0) for seed in seeds)
+    probabilities = tuple(float(p) for p in erasure_probabilities)
+    policies = tuple(policies)
+    if (not policies or len(set(policies)) != len(policies)
+            or any(policy not in (*POLICIES, *REFRESH_POLICIES, *POSITIVE_POLICIES) for policy in policies)
+            or control_policy not in policies):
+        raise ValueError("invalid reporting policy matrix or control")
+    if (not seeds or len(set(seeds)) != len(seeds) or not probabilities
+            or len(set(probabilities)) != len(probabilities)
+            or any(not np.isfinite(p) or not 0 <= p <= 1 for p in probabilities)):
+        raise ValueError("seeds and erasure probabilities must be distinct and valid")
+    if set(phases) != {"calibration", "probe"}:
+        raise ValueError("saved phase identities changed")
+    results, node_ids = {}, tuple(phases["calibration"]["node_ids"])
+    for phase_index, name in enumerate(("calibration", "probe")):
+        phase = phases[name]
+        raw_flags = phase["local_flags"]
+        flags = np.asarray(raw_flags)
+        if not isinstance(raw_flags, np.ndarray) and flags.dtype.kind in "iu" and np.all((flags >= 0) & (flags <= 2)):
+            flags = flags.astype(np.uint8)
+        valid, event = np.asarray(phase["truth_valid"]), np.asarray(phase["truth_event"])
+        stamps = [datetime.fromisoformat(stamp) for stamp in phase["timestamps_gmt"]]
+        if (flags.ndim != 2 or flags.dtype != np.uint8 or not len(flags) or flags.shape[1] != len(node_ids)
+                or len(node_ids) < 2 or len(set(node_ids)) != len(node_ids) or tuple(phase["node_ids"]) != node_ids
+                or phase["hours"] != len(flags) or len(stamps) != len(flags) or np.any(flags > POSITIVE)
+                or valid.shape != (len(flags),) or event.shape != valid.shape
+                or valid.dtype != np.bool_ or event.dtype != np.bool_ or np.any(event & ~valid)
+                or valid[:24].any() or any(b - a != timedelta(hours=1) for a, b in zip(stamps, stamps[1:]))):
+            raise ValueError("invalid saved phase identity, flags, truth or clock")
+        expected_valid = np.sum(flags != UNKNOWN, axis=1) >= 2
+        expected_valid[:24] = False
+        if not np.array_equal(valid, expected_valid) or not np.array_equal(event, valid & (np.sum(flags == POSITIVE, axis=1) >= 2)):
+            raise ValueError("saved truth differs from local flags")
+        successes = _integer(phase["local_sensing_successes"], "local_sensing_successes", minimum=0)
+        if successes > flags.size:
+            raise ValueError("saved sensing successes exceed attempts")
+        months = [stamp.strftime("%Y-%m") for stamp in stamps]
         rows, comparisons = [], []
         for seed in seeds:
-            tapes = [np.random.default_rng(np.random.SeedSequence([seed, phase_index, stream])).random(values.shape)
+            tapes = [np.random.default_rng(np.random.SeedSequence([seed, phase_index, stream])).random(flags.shape)
                      for stream in (0, 1)]
             for probability in probabilities:
                 paired = {}
@@ -198,7 +238,7 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
                         heartbeat=heartbeat, expiry=expiry)
                     replay.update(_metrics(valid, event, np.asarray(replay["alarm"], dtype=bool), months))
                     replay.update(seed=seed, erasure_probability=probability)
-                    replay["cost"]["local_sensing_successes"] = int(observed.sum())
+                    replay["cost"]["local_sensing_successes"] = successes
                     rows.append(replay)
                     paired[policy] = replay
                 control = paired[control_policy]
@@ -217,14 +257,14 @@ def evaluate_reporting(calibration, probe, *, seeds=(2026101904, 2026101905, 202
                         "source_ack_listen_slots_delta": candidate["cost"]["source_ack_listen_slots"] - control["cost"]["source_ack_listen_slots"],
                         "strict_error_pareto": fn <= 0 and fp <= 0 and (fn < 0 or fp < 0)})
         no_message = _metrics(valid, event, np.zeros(len(valid), dtype=bool), months)
-        no_message.update(data_tx_bytes=0, local_sensing_attempts=int(values.size), local_state_updates=int(values.size))
+        no_message.update(data_tx_bytes=0, local_sensing_attempts=int(flags.size), local_state_updates=int(flags.size))
         ideal = _metrics(valid, event, np.sum(flags == POSITIVE, axis=1) >= 2, months)
-        phases[name] = {"hours": len(values), "node_ids": list(node_ids),
-            "timestamps_gmt": [stamp.isoformat() for stamp in trace.timestamps_gmt],
+        results[name] = {"hours": len(flags), "node_ids": list(node_ids),
+            "timestamps_gmt": [stamp.isoformat() for stamp in stamps],
             "truth_valid": valid.tolist(), "truth_event": event.tolist(), "local_flags": flags.tolist(),
             "rows": rows, "comparisons": comparisons, "no_message": no_message,
             "all_report_ideal_unmatched_budget": ideal}
-    return {"phases": phases, "seeds": list(seeds), "erasure_probabilities": list(probabilities),
+    return {"phases": results, "seeds": list(seeds), "erasure_probabilities": list(probabilities),
             "scope_warnings": ["synthetic_one_hop_not_measured_radio_or_energy", "no_learning_or_refitting",
                                "all_nodes_sensed", "ideal_all_report_not_matched_budget",
                                "transition_only_nonrefreshing_expiry_ablation_not_coordination_benefit",

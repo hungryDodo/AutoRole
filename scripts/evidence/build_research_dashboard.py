@@ -40,6 +40,7 @@ IDS = {
     'continuous': 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019',
     'tied_static': 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019',
     'task_reporting': 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019',
+    'reporting_refresh': 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -382,6 +383,31 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in reporting_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in reporting_stages
                                        if stage['stage'] == 'gate')}
+    refresh = json.loads(artifact('reporting_refresh'))
+    refresh_rows = []
+    for phase, value in refresh['result']['phases'].items():
+        for row in value['rows']:
+            refresh_rows.append({'phase': phase, **{key: row[key] for key in (
+                'policy', 'seed', 'erasure_probability', 'fn', 'fp', 'evaluable_onsets',
+                'evaluable_detected_within6h')}, **{key: row['cost'][key] for key in (
+                'data_tx_bytes', 'ack_tx_bytes', 'source_ack_listen_slots',
+                'sink_data_listen_slots', 'local_sensing_attempts')}})
+    refresh_expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
+                        for policy in ('age_refresh', 'public_refresh', 'transition_heartbeat')
+                        for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
+    if (refresh['schema'] != 'autorole.epa_reporting_refresh_control_result.v1'
+            or refresh['decision'] != 'REPORTING_REFRESH_ATTRIBUTION_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            or len(refresh_rows) != 36 or {(r['phase'], r['policy'], r['seed'], r['erasure_probability'])
+                                         for r in refresh_rows} != refresh_expected
+            or refresh['result']['parity'] != {'retained_heartbeat_exact_rows': 12,
+                                               'zero_loss_age_public_exact_pairs': 6}):
+        raise ValueError('refresh-control dashboard extraction failed its frozen matrix or parity')
+    refresh_stages = refresh['cost']['stages']
+    refresh_resources = {'wall_time_seconds': refresh['cost']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in refresh_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in refresh_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in refresh_stages
+                                       if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -544,6 +570,8 @@ def headline_tables(records, root=ROOT):
                             'decision': tied['decision']},
             'task_reporting': {'rows': reporting_rows, 'resources': reporting_resources,
                                'decision': reporting['decision']},
+            'reporting_refresh': {'rows': refresh_rows, 'resources': refresh_resources,
+                                  'parity': refresh['result']['parity'], 'decision': refresh['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],

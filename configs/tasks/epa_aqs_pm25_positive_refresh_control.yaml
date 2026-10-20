@@ -1,0 +1,48 @@
+schema: autorole.epa_positive_refresh_control.v1
+id: epa_aqs_pm25_positive_refresh_control_v1
+stage: exploratory_consumed_saved_local_flags_not_fresh_confirmation
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_task_reporting_v1.json
+  sha256: d716532d8a65efffbd43b23c4e70fcc137aaf72d0d11845fae140f1fb194aa08
+  config: configs/tasks/epa_aqs_pm25_task_reporting.yaml
+  config_sha256: 5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726
+scope:
+  deployment: chicago
+  year: 2022
+  nodes: 8
+  raw_cut_indices: [0, 2916, 4374, 5832]
+  evaluated_phases: [calibration, probe]
+  phase_hours: 1458
+  cold_local_sender_receiver_state_each_phase: true
+  source: exact_saved_local_flags_truth_clock_and_sensing_success_count_not_reconstructed_raw
+  excluded: [native_source_reread, 2023, 2024, detroit, other_deployments]
+design:
+  hypothesis: binary_alarm_needs_positive_freshness_not_stable_nonpositive_keepalives
+  policies: [transition, transition_heartbeat, positive_heartbeat]
+  control_policy: transition_heartbeat
+  positive_heartbeat: ACKrelative_flag_change_or_pending_or_currentPOSITIVE_and_ACKage_ge6
+  pending: retry_current_state_next_owned_slot_even_after_ABA_until_successful_ACK
+  access: same4owned_DATAplusconditionalACK_transactions_perhour_no_free_priority
+  transport: same16B_DATA_11B_ACK_header_listening_timeout_zero_relay_costs
+  expiry_hours: 6
+  heartbeat_hours: 6
+  synthetic_DATA_ACK_erasure_probabilities: [0.0, 0.2]
+  seeds: [2026101904, 2026101905, 2026101906]
+  tapes: original_SeedSequence_seed_phase_stream_per_clock_not_attempt_index
+  sensing: inherited_ALL8_11664attempts_and_updates_perphase_not_sensing_savings
+  fit_or_selection: none_no_threshold_refit_or_probe_best_selection
+  primary: every_seed_FN_FP_episodes_positive_cache_path_and_full_TX_listen_cost_vector
+  criterion: all12_candidate_positive_cache_and_alarm_traces_equal_HB_and_send_delivered_ACK_masks_subsets_with_recorded_costs
+  baseline_parity: all24_original_transition_and_HB_fullrows_exact_after_computation_only
+  failure_action: retain_counterexample_and_reject_equivalence_not_tune_parameters
+  claim_boundary: fixedslots_ordered_zero_delay_onehop_exogenous_clock_tapes_no_negative_certificate_or_sink_reset;not_role_learning_energy_radio_or_novelty
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  gate: full36row_N8_1458hourperphase_sourcefree_before_any_saved_native_parent
+  on_failure: retain_partial_stop_no_automatic_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_positive_refresh_control_v1.json

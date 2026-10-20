@@ -23,6 +23,7 @@ const dwellFixedId = 'autorole-p1r-epa-aqs-pm25-dwell-fixed-control-v1-20261019'
 const continuousId = 'autorole-p1r-epa-aqs-pm25-continuous-control-v1-20261019';
 const tiedStaticId = 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019';
 const taskReportingId = 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019';
+const refreshId = 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -318,6 +319,22 @@ for (const [seed, periodicFn, heartbeatFn] of [[2026101904, 0, 0], [2026101905, 
 }
 assert(Math.abs(reporting.resources.wall_time_seconds - 13.298455096781254) < 1e-9);
 assert(data.tables.checked_artifacts.some(item => item.id === taskReportingId && item.verified));
+const refresh = data.tables.reporting_refresh;
+assert.strictEqual(refresh.rows.length, 36);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(refresh.parity)),
+  {retained_heartbeat_exact_rows: 12, zero_loss_age_public_exact_pairs: 6});
+assert(refresh.rows.every(r => r.local_sensing_attempts === 11664 && r.sink_data_listen_slots === 5832));
+for (const phase of ['calibration', 'probe']) for (const seed of [2026101904, 2026101905, 2026101906])
+  for (const probability of [0, .2]) for (const policy of ['age_refresh', 'public_refresh', 'transition_heartbeat'])
+    assert.strictEqual(refresh.rows.filter(r => r.phase === phase && r.seed === seed &&
+      r.erasure_probability === probability && r.policy === policy).length, 1);
+const refreshProbe = refresh.rows.find(r => r.phase === 'probe' && r.seed === 2026101904 &&
+  r.erasure_probability === 0 && r.policy === 'age_refresh');
+assert.deepStrictEqual([refreshProbe.fn, refreshProbe.fp, refreshProbe.data_tx_bytes + refreshProbe.ack_tx_bytes], [6, 9, 52488]);
+assert(Math.abs(refresh.resources.wall_time_seconds - 13.365042880177498) < 1e-9);
+assert(data.tables.checked_artifacts.some(item => item.id === refreshId && item.verified));
+assert(frontierRoute.ids.includes(refreshId));
+assert(content.experimentPlan.some(row => row.step === 'E2l' && row.state.includes('已完成')));
 assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);

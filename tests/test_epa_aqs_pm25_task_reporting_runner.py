@@ -301,3 +301,120 @@ def test_refresh_campaign_reads_paired_reference_after_evaluation(runner, tmp_pa
     else:
         assert status == 0
         assert record['result']['parity'] == {'zero_loss_age_public_exact_pairs': 6, 'retained_heartbeat_exact_rows': 12}
+
+
+def _positive_rows(runner):
+    phases = {}
+    for name in ('calibration', 'probe'):
+        rows = []
+        for seed in runner.SEEDS:
+            for probability in runner.PROBABILITIES:
+                for policy in runner.POSITIVE_POLICIES:
+                    rows.append({'seed': seed, 'erasure_probability': probability, 'policy': policy,
+                        'cache_state_codes': [0], 'alarm': [False], 'send_node_bitmasks': [0],
+                        'delivered_node_bitmasks': [0], 'ack_node_bitmasks': [0],
+                        'fn': 0, 'fp': 0, 'episodes': {}, 'evaluable_detected_within6h': 0,
+                        'cost': {'data_tx_bytes': 0, 'ack_tx_bytes': 0, 'ack_timeouts': 0,
+                                 'source_ack_listen_slots': 0, 'sink_data_listen_slots': 4,
+                                 'local_sensing_attempts': 8, 'local_state_updates': 8,
+                                 'local_sensing_successes': 0}})
+        phases[name] = {'hours': 1, 'node_ids': list(range(8)), 'timestamps_gmt': ['2022-01-01T00:00:00'],
+                        'truth_valid': [False], 'truth_event': [False], 'local_flags': [[0] * 8],
+                        'rows': rows, 'model': 'must-not-reach-actor'}
+    return {'phases': phases}
+
+
+@pytest.mark.parametrize('tamper', [None, 'positive', 'mask', 'metric', 'cost', 'retained'])
+def test_positive_task_path_subset_and_retained_parity(runner, tamper):
+    result = _positive_rows(runner)
+    reference = copy.deepcopy(result)
+    candidate = result['phases']['probe']['rows'][2]
+    if tamper == 'positive': candidate['cache_state_codes'][0] = 2
+    if tamper == 'mask': candidate['send_node_bitmasks'][0] = 1
+    if tamper == 'metric': candidate['fn'] = 1
+    if tamper == 'cost': candidate['cost']['ack_timeouts'] = 1
+    if tamper == 'retained': reference['phases']['probe']['rows'][0]['fn'] = 1
+    if tamper:
+        with pytest.raises(ValueError):
+            runner._positive_parity(result, reference)
+    else:
+        assert runner._positive_parity(result, reference) == {
+            'positive_path_exact_pairs': 12, 'retained_control_exact_rows': 24, 'strict_tx_savings_pairs': 0}
+
+
+def test_positive_mode_dry_run_frozen_config_and_no_parent_access(runner, monkeypatch, tmp_path, capsys):
+    assert runner._config(positive_control=True)['design']['control_policy'] == 'transition_heartbeat'
+    def forbidden(*args, **kwargs):
+        raise AssertionError('unexpected source/parent/output access')
+    monkeypatch.setattr(runner, '_saved_flags', forbidden)
+    monkeypatch.setattr(runner, '_run_stage', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', forbidden)
+    assert runner.main(['--positive-control']) == 0
+    assert json.loads(capsys.readouterr().out)['opens_parent'] is False
+    with pytest.raises(SystemExit):
+        runner.main(['--positive-control', '--refresh-control'])
+    config = tmp_path / 'changed.yaml'
+    config.write_text('changed')
+    monkeypatch.setattr(runner, 'POSITIVE_CONFIG', config)
+    with pytest.raises(ValueError, match='design changed'):
+        runner._config(positive_control=True)
+
+
+def test_saved_flags_hash_and_input_only_transport(runner, tmp_path, monkeypatch):
+    result = _positive_rows(runner)
+    parent = tmp_path / 'parent.json'
+    record = {'schema': 'autorole.epa_task_reporting_result.v1', 'config_sha256': 'a' * 64,
+              'error': None, 'result': result}
+    parent.write_text(json.dumps(record))
+    design = {'parent': {'artifact': parent.name, 'sha256': hashlib.sha256(parent.read_bytes()).hexdigest(),
+                         'config_sha256': 'a' * 64}}
+    monkeypatch.setattr(runner, 'ROOT', tmp_path)
+    phases, retained = runner._saved_flags(design)
+    assert retained == result
+    assert all(set(phase) == {'hours', 'node_ids', 'timestamps_gmt', 'local_flags',
+                             'truth_valid', 'truth_event', 'local_sensing_successes'} for phase in phases.values())
+    assert 'must-not-reach-actor' not in json.dumps(phases)
+    parent.write_text('changed')
+    with pytest.raises(ValueError, match='identity changed'):
+        runner._saved_flags(design)
+
+
+@pytest.mark.parametrize('failure', [None, 'gate', 'evaluate', 'parity'])
+def test_positive_campaign_gate_precedes_saved_flags_and_skips_native(runner, tmp_path, monkeypatch, failure):
+    design = {'parent': {'artifact': 'parent.json', 'sha256': 'a' * 64}, 'design': {}}
+    monkeypatch.setattr(runner, '_config', lambda **kwargs: design)
+    monkeypatch.setattr(runner.estimator, '_numerical_dirty', lambda: False)
+    for name in runner.guard.THREADS:
+        monkeypatch.setenv(name, '1')
+    monkeypatch.setattr(runner, '_desktop_ready', lambda: None)
+    monkeypatch.setattr(runner.guard, '_state', lambda: ('head', ''))
+    monkeypatch.setattr(runner.guard, '_output_path', lambda _: tmp_path / 'never-created.json')
+    seen, records = [], []
+    def forbidden(*args, **kwargs):
+        raise AssertionError('native extraction or identity access')
+    monkeypatch.setattr(runner, '_reference', forbidden)
+    monkeypatch.setattr(runner.frontier, 'stage_work', forbidden)
+    monkeypatch.setattr(runner.guard, '_exclusive', lambda p, v: records.append(v))
+    def saved(_):
+        seen.append('saved-reference')
+        reference = _positive_rows(runner)
+        if failure == 'parity': reference['phases']['probe']['rows'][0]['fn'] = 1
+        return {}, reference
+    monkeypatch.setattr(runner, '_saved_flags', saved)
+    def stage(args, directory, started, costs, name, reference_sha=''):
+        seen.append(name)
+        assert args.positive_control and not args.refresh_control and not reference_sha
+        costs.append({'stage': name, 'wall_time_seconds': 1, 'peak_rss_bytes': 1})
+        if failure == name: raise ValueError('synthetic failure')
+        if name == 'gate': return {'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY', 'rows': 36}
+        return _positive_rows(runner)
+    monkeypatch.setattr(runner, '_run_stage', stage)
+    status = runner.main(['--positive-control', '--actual'])
+    assert seen == (['gate'] if failure == 'gate' else ['gate', 'evaluate'] if failure == 'evaluate'
+                    else ['gate', 'evaluate', 'saved-reference'])
+    if failure:
+        assert status == 1 and records[0]['decision'] == 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE'
+        assert records[0]['error']['stage'] == ('paired-parity' if failure == 'parity' else failure)
+    else:
+        assert status == 0 and records[0]['decision'] == 'POSITIVE_REFRESH_TASK_SUFFICIENCY_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        assert records[0]['result']['source_reuse']['native_source_reread'] is False

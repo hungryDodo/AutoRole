@@ -25,19 +25,27 @@ import run_epa_aqs_pm25_task_loss_factorial as guard
 from audit_epa_aqs_pm25_native_windows import _desktop_ready
 from autorole.data.epa_aqs_pm25_action_value import chronological_blocks
 from autorole.data.epa_aqs_pm25_estimator_control import calibration_slice
-from autorole.data.epa_aqs_pm25_task_reporting import POLICIES, REFRESH_POLICIES, evaluate_reporting
+from autorole.data.epa_aqs_pm25_task_reporting import (
+    POLICIES, POSITIVE_POLICIES, REFRESH_POLICIES, evaluate_flag_reporting, evaluate_reporting,
+)
 
 CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_task_reporting.yaml'
 CONFIG_SHA = '5cd411eb73021062687f63c485902c50844c747f0182d383d939fa7d684d9726'
 REFRESH_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_reporting_refresh_control.yaml'
 REFRESH_CONFIG_SHA = '1e426e4087e1ade639ecc0185beabb03d68eb73c7259e14093cbfea839aa4d9e'
+POSITIVE_CONFIG = ROOT / 'configs/tasks/epa_aqs_pm25_positive_refresh_control.yaml'
+POSITIVE_CONFIG_SHA = 'e0127c6c29497a3098dba377b4ff6c6951b8774fc3325a79ef45e1a2737d5962'
 STAGE_SECONDS, TOTAL_SECONDS, BYTES = 25, 120, 1024 ** 3
 SEEDS = (2026101904, 2026101905, 2026101906)
 PROBABILITIES = (0., .2)
 
 
-def _config(refresh_control=False):
+def _config(refresh_control=False, positive_control=False):
+    if refresh_control and positive_control:
+        raise ValueError('reporting control modes are mutually exclusive')
     path, expected = (REFRESH_CONFIG, REFRESH_CONFIG_SHA) if refresh_control else (CONFIG, CONFIG_SHA)
+    if positive_control:
+        path, expected = POSITIVE_CONFIG, POSITIVE_CONFIG_SHA
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('frozen task-reporting design changed')
@@ -155,10 +163,74 @@ def _refresh_parity(result, reference=None):
     return {'zero_loss_age_public_exact_pairs': zero, 'retained_heartbeat_exact_rows': retained}
 
 
-def _stage(stage, directory, data_root, reference_sha='', refresh_control=False):
-    _config(refresh_control)
+def _positive_parity(result, reference=None):
+    """Task-path equality and physical mask inclusion, not full cache/age equality."""
+    pairs = retained = strict = 0
+    for phase, group in result['phases'].items():
+        rows = {(r['seed'], r['erasure_probability'], r['policy']): r for r in group['rows']}
+        old = ({(r['seed'], r['erasure_probability'], r['policy']): r
+                for r in reference['phases'][phase]['rows']} if reference is not None else {})
+        for seed in SEEDS:
+            for probability in PROBABILITIES:
+                candidate = rows[seed, probability, 'positive_heartbeat']
+                control = rows[seed, probability, 'transition_heartbeat']
+                a, b = candidate['cache_state_codes'], control['cache_state_codes']
+                if (len(a) != len(b) or candidate['alarm'] != control['alarm']
+                        or any(((x >> (2*j)) & 3 == 2) != ((y >> (2*j)) & 3 == 2)
+                               for x, y in zip(a, b) for j in range(8))):
+                    raise ValueError('positive-cache or alarm trajectory changed')
+                for name in ('send_node_bitmasks', 'delivered_node_bitmasks', 'ack_node_bitmasks'):
+                    if len(candidate[name]) != len(control[name]) or any(x & ~y for x, y in zip(candidate[name], control[name])):
+                        raise ValueError('positive refresh physical mask is not a subset')
+                for name in ('fn', 'fp', 'episodes', 'evaluable_detected_within6h'):
+                    if candidate[name] != control[name]:
+                        raise ValueError('positive refresh task metric changed')
+                for name in ('data_tx_bytes', 'ack_tx_bytes', 'source_ack_listen_slots', 'ack_timeouts'):
+                    if candidate['cost'][name] > control['cost'][name]:
+                        raise ValueError('positive refresh cost increased')
+                for name in ('local_sensing_attempts', 'local_state_updates', 'sink_data_listen_slots'):
+                    if candidate['cost'][name] != control['cost'][name]:
+                        raise ValueError('positive refresh unpaid resource change')
+                strict += sum(candidate['cost'][k] for k in ('data_tx_bytes', 'ack_tx_bytes')) < sum(control['cost'][k] for k in ('data_tx_bytes', 'ack_tx_bytes'))
+                pairs += 1
+                if reference is not None:
+                    for policy in ('transition', 'transition_heartbeat'):
+                        key = seed, probability, policy
+                        if rows[key] != old[key]:
+                            raise ValueError('retained positive-control reference row changed')
+                        retained += 1
+    return {'positive_path_exact_pairs': pairs, 'retained_control_exact_rows': retained,
+            'strict_tx_savings_pairs': strict}
+
+
+def _saved_flags(design):
+    parent = design['parent']
+    raw = (ROOT / parent['artifact']).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != parent['sha256']:
+        raise ValueError('saved reporting parent identity changed')
+    record = json.loads(raw)
+    if (record['schema'] != 'autorole.epa_task_reporting_result.v1' or record['error'] is not None
+            or record['config_sha256'] != parent['config_sha256']):
+        raise ValueError('saved reporting parent is not the completed frozen experiment')
+    phases = {}
+    for name, phase in record['result']['phases'].items():
+        phases[name] = {key: phase[key] for key in ('hours', 'node_ids', 'timestamps_gmt',
+                                                  'local_flags', 'truth_valid', 'truth_event')}
+        successes = {r['cost']['local_sensing_successes'] for r in phase['rows']}
+        if len(successes) != 1:
+            raise ValueError('saved sensing success count is inconsistent')
+        phases[name]['local_sensing_successes'] = successes.pop()
+    return phases, record['result']
+
+
+def _stage(stage, directory, data_root, reference_sha='', refresh_control=False, positive_control=False):
+    design = _config(positive_control=True) if positive_control else _config(refresh_control)
     policies = REFRESH_POLICIES if refresh_control else POLICIES
+    if positive_control:
+        policies = POSITIVE_POLICIES
     options = {'policies': policies, 'control_policy': 'age_refresh'} if refresh_control else {}
+    if positive_control:
+        options = {'policies': policies, 'control_policy': 'transition_heartbeat'}
     if stage == 'gate':
         if reference_sha:
             raise ValueError('source-free gate cannot receive native identity')
@@ -167,15 +239,24 @@ def _stage(stage, directory, data_root, reference_sha='', refresh_control=False)
         value = _compact(evaluate_reporting(calibration, probe, **options), policies)
         if refresh_control:
             _refresh_parity(value)
+        if positive_control:
+            _positive_parity(value)
         size = len(json.dumps(value, allow_nan=False))
         return {'source_free': True, 'rows': 36, 'phases': 2, 'phase_hours': 1458,
                 'serialized_bytes': size, 'decision': 'SOURCE_FREE_RESOURCE_GATE_ONLY'}
     if stage == 'extract':
+        if positive_control:
+            raise ValueError('positive refresh reuses saved flags, never native extraction')
         if reference_sha:
             raise ValueError('extraction cannot receive identity outcomes')
         return frontier.stage_work('extract', '2022', directory, data_root)
     if stage != 'evaluate':
         raise ValueError('task-reporting stage outside frozen scope')
+    if positive_control:
+        if reference_sha:
+            raise ValueError('saved-flags replay cannot receive native identity transport')
+        phases, _ = _saved_flags(design)
+        return _compact(evaluate_flag_reporting(phases, **options), policies)
     calibration, probe, identity = _native_blocks(directory, reference_sha)
     value = _compact(evaluate_reporting(calibration, probe, **options), policies)
     if refresh_control:
@@ -195,6 +276,8 @@ def _run_stage(args, directory, started, costs, stage, reference_sha=''):
         '--data-root', args.data_root, '--worker-result', str(target), '--reference-sha', reference_sha]
     if args.refresh_control:
         command.append('--refresh-control')
+    if getattr(args, 'positive_control', False):
+        command.append('--positive-control')
     elapsed, peak = guard._run(command, min(STAGE_SECONDS, remaining), BYTES)
     value = json.loads(target.read_text())
     peak = max(peak, int(value.pop('worker_peak_rss_bytes')))
@@ -206,14 +289,17 @@ def _run_stage(args, directory, started, costs, stage, reference_sha=''):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--actual', action='store_true')
-    parser.add_argument('--refresh-control', action='store_true', help='Compare same-six-hour age and calendar controls')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--refresh-control', action='store_true', help='Compare same-six-hour age and calendar controls')
+    mode.add_argument('--positive-control', action='store_true', help='Replay task-sufficient refresh from hash-bound saved flags')
     parser.add_argument('--data-root', default='/home/dodo/projects/datasets/epa_aqs_pm25')
     parser.add_argument('--worker-stage', choices=('gate', 'extract', 'evaluate'), help=argparse.SUPPRESS)
     parser.add_argument('--temporary', help=argparse.SUPPRESS)
     parser.add_argument('--worker-result', help=argparse.SUPPRESS)
     parser.add_argument('--reference-sha', default='', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    design = _config(True) if args.refresh_control else _config()
+    design = (_config(positive_control=True) if args.positive_control else
+              _config(True) if args.refresh_control else _config())
     if args.worker_stage:
         if not args.temporary or not args.worker_result:
             parser.error('worker requires private temporary and result paths')
@@ -222,7 +308,8 @@ def main(argv=None):
             raise RuntimeError('task reporting requires one numerical thread')
         _desktop_ready()
         stage_arguments = (args.worker_stage, Path(args.temporary), args.data_root, args.reference_sha)
-        value = _stage(*stage_arguments, refresh_control=True) if args.refresh_control else _stage(*stage_arguments)
+        value = (_stage(*stage_arguments, positive_control=True) if args.positive_control else
+                 _stage(*stage_arguments, refresh_control=True) if args.refresh_control else _stage(*stage_arguments))
         value['worker_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         guard._exclusive(Path(args.worker_result), value)
         return 0
@@ -246,13 +333,23 @@ def main(argv=None):
                 raise ValueError('task-reporting full-matrix source-free gate failed')
             if time.monotonic() - started + costs[0]['wall_time_seconds'] + 30 > TOTAL_SECONDS:
                 raise TimeoutError('task-reporting projected cost exceeds frozen cap')
-            active = 'identity'
-            guard._exclusive(directory / 'reference.json', _reference(design))
-            reference_sha = hashlib.sha256((directory / 'reference.json').read_bytes()).hexdigest()
-            active = 'extract'
-            extraction = _run_stage(args, directory, started, costs, 'extract')
-            active = 'evaluate'
-            result = _run_stage(args, directory, started, costs, 'evaluate', reference_sha)
+            if args.positive_control:
+                active = 'evaluate'
+                result = _run_stage(args, directory, started, costs, 'evaluate')
+                active = 'paired-parity'
+                _, reference = _saved_flags(design)
+                result['parity'] = _positive_parity(result, reference)
+                result['source_reuse'] = {'artifact': design['parent']['artifact'],
+                    'sha256': design['parent']['sha256'], 'native_source_reread': False}
+            else:
+                active = 'identity'
+                guard._exclusive(directory / 'reference.json', _reference(design))
+                reference_sha = hashlib.sha256((directory / 'reference.json').read_bytes()).hexdigest()
+                active = 'extract'
+                extraction = _run_stage(args, directory, started, costs, 'extract')
+                active = 'evaluate'
+                result = _run_stage(args, directory, started, costs, 'evaluate', reference_sha)
+                result['source_extraction'] = extraction
             if args.refresh_control:
                 active = 'paired-parity'
                 paired = design['paired_reference']
@@ -260,7 +357,6 @@ def main(argv=None):
                 if hashlib.sha256(raw).hexdigest() != paired['sha256']:
                     raise ValueError('frozen reporting reference identity changed')
                 result['parity'] = _refresh_parity(result, json.loads(raw)['result'])
-            result['source_extraction'] = extraction
         if time.monotonic() - started > TOTAL_SECONDS:
             raise TimeoutError('task-reporting total cost exceeded')
         if guard._state() != launch:
@@ -268,13 +364,16 @@ def main(argv=None):
         decision = 'PAID_TASK_STATE_REPORTING_ANALYTIC_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
         if args.refresh_control:
             decision = 'REPORTING_REFRESH_ATTRIBUTION_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+        if args.positive_control:
+            decision = 'POSITIVE_REFRESH_TASK_SUFFICIENCY_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
         error = None
     except Exception as exc:
         decision, error = 'TASK_REPORTING_INCOMPLETE_NOT_SCIENTIFIC_NEGATIVE', {
             'type': type(exc).__name__, 'message': str(exc), 'stage': active}
-    record = {'schema': ('autorole.epa_reporting_refresh_control_result.v1' if args.refresh_control
+    record = {'schema': ('autorole.epa_positive_refresh_control_result.v1' if args.positive_control else
+                        'autorole.epa_reporting_refresh_control_result.v1' if args.refresh_control
                          else 'autorole.epa_task_reporting_result.v1'),
-        'config_sha256': REFRESH_CONFIG_SHA if args.refresh_control else CONFIG_SHA,
+        'config_sha256': POSITIVE_CONFIG_SHA if args.positive_control else REFRESH_CONFIG_SHA if args.refresh_control else CONFIG_SHA,
         'decision': decision, 'result': result, 'source_free_gate': gate, 'error': error,
         'cost': {'wall_time_seconds': time.monotonic() - started, 'stages': costs,
                  'workers': 1, 'numerical_threads': 1, 'stage_seconds_cap': STAGE_SECONDS,

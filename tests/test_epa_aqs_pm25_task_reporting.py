@@ -283,3 +283,99 @@ def test_evaluation_rejects_invalid_probabilities(probabilities):
     trace = _trace(np.full((30, 2), 15.))
     with pytest.raises(ValueError):
         evaluate_reporting(trace, trace, budget=2, erasure_probabilities=probabilities)
+
+
+def _assert_positive_equivalence(states, data, ack, budget=1, heartbeat=6, expiry=6):
+    full = replay(states, budget=budget, policy='transition_heartbeat', data=data, ack=ack,
+                  heartbeat=heartbeat, expiry=expiry)
+    positive = replay(states, budget=budget, policy='positive_heartbeat', data=data, ack=ack,
+                      heartbeat=heartbeat, expiry=expiry)
+    assert np.array_equal(np.asarray(full['cache_states']) == 2, np.asarray(positive['cache_states']) == 2)
+    assert full['alarm'] == positive['alarm']
+    for name in ('send_masks', 'delivered_masks', 'ack_masks'):
+        assert not np.any(np.asarray(positive[name]) & ~np.asarray(full[name]))
+    for name in ('data_tx_bytes', 'ack_tx_bytes', 'source_ack_listen_slots'):
+        assert positive['cost'][name] <= full['cost'][name]
+    assert positive['cost']['sink_data_listen_slots'] == full['cost']['sink_data_listen_slots']
+
+
+def test_positive_heartbeat_adversarial_unknown_negative_loss_and_aba():
+    states = np.zeros((20, 2), dtype=np.uint8)
+    states[1:, :] = 1
+    states[8:11, 0] = 2
+    states[13:15, 0] = 2
+    states[8:, 1] = 2
+    data, ack = np.zeros(states.shape, bool), np.zeros(states.shape, bool)
+    data[6, 0] = True  # Negative keepalive, not a change in the restricted control.
+    ack[8, 0] = True   # Positive was delivered, ACK lost, then state changes.
+    ack[12, 0] = True  # Pending nonpositive ACK lost before a later positive.
+    _assert_positive_equivalence(states, data, ack)
+
+
+def test_positive_heartbeat_short_sparse_patterns_and_seeded_long_tapes():
+    from itertools import product
+    for sequence in product(range(3), repeat=4):
+        states = np.column_stack((np.asarray(sequence, dtype=np.uint8), np.full(4, 2, dtype=np.uint8)))
+        for mask in (0, 1, 3):
+            data = np.zeros(states.shape, bool)
+            ack = np.zeros(states.shape, bool)
+            data[2, 0] = bool(mask & 1)
+            ack[0, 0] = bool(mask & 2)
+            _assert_positive_equivalence(states, data, ack, heartbeat=2, expiry=2)
+    rng = np.random.default_rng(45)
+    for _ in range(20):
+        states = rng.integers(0, 3, size=(40, 4), dtype=np.uint8)
+        _assert_positive_equivalence(states, rng.random(states.shape) < .25,
+                                     rng.random(states.shape) < .25, budget=2)
+
+
+def test_positive_heartbeat_exhaustive_owned_slots_and_loss_outcomes():
+    from itertools import product
+    for sequence in product(range(3), repeat=3):
+        states = np.zeros((6, 2), dtype=np.uint8)
+        states[::2, 0] = sequence
+        for loss_bits in range(64):
+            data, ack = np.zeros(states.shape, bool), np.zeros(states.shape, bool)
+            for slot in range(3):
+                data[2 * slot, 0] = bool(loss_bits & (1 << slot))
+                ack[2 * slot, 0] = bool(loss_bits & (1 << (slot + 3)))
+            _assert_positive_equivalence(states, data, ack, heartbeat=2, expiry=2)
+
+
+def test_saved_flags_evaluator_matches_raw_evaluator_without_raw_values():
+    from autorole.data.epa_aqs_pm25_task_reporting import evaluate_flag_reporting, evaluate_reporting
+    values = np.full((32, 2), 20.)
+    values[2, 0] = np.nan
+    trace = _trace(values)
+    kwargs = {'budget': 2, 'seeds': (4,), 'erasure_probabilities': (0., .2)}
+    raw = evaluate_reporting(trace, trace, **kwargs)
+    saved = {name: {key: phase[key] for key in ('hours', 'node_ids', 'timestamps_gmt', 'local_flags',
+                                                 'truth_valid', 'truth_event')}
+             for name, phase in raw['phases'].items()}
+    for phase in saved.values():
+        phase['local_flags'] = np.asarray(phase['local_flags'], dtype=np.uint8)
+        phase['local_sensing_successes'] = int(trace.observed.sum())
+    assert evaluate_flag_reporting(saved, **kwargs) == raw
+
+
+@pytest.mark.parametrize('change', ['flags_dtype', 'flags_code', 'truth', 'warmup', 'clock', 'nodes', 'successes'])
+def test_saved_flags_reject_invalid_phase_identity(change):
+    from autorole.data.epa_aqs_pm25_task_reporting import evaluate_flag_reporting, evaluate_reporting
+    trace = _trace(np.full((30, 2), 15.))
+    result = evaluate_reporting(trace, trace, budget=2, seeds=(4,), erasure_probabilities=(0.,))
+    saved = {name: {key: phase[key] for key in ('hours', 'node_ids', 'timestamps_gmt', 'local_flags',
+                                                 'truth_valid', 'truth_event')}
+             for name, phase in result['phases'].items()}
+    for phase in saved.values():
+        phase['local_flags'] = np.asarray(phase['local_flags'], dtype=np.uint8)
+        phase['local_sensing_successes'] = 60
+    phase = saved['probe']
+    if change == 'flags_dtype': phase['local_flags'] = phase['local_flags'].astype(int)
+    if change == 'flags_code': phase['local_flags'][24, 0] = 3
+    if change == 'truth': phase['truth_event'][0] = True
+    if change == 'warmup': phase['truth_valid'][0] = True
+    if change == 'clock': phase['timestamps_gmt'][1] = phase['timestamps_gmt'][0]
+    if change == 'nodes': phase['node_ids'] = [0, 99]
+    if change == 'successes': phase['local_sensing_successes'] = 61
+    with pytest.raises(ValueError):
+        evaluate_flag_reporting(saved, budget=2, seeds=(4,), erasure_probabilities=(0.,))
