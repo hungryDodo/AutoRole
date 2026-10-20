@@ -200,6 +200,23 @@ def test_file_hash_consumers_reuse_the_shared_implementation(consumer: str) -> N
     assert module._sha256 is sha256_path
 
 
+@pytest.mark.parametrize("script", ["run_battledim_ordered_graph.py", "run_battledim_reporting_opportunity.py"])
+def test_lazy_file_hash_consumers_delegate_without_opening_files(script, tmp_path, monkeypatch) -> None:
+    import autorole.utils.provenance as provenance
+
+    path = Path(__file__).resolve().parents[1] / "scripts/data" / script
+    spec = importlib.util.spec_from_file_location(f"cleanup_hash_{path.stem}", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    calls = []
+    monkeypatch.setattr(provenance, "sha256_path", lambda path: calls.append(path) or "shared digest")
+    source = tmp_path / "not-created.bin"
+    assert module._sha256(source) == "shared digest"
+    assert calls == [source]
+    assert not source.exists()
+
+
 @pytest.mark.parametrize("payload", [b"", b"source bytes\x00\xff", b"x" * (2 * 1024 * 1024 + 7)])
 def test_shared_file_hash_streaming_boundaries(tmp_path: Path, payload: bytes) -> None:
     path = tmp_path / "source.bin"

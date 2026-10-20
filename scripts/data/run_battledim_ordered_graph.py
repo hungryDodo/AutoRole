@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,11 +16,9 @@ DEFAULT_CONFIG = ROOT / "configs/tasks/battledim_ordered_graph_pilot.yaml"
 
 
 def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    from autorole.utils.provenance import sha256_path
+
+    return sha256_path(path)
 
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
