@@ -10,6 +10,33 @@ import subprocess
 from typing import Iterable
 
 
+def repository_state(root: str | Path) -> tuple[str, str]:
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, check=True,
+        capture_output=True, text=True,
+    ).stdout.strip()
+    status = subprocess.run(
+        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
+        cwd=root, check=True, capture_output=True, text=True,
+    ).stdout
+    return head, status
+
+
+def write_exclusive_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+
+
 def sha256_path(path: str | Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as source:
@@ -184,8 +211,10 @@ def zephyr_build_environment(zephyr_base: str | Path) -> dict[str, object]:
 __all__ = [
     "file_evidence",
     "generator_provenance",
+    "repository_state",
     "sha256_path",
     "source_snapshot",
     "verify_file_evidence",
+    "write_exclusive_json",
     "zephyr_build_environment",
 ]

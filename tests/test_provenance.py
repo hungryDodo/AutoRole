@@ -1,13 +1,21 @@
 from __future__ import annotations
 
+import importlib
+import importlib.util
 from pathlib import Path
+import os
+import stat
+import subprocess
+from types import SimpleNamespace
 
 import pytest
 
 from autorole.utils.provenance import (
     file_evidence,
+    repository_state,
     source_snapshot,
     verify_file_evidence,
+    write_exclusive_json,
 )
 
 
@@ -36,3 +44,112 @@ def test_source_snapshot_binds_names_and_contents(tmp_path: Path) -> None:
 
     assert first["file_count"] == 1
     assert first["sha256"] != second["sha256"]
+
+
+def test_exclusive_json_preserves_existing_files_and_dangling_symlinks(tmp_path: Path) -> None:
+    existing = tmp_path / "existing.json"
+    existing.write_text("original", encoding="utf-8")
+    dangling = tmp_path / "dangling.json"
+    dangling.symlink_to(tmp_path / "missing")
+    for path in (existing, dangling):
+        with pytest.raises(FileExistsError):
+            write_exclusive_json(path, {"new": True})
+    assert existing.read_text(encoding="utf-8") == "original"
+    assert dangling.is_symlink()
+    assert not (tmp_path / "missing").exists()
+
+
+def test_exclusive_json_private_sorted_bytes_and_cleanup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "nested" / "result.json"
+    write_exclusive_json(path, {"z": 1, "a": True})
+    assert path.read_bytes() == b'{\n  "a": true,\n  "z": 1\n}\n'
+    assert stat.S_IMODE(path.stat().st_mode) & 0o077 == 0
+    invalid = tmp_path / "invalid.json"
+    with pytest.raises(ValueError):
+        write_exclusive_json(invalid, {"value": float("nan")})
+    assert not invalid.exists()
+
+    def fail_fsync(_fd: int) -> None:
+        raise OSError("fsync failed")
+
+    monkeypatch.setattr(os, "fsync", fail_fsync)
+    incomplete = tmp_path / "incomplete.json"
+    with pytest.raises(OSError, match="fsync failed"):
+        write_exclusive_json(incomplete, {"value": 1})
+    assert not incomplete.exists()
+
+
+def test_repository_state_preserves_raw_status_and_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        output = "abc123\n" if command[1] == "rev-parse" else " M tracked\n?? untracked\n"
+        return SimpleNamespace(stdout=output)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert repository_state(tmp_path) == ("abc123", " M tracked\n?? untracked\n")
+    assert calls == [
+        (["git", "rev-parse", "HEAD"], {"cwd": tmp_path, "check": True, "capture_output": True, "text": True}),
+        (["git", "status", "--porcelain=v1", "--untracked-files=all"], {"cwd": tmp_path, "check": True, "capture_output": True, "text": True}),
+    ]
+
+    def fail(command, **kwargs):
+        raise subprocess.CalledProcessError(1, command)
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        repository_state(tmp_path)
+
+
+@pytest.mark.parametrize("suffix,module,load,run", [
+    ("event_profile", "event_profile", "load_event_profile_config", "run_event_profile"),
+    ("two_stage", "two_stage", "load_two_stage_config", "run_two_stage_experiment"),
+    ("priority_access", "priority_access_experiment", "load_priority_access_config", "run_priority_access_experiment"),
+    ("sentinel_factorial", "sentinel_factorial", "load_sentinel_factorial_config", "run_sentinel_factorial"),
+    ("qualifier_sensitivity", "qualifier_sensitivity", "load_qualifier_sensitivity_config", "run_qualifier_sensitivity"),
+])
+def test_shared_helpers_leave_runner_actual_preflight_intact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    suffix: str, module: str, load: str, run: str,
+) -> None:
+    """Reach the compute boundary with synthetic files, never execute an experiment."""
+    script = Path(__file__).resolve().parents[1] / "scripts/data" / f"run_epa_aqs_pm25_{suffix}.py"
+    spec = importlib.util.spec_from_file_location(f"cleanup_runner_{suffix}", script)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    implementation = importlib.import_module(f"autorole.data.epa_aqs_pm25_{module}")
+    config_path, parent = tmp_path / "config.yaml", tmp_path / "parent.json"
+    config_path.write_text("synthetic fixture\n", encoding="utf-8")
+    parent.write_text("{}\n", encoding="utf-8")
+    config = {
+        "output_json": "outputs/never-created.json", "parents": {},
+        "source": {"parent_profile": parent.name, "parent_result": parent.name},
+        "parent": {"result": parent.name},
+    }
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(runner, "_repository_state", lambda: ("head", ""))
+    monkeypatch.setattr(implementation, "DEFAULT_CONFIG", config_path)
+    monkeypatch.setattr(implementation, load, lambda _: config)
+    for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        monkeypatch.setenv(name, "1")
+    checked = []
+
+    def ignored(command, **kwargs):
+        checked.append(command)
+        return SimpleNamespace(returncode=0)
+
+    class ComputeBoundaryReached(Exception):
+        pass
+
+    def stop_before_compute(**kwargs):
+        raise ComputeBoundaryReached
+
+    monkeypatch.setattr(runner.subprocess, "run", ignored)
+    monkeypatch.setattr(implementation, run, stop_before_compute)
+    with pytest.raises(ComputeBoundaryReached):
+        runner.main(["--actual", "--config", str(config_path), "--data-root", str(tmp_path / "absent")])
+    assert checked == [["git", "check-ignore", "-q", str(tmp_path / config["output_json"])]]
+    assert runner._exclusive_json is write_exclusive_json
+    assert not (tmp_path / "outputs").exists()
