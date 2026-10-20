@@ -1,0 +1,36 @@
+schema: autorole.epa_dwell_fixed_control.v1
+id: epa_aqs_pm25_dwell_fixed_control_v1
+stage: exploratory_consumed_development_illegal_constant_subset_existence_only
+parent:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_chronological_dwell_value_v1.json
+  sha256: 20e933ebcf596b21171138bdfcc6c59ca490c8790abcaef2fb0945f6e9dcbb6b
+  config: configs/tasks/epa_aqs_pm25_chronological_dwell_value.yaml
+  config_sha256: 8dafd90d2ce981f6a6f95dbe96cfe697b1655a1cb47109427856472b6d61d0d9
+ceiling:
+  artifact: outputs/p1r_epa_aqs/epa_aqs_pm25_dwell_ceiling_v1.json
+  sha256: a31d837f6960136d347cbeb54d0817a312e1b4d6075815ce9659d9a255a48543
+  config: configs/tasks/epa_aqs_pm25_dwell_ceiling.yaml
+  config_sha256: d854d6fb16d09980e56e42b061a9be85caee8bbc2d9768c2c486a5497ac36aed
+scope:
+  fit_ids: [chicago_2022]
+  source_years: [2022]
+  budgets: [2, 4]
+  excluded: [2023, 2024, detroit, unsupported_origins, original_calibration_suffix]
+design:
+  decisions_per_cell: 48
+  hold_hours: 24
+  cached_windows_per_cell: 4
+  maximum_survivors_per_cell: 4
+  pruning: nonnegative_error_lowerbounds_FN_above_zero_or_FP_atleast_public_total
+  decision: exact_existence_of_FN0_and_FP_below16_K2_or14_K4_over48_reset_branches
+  retain: all_subset_statuses_and_complete_survivor_percut_wins_harms
+  interpretation: hindsight_constant_subset_not_train_selected_or_closedloop_policy_nor_full_static_frontier
+resources:
+  workers: 1
+  numerical_threads: 1
+  stage_wall_seconds: 25
+  total_wall_seconds: 120
+  address_space_bytes: 1073741824
+  scheduling: nice19_idleIO
+  on_failure: preserve_partial_and_stop_without_retry_or_cap_increase
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_dwell_fixed_control_v1.json

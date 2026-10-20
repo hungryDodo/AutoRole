@@ -89,6 +89,14 @@ def test_ceiling_stage_reuses_frozen_parameters_and_only_the_cold_probe(monkeypa
     monkeypatch.setattr(ceiling, 'exact_dwell_ceiling', inspect)
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
     assert ceiling._stage('evaluate', 'chicago_2022:2', tmp_path, '/absent', digest) == {'matched': True}
+    reference['ceiling'] = {'cells': {'chicago_2022:2': {'identity': 'cached'}}}
+    target.write_text(json.dumps(reference))
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    def fixed_inspect(probe, fitted, **kwargs):
+        assert kwargs.pop('ceiling') == {'identity': 'cached'}
+        return inspect(probe, fitted, **kwargs)
+    monkeypatch.setattr(ceiling, 'exact_fixed_control_probe', fixed_inspect)
+    assert ceiling._stage('evaluate', 'chicago_2022:2', tmp_path, '/absent', digest, True) == {'matched': True}
 
 
 def test_ceiling_dirty_output_collision_and_worker_resource_boundaries(monkeypatch, tmp_path):
@@ -115,14 +123,20 @@ def test_ceiling_dirty_output_collision_and_worker_resource_boundaries(monkeypat
 
 
 def _mock_ceiling_campaign(monkeypatch, tmp_path, *, bad_gate=False, fail_second=False,
-                           incomplete=False, wrong_parent=False):
+                           incomplete=False, wrong_parent=False, fixed=False, wrong_ceiling=False):
     parent = tmp_path / 'parent.json'
     parent.write_text(json.dumps({'frozen_parameters': {}, 'cells': {
         f'chicago_2022:K{k}': {} for k in (2, 4)}}))
     design = {'schema': 'test', 'id': 'test', 'parent': {'artifact': 'parent.json'},
               'output_json': 'result.json'}
+    if fixed:
+        cached = tmp_path / 'cached.json'
+        cached.write_text(json.dumps({'parent': design['parent'], 'cells': {}}))
+        design['ceiling'] = {'artifact': 'cached.json'}
+        monkeypatch.setattr(ceiling, 'CEILING_SHA', '0' * 64 if wrong_ceiling else
+                            hashlib.sha256(cached.read_bytes()).hexdigest())
     monkeypatch.setattr(ceiling, 'ROOT', tmp_path)
-    monkeypatch.setattr(ceiling, '_config', lambda: design)
+    monkeypatch.setattr(ceiling, '_config', lambda *_: design)
     monkeypatch.setattr(ceiling, 'PARENT_SHA', '0' * 64 if wrong_parent else
                         hashlib.sha256(parent.read_bytes()).hexdigest())
     monkeypatch.setattr(ceiling.estimator, '_numerical_dirty', lambda: False)
@@ -148,8 +162,15 @@ def _mock_ceiling_campaign(monkeypatch, tmp_path, *, bad_gate=False, fail_second
         if stage == 'gate':
             value = {'source_free': True, 'hours': 1458, 'nodes': 8, 'budget': 4,
                      'enumerated_windows': 4, 'subsets_per_window': 70, 'strict_json': not bad_gate}
+            if fixed:
+                value['fixed_control_path_checked'] = True
         elif stage == 'extract':
             value = {}
+        elif fixed:
+            size = 28 if key.endswith(':2') else 70
+            value = {'subsets': [{'status': 'complete', 'windows': [{}] * (47 if incomplete else 48)}
+                                 for _ in range(4)] + [{'status': 'lower_bound_pruned'} for _ in range(size - 4)],
+                     'candidate_count': 4}
         else:
             value = {'windows': [{}] * (47 if incomplete else 48), 'enumerated_windows': 4,
                      'pruned_windows': 44}
@@ -189,6 +210,44 @@ def test_ceiling_coordinator_order_budget_complete_matrix_and_failure_preservati
             assert calls == [('gate', '')]
         if mode == 'failure':
             assert set(saved['partial_cells']) == {ceiling.KEYS[0]}
+
+
+@pytest.mark.parametrize('mode', ['complete', 'cache_hash', 'incomplete', 'partial_failure'])
+def test_fixed_control_mode_binds_cached_parent_and_enforces_complete_survivors(
+    monkeypatch, tmp_path, mode,
+):
+    calls = _mock_ceiling_campaign(monkeypatch, tmp_path, fixed=True,
+        wrong_ceiling=mode == 'cache_hash', incomplete=mode == 'incomplete',
+        fail_second=mode == 'partial_failure')
+    if mode == 'complete':
+        assert ceiling.main(['--fixed-control', '--actual']) == 0
+        saved = json.loads((tmp_path / 'result.json').read_text())
+        assert saved['decision'] == 'EXACT_CONSTANT_SUBSET_AGGREGATE_EXISTENCE_ONLY'
+        assert saved['source_free_gate']['fixed_control_path_checked']
+        assert saved['provenance']['config_sha256'] == ceiling.FIXED_CONFIG_SHA
+        assert len(saved['cells']['chicago_2022:4']['subsets']) == 70
+    else:
+        with pytest.raises((ValueError, TimeoutError)):
+            ceiling.main(['--fixed-control', '--actual'])
+        assert not (tmp_path / 'result.json').exists()
+        failure = json.loads(next(tmp_path.glob('result.failed.*.json')).read_text())
+        assert failure['status'] == 'FAILED_EXECUTION_NOT_SCIENTIFIC_NEGATIVE'
+        if mode == 'cache_hash':
+            assert calls == [('gate', '')]
+        if mode == 'partial_failure':
+            assert set(failure['partial_cells']) == {ceiling.KEYS[0]}
+
+
+def test_fixed_config_dry_and_real_sourcefree_survivor_path(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(ceiling.frontier, 'stage_work', lambda *a: pytest.fail('native source opened'))
+    assert ceiling.main(['--fixed-control']) == 0
+    assert json.loads(capsys.readouterr().out)['opens_parent'] is False
+    ceiling._fixed_gate()  # Real numerical/cached/extra-rollout/full-JSON path; source-free only.
+    changed = tmp_path / 'changed.yaml'
+    changed.write_bytes(ceiling.FIXED_CONFIG.read_bytes() + b'\n')
+    monkeypatch.setattr(ceiling, 'FIXED_CONFIG', changed)
+    with pytest.raises(ValueError, match='design changed'):
+        ceiling.main(['--fixed-control'])
 
 
 def test_sourcefree_gate_trace_is_valid_bounded_and_immutable():

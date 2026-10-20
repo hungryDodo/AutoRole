@@ -441,6 +441,90 @@ def test_exact_ceiling_parameter_binding_and_real_four_window_enumeration():
         action_value.exact_dwell_ceiling(trace, model, **kwargs)
 
 
+def test_fixed_control_probe_real_cached_subset_parity_and_corruption():
+    import copy
+    from autorole.data.epa_aqs_pm25_partial_history import rolling_truth
+
+    source = _trace(120)
+    values = np.full((120, 3), 10.)
+    values[:48, 0] = 100.
+    values[48:96] = 25.
+    values[::7, 0] = np.nan
+    trace = SimpleNamespace(timestamps_gmt=source.timestamps_gmt, values=values,
+        observed=np.isfinite(values), qualifiers=np.full(values.shape, "", dtype="<U1"),
+        node_ids=source.node_ids, audit={"source_free": True})
+    model = GaussianWindowModel(np.full(3, 14.), 32 * (.8 * np.ones((3, 3)) + .2 * np.eye(3)), .4)
+    reference = sample_action_values(trace, model, budget=1, full_weight=.5, threshold=-100.,
+                                     count=4, hold_hours=24)
+    positive = np.asarray(reference["event"]) & np.asarray(reference["valid"])
+    threshold = float(np.asarray(reference["arms"]["public_periodic"]["scores"])[positive].min())
+    reference = sample_action_values(trace, model, budget=1, full_weight=.5, threshold=threshold,
+                                     count=4, hold_hours=24)
+    reference["reference_parameters"] = {"model": action_value._json_model(model),
+                                         "full_weight": .5, "threshold": threshold}
+    kwargs = dict(budget=1, full_weight=.5, threshold=threshold, reference=reference, count=4)
+    ceiling = action_value.exact_dwell_ceiling(trace, model, **kwargs)
+    assert ceiling["pruned_windows"] >= 1
+    result = action_value.exact_fixed_control_probe(trace, model, ceiling=ceiling, **kwargs)
+    assert result["candidate_count"] == 2  # Real, not mocked, additional survivor rollouts.
+    truth = rolling_truth(trace)
+    for record in result["subsets"]:
+        expected = []
+        for t in reference["decision_hours"]:
+            view = _schedule_window(values, t - 1, budget=1, stride=1)
+            branch = rollout_branch(values[t:t + 24], model, view, selected=tuple(record["subset"]),
+                                    budget=1, full_weight=.5, hold_hours=24)
+            fn, fp, _, _ = _counts(truth.field_event[t:t + 24], truth.field_valid[t:t + 24],
+                                    np.asarray(branch["scores"]) >= threshold)
+            expected.append((fn, fp))
+        if record["status"] == "complete":
+            assert (record["fn"], record["fp"]) == tuple(map(sum, zip(*expected)))
+            assert all(row["attempts"] == 24 for row in record["windows"])
+        else:
+            assert (sum(fn for fn, _ in expected) > 0 or
+                    sum(fp for _, fp in expected) >= result["controls"]["public_periodic"]["fp"])
+    broken = copy.deepcopy(ceiling)
+    enumerated = next(w for w in broken["windows"] if w["status"] == "enumerated")
+    enumerated["subsets"][0]["subset"] = [2]
+    with pytest.raises(ValueError, match="canonical"):
+        action_value.exact_fixed_control_probe(trace, model, ceiling=broken, **kwargs)
+    broken = copy.deepcopy(ceiling)
+    enumerated = next(w for w in broken["windows"] if w["status"] == "enumerated")
+    enumerated["subsets"][0]["attempts"] = 23
+    with pytest.raises(ValueError, match="counts"):
+        action_value.exact_fixed_control_probe(trace, model, ceiling=broken, **kwargs)
+
+
+def test_fixed_control_probe_candidate_cap_before_extra_rollouts(monkeypatch):
+    raw = np.ones((120, 3))
+    raw[48:72, 1] = np.nan
+    trace = SimpleNamespace(values=raw)
+    monkeypatch.setattr(action_value, "rolling_truth", lambda _: SimpleNamespace(
+        field_event=np.zeros(120, dtype=bool), field_valid=np.ones(120, dtype=bool)))
+    monkeypatch.setattr(action_value, "propose_actions", lambda *_args, **_kwargs: {
+        "public_periodic": (0,), "variance": (1,), "threshold_brier": (2,)})
+    def branch(future, model, view, *, selected, budget, full_weight, hold_hours):
+        t = int(view.hours[-1]) + 1
+        attempted = np.zeros((24, 3), dtype=bool)
+        attempted[:, selected[0]] = True
+        scores = np.full(24, 1. if t == 24 and (hold_hours == 1 or selected == (0,)) else -1.)
+        return {"scores": scores, "means": np.zeros((24, 3)), "attempted": attempted,
+                "acquired": np.where(attempted, future, np.nan)}
+    monkeypatch.setattr(action_value, "rollout_branch", branch)
+    reference = sample_action_values(trace, _model(), budget=1, full_weight=.5, threshold=0.,
+                                     count=4, hold_hours=24)
+    reference["reference_parameters"] = {"model": action_value._json_model(_model()),
+                                         "full_weight": .5, "threshold": 0.}
+    kwargs = dict(budget=1, full_weight=.5, threshold=0., reference=reference, count=4)
+    ceiling = action_value.exact_dwell_ceiling(trace, _model(), **kwargs)
+    with pytest.raises(ValueError, match="candidate cap"):
+        action_value.exact_fixed_control_probe(trace, _model(), ceiling=ceiling, max_candidates=1, **kwargs)
+    result = action_value.exact_fixed_control_probe(trace, _model(), ceiling=ceiling, **kwargs)
+    assert result["candidate_count"] == 2 and result["any_constant_subset_dominates_public"]
+    assert any(row["successes"] < row["attempts"] for subset in result["subsets"]
+               if subset["status"] == "complete" for row in subset["windows"])
+
+
 def test_chronological_blocks_use_fixed_floor_cuts_and_reject_timestamp_gaps():
     fit, calibration, probe, cuts = chronological_blocks(_trace(101))
     assert cuts == (0, 50, 75, 101)

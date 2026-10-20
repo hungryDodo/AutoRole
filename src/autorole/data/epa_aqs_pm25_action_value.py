@@ -363,6 +363,17 @@ def sample_action_values(trace, model: GaussianWindowModel, *, budget: int,
     return result
 
 
+def _bound_dwell_parameters(reference, model, full_weight, threshold):
+    alpha = _weight(full_weight)
+    chronological = reference.get("chronological")
+    parameters = (chronological.get("parameters") if isinstance(chronological, dict)
+                  else reference.get("reference_parameters"))
+    if (not isinstance(parameters, dict) or parameters.get("model") != _json_model(model)
+            or parameters.get("full_weight") != alpha or parameters.get("threshold") != threshold):
+        raise ValueError("dwell reference parameter binding mismatch")
+    return alpha
+
+
 def exact_dwell_ceiling(trace, model: GaussianWindowModel, *, budget: int, full_weight: float,
                         threshold: float, reference: dict, count: int = 48,
                         force_enumeration: bool = False, max_enumerated_windows: int = 4) -> dict[str, object]:
@@ -373,13 +384,7 @@ def exact_dwell_ceiling(trace, model: GaussianWindowModel, *, budget: int, full_
     if (cap > 4 or model.window != 24 or len(model.mean) < 2 or budget > len(model.mean)
             or not np.isfinite(threshold) or not isinstance(force_enumeration, bool)):
         raise ValueError("invalid exact dwell ceiling parameters")
-    alpha = _weight(full_weight)
-    chronological = reference.get("chronological")
-    parameters = (chronological.get("parameters") if isinstance(chronological, dict)
-                  else reference.get("reference_parameters"))
-    if (not isinstance(parameters, dict) or parameters.get("model") != _json_model(model)
-            or parameters.get("full_weight") != alpha or parameters.get("threshold") != threshold):
-        raise ValueError("dwell reference parameter binding mismatch")
+    alpha = _bound_dwell_parameters(reference, model, full_weight, threshold)
     grid = decision_grid(len(raw), count=count, window=24)
     if force_enumeration and (len(grid) != 4 or not getattr(trace, "audit", {}).get("source_free")):
         raise ValueError("forced enumeration is restricted to the four-window source-free gate")
@@ -484,3 +489,141 @@ def exact_dwell_ceiling(trace, model: GaussianWindowModel, *, budget: int, full_
         "scope_warnings": ["illegal_hindsight_not_teacher_or_training_target",
                            "per_window_opportunity_not_global_policy_optimality",
                            "pruned_windows_not_evaluated_for_fixed_subset_frontier"]}
+
+
+def exact_fixed_control_probe(trace, model: GaussianWindowModel, *, budget: int, full_weight: float,
+                              threshold: float, reference: dict, ceiling: dict, count: int = 48,
+                              max_candidates: int = 4) -> dict[str, object]:
+    """Prove or exclude constant held subsets against aggregate public errors."""
+    raw = _real_matrix(trace.values, "trace values", nodes=len(model.mean))
+    budget = _integer(budget, "budget", minimum=1)
+    cap = _integer(max_candidates, "max_candidates", minimum=1)
+    if cap > 4 or model.window != 24 or budget > len(model.mean) or not np.isfinite(threshold):
+        raise ValueError("invalid fixed-control probe parameters")
+    alpha = _bound_dwell_parameters(reference, model, full_weight, threshold)
+    grid = decision_grid(len(raw), count=count, window=24)
+    canonical = list(combinations(range(len(model.mean)), budget))
+    windows = ceiling.get("windows", [])
+    arms = reference.get("arms", {})
+    if (count not in (4, 48) or len(windows) != count or reference.get("decision_hours") != grid.tolist()
+            or reference.get("hold_hours") != 24 or ceiling.get("hold_hours") != 24
+            or set(arms) != set(ARMS + (DWELL_ARM,))
+            or ceiling.get("subsets_per_enumerated_window") != len(canonical)):
+        raise ValueError("fixed-control reference or ceiling grid changed")
+    controls = {}
+    for name in ("public_periodic", DWELL_ARM):
+        row = arms[name]
+        if any(len(row.get(field, ())) != count for field in ("fn", "fp")):
+            raise ValueError("fixed-control reference controls incomplete")
+        controls[name] = {"fn": sum(row["fn"]), "fp": sum(row["fp"])}
+    public = controls["public_periodic"]
+    if public["fn"] != 0 or public["fp"] <= 0:
+        raise ValueError("fixed-control lower bound requires zero public FN and positive FP")
+    cached = {subset: [] for subset in canonical}
+    enumerated, pruned = [], []
+    for index, (t, window) in enumerate(zip(grid, windows)):
+        expected_controls = {name: {"fn": arms[name]["fn"][index], "fp": arms[name]["fp"][index]}
+                             for name in controls}
+        if (window.get("index") != index or window.get("decision_hour") != int(t)
+                or window.get("controls") != expected_controls):
+            raise ValueError("fixed-control cached window or controls changed")
+        if window.get("status") == "pruned":
+            zero = [name for name, value in expected_controls.items() if value["fn"] + value["fp"] == 0]
+            if (not zero or window.get("reason") != "zero_error_control_strict_pareto_impossible"
+                    or window.get("zero_error_controls") != zero or window.get("evaluated_subsets") != 0
+                    or "subsets" in window):
+                raise ValueError("invalid cached window pruning proof")
+            pruned.append(index)
+        elif window.get("status") == "enumerated":
+            rows = window.get("subsets", [])
+            if (window.get("evaluated_subsets") != len(canonical)
+                    or window.get("expected_subsets") != len(canonical)
+                    or [row.get("subset") for row in rows] != [list(s) for s in canonical]):
+                raise ValueError("incomplete canonical cached subset table")
+            for subset, row in zip(canonical, rows):
+                fn, fp, attempts, successes = (row.get(k) for k in ("fn", "fp", "attempts", "successes"))
+                labels, mask = reference["event"][index], reference["valid"][index]
+                if len(labels) != 24 or len(mask) != 24:
+                    raise ValueError("invalid cached truth window")
+                positive = sum(bool(label) and bool(valid) for label, valid in zip(labels, mask))
+                negative = sum(not bool(label) and bool(valid) for label, valid in zip(labels, mask))
+                if (any(not isinstance(v, int) or isinstance(v, bool) for v in (fn, fp, attempts, successes))
+                        or min(fn, fp, successes) < 0 or fn > positive or fp > negative
+                        or attempts != 24 * budget or successes > attempts):
+                    raise ValueError("invalid cached subset counts")
+                wins = [fn <= c["fn"] and fp <= c["fp"] and (fn < c["fn"] or fp < c["fp"])
+                        for c in expected_controls.values()]
+                if [row.get("win_vs_public"), row.get("win_vs_compiled"), row.get("win_both_controls")] != [
+                        wins[0], wins[1], all(wins)]:
+                    raise ValueError("invalid cached subset win flags")
+                cached[subset].append({"index": index, "fn": fn, "fp": fp,
+                                       "attempts": attempts, "successes": successes})
+            enumerated.append(index)
+        else:
+            raise ValueError("unknown cached window status")
+    if (len(enumerated) != 4 if count == 48 else len(enumerated) > 4):
+        raise ValueError("fixed-control enumeration scope changed")
+    if (ceiling.get("enumerated_windows") != len(enumerated)
+            or ceiling.get("pruned_windows") != len(pruned)):
+        raise ValueError("cached window coverage changed")
+    results, survivors = [], []
+    for subset in canonical:
+        rows = cached[subset]
+        known_fn, known_fp = sum(r["fn"] for r in rows), sum(r["fp"] for r in rows)
+        reason = ("known_fn_exceeds_zero_public_fn" if known_fn > 0 else
+                  "known_fp_reaches_public_fp" if known_fp >= public["fp"] else None)
+        record = {"subset": list(subset), "known_fn": known_fn, "known_fp": known_fp,
+                  "known_window_indices": enumerated, "status": "lower_bound_pruned" if reason else "pending"}
+        if reason:
+            record["reason"] = reason
+        else:
+            survivors.append((subset, record))
+        results.append(record)
+    if len(survivors) > cap:
+        raise ValueError("fixed-control candidate cap exceeded")
+    truth = rolling_truth(trace)
+    event, valid = np.asarray(truth.field_event, dtype=bool), np.asarray(truth.field_valid, dtype=bool)
+    for index, t in enumerate(grid):
+        t = int(t)
+        view = _schedule_window(raw, t - 1, budget=budget, stride=budget)
+        if (reference["event"][index] != event[t:t + 24].tolist()
+                or reference["valid"][index] != valid[t:t + 24].tolist()
+                or reference["features"][index] != paid_features(view)):
+            raise ValueError("fixed-control paid history or truth changed")
+    for subset, record in survivors:
+        rows = list(cached[subset])
+        for index in pruned:
+            t = int(grid[index])
+            labels, mask = event[t:t + 24], valid[t:t + 24]
+            view = _schedule_window(raw, t - 1, budget=budget, stride=budget)
+            if (reference["event"][index] != labels.tolist() or reference["valid"][index] != mask.tolist()
+                    or reference["features"][index] != paid_features(view)):
+                raise ValueError("fixed-control paid history or truth changed")
+            branch = rollout_branch(raw[t:t + 24], model, view, selected=subset, budget=budget,
+                                    full_weight=alpha, hold_hours=24)
+            fn, fp, _, _ = _counts(labels, mask, np.asarray(branch["scores"]) >= threshold)
+            attempts = int(np.asarray(branch["attempted"]).sum())
+            if attempts != 24 * budget:
+                raise ValueError("fixed-control acquisition cost changed")
+            rows.append({"index": index, "fn": fn, "fp": fp, "attempts": attempts,
+                         "successes": int(np.isfinite(branch["acquired"]).sum())})
+        rows.sort(key=lambda row: row["index"])
+        for row in rows:
+            index = row["index"]
+            row["decision_hour"] = int(grid[index])
+            row["controls"] = windows[index]["controls"]
+            row["comparison"] = {}
+            for name, control in row["controls"].items():
+                dfn, dfp = row["fn"] - control["fn"], row["fp"] - control["fp"]
+                row["comparison"][name] = {"delta_fn": dfn, "delta_fp": dfp,
+                    "strict_pareto_win": dfn <= 0 and dfp <= 0 and (dfn < 0 or dfp < 0),
+                    "harm": dfn > 0 or dfp > 0}
+        fn, fp = sum(r["fn"] for r in rows), sum(r["fp"] for r in rows)
+        wins = fn <= public["fn"] and fp <= public["fp"] and (fn < public["fn"] or fp < public["fp"])
+        record.update(status="complete", windows=rows, fn=fn, fp=fp, dominates_public=wins)
+    return {"controls": controls, "subsets": results, "candidate_count": len(survivors),
+            "any_constant_subset_dominates_public": any(r.get("dominates_public", False) for r in results),
+            "hindsight_oracle_only": True, "causal_policy_or_validation": False, "training_target": False,
+            "fresh_confirmation": False, "full_fixed_subset_frontier": False,
+            "scope_warnings": ["illegal_hindsight_not_teacher_or_training_target",
+                               "public_dominance_only_not_full_fixed_subset_frontier"]}
