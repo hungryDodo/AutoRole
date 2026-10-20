@@ -25,6 +25,7 @@ const tiedStaticId = 'autorole-p1r-epa-aqs-pm25-tied-static-v1-20261019';
 const taskReportingId = 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019';
 const refreshId = 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019';
 const positiveId = 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019';
+const rendezvousId = 'autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020';
 let rendered = 0;
 for (const group of content.navigation) {
   for (const [item] of group.items) {
@@ -352,6 +353,26 @@ assert(Math.abs(positive.resources.wall_time_seconds - 1.8274539019912481) < 1e-
 assert(data.tables.checked_artifacts.some(item => item.id === positiveId && item.verified));
 assert(frontierRoute.ids.includes(positiveId));
 assert(content.experimentPlan.some(row => row.step === 'E2m' && row.state.includes('已完成')));
+const rendezvous = data.tables.rendezvous;
+assert.strictEqual(rendezvous.rows.length, 48);
+for (const phase of ['calibration', 'probe']) for (const seed of [2026101904, 2026101905, 2026101906])
+  for (const probability of [0, .2]) for (const policy of ['fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch'])
+    assert.strictEqual(rendezvous.rows.filter(r => r.phase === phase && r.seed === seed &&
+      r.erasure_probability === probability && r.policy === policy).length, 1);
+for (const [policy, fn, fp, tx, rx, wake] of [
+  ['fixed_dense', 1, 1, 2052, 11664, 1534], ['fixed_sparse2', 6, 4, 1944, 3888, 558],
+  ['fixed_sparse3', 6, 4, 1998, 5832, 803], ['paid_watch', 7, 1, 5157, 5871, 896]]) {
+  const row = rendezvous.rows.find(r => r.phase === 'probe' && r.seed === 2026101904 &&
+    r.erasure_probability === 0 && r.policy === policy);
+  assert.deepStrictEqual([row.fn, row.fp, row.data_tx_bytes + row.ack_tx_bytes + row.beacon_tx_bytes,
+    row.radio_rx_subslots, row.radio_wake_events], [fn, fp, tx, rx, wake]);
+  assert(Array.isArray(row.onset_delays));
+}
+assert.strictEqual(rendezvous.rows.find(r => r.phase === 'probe' && r.seed === 2026101904 &&
+  r.erasure_probability === 0 && r.policy === 'paid_watch').beacon_tx_bytes, 3159);
+assert(data.tables.checked_artifacts.some(item => item.id === rendezvousId && item.verified));
+assert(frontierRoute.ids.includes(rendezvousId));
+assert(content.experimentPlan.some(row => row.step === 'E2n' && row.state.includes('已完成')));
 assert(resultsPage.includes('不能按 probe 反选合法基线'));
 assert.deepStrictEqual(Array.from(new Set(prequential.rows.map(row => row.arm))).sort(),
   ['diagonal_covariance', 'full_covariance', 'no_feedback_half', 'paid_feedback', 'static_mixture']);

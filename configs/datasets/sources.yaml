@@ -1,4 +1,34 @@
 research_sources:
+  tang_sun_gurewitz_johnson_pwmac_2011:
+    title: "PW-MAC: An Energy-Efficient Predictive-Wakeup MAC Protocol for Wireless Sensor Networks"
+    url: https://doi.org/10.1109/INFCOM.2011.5934913
+    method: https://www.cs.rice.edu/~dbj/pubs/infocom11-pwmac.pdf
+    verified: "2026-10-20"
+    source_status: Primary_INFOCOM2011_author_PDF_SectionsIII_A_toD_andIV_read;not_IPSN_or_a_recent_paper.
+    supported_claim: Senders_predict_pseudorandom_receiver_wakes_from_state_requested_in_DATA_and_returned_in_ACKbeacon;on_demand_correction_handles_clock_and_OS_error;retries_sleep_until_next_predicted_wake.
+    limitation: Receiver_still_beacons_periodically;initial_sender_wait_and_prediction_correction_costs_remain;MICAz_TinyOS_timings_are_not_nRF52840_or_our_synchronous_logical_subslots.
+    consequence: Add_ACKderived_known_awake_control_before_learner_not_new_role_or_PW_MAC_reproduction;charge_lease_payload_guards_and_asymmetric_ACKloss_fallback;no_claim_that_PW_MAC_eliminates_beacons.
+    search_scope: Focused_after_paidwatch3159B_fixedbeacon_tax;WiseMAC_original_EPFL_DOI_fetch_failed_SciSpace_unavailable_and_RG_fulltext_was2007_slides_not_original_paper;do_not_claim_original_WiseMAC_method_verified.
+  ruiz_guirola_correlated_activity_duty_cycling_2024:
+    title: Intelligent Duty Cycling Management and Wake-up for Energy Harvesting IoT Networks with Correlated Activity
+    url: https://arxiv.org/abs/2405.06372
+    method: https://arxiv.org/html/2405.06372
+    verified: "2026-10-20"
+    source_status: Primary_arXiv_v1_10May2024_SectionsII_IV_VA_VI_read;v2_HTML404_so_no_later_version_or_venue_claim.
+    supported_claim: Spatial_event_activation_decays_exponentially_with_distance;central_KNN_dutycycles_and_extra_WuR_triggered_observations_trade_event_coverage_against_battery_availability_in_variable_density_synthetic_networks.
+    limitation: Assumes_extra_wakeup_receiver_EH_and_central_information_including_event_distances_for_conditional_activation;random_dutycycle_comparator_and_ideal_energy_units_do_not_establish_shared_local_inference_or_native_AutoRole_gains.
+    consequence: Treat_as_spatial_density_and_field_model_lead_not_free_remote_wake_or_Gaussian_validation;retain_legal_local_information_and_strong_static_direct_baselines_before_density_route.
+    search_scope: Targeted_spatial_correlated_activity_alternative_after_sparse_event_MAC_controls;no_new_dataset_training_or_hardware_authority.
+  chawande_deshpande_event_rx_window_2026:
+    title: Event Triggered Rx Window Scheduling for RPL-Based IoT Networks
+    url: https://doi.org/10.51483/IJAIML.6.11s.2026.881-892
+    method: https://mail.svedbergopen.com/index.php/ijaiml/article/download/2210/1396/4872
+    verified: "2026-10-20"
+    source_status: Publisher_date22Sep2026_and_primary_PDF_Sections4point6_4point7_Algorithm1_5_6point1_read;simulation_not_physical_measurement_or_Aclass_venue_claim.
+    supported_claim: Leaves_check_sensors_every20s_and_enable_radio_for_threshold_or300s_liveness_heartbeat;250ms_preTX_and500ms_postTX_listen_window_separate_CPU_monitoring_from_radio_listening.
+    limitation: Fixed5leaf_2forwarder_1root_hierarchy_leaves_forwarders_always_RX;reported96percent_leaf_RX_reduction_is_not_whole_network_savings_or_dynamic_role_evidence;no_transfer_of_CC2420_energy_to_nRF.
+    consequence: Preserve_whole_system_costs_and_compare_lowpower_leaves_with_fixed_and_rotating_relay_listeners;eventaware_RX_is_priorart_not_a_novel_role;do_not_assume_remote_receiver_knows_unannounced_events.
+    search_scope: Latest2025_2026_eventtriggered_RX_and_ACK_schedule_queries;IEEE_ICEARS2026_abstract_only_and_PMC_AWR2019_framework2026_browser_challenges_not_used_as_verified_method_evidence.
   sun_gurewitz_johnson_rimac_2008:
     title: "RI-MAC: A Receiver-Initiated Asynchronous Duty Cycle MAC Protocol for Dynamic Traffic Loads in Wireless Sensor Networks"
     url: https://doi.org/10.1145/1460412.1460414

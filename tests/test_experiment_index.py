@@ -16,13 +16,37 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=495, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=496, require_local=True
     )
-    assert summary["unique_ids"] == 495
-    assert summary["unique_contract_ids"] == 435
-    assert summary["unique_artifacts"] == 862
-    assert summary["verified_local_artifacts"] == 862
+    assert summary["unique_ids"] == 496
+    assert summary["unique_contract_ids"] == 436
+    assert summary["unique_artifacts"] == 863
+    assert summary["verified_local_artifacts"] == 863
     assert summary["missing_local_artifacts"] == 0
+
+
+def test_paid_rendezvous_retains_all_controls_and_full_radio_costs() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020")
+    raw = ROOT / row["raw_result"]
+    assert raw.stat().st_size == 59429728
+    assert MODULE._sha256(raw) == row["raw_result_sha256"]
+    result = json.loads(raw.read_bytes())
+    assert result["error"] is None and result["source_free_gate"]["rows"] == 48
+    assert result["result"]["source_reuse"]["native_source_reread"] is False
+    assert result["config_sha256"] == row["config_sha256"]
+    assert row["boundaries"]["full_radio_mode_and_control_costs"]
+    assert not row["boundaries"]["role_gain"] and not row["boundaries"]["measured_energy"]
+    policies = {"fixed_dense", "fixed_sparse2", "fixed_sparse3", "paid_watch"}
+    for phase in result["result"]["phases"].values():
+        assert len(phase["rows"]) == 24 and {r["policy"] for r in phase["rows"]} == policies
+        assert all(r["cost"]["local_sensing_attempts"] == 11664 for r in phase["rows"])
+        assert all(r["rendezvous"]["cost"]["beacon_tx_bytes"] == (3159 if r["policy"] == "paid_watch" else 0)
+                   for r in phase["rows"])
+    probe = {r["policy"]: r for r in result["result"]["phases"]["probe"]["rows"]
+             if r["seed"] == 2026101904 and r["erasure_probability"] == 0}
+    assert (probe["paid_watch"]["fn"], probe["paid_watch"]["fp"]) == (7, 1)
+    assert (probe["fixed_sparse2"]["fn"], probe["fixed_sparse2"]["fp"]) == (6, 4)
 
 
 def test_experiment_index_does_not_embed_retired_governance_payloads() -> None:

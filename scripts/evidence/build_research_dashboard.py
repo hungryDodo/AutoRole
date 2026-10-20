@@ -42,6 +42,7 @@ IDS = {
     'task_reporting': 'autorole-p1r-epa-aqs-pm25-task-reporting-v1-20261019',
     'reporting_refresh': 'autorole-p1r-epa-aqs-pm25-reporting-refresh-control-v1-20261019',
     'positive_refresh': 'autorole-p1r-epa-aqs-pm25-positive-refresh-control-v1-20261019',
+    'rendezvous': 'autorole-p1r-epa-aqs-pm25-rendezvous-v1-20261020',
     'batadal': 'autorole-p1r-batadal-all-scada-temporal-accumulation-rootcause-v1-20260921',
     'runtime': 'autorole_s43_matched_s42_runtime_v2',
 }
@@ -419,6 +420,28 @@ def headline_tables(records, root=ROOT):
         'max_stage_seconds': max(stage['wall_time_seconds'] for stage in positive_stages),
         'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in positive_stages
                                        if stage['stage'] == 'gate')}
+    rendezvous = json.loads(artifact('rendezvous'))
+    rendezvous_rows = reporting_table(rendezvous)
+    raw_rows = [row for value in rendezvous['result']['phases'].values() for row in value['rows']]
+    for row, raw in zip(rendezvous_rows, raw_rows):
+        row.update({key: raw['rendezvous']['cost'][key] for key in (
+            'beacon_tx_bytes', 'radio_tx_subslots', 'radio_rx_subslots', 'radio_wake_events',
+            'radio_sleep_events', 'radio_tx_rx_switches', 'beacon_listen_attempts', 'deferred_opportunities')})
+        row['onset_delays'] = raw['episodes']['rows']
+    rendezvous_expected = {(phase, policy, seed, probability) for phase in ('calibration', 'probe')
+                           for policy in ('fixed_dense', 'fixed_sparse2', 'fixed_sparse3', 'paid_watch')
+                           for seed in (2026101904, 2026101905, 2026101906) for probability in (0., .2)}
+    if (rendezvous['schema'] != 'autorole.epa_rendezvous_result.v1'
+            or rendezvous['decision'] != 'PAID_RENDEZVOUS_FRONTIER_COMPLETE_NOT_ROLE_OR_ENERGY_EVIDENCE'
+            or len(rendezvous_rows) != 48 or {(r['phase'], r['policy'], r['seed'], r['erasure_probability'])
+                                              for r in rendezvous_rows} != rendezvous_expected):
+        raise ValueError('rendezvous dashboard extraction failed its frozen matrix')
+    rendezvous_stages = rendezvous['cost']['stages']
+    rendezvous_resources = {'wall_time_seconds': rendezvous['cost']['wall_time_seconds'],
+        'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in rendezvous_stages),
+        'max_stage_seconds': max(stage['wall_time_seconds'] for stage in rendezvous_stages),
+        'gate_wall_time_seconds': next(stage['wall_time_seconds'] for stage in rendezvous_stages
+                                       if stage['stage'] == 'gate')}
     frontier = json.loads(artifact('frontier'))
     frontier_rows = []
     for group in frontier['fields'].values():
@@ -585,6 +608,8 @@ def headline_tables(records, root=ROOT):
                                   'parity': refresh['result']['parity'], 'decision': refresh['decision']},
             'positive_refresh': {'rows': positive_rows, 'resources': positive_resources,
                                  'parity': positive['result']['parity'], 'decision': positive['decision']},
+            'rendezvous': {'rows': rendezvous_rows, 'resources': rendezvous_resources,
+                           'decision': rendezvous['decision']},
             'batadal': batadal_rows, 'batadal_gate': batadal['gate'],
             'runtime': {'measurements': runtime['measurements'],
                         'resources': runtime['build_resource_acceptance'],
@@ -621,7 +646,10 @@ def build_data(as_of, root=ROOT):
                        for key in ('li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025',
                            'ngo_durisi_popovski_information_correctness_2025',
                            'chiariotti_saggese_munari_badia_popovski_push_pull_2025',
-                           'sivan_gabel_schuster_automon_2022')},
+                           'sivan_gabel_schuster_automon_2022',
+                           'tang_sun_gurewitz_johnson_pwmac_2011',
+                           'chawande_deshpande_event_rx_window_2026',
+                           'ruiz_guirola_correlated_activity_duty_cycling_2024')},
         'boundaries': {'derived_view_only': True, 'index': 'EXPERIMENT_INDEX.jsonl',
             'held_dataset_values_opened': False, 'experiments_rerun': False,
             'headline_hashes_checked_only': True, 'all_artifact_hashes_rechecked': False}}
