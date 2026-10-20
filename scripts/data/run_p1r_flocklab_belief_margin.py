@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -46,14 +45,7 @@ from autorole.data.p1r_flocklab_belief_margin import (  # noqa: E402
     run_belief_margin_pilot,
 )
 from autorole.data.paths import resolve_data_root  # noqa: E402
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from autorole.utils.provenance import sha256_path as _sha256  # noqa: E402
 
 
 def run(config_path: Path, data_root: Path, output_json: Path) -> dict[str, object]:

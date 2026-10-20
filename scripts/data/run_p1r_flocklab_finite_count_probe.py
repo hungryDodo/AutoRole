@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -46,14 +45,7 @@ from autorole.data.p1r_flocklab_finite_count_probe import (  # noqa: E402
 )
 from autorole.data.p1r_flocklab_persistent_probe import load_persistent_probe_config  # noqa: E402
 from autorole.data.paths import resolve_data_root  # noqa: E402
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from autorole.utils.provenance import sha256_path as _sha256  # noqa: E402
 
 
 def _retained_loss(path: Path) -> float:

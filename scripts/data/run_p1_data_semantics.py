@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import csv
 import gc
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,6 +39,7 @@ from autorole.data.paths import resolve_data_root
 from autorole.data.registry import load_dataset_registry
 from autorole.data.task_spec import load_task_spec
 from autorole.data.uci_hydraulic import load_uci_hydraulic_dataset
+from autorole.utils.provenance import sha256_path as _sha256  # noqa: E402
 
 
 TASK_A = ROOT / "configs/tasks/task_a_field_reconstruction.yaml"
@@ -56,14 +56,6 @@ def _json(path: Path, value: Any) -> None:
         json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _source_verification(registry, data_root: Path) -> list[dict[str, Any]]:

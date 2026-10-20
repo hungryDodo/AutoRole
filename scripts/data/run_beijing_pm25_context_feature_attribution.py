@@ -39,14 +39,7 @@ from autorole.data.beijing_pm25_context_feature_experiment import (  # noqa: E40
     load_context_feature_config, run_context_feature_experiment,
 )
 from autorole.data.paths import resolve_data_root  # noqa: E402
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+from autorole.utils.provenance import sha256_path as _sha256  # noqa: E402
 
 
 def _repository_bytes(path: Path) -> bytes:

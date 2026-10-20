@@ -17,6 +17,7 @@ from autorole.data.room_climate_source import (
     git_blob_sha1,
     load_boundary,
 )
+from autorole.utils.provenance import sha256_path as _sha256
 
 
 COLUMNS = (
@@ -101,14 +102,6 @@ class RoomClimateMeasurement:
         result = self.occupancy_count > 0
         result.setflags(write=False)
         return result
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def load_development_manifest(root: str | Path = DEFAULT_DATA_ROOT) -> dict:

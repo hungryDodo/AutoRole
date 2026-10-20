@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib
 import importlib.util
 from pathlib import Path
@@ -13,10 +14,43 @@ import pytest
 from autorole.utils.provenance import (
     file_evidence,
     repository_state,
+    sha256_path,
     source_snapshot,
     verify_file_evidence,
     write_exclusive_json,
 )
+
+
+@pytest.mark.parametrize("consumer", [
+    "src/autorole/data/room_climate.py",
+    "src/autorole/data/exathlon.py",
+    "scripts/data/run_beijing_pm25_active_access_factorial.py",
+    "scripts/data/run_intel_structured_receiver_posterior.py",
+    "scripts/data/run_p1r_flocklab_belief_margin.py",
+])
+def test_file_hash_consumers_reuse_the_shared_implementation(consumer: str) -> None:
+    path = Path(__file__).resolve().parents[1] / consumer
+    if consumer.startswith("src/"):
+        module_name = consumer.removeprefix("src/").removesuffix(".py").replace("/", ".")
+        module = importlib.import_module(module_name)
+    else:
+        spec = importlib.util.spec_from_file_location(f"cleanup_hash_{path.stem}", path)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    assert module._sha256 is sha256_path
+
+
+@pytest.mark.parametrize("payload", [b"", b"source bytes\x00\xff", b"x" * (2 * 1024 * 1024 + 7)])
+def test_shared_file_hash_streaming_boundaries(tmp_path: Path, payload: bytes) -> None:
+    path = tmp_path / "source.bin"
+    path.write_bytes(payload)
+    link = tmp_path / "source-link.bin"
+    link.symlink_to(path)
+    expected = hashlib.sha256(payload).hexdigest()
+    assert sha256_path(path) == sha256_path(str(path)) == sha256_path(link) == expected
+    with pytest.raises(FileNotFoundError):
+        sha256_path(tmp_path / "missing.bin")
 
 
 def test_file_evidence_detects_content_changes(tmp_path: Path) -> None:

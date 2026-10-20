@@ -47,14 +47,7 @@ from autorole.data.intel import (  # noqa: E402
 from autorole.data.intel_event_link_config import load_intel_event_link_config  # noqa: E402
 from autorole.data.intel_event_link_frontier import run_intel_event_link_frontier  # noqa: E402
 from autorole.data.paths import resolve_data_root  # noqa: E402
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+from autorole.utils.provenance import sha256_path as _sha256  # noqa: E402
 
 
 def _repository_bytes(path: Path) -> bytes:

@@ -46,14 +46,7 @@ from autorole.data.p1r_flocklab_exp3s_mode import (  # noqa: E402
     run_exp3s_mode_pilot,
 )
 from autorole.data.paths import resolve_data_root  # noqa: E402
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from autorole.utils.provenance import sha256_path as _sha256  # noqa: E402
 
 
 def run(config_path: Path, data_root: Path, output_json: Path) -> dict[str, object]:

@@ -55,14 +55,10 @@ app9 each contain one exact adjacent duplicate timestamp. The repaired adapter c
 duplicate whose four selected CPU values are identical; conflicting duplicates and time reversal
 remain hard errors.
 
-The frozen Task-A screen compared a deployment-legal O2-lite history/geometry method with a whole
-O0 reference selected on validation. O2-lite was worse in all four dataset/budget comparisons:
-`-65.8%`, `-81.4%`, `-91.1%`, and `-75.2%`; none of the eight test blocks per comparison passed even
-the 2% sensitivity gate. The outcome-aware O1 ceiling remained positive (`5.8%` to `24.3%`) but is
-not deployment evidence. The closed status is `P1_REWORK_BOUNDED`: P2 is blocked, while only a
-train/validation causal state-space decoder check and one paired held-region sensitivity check are
-defensible successors. The raw decision, block results, negative controls, source verification,
-and profiles are bound by the P1 row in `EXPERIMENT_INDEX.jsonl`.
+The historical P1 decision, block results, negative controls, source verification and profiles
+remain bound by `autorole-p1-data-semantics-headroom-20260901` in `EXPERIMENT_INDEX.jsonl`.
+Current research status and next action live in `ACTIVE_RESEARCH_STATE.yaml`; the historical
+P1 stop label is not a current execution restriction.
 
 ## Source and license records
 

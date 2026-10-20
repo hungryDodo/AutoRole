@@ -13,6 +13,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from autorole.utils.provenance import sha256_path as _sha256
+
 
 NODE_IDS = (5, 6, 7, 8)
 CPU_COLUMNS = tuple(f"node{node}_CPU_ALL_Idle%" for node in NODE_IDS)
@@ -90,14 +92,6 @@ class ExathlonData:
 
 def exathlon_root(data_root: str | Path) -> Path:
     return Path(data_root).expanduser().resolve() / "exathlon"
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _git_blob_sha1(path: Path) -> str:
