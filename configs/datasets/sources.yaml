@@ -1,4 +1,36 @@
 research_sources:
+  dekkers_original_sins_readiness_2017:
+    title: The SINS Database for Detection of Daily Activities in a Home Environment Using an Acoustic Sensor Network
+    url: https://dcase.community/documents/workshop2017/proceedings/DCASE2017Workshop_Dekkers_141.pdf
+    method: https://github.com/KULeuvenADVISE/SINS_database
+    license_document: https://zenodo.org/records/2546677/files/license.pdf
+    verified: "2026-10-20"
+    source_status: Primary_paper_setup_baseline_and_author_sync_segment_code_read;Node1_API_metadata200_and_provider_declared337528B_EULA_text_extracted_with_pdftotext;no_audio_or_annotations_downloaded_or_terms_accepted.
+    supported_claim: Original_minute_WAVs_have_native_node_timestamp_names_and_sync_counters;author_code_only_claims_rough_plusminus0point5s_alignment;paper25microsecond_interpolation_is_not_an_independently_verified_property_of_released_processing.
+    limitation: Actual_EULA_articles2_3_7_8_9_are_academic_only_nontransferable_one_calendar_year_with_distribution_restrictions_indemnity_and_expiry_deletion;API_ccby4_metadata_conflicts;MIT_code_license_does_not_license_data.
+    consequence: Defer_SINS_data_admission_until_owner_resolves_actual_terms;do_not_accept_automatically_or_treat_metadata_as_permission;paper_centered15s_baseline_uses7point5s_lookahead_so_future_reference_needs_causal_window_or_explicit_latency.
+    search_scope: Original_author_tree8ec915ddc49d7ff33d39115f7b72d2e2429e47fe_lists12_available_nodes_not5;SINS_legal_path_only_deferred_not_global_Goal;no_large_download_or_new_training.
+  schmalenstroeer_gburrek_haeb_libriwasn_2023:
+    title: "LibriWASN: A Data Set for Meeting Separation, Diarization, and Recognition with Asynchronous Recording Devices"
+    url: https://arxiv.org/abs/2308.10682
+    method: https://github.com/fgnt/libriwasn
+    dataset: https://zenodo.org/records/10952434
+    verified: "2026-10-20"
+    source_status: Primary_paper_Sections2_to5_Table2_and_author_downloader_read;v2_provider_record_archive_preview_and_ccby4_file_identity_inspected;no_recording_download_or_native_reproduction.
+    supported_claim: Nine_devices29channels_in2rooms_with_positions_and_speaker_activity;initial_STO_reduced_to_about40samples_but_SRO_remains;200ms_room_Sys2_4point43_Sys3_4point11_Sys4_5point38_percent_cpWER_and800ms_5point90_4point47_5point20.
+    limitation: Heterogeneous_devices_not_native_identical_boards;STO_preprocessing_alters_interdevice_time_of_flight_so_processed_audio_cannot_establish_source_localization;DWACD_resampling_cost_and_timecut_not_free;paper_ASR_is_not_nRF_int8_workload.
+    consequence: Keep_as_common_mono_schema_clock_robust_inference_candidate_not_reject_all_async_data;require_causal_or_explicitly_delayed_alignment_cost_and_strong_best_local_staticfusion_direct_controls;no_claim_fastslow_split_itself_is_novel.
+    access_boundary: Pin_v2_10952434_not_v1_7960972_the_audio_archive_MD5s_differ;official_0L_preview_exposes10sessions9devices_and_speakerCSV_while_singlechannel_WAVs_are_about20MB;small_range_access_unproven_after8point02046s_SSL_timeout_0bodybytes_and_later429_stop_requests.
+  corey_skarha_singer_spatial_audio_2019:
+    title: Cooperative Audio Source Separation and Enhancement Using Distributed Microphone Arrays and Wearable Devices
+    url: https://corey1.web.engr.illinois.edu/download/corey_camsap2019_cooperative.pdf
+    method: https://publish.illinois.edu/corey1/massive-distributed-microphone-array-dataset/
+    dataset: https://doi.org/10.13012/B2IDB-6216881_V1
+    verified: "2026-10-20"
+    source_status: Primary_paper_intro_model_assumptions_and_author_dataset_description_read;provider_record403_so_small_documentation_and_native_bytes_not_retrieved.
+    supported_claim: Four16microphone_wearables_and12eightmicrophone_tabletop_arrays_record10_loudspeaker_positions;shared_global_statistics_calibrate_fast_local_filters;noise_chirps_single_source_and_joint_mixture_captures_available_under_author_stated_CC_BY.
+    limitation: Paper_assumes_stationary_sources_and_perfect_sync_not_empirical_clock_certificate;12_tabletop_arrays_are_candidate_same_layout_subset_not_verified_identical_capsule_parts;VCTK_playback_not_spontaneous_events_or_measured_radio.
+    consequence: Inspect_small_provider_documentation_for_common_ADC_clock_andcoordinates_before_any_native_slice;use_as_physics_calibrated_synthesis_lead_only_if_rights_and_access_verified;do_not_build_second_simulator_or_download8point65GB_archive.
   dekkers_sins_dcase2018_multinode_suitability:
     title: "DCASE 2018 Task 5: Monitoring of domestic activities based on multi-channel acoustics"
     url: https://dcase.community/challenge2018/task-monitoring-domestic-activities

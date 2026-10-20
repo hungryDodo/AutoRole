@@ -16,13 +16,42 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=498, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=499, require_local=True
     )
-    assert summary["unique_ids"] == 498
+    assert summary["unique_ids"] == 499
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 865
-    assert summary["verified_local_artifacts"] == 865
+    assert summary["unique_artifacts"] == 866
+    assert summary["verified_local_artifacts"] == 866
     assert summary["missing_local_artifacts"] == 0
+
+
+def test_spatial_audio_readiness_is_not_native_performance_or_license_acceptance() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-spatial-audio-source-readiness-v1-20261020")
+    path = ROOT / row["raw_result"]
+    assert MODULE._sha256(path) == row["raw_result_sha256"]
+    result = json.loads(path.read_bytes())
+    assert result["schema"] == "autorole.spatial_audio_source_readiness.v1"
+    boundary = result["measurement_boundary"]
+    assert boundary["audio_body_bytes_downloaded"] == 0
+    assert not any(boundary[key] for key in (
+        "annotations_downloaded", "training_or_evaluation_run", "license_accepted",
+        "new_role_performance_claim", "whole_goal_blocked", "reported_paper_results_are_our_reproduction",
+    ))
+    sins = result["source_decisions"]["original_SINS"]["rights_conflict"]
+    assert sins["metadata_license"] == "cc-by-4.0"
+    assert sins["decision"] == "DEFER_DATA_USE_FOR_OWNER_TERMS_DECISION_NOT_AUTOMATIC_ACCEPTANCE"
+    probe = next(p for p in result["observed_access_probes"] if "requested_range" in p)
+    assert probe["body_bytes_read"] == 0
+    assert probe["decision"] == "ACCESS_UNRESOLVED_NOT_DATA_OR_SCIENTIFIC_FAILURE"
+    table = result["published_libriwasn_table2_not_our_results"]
+    assert table["columns"] == ["0L", "0S", "OV10", "OV20", "OV30", "OV40", "Avg"]
+    for room in ("T60_200ms", "T60_800ms"):
+        assert len(table[room]) == 3
+        assert all(len(values) == 7 for values in table[room].values())
+    assert table["T60_800ms"]["Sys3_one_array_masks_all_devices_beamforming"][-1] == 4.47
+    assert not row["boundaries"]["native_experiment"]
+    assert not row["boundaries"]["all_critical_paths_hard_blocked"]
 
 
 def test_paid_rendezvous_retains_all_controls_and_full_radio_costs() -> None:
