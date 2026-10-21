@@ -99,6 +99,52 @@ def test_locata_activity_metadata_replays_only_three_retained_members() -> None:
     assert not result["clock_admitted"] and "no audio" in result["scope"].lower()
 
 
+def test_locata_sample_clock_tail_preserves_terminal_partial() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-tail-v1-20261020")
+    parent = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-recovery-v1-20261020")
+    original = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-v1-20261020")
+    assert len(row["artifacts"]) == 3
+    prior = {Path(a["path"]).name: a for r in (parent, original) for a in r["artifacts"]}
+    prefix = prior["prefix_diagnostic_recovery_v1.json"]
+    prefix_raw = (ROOT / prefix["path"]).read_bytes()
+    assert len(prefix_raw) == prefix["size_bytes"] and hashlib.sha256(prefix_raw).hexdigest() == prefix["sha256"]
+    prefix_record = json.loads(prefix_raw)
+    assert prefix_record["complete"] and not prefix_record["clock_admitted"] and not prefix_record["full_member_CRC_verified"]
+    records = []
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+        records.append(json.loads(raw))
+    records.sort(key=lambda r: r["index"])
+    assert [r["index"] for r in records] == [0, 1, 2]
+    assert len({r["instrument_source"] for r in records}) == 1
+    assert all(r["prior_bindings"] == records[0]["prior_bindings"] for r in records)
+    assert all("no audio or eval" in r["scope"] for r in records)
+    assert all(r["prepare_sha256"] == prior["prepare_v1.json"]["sha256"] for r in records)
+    assert all(r["recovery_source_sha256"] == hashlib.sha256(prefix_record["instrument_source"].encode()).hexdigest() for r in records)
+    for binding in records[0]["prior_bindings"]:
+        artifact = prior[binding["name"]]
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"] == binding["sha256"]
+    expected = [(3215301945, 3215433016), (3215433017, 3215564088), (3215564089, 3215695160)]
+    for record, (start, end) in zip(records, expected):
+        attempt = record["attempt"]
+        body = base64.b64decode(attempt["body_base64"], validate=True)
+        assert (attempt["start"], attempt["end"]) == (start, end)
+        assert len(body) == attempt["bytes"] and hashlib.sha256(body).hexdigest() == attempt["body_sha256"]
+        if record["index"] < 2:
+            assert record["complete"] and attempt["status"] == 206 and len(body) == 131072
+            assert attempt["headers"]["Content-Range"] == f"bytes {start}-{end}/6207354195"
+            assert int(attempt["headers"]["Content-Length"]) == 131072
+        else:
+            assert not record["complete"] and attempt["status"] is None and not body
+            assert attempt["body_sha256"] == hashlib.sha256(b"").hexdigest()
+            assert attempt["deadline_seconds"] == 18 and "URLError" in attempt["error"] and "18 seconds" in attempt["error"]
+    assert 3215732188 - expected[2][0] + 1 == 168100
+    assert not any("finalize" in a["path"] or "tail_chunk_3" in a["path"] for a in row["artifacts"])
+
+
 def test_locata_sample_clock_preserves_partial_ranges_without_admission() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-v1-20261020")
@@ -910,12 +956,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=529, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=530, require_local=True
     )
-    assert summary["unique_ids"] == 529
+    assert summary["unique_ids"] == 530
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2045
-    assert summary["verified_local_artifacts"] == 2045
+    assert summary["unique_artifacts"] == 2048
+    assert summary["verified_local_artifacts"] == 2048
     assert summary["missing_local_artifacts"] == 0
 
 
