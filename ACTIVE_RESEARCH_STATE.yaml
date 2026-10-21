@@ -3,7 +3,7 @@ updated_at: "2026-10-21"
 status: ACTIVE
 phase: P1R_NATIVE_JOINT_ACTIVITY_ADMISSION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 95354a41
+head_at_state_update: b244885f
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -78,7 +78,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: locata_native_activity_v1
-  stage: COMPLETION_CONNECTION_REWORK_FROZEN
+  stage: BOUNDED_MEMBER_COMPLETION_V2_RUNNING
+  live_job: {supervisor_pid: 310859, exec_session: 26704, poll_owner: chronological_runner, started_head: b244885fd9e6ae502eaba152216113f8067baeff, restart_on_observation_yield: false}
   config: configs/tasks/locata_native_activity.yaml
   frozen_design_commit: d0288516f8c624b7e886cdd59323b8f88c3a914a
   result: outputs/p1r_spatial/locata_audio_materialization_completion_v1/batch_summary.json
@@ -157,7 +158,7 @@ independent_work_available:
   - Current consumed wordclip controls support diagnosis, not threshold retuning or another model sweep. Other closed evaluation boundaries remain closed.
 
 next_action: >-
-  Retain/index completedv1_failure;thenlaunch frozen completionv2 from90404892B_SHAc816f876b295b75343d94add547c67a6e16e463b3e8929fd0e8828bccf2f4b3e,
-  record actual session/PID andpoll samehandle;no duplicate restart. Prepare deterministicfrontendcode_without_source_reads_or_paralleltests.
+  Poll live completionv2 supervisorPID310859/execsession26704 via chronological_runner;no duplicate launch_or_restart_on_observation_yield.
+  Inspect terminal reports/CRC_before successor;frontend_ready_but_no_nativePCM_or_paralleltests_during_source_acquisition.
   No model training until fullaudio integrity,recording-level splits,paid inputs and bounded training plan are qualified; duplicate poses never become independent examples or zero-dt velocities.
   Keep the full Goal ACTIVE; dense-array metadata is not wide-deployment, role, radio or energy evidence.
