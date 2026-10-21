@@ -5,6 +5,8 @@ import csv
 import hashlib
 import json
 import math
+import io
+import zipfile
 from pathlib import Path
 
 
@@ -17,6 +19,43 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
+
+
+def test_locata_zip_directory_replays_without_audio_or_network() -> None:
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-locata-zip-metadata-v1-20261020")
+    raw = (ROOT / row["raw_result"]).read_bytes()
+    assert len(raw) == row["artifacts"][0]["size_bytes"] and hashlib.sha256(raw).hexdigest() == row["raw_result_sha256"]
+    result = json.loads(raw)
+    chunks = []
+    for attempt in result["attempts"]:
+        body = base64.b64decode(attempt["body_base64"], validate=True)
+        assert len(body) == attempt["bytes"] == attempt["end"] - attempt["start"] + 1
+        assert hashlib.sha256(body).hexdigest() == attempt["body_sha256"] and attempt["status"] == 206
+        assert attempt["headers"]["Content-Range"] == f'bytes {attempt["start"]}-{attempt["end"]}/{result["archive_bytes"]}'
+        chunks.append((attempt["start"], attempt["end"], body))
+
+    class CachedOnly(io.RawIOBase):
+        position = 0
+        def seek(self, offset, whence=0):
+            self.position = (0 if whence == 0 else self.position if whence == 1 else result["archive_bytes"]) + offset
+            return self.position
+        def tell(self): return self.position
+        def read(self, size=-1):
+            if size < 0: size = result["archive_bytes"] - self.position
+            for start, end, body in chunks:
+                if start <= self.position and self.position + size <= end + 1:
+                    value = body[self.position-start:self.position-start+size]; self.position += size
+                    return value
+            raise AssertionError("directory requested an unretained archive range")
+
+    with zipfile.ZipFile(CachedOnly()) as archive:
+        assert len(archive.infolist()) == 921 == result["directory_entry_count"]
+        for entry in result["entries"]:
+            item = archive.getinfo(entry["name"])
+            assert [item.file_size, item.compress_size, item.header_offset, f'{item.CRC:08x}'] == [entry[k] for k in ("size", "compressed_size", "local_header_offset", "crc32")]
+    assert result["complete"] and len(result["entries"]) == 11 and result["received_body_bytes"] == 182765
+    assert not any(row["boundaries"][k] for k in ("member_payloads_downloaded", "audio_downloaded", "eval_data_opened", "ETag_consistency_verified", "whole_archive_md5_verified", "VAD_targets_admitted", "native_audio_clock_admitted", "role_evidence"))
 
 
 def test_locata_public_metadata_does_not_admit_unread_corpus() -> None:
@@ -703,12 +742,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=525, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=526, require_local=True
     )
-    assert summary["unique_ids"] == 525
+    assert summary["unique_ids"] == 526
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2031
-    assert summary["verified_local_artifacts"] == 2031
+    assert summary["unique_artifacts"] == 2032
+    assert summary["verified_local_artifacts"] == 2032
     assert summary["missing_local_artifacts"] == 0
 
 
