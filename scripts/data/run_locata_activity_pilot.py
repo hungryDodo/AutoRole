@@ -1,4 +1,4 @@
-"""Training-recording-only exploratory source-count feasibility pilot."""
+"""Bounded native count pilot: train fitting and frozen recording-two inference."""
 import argparse
 import hashlib
 import io
@@ -21,6 +21,10 @@ import check_locata_activity as qualifier
 
 SCHEMA = "autorole.locata_activity_pilot.v1"
 RECORDING = "dev/task4/recording1/dicit"
+PREPARE_SHA = 'ac14eca33ead8bda517c4af4da1ca9877f6430b7519ae6ee028cbcf5fd91a58f'
+FROZEN_MODEL_SHA = {'energy': 'e507f76a9aa32ddf351a799878e0c8d08b7e24fbaee0bb1cca7f299afce1d07c',
+                    'mlp': 'c1ed4fe877a737e7c187bd84fca883150279f54e91f3feab82d1692a7e5dbb02'}
+R2_RECORDING = 'dev/task4/recording2/dicit'
 
 
 def sha(raw):
@@ -162,6 +166,93 @@ def metrics(y, prediction):
             "per_class_f1": f1.tolist(), "confusion": confusion.tolist()}
 
 
+def load_frozen_model(report_path, report_sha, method):
+    if report_sha != FROZEN_MODEL_SHA.get(method): raise ValueError('frozen model report SHA mismatch')
+    report = json.loads(_read_pinned(report_path, report_sha, 65536))
+    artifact = report.get('npz_artifact', {})
+    if (report.get('schema') != SCHEMA or report.get('stage') != method or report.get('method') != method
+            or report.get('complete') is not True or report.get('source_recording') != RECORDING
+            or report.get('shared_weights') is not True or report.get('shared_normalizer') is not True
+            or report.get('provenance_unchanged') is not True or report.get('epochs') != 32
+            or report.get('seed') != 81731 or report.get('prepare_report_sha256') != PREPARE_SHA):
+        raise ValueError('frozen model report identity mismatch')
+    raw = _read_pinned(artifact['path'], artifact['sha256'], 16 * 1024 * 1024)
+    if len(raw) != artifact['size_bytes']: raise ValueError('frozen model size mismatch')
+    with zipfile.ZipFile(io.BytesIO(raw)) as zipped:
+        if sum(item.file_size for item in zipped.infolist()) > 16 * 1024 * 1024: raise ValueError('frozen model expanded size limit')
+    count = 2 if method == 'energy' else 4
+    names = {'mean', 'std', 'predictions', 'loss_trace'} | {f'parameter_{i}' for i in range(count)}
+    with np.load(io.BytesIO(raw), allow_pickle=False) as archive:
+        if len(archive.files) != len(names) or set(archive.files) != names: raise ValueError('unexpected frozen model arrays')
+        arrays = {name: archive[name] for name in names}
+    shapes = [(4, 3), (3,)] if method == 'energy' else [(724, 32), (32,), (32, 3), (3,)]
+    if (arrays['mean'].shape != (724,) or arrays['std'].shape != (724,)
+            or arrays['predictions'].shape != (256, 15) or arrays['predictions'].dtype != np.uint8
+            or arrays['loss_trace'].shape != (33,) or np.any(arrays['predictions'] > 2)
+            or any(arrays[f'parameter_{i}'].shape != shape for i, shape in enumerate(shapes))
+            or any(a.dtype != np.float64 or not np.isfinite(a).all() for k, a in arrays.items() if k != 'predictions')
+            or np.any(arrays['std'] <= 0) or report.get('parameters') != sum(np.prod(s) for s in shapes)):
+        raise ValueError('invalid frozen model arrays')
+    return arrays, {'report_path': str(Path(report_path).absolute()), 'report_sha256': report_sha,
+                    'npz_path': artifact['path'], 'npz_sha256': artifact['sha256']}
+
+
+def selection(wave, verification_report, verification_sha, qualification_path, qualification_sha,
+              metadata_dir, energy_report, energy_sha, mlp_report, mlp_sha):
+    qualification = json.loads(_read_pinned(qualification_path, qualification_sha, 65536))
+    if (qualification.get('complete') is not True or qualification.get('source_recording') != R2_RECORDING
+            or qualification.get('pcm_samples_decoded') is not True or qualification.get('features_computed') is not True
+            or qualification.get('model_training') is not False or qualification.get('model_evaluation') is not False
+            or qualification.get('selection_audio_opened') is not True or qualification.get('selection_labels_accessed') is not True
+            or qualification.get('recording3_opened') is not False or qualification.get('frames') != 3006464
+            or qualification.get('channels') != 15 or qualification.get('sample_rate_hz') != 48000
+            or qualification.get('verification_report_path') != str(Path(verification_report).absolute())
+            or qualification.get('verification_report_sha256') != verification_sha
+            or qualification.get('wave_path') != str(Path(wave).absolute())
+            or qualification.get('activity_metadata_sha256') != qualifier.R2_METADATA_QUALIFICATION_SHA):
+        raise ValueError('recording-two qualification identity mismatch')
+    for key in ('channel_min', 'channel_max', 'channel_rms'):
+        values = np.asarray(qualification.get(key), dtype=np.float64)
+        if values.shape != (15,) or not np.isfinite(values).all(): raise ValueError('invalid qualified finite-scan summary')
+    energy, energy_binding = load_frozen_model(energy_report, energy_sha, 'energy')
+    mlp, mlp_binding = load_frozen_model(mlp_report, mlp_sha, 'mlp')
+    if not np.array_equal(energy['mean'], mlp['mean']) or not np.array_equal(energy['std'], mlp['std']):
+        raise ValueError('frozen normalizers differ')
+    endpoints = np.arange(12000, 3006464, 960, dtype=np.int64)
+    ids = np.linspace(0, len(endpoints)-1, 256, dtype=np.int64); cuts = endpoints[ids]
+    if len(np.unique(ids)) != 256: raise ValueError('selection cohort is not unique')
+    features = np.empty((256, 15, 724), dtype=np.float32)
+    with front.VerifiedLocataWave(wave, verification_report, expected_verification_sha256=verification_sha, recording=2) as reader:
+        if reader.wave_sha256 != qualification.get('wave_sha256'): raise ValueError('qualified WAV SHA mismatch')
+        for i, cut in enumerate(cuts):
+            history = reader.history(int(cut), range(15))
+            for channel in range(15): features[i, channel] = front.activity_features(history[:, channel])
+    x = (features.reshape(-1, 724).astype(np.float64) - energy['mean']) / energy['std']
+    predictions = {}
+    for method, model in [('energy', energy), ('mlp', mlp)]:
+        logits = (x[:, :4] if method == 'energy' else x) @ model['parameter_0'] + model['parameter_1']
+        if method == 'mlp': logits = np.maximum(logits, 0) @ model['parameter_2'] + model['parameter_3']
+        if not np.isfinite(logits).all(): raise ValueError('nonfinite selection logits')
+        predictions[method] = np.argmax(logits, axis=1).reshape(256, 15).astype(np.uint8)
+    labels = qualifier.load_recording2_labels(metadata_dir)
+    target = (labels[0][cuts] + labels[1][cuts]).astype(np.uint8)
+    if np.any(target > 2): raise ValueError('invalid selection labels')
+    y = np.broadcast_to(target[:, None], (256, 15)); blocks = np.array_split(np.arange(256), 10)
+    def describe(pred):
+        return {'pooled': metrics(y.ravel(), pred.ravel()), 'per_channel': [metrics(target, pred[:, c]) for c in range(15)],
+                'chronological_blocks': [{'first_index': int(b[0]), 'last_index': int(b[-1]),
+                                          **metrics(y[b].ravel(), pred[b].ravel())} for b in blocks]}
+    controls = {str(k): describe(np.full((256, 15), k, dtype=np.uint8)) for k in range(3)}
+    controls['train_prior'] = {'class': 2, **controls['2']}
+    arrays = {'features': features, 'labels': target, 'endpoint_indices': ids, 'cuts': cuts,
+              'energy_predictions': predictions['energy'], 'mlp_predictions': predictions['mlp']}
+    return arrays, {'models': {k: describe(v) for k, v in predictions.items()}, 'controls': controls,
+                    'class_counts_windows': np.bincount(target, minlength=3).tolist(), 'model_bindings': {'energy': energy_binding, 'mlp': mlp_binding},
+                    'qualification_sha256': qualification_sha, 'verification_report_sha256': verification_sha,
+                    'classifier_macs': {'energy': 12, 'mlp': 23264}, 'cost_excludes': 'frontend, normalization, softmax; not a board measurement',
+                    'dependence': 'one recording, correlated channels and cuts; descriptive blocks are not independent replications'}
+
+
 def fit(features, labels, method):
     if (features.ndim != 3 or features.shape[0] == 0 or features.shape[1] == 0 or features.shape[2] != 724
             or labels.shape != (len(features),) or labels.dtype.kind not in "iu"
@@ -224,13 +315,20 @@ def fit(features, labels, method):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("prepare", "energy", "mlp"))
+    parser.add_argument("--stage", choices=("prepare", "energy", "mlp", "selection"))
     parser.add_argument("--wave")
     parser.add_argument("--verification-report")
     parser.add_argument("--verification-sha256")
     parser.add_argument("--prepared-npz")
     parser.add_argument("--prepare-report")
     parser.add_argument("--prepare-report-sha256")
+    parser.add_argument('--qualification-report')
+    parser.add_argument('--qualification-sha256')
+    parser.add_argument('--metadata-dir')
+    parser.add_argument('--energy-report')
+    parser.add_argument('--energy-sha256')
+    parser.add_argument('--mlp-report')
+    parser.add_argument('--mlp-sha256')
     parser.add_argument("--output-npz")
     parser.add_argument("--output-json")
     command_args = list(sys.argv[1:] if argv is None else argv)
@@ -238,7 +336,10 @@ def main(argv=None):
     if not args.stage:
         print(json.dumps({"mode": "dry_run", "source_opened": False}))
         return 0
-    required = (args.wave, args.verification_report, args.verification_sha256) if args.stage == "prepare" else (args.prepared_npz, args.prepare_report, args.prepare_report_sha256)
+    if args.stage == 'selection':
+        required = (args.wave, args.verification_report, args.verification_sha256, args.qualification_report, args.qualification_sha256, args.metadata_dir, args.energy_report, args.energy_sha256, args.mlp_report, args.mlp_sha256)
+    else:
+        required = (args.wave, args.verification_report, args.verification_sha256) if args.stage == "prepare" else (args.prepared_npz, args.prepare_report, args.prepare_report_sha256)
     if not all((*required, args.output_npz, args.output_json)):
         parser.error("stage requires its source, pinned report SHA and both output paths")
     try:
@@ -254,6 +355,11 @@ def main(argv=None):
               "scope": "training-only feasibility; not generalization, role, radio, or MCU evidence",
               "model_training": False, "eval_data_opened": False,
               "argv": [str(Path(__file__).absolute()), *command_args]}
+    if args.stage == 'selection':
+        result.update(source_recording=R2_RECORDING, scope='frozen-model recording-two selection; not role or physical-sync evidence',
+                      model_evaluation=None, selection_audio_opened=None, selection_labels_accessed=True, recording3_opened=False,
+                      evaluation_on_failure='unknown if inference failed after beginning',
+                      selection_audio_access_on_failure='unknown if evaluation failed after opening')
     created = False
     code = 1
     before = None
@@ -262,6 +368,11 @@ def main(argv=None):
         before = provenance()
         if args.stage == "prepare":
             arrays, details = prepare(args.wave, args.verification_report, args.verification_sha256)
+        elif args.stage == 'selection':
+            arrays, details = selection(args.wave, args.verification_report, args.verification_sha256,
+                                        args.qualification_report, args.qualification_sha256, args.metadata_dir,
+                                        args.energy_report, args.energy_sha256, args.mlp_report, args.mlp_sha256)
+            details.update(selection_audio_opened=True, model_evaluation=True)
         else:
             prepared = load_prepared(args.prepared_npz, args.prepare_report, args.prepare_report_sha256)
             result["model_training"] = True
@@ -277,6 +388,8 @@ def main(argv=None):
             np.savez_compressed(out, **arrays)
         raw = Path(npz_path).read_bytes()
         result.update(details, complete=True, npz_artifact={"path": npz_path, "sha256": sha(raw), "size_bytes": len(raw)})
+        if args.stage == 'selection':
+            result.pop('selection_audio_access_on_failure', None); result.pop('evaluation_on_failure', None)
         code = 0
     except Exception as exc:
         result["terminal_error"] = f"{type(exc).__name__}: {str(exc)[:500]}"

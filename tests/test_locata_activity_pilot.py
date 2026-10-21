@@ -23,6 +23,66 @@ def test_cohort_boundaries():
     np.testing.assert_array_equal(cuts, endpoints[ids])
 
 
+def _selection_model(tmp_path, method):
+    shapes = [(4, 3), (3,)] if method == 'energy' else [(724, 32), (32,), (32, 3), (3,)]
+    arrays = {'mean': np.zeros(724), 'std': np.ones(724), 'predictions': np.zeros((256, 15), dtype=np.uint8), 'loss_trace': np.ones(33)}
+    arrays.update({f'parameter_{i}': np.zeros(shape) for i, shape in enumerate(shapes)})
+    path = tmp_path / f'{method}.npz'; np.savez_compressed(path, **arrays); raw = path.read_bytes()
+    report = {'schema': pilot.SCHEMA, 'stage': method, 'method': method, 'complete': True,
+              'source_recording': pilot.RECORDING, 'shared_weights': True, 'shared_normalizer': True,
+              'provenance_unchanged': True, 'epochs': 32, 'seed': 81731, 'prepare_report_sha256': pilot.PREPARE_SHA,
+              'parameters': int(sum(np.prod(s) for s in shapes)), 'npz_artifact': {'path': str(path), 'sha256': pilot.sha(raw), 'size_bytes': len(raw)}}
+    report_path = tmp_path / f'{method}.json'; report_path.write_text(json.dumps(report))
+    return report_path, pilot.sha(report_path.read_bytes()), report
+
+
+def test_selection_frozen_models_and_causal_cuts(tmp_path, monkeypatch):
+    energy, energy_sha, _ = _selection_model(tmp_path, 'energy')
+    mlp, mlp_sha, _ = _selection_model(tmp_path, 'mlp')
+    monkeypatch.setattr(pilot, 'FROZEN_MODEL_SHA', {'energy': energy_sha, 'mlp': mlp_sha})
+    wave = tmp_path / 'source.wav'; verification = tmp_path / 'verified.json'; qualpath = tmp_path / 'qualification.json'
+    qualification = {'complete': True, 'source_recording': pilot.R2_RECORDING, 'pcm_samples_decoded': True,
+                     'features_computed': True, 'model_training': False, 'frames': 3006464, 'channels': 15,
+                     'model_evaluation': False, 'selection_audio_opened': True, 'selection_labels_accessed': True, 'recording3_opened': False,
+                     'channel_min': [0.0]*15, 'channel_max': [0.0]*15, 'channel_rms': [0.0]*15,
+                     'sample_rate_hz': 48000, 'verification_report_path': str(verification), 'verification_report_sha256': 'b'*64,
+                     'wave_path': str(wave), 'wave_sha256': 'c'*64, 'activity_metadata_sha256': pilot.qualifier.R2_METADATA_QUALIFICATION_SHA}
+    qualpath.write_text(json.dumps(qualification)); seen = []
+    class FakeReader:
+        wave_sha256 = 'c'*64
+        def __init__(self, *args, **kwargs): assert kwargs['recording'] == 2
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def history(self, cut, channels):
+            seen.append(cut); assert tuple(channels) == tuple(range(15)); return np.zeros((9600, 15))
+    monkeypatch.setattr(pilot.front, 'VerifiedLocataWave', FakeReader)
+    monkeypatch.setattr(pilot.front, 'activity_features', lambda history: np.zeros(724, dtype=np.float32))
+    monkeypatch.setattr(pilot.qualifier, 'load_recording2_labels', lambda _: [np.zeros(3006464, dtype=np.uint8), np.ones(3006464, dtype=np.uint8)])
+    monkeypatch.setattr(pilot, 'fit', lambda *a, **k: pytest.fail('selection must not fit'))
+    arrays, details = pilot.selection(wave, verification, 'b'*64, qualpath, pilot.sha(qualpath.read_bytes()), 'unused', energy, energy_sha, mlp, mlp_sha)
+    assert arrays['features'].shape == (256, 15, 724) and arrays['labels'].tolist() == [1]*256
+    assert len(set(seen)) == 256 and seen == arrays['cuts'].tolist() and seen[0] == 12000 and seen[-1] < 3006464
+    assert details['models']['energy']['pooled']['confusion'][1][0] == 3840
+    assert len(details['models']['mlp']['chronological_blocks']) == 10 and details['controls']['train_prior']['class'] == 2
+    with pytest.raises(ValueError, match='SHA'): pilot.load_frozen_model(energy, '0'*64, 'energy')
+    qualification['wave_sha256'] = 'd'*64; qualpath.write_text(json.dumps(qualification))
+    with pytest.raises(ValueError, match='WAV SHA'):
+        pilot.selection(wave, verification, 'b'*64, qualpath, pilot.sha(qualpath.read_bytes()), 'unused', energy, energy_sha, mlp, mlp_sha)
+
+
+def test_selection_cli_failure_and_exclusive_output(tmp_path, monkeypatch, capsys):
+    assert pilot.main([]) == 0 and 'dry_run' in capsys.readouterr().out
+    monkeypatch.setattr(pilot, 'selection', lambda *a: (_ for _ in ()).throw(ValueError('synthetic failure')))
+    output = tmp_path / 'report.json'; npz = tmp_path / 'out.npz'
+    args = ['--stage', 'selection', '--wave', 'wave', '--verification-report', 'verify', '--verification-sha256', 'a'*64,
+            '--qualification-report', 'qual', '--qualification-sha256', 'b'*64, '--metadata-dir', 'metadata',
+            '--energy-report', 'energy', '--energy-sha256', 'c'*64, '--mlp-report', 'mlp', '--mlp-sha256', 'd'*64,
+            '--output-json', str(output), '--output-npz', str(npz)]
+    assert pilot.main(args) == 1 and not npz.exists()
+    saved = json.loads(output.read_text()); assert not saved['complete'] and not saved['model_training'] and 'synthetic failure' in saved['terminal_error']
+    before = output.read_bytes(); assert pilot.main(args) == 1 and output.read_bytes() == before
+
+
 @pytest.mark.parametrize("hidden", [False, True])
 def test_gradients_against_finite_differences(hidden):
     rng = np.random.default_rng(9)
