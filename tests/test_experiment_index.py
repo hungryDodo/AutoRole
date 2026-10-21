@@ -158,6 +158,74 @@ def test_locata_sample_clock_preserves_partial_ranges_without_admission() -> Non
     assert not prepare["clock_admitted"]
 
 
+def test_locata_sample_clock_recovery_preserves_partial_ranges() -> None:
+    import zlib
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-recovery-v1-20261020")
+    parent = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-v1-20261020")
+    artifacts = {a["path"]: a for a in row["artifacts"]}
+    parent_artifacts = {a["path"]: a for a in parent["artifacts"]}
+    assert len(artifacts) == 7 and len(parent_artifacts) == 5
+    for path, artifact in {**parent_artifacts, **artifacts}.items():
+        raw = (ROOT / path).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    assert not any(p.endswith("finalize_recovery_v1.json") for p in artifacts)
+    prefix_path = next(p for p in artifacts if p.endswith("prefix_diagnostic_recovery_v1.json"))
+    prefix = json.loads((ROOT / prefix_path).read_bytes())
+    assert prefix["complete"] and not prefix["full_member_CRC_verified"] and not prefix["clock_admitted"]
+    assert prefix["compressed_bytes"] == 2097152 and prefix["grid"]["rows"] == 777127
+    prepare_path = next(p for p in parent_artifacts if p.endswith("/prepare_v1.json"))
+    prepare_raw = (ROOT / prepare_path).read_bytes()
+    prepare = json.loads(prepare_raw)
+    chunk_paths = [p for p in artifacts if "/recovery_chunk_" in p and not p.endswith("/recovery_chunk_7.json")]
+    chunk_paths += [p for p in parent_artifacts if p.endswith("/chunk_0.json") or p.endswith("/chunk_1.json")]
+    assert len(chunk_paths) == 7
+    bodies = {}
+    for path in chunk_paths:
+        record = json.loads((ROOT / path).read_bytes())
+        index = int(record.get("index", Path(path).stem.rsplit("_", 1)[-1]))
+        attempt = record.get("attempt") or next(a for a in record["attempts"] if a.get("body_base64"))
+        body = base64.b64decode(attempt["body_base64"], validate=True)
+        assert record["complete"] and attempt["status"] == 206 and len(body) == attempt["bytes"] == 1048576
+        assert (attempt["start"], attempt["end"]) == tuple(prepare["ranges"][index])
+        assert attempt["headers"]["Content-Range"] == f'bytes {attempt["start"]}-{attempt["end"]}/6207354195'
+        assert int(attempt["headers"]["Content-Length"]) == len(body)
+        assert hashlib.sha256(body).hexdigest() == attempt["body_sha256"]
+        assert record["prepare_sha256"] == hashlib.sha256(prepare_raw).hexdigest()
+        bodies[index] = body
+    assert sorted(bodies) == list(range(7))
+    assert sum(map(len, bodies.values())) == 7340032
+    failed = json.loads((ROOT / next(p for p in artifacts if p.endswith("/recovery_chunk_7.json"))).read_bytes())
+    attempt = failed["attempt"]
+    assert failed["complete"] is False and attempt["status"] == 206
+    assert (attempt["start"], attempt["end"]) == tuple(prepare["ranges"][7])
+    assert attempt["headers"]["Content-Range"] == f'bytes {attempt["start"]}-{attempt["end"]}/6207354195'
+    assert attempt["bytes"] == 131072 and int(attempt["headers"]["Content-Length"]) == 561316
+    assert "TimeoutError" in attempt["error"] and attempt["deadline_seconds"] == 18
+    partial = base64.b64decode(attempt["body_base64"], validate=True)
+    assert len(partial) == attempt["bytes"] and hashlib.sha256(partial).hexdigest() == attempt["body_sha256"]
+    assert sum(map(len, bodies.values())) + len(partial) == 7471104
+    assert failed["instrument_source"] == prefix["instrument_source"]
+    decompressor = zlib.decompressobj(-15)
+    inflated = decompressor.decompress(bodies[0] + bodies[1], 100 * 1024 * 1024 + 1)
+    assert not decompressor.eof and not decompressor.unconsumed_tail
+    assert len(inflated) == prefix["timestamp_bytes"] == 23846270
+    assert hashlib.sha256(inflated).hexdigest() == prefix["timestamp_sha256"]
+    last = inflated.rfind(b"\n")
+    assert len(inflated) - last - 1 == prefix["trailing_partial_line_bytes"] == 20
+    header, numeric = inflated[:last+1].split(b"\n", 1)
+    assert header.split() == [b"year", b"month", b"day", b"hour", b"minute", b"second"]
+    values = np.fromstring(numeric.decode("ascii"), sep=" ").reshape(-1, 6)
+    assert values.shape == (777127, 6) and np.isfinite(values).all()
+    assert np.all(values[:, :5] == [2017, 8, 19, 15, 4])
+    nanoseconds = np.rint(values[:, 5] * 1e9).astype(np.int64)
+    expected = nanoseconds[0] + (np.arange(len(nanoseconds), dtype=np.int64) * 62500 + 1) // 3
+    assert np.array_equal(nanoseconds, expected) and prefix["grid"]["grid_max_absolute_residual_ns"] == 0
+    assert not prepare["clock_admitted"]
+
+
 def test_locata_public_metadata_does_not_admit_unread_corpus() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-locata-native-metadata-v1-20261020")
@@ -842,12 +910,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=528, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=529, require_local=True
     )
-    assert summary["unique_ids"] == 528
+    assert summary["unique_ids"] == 529
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2038
-    assert summary["verified_local_artifacts"] == 2038
+    assert summary["unique_artifacts"] == 2045
+    assert summary["verified_local_artifacts"] == 2045
     assert summary["missing_local_artifacts"] == 0
 
 
