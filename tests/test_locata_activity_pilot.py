@@ -47,6 +47,30 @@ def test_fusion_subset_arithmetic_ties_oracle_and_cost():
     with pytest.raises(ValueError, match='posterior'): fusion.enumerate_subsets(valid, y, (1,))
 
 
+def test_fusion_direct_decoders_confidence_entropy_and_k1_parity():
+    p = np.array([[[.8, .1, .1], [.1, .8, .1]], [[1., 0., 0.], [1/3, 1/3, 1/3]],
+                  [[1/3, 1/3, 1/3], [1/3, 1/3, 1/3]], [[0., 0., 0.], [0., 0., 0.]]], np.float32)
+    gate = fusion.combine(p, 'confidence_gate')
+    np.testing.assert_array_equal(gate[0], p[0, 0])
+    weighted = fusion.combine(p, 'certainty_weighted')
+    np.testing.assert_allclose(weighted[1], p[1, 0], atol=1e-7)
+    np.testing.assert_allclose(weighted[2], p[2, 0], atol=1e-7)
+    np.testing.assert_array_equal(weighted[3], [0, 0, 0])
+    for decoder in ('confidence_gate', 'certainty_weighted'):
+        np.testing.assert_allclose(fusion.combine(p[:, :1], decoder), fusion.combine(p[:, :1], 'mean'), atol=1e-14)
+    with pytest.raises(ValueError, match='decoder'): fusion.combine(p, 'unknown')
+
+
+def test_fusion_nonmean_guards_and_pinned_mean_mismatch(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit): fusion.main(['--diagnostics', '--decoder', 'confidence_gate'])
+    with pytest.raises(SystemExit):
+        fusion.main(['--actual', '--decoder', 'certainty_weighted', '--r1-report', 'r1', '--r2-report', 'r2',
+                     '--energy-report', 'e', '--mlp-report', 'm', '--output-json', 'a', '--output-csv', 'b', '--output-npz', 'c'])
+    fake = {'schema': fusion.SCHEMA, 'complete': True, 'csv_rows': 5940, 'inputs': [], 'models': {}}
+    monkeypatch.setattr(fusion.pilot, '_read_pinned', lambda *args: json.dumps(fake).encode())
+    with pytest.raises(ValueError, match='binding mismatch'): fusion.frozen_mean('fake', [{'different': True}], {}, [])
+
+
 def test_fusion_dry_run_and_exclusive_failure(tmp_path, monkeypatch, capsys):
     assert fusion.main([]) == 0 and 'dry_run' in capsys.readouterr().out
     monkeypatch.setattr(fusion.pilot, 'fit', lambda *a, **k: pytest.fail('must not fit'))
@@ -79,7 +103,8 @@ def test_fusion_accepts_pinned_report_larger_than_64k(tmp_path):
     assert loaded['features'].shape == (256, 15, 724) and report_path.stat().st_size > 65536
 
 
-def test_fusion_synthetic_stage_has_all_candidates_and_stable_provenance(tmp_path, monkeypatch):
+@pytest.mark.parametrize('decoder', ['mean', 'confidence_gate', 'certainty_weighted'])
+def test_fusion_synthetic_stage_has_all_candidates_and_stable_provenance(tmp_path, monkeypatch, decoder):
     data = {'features': np.zeros((256, 15, 724), dtype=np.float32),
             'labels': np.arange(256, dtype=np.uint8) % 3, 'cuts': np.arange(256)}
     monkeypatch.setattr(fusion, 'load_features', lambda *args: (data, {'synthetic': True}))
@@ -93,9 +118,19 @@ def test_fusion_synthetic_stage_has_all_candidates_and_stable_provenance(tmp_pat
         if method == 'mlp': parameters.update(parameter_2=np.zeros((32, 3)), parameter_3=np.zeros(3))
         return parameters, {'synthetic': True}
     monkeypatch.setattr(fusion.pilot, 'load_frozen_model', model)
+    if decoder != 'mean':
+        probs = np.full((2, 256, 15, 3), 1 / 3, dtype=np.float32)
+        prior = {}
+        for method in ('energy', 'mlp'):
+            prior[method], _, _ = fusion.analyze(probs, [data['labels'], data['labels']])
+            for s in range(2):
+                prior[method][f'r{s+1}_all15'] = {'metrics': pilot.metrics(data['labels'], np.zeros(256, dtype=int))}
+        monkeypatch.setattr(fusion, 'frozen_mean', lambda *args: ({'summaries': prior}, {'synthetic': True},
+                              {'energy_posterior': probs, 'mlp_posterior': probs}))
     paths = [tmp_path / name for name in ('result.json', 'rows.csv', 'arrays.npz')]
     args = ['--actual', '--r1-report', 'synthetic', '--r2-report', 'synthetic', '--energy-report', 'synthetic',
             '--mlp-report', 'synthetic', '--output-json', str(paths[0]), '--output-csv', str(paths[1]), '--output-npz', str(paths[2])]
+    if decoder != 'mean': args += ['--decoder', decoder, '--fusion-report', 'synthetic']
     assert fusion.main(args) == 0
     result = json.loads(paths[0].read_text())
     assert result['csv_rows'] == 5940 and result['provenance_before'] == result['provenance_after']
@@ -104,6 +139,12 @@ def test_fusion_synthetic_stage_has_all_candidates_and_stable_provenance(tmp_pat
     assert 'f1_class_0,f1_class_1,f1_class_2' in paths[1].read_text().splitlines()[0]
     assert len(paths[1].read_text().splitlines()) == 5941
     assert result['summaries']['energy']['4']['r2_in_sample_subset'] == [0, 1, 2, 3]
+    assert result['decoder'] == decoder
+    with np.load(paths[2], allow_pickle=False) as z:
+        assert ('energy_posterior' in z.files) == (decoder == 'mean')
+    if decoder != 'mean':
+        assert result['summaries']['mlp']['1']['r2']['controls']['mean_r1_selected']['changed_predictions'] == 0
+        assert not result['exploratory_positive_flag']['mlp']
 
 
 def test_boundary_transition_age_is_causal_and_bins_are_left_closed():

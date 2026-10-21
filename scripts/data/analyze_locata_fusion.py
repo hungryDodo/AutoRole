@@ -71,7 +71,26 @@ def posterior(features, model, method):
     return (e / e.sum(axis=-1, keepdims=True)).astype(np.float32)
 
 
-def enumerate_subsets(probabilities, labels, ks):
+def combine(active, decoder='mean'):
+    if active.ndim != 3 or active.shape[-1] != 3 or active.shape[1] == 0 or decoder not in ('mean', 'confidence_gate', 'certainty_weighted'):
+        raise ValueError('invalid decoder input')
+    if decoder == 'mean':
+        return active.mean(axis=1, dtype=np.float64)
+    if decoder == 'confidence_gate':
+        index = np.argmax(active.max(axis=2), axis=1)
+        return active[np.arange(len(active)), index].astype(np.float64)
+    values = active.astype(np.float64)
+    totals = values.sum(axis=2, keepdims=True)
+    normalized = np.divide(values, totals, out=np.full_like(values, 1 / 3), where=totals > 0)
+    logs = np.zeros_like(normalized)
+    np.log(normalized, out=logs, where=normalized > 0)
+    weights = np.clip(1 + np.sum(normalized * logs, axis=2) / np.log(3), 0, 1)
+    weight_sum = weights.sum(axis=1, keepdims=True)
+    weights = np.divide(weights, weight_sum, out=np.full_like(weights, 1 / active.shape[1]), where=weight_sum > 1e-12)
+    return np.sum(values * weights[:, :, None], axis=1)
+
+
+def enumerate_subsets(probabilities, labels, ks, decoder='mean'):
     if (probabilities.ndim != 3 or probabilities.shape[2] != 3 or probabilities.dtype != np.float32
             or labels.shape != (len(probabilities),) or labels.dtype.kind not in 'iu' or not np.isfinite(probabilities).all()
             or np.any(probabilities < 0) or not np.allclose(probabilities.sum(axis=2, dtype=np.float64), 1, rtol=0, atol=1e-6)
@@ -82,7 +101,7 @@ def enumerate_subsets(probabilities, labels, ks):
     for k in ks:
         entries = []
         for subset in itertools.combinations(range(probabilities.shape[1]), k):
-            prediction = np.argmax(probabilities[:, subset, :].mean(axis=1, dtype=np.float64), axis=1)
+            prediction = np.argmax(combine(probabilities[:, subset, :], decoder), axis=1)
             entries.append((subset, pilot.metrics(labels, prediction), prediction))
         if not entries:
             raise ValueError('invalid subset size')
@@ -100,8 +119,8 @@ def cost(k, method):
             'float32_posterior_payload_bytes': 12 * k, 'classifier_macs': k * (12 if method == 'energy' else 23264)}
 
 
-def analyze(probabilities, labels, ks=(1, 2, 4)):
-    entries = [enumerate_subsets(probabilities[i], labels[i], ks) for i in range(2)]
+def analyze(probabilities, labels, ks=(1, 2, 4), decoder='mean'):
+    entries = [enumerate_subsets(probabilities[i], labels[i], ks, decoder) for i in range(2)]
     result, csvrows, oracle = {}, [], []
     for k in ks:
         selections = [best(entries[s][k]) for s in range(2)]
@@ -360,20 +379,46 @@ def diagnostic_main(args, command_args):
     return 0 if result['complete'] else 1
 
 
+def frozen_mean(path, inputs, bindings, data):
+    report = json.loads(pilot._read_pinned(path, FUSION_SHA, 256 * 1024))
+    if (report.get('schema') != SCHEMA or report.get('complete') is not True or report.get('csv_rows') != 5940
+            or report.get('inputs') != inputs or report.get('models') != bindings):
+        raise ValueError('frozen mean input or model binding mismatch')
+    artifacts = [x for x in report['artifacts'] if x['path'].endswith('.npz')]
+    if len(artifacts) != 1: raise ValueError('frozen mean NPZ binding mismatch')
+    artifact = artifacts[0]
+    raw = pilot._read_pinned(artifact['path'], artifact['sha256'], 8 * 1024 * 1024)
+    if len(raw) != artifact['size_bytes']: raise ValueError('frozen mean NPZ size mismatch')
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if sum(x.file_size for x in z.infolist()) > 8 * 1024 * 1024: raise ValueError('frozen mean NPZ expanded cap')
+    with np.load(io.BytesIO(raw), allow_pickle=False) as z:
+        names = {'energy_posterior', 'mlp_posterior', 'energy_oracle', 'mlp_oracle', 'r1_labels', 'r2_labels', 'r1_cuts', 'r2_cuts'}
+        if set(z.files) != names or len(z.files) != len(names): raise ValueError('frozen mean NPZ members mismatch')
+        saved = {name: z[name] for name in names}
+    for s in range(2):
+        if not np.array_equal(saved[f'r{s+1}_labels'], data[s]['labels']) or not np.array_equal(saved[f'r{s+1}_cuts'], data[s]['cuts']):
+            raise ValueError('frozen mean labels or cuts mismatch')
+    return report, artifact, saved
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     modes = p.add_mutually_exclusive_group()
     modes.add_argument('--actual', action='store_true')
     modes.add_argument('--diagnostics', action='store_true')
+    p.add_argument('--decoder', choices=('mean', 'confidence_gate', 'certainty_weighted'), default='mean')
     for name in ('r1-report', 'r2-report', 'energy-report', 'mlp-report', 'output-json', 'output-csv', 'output-npz', 'fusion-report', 'r2-metadata-dir'):
         p.add_argument('--' + name)
     command_args = list(sys.argv[1:] if argv is None else argv)
     args = p.parse_args(command_args)
-    if args.diagnostics: return diagnostic_main(args, command_args)
+    if args.diagnostics:
+        if args.decoder != 'mean': p.error('diagnostics requires mean decoder')
+        return diagnostic_main(args, command_args)
     if not args.actual:
         print(json.dumps({'mode': 'dry_run', 'source_read': False})); return 0
     if not all(vars(args)[key] for key in ('r1_report', 'r2_report', 'energy_report', 'mlp_report', 'output_json', 'output_csv', 'output_npz')):
         p.error('actual mode requires all report and output paths')
+    if args.decoder != 'mean' and not args.fusion_report: p.error('non-mean decoder requires pinned fusion report')
     paths = [Path(pilot.qualifier._output_path(value)) for value in (args.output_json, args.output_csv, args.output_npz)]
     if len(set(paths)) != 3 or any(x.exists() or x.is_symlink() or not x.parent.is_dir() for x in paths):
         raise ValueError('output exists or parent missing')
@@ -393,11 +438,17 @@ def main(argv=None):
         if not np.array_equal(models['energy']['mean'], models['mlp']['mean']) or not np.array_equal(models['energy']['std'], models['mlp']['std']):
             raise ValueError('frozen normalizers differ')
         labels = [r1['labels'], r2['labels']]; allrows = []; arrays = {}
+        mean_report = None
+        if args.decoder != 'mean':
+            mean_report, mean_artifact, mean_arrays = frozen_mean(args.fusion_report, [b1, b2], bindings, [r1, r2])
         summaries = {}
         for method in ('energy', 'mlp'):
             probs = [posterior(x['features'], models[method], method) for x in (r1, r2)]
-            summaries[method], rows, masks = analyze(probs, labels)
-            arrays[method + '_posterior'] = np.asarray(probs); arrays[method + '_oracle'] = masks
+            if mean_report is not None and not np.array_equal(np.asarray(probs), mean_arrays[method + '_posterior']):
+                raise ValueError('frozen mean posterior mismatch')
+            summaries[method], rows, masks = analyze(probs, labels, decoder=args.decoder)
+            if mean_report is None: arrays[method + '_posterior'] = np.asarray(probs)
+            arrays[method + '_oracle'] = masks
             allrows.extend((method,) + row for row in rows)
             for k in (1, 2, 4): summaries[method][str(k)]['fixed_cost'] = cost(k, method)
             for s in range(2):
@@ -405,9 +456,37 @@ def main(argv=None):
                 pairs = [{'nodes': [i, j], 'disagreement': float(np.mean(local[:, i] != local[:, j])),
                           'joint_error': float(np.mean((local[:, i] != labels[s]) & (local[:, j] != labels[s])))}
                          for i, j in itertools.combinations(range(15), 2)]
-                full = np.argmax(probs[s].mean(axis=1, dtype=np.float64), axis=1)
+                full = np.argmax(combine(probs[s], args.decoder), axis=1)
                 summaries[method][f'r{s+1}_all15'] = {'metrics': pilot.metrics(labels[s], full), 'cost': cost(15, method),
                     'blocks': [pilot.metrics(labels[s][b], full[b]) for b in np.array_split(np.arange(256), 10)], 'pairs': pairs}
+                if mean_report is not None:
+                    baseline = np.argmax(combine(probs[s], 'mean'), axis=1)
+                    old = pilot.metrics(labels[s], baseline); new = pilot.metrics(labels[s], full)
+                    if old['confusion'] != mean_report['summaries'][method][f'r{s+1}_all15']['metrics']['confusion']:
+                        raise ValueError('frozen all15 mean score mismatch')
+                    summaries[method][f'r{s+1}_all15'].update(mean_decoder=old,
+                        delta_macro_f1=new['macro_f1'] - old['macro_f1'], delta_accuracy=new['accuracy'] - old['accuracy'],
+                        changed_predictions=int(np.sum(full != baseline)))
+            if mean_report is not None:
+                for k in (1, 2, 4):
+                    for s in range(2):
+                        detail = summaries[method][str(k)][f'r{s+1}']
+                        prior_group = mean_report['summaries'][method][str(k)]
+                        for name, key in [('mean_r1_selected', 'r1_selected_subset'), ('mean_r2_in_sample', 'r2_in_sample_subset')]:
+                            subset = prior_group[key]
+                            chosen = np.argmax(combine(probs[s][:, subset, :], args.decoder), axis=1).astype(np.uint8)
+                            baseline = np.argmax(combine(probs[s][:, subset, :], 'mean'), axis=1)
+                            m, old = pilot.metrics(labels[s], chosen), pilot.metrics(labels[s], baseline)
+                            prior_name = 'r1_selected' if name == 'mean_r1_selected' else 'r2_in_sample'
+                            if old['confusion'] != prior_group[f'r{s+1}']['controls'][prior_name]['confusion']:
+                                raise ValueError('frozen mean control score mismatch')
+                            if k == 1 and not np.array_equal(chosen, baseline): raise ValueError('K1 decoder parity failure')
+                            detail['controls'][name] = {'subset': subset, **m, 'mean_decoder': old,
+                                'delta_macro_f1': m['macro_f1'] - old['macro_f1'], 'delta_accuracy': m['accuracy'] - old['accuracy'],
+                                'delta_class1_f1': m['per_class_f1'][1] - old['per_class_f1'][1],
+                                'changed_predictions': int(np.sum(chosen != baseline)),
+                                'blocks': [pilot.metrics(labels[s][b], chosen[b]) for b in np.array_split(np.arange(256), 10)]}
+                            arrays[f'{method}_r{s+1}_k{k}_{name}'] = chosen
         arrays.update(r1_labels=labels[0], r2_labels=labels[1], r1_cuts=r1['cuts'], r2_cuts=r2['cuts'])
         with os.fdopen(exclusive(paths[1]), 'w', newline='') as f:
             writer = csv.writer(f); writer.writerow(['model', 'recording', 'k', 'subset', 'accuracy', 'macro_f1', 'f1_class_0', 'f1_class_1', 'f1_class_2', 'confusion']); writer.writerows(allrows)
@@ -417,6 +496,7 @@ def main(argv=None):
         instrument_after = pilot.sha(Path(__file__).read_bytes())
         if before != after or instrument_before != instrument_after: raise ValueError('provenance changed during analysis')
         result.update(complete=True, inputs=[b1, b2], models=bindings, summaries=summaries, csv_rows=len(allrows),
+                      decoder=args.decoder,
                       instrument_sha256_before=instrument_before, instrument_sha256_after=instrument_after,
                       oracle_cost_scope='All 15 channel outputs and labels are required; no fixed-K acquisition cost is assigned.',
                       small_opportunity_flag={m: all(summaries[m][str(k)]['r2']['oracle_minus_best_static_accuracy'] < .02
@@ -424,6 +504,12 @@ def main(argv=None):
                       provenance_before=before, provenance_after=after,
                       artifacts=[{'path': str(x), 'size_bytes': x.stat().st_size, 'sha256': pilot.sha(x.read_bytes())} for x in paths[1:]],
                       exclusions='No frontend, radio, headers, energy or physical measurements; no legal oracle cost.')
+        if mean_report is not None:
+            result['mean_fusion_sha256'] = FUSION_SHA; result['mean_posterior_artifact'] = mean_artifact
+            result['receiver_extra_work'] = 'Confidence/entropy computation is additional and unmeasured; all K nodes are paid.'
+            result['exploratory_positive_flag'] = {method: any(
+                (lambda d: d['delta_macro_f1'] > .01 and d['delta_accuracy'] >= 0 and d['delta_class1_f1'] >= 0)(
+                    summaries[method][str(k)]['r2']['controls']['mean_r1_selected']) for k in (2, 4)) for method in summaries}
     except Exception as exc:
         result['terminal_error'] = f'{type(exc).__name__}: {exc}'
     result['elapsed_seconds'] = time.monotonic() - started
