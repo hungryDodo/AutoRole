@@ -26,6 +26,8 @@ IDS = {
     'semantic_fresh': 'autorole-p1r-mini-semantic-fresh-speaker-validation-v1-20261020',
     'semantic_transfer': 'autorole-p1r-mini-measured-transfer-v1-20261020',
     'semantic_alignment': 'autorole-p1r-mini-measured-mean-alignment-v1-20261020',
+    'semantic_paid': 'autorole-p1r-mini-paid-prefix-v1-20261020',
+    'semantic_subset': 'autorole-p1r-mini-subset-accuracy-ceiling-v1-20261020',
     'p1': 'autorole-p1-data-semantics-headroom-20260901',
     'beijing': 'autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905',
     'lab': 'autorole-p1r-indoor-local-timing-validation-v1-20260912',
@@ -208,6 +210,41 @@ def headline_tables(records, root=ROOT):
                           'paired_intervals': alignment['paired_intervals'], 'scope': alignment['scope'],
                           'boundaries': alignment_record['boundaries'], 'source_id': alignment_record['id'],
                           'source_sha256': alignment_record['raw_result_sha256'], 'accuracy_unit': 'fraction'}
+    paid = json.loads(artifact('semantic_paid'))
+    paid_record = by_id[IDS['semantic_paid']]
+    if checked[-1]['sha256'] != paid_record['raw_result_sha256'] or len(paid['results']) != 40 or paid['primary']['interest_not_novelty']:
+        raise ValueError('paid prefix source or gate mismatch')
+    paid_audit = json.loads(artifact('semantic_paid', '/audit_v1.json'))
+    if (paid_audit['summary_sha256'] != paid_record['raw_result_sha256'] or paid_audit['rows_verified'] != 40
+            or len(paid_audit['paired_intervals']) != 14):
+        raise ValueError('paid prefix audit mismatch')
+    paid_rows = []
+    for r in paid['results']:
+        if r['view'] == 'stored_scale' and r['model'] == 'AB_mlp':
+            fit_cm, dev_cm = r['fit']['confusion'], r['dev']['confusion']
+            if sum(map(sum, fit_cm)) != 512 or sum(map(sum, dev_cm)) != 64:
+                raise ValueError('paid prefix cohort mismatch')
+            paid_rows.append({'policy': r['policy'], 'fit_correct': sum(fit_cm[i][i] for i in range(8)),
+                              'dev_correct': sum(dev_cm[i][i] for i in range(8)),
+                              'adc': r['dev_cost']['ADC_samples']['mean'], 'tx': r['dev_cost']['TX_bytes']['mean'],
+                              'causal': r['causal_under_assumed_protocol']})
+    if len(paid_rows) != 10: raise ValueError('paid prefix policy matrix mismatch')
+    semantic_paid = {'rows': paid_rows, 'primary': paid['primary'], 'interval': paid['paired_intervals']['stored_scale:AB_mlp:pair_ridge_K2_minus_static_K3'],
+                     'packet_counts': {k: paid_audit[k] for k in ('score_packets_verified','posterior_packets_verified','grant_packets_verified')},
+                     'audit_rows': paid_audit['rows_verified'], 'interval_count': len(paid_audit['paired_intervals']),
+                     'source_id': paid_record['id'], 'source_sha256': paid_record['raw_result_sha256']}
+    subset = json.loads(artifact('semantic_subset'))
+    subset_record = by_id[IDS['semantic_subset']]
+    if (checked[-1]['sha256'] != subset_record['raw_result_sha256'] or subset['parent_summary_sha256'] != paid_record['raw_result_sha256']
+            or len(subset['results']) != 16): raise ValueError('subset decomposition identity mismatch')
+    subset_rows = [{'view': r['view'], 'model': r['model'], 'budget': r['budget'],
+                    'fit_fixed': r['fit_only_static_dev_correct'], 'posthoc_fixed': r['posthoc_dev_best_fixed_correct'],
+                    'source_fixed': r['posthoc_dev_source_fixed_correct'], 'exact': r['exact_accuracy_oracle_dev_correct'],
+                    'pure_trueprob': r['trueprob_oracle_dev_correct']} for r in subset['results']]
+    if any(not r['hindsight_controls_illegal_not_teacher'] or r['oracle_all10_adc_samples'] != 160000 for r in subset['results']):
+        raise ValueError('subset hindsight boundary mismatch')
+    semantic_subset = {'rows': subset_rows, 'primary': subset['primary'], 'source_id': subset_record['id'],
+                       'source_sha256': subset_record['raw_result_sha256']}
     p1 = list(csv.DictReader(artifact('p1', '/headroom/summary.csv').decode().splitlines()))
     p1_rows = [{k: (float(v) if k in ('reference_test_mse', 'o2_lite_test_mse',
                                     'relative_improvement', 'paired_bootstrap_95_low',
@@ -745,7 +782,7 @@ def headline_tables(records, root=ROOT):
         'wall_time_seconds': prequential['provenance']['wall_time_seconds'],
         'peak_rss_bytes': max(stage['peak_rss_bytes'] for stage in prequential['provenance']['stages']),
     }
-    return {'semantic_curve': semantic_curve, 'semantic_invariance': semantic_invariance, 'semantic_fresh': semantic_fresh, 'semantic_transfer': semantic_transfer, 'semantic_alignment': semantic_alignment, 'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
+    return {'semantic_curve': semantic_curve, 'semantic_invariance': semantic_invariance, 'semantic_fresh': semantic_fresh, 'semantic_transfer': semantic_transfer, 'semantic_alignment': semantic_alignment, 'semantic_paid': semantic_paid, 'semantic_subset': semantic_subset, 'p1': p1_rows, 'beijing': beijing_rows, 'beijing_comparisons': beijing['comparisons'],
             'lab': lab_rows, 'lab_geometry': lab['geometry'], 'epa': epa_rows,
             'frontier': frontier_rows, 'threshold': threshold_rows,
             'estimator': {'rows': estimator_rows, 'decision': estimator['decision'],

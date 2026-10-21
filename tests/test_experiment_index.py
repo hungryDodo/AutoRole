@@ -19,6 +19,36 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_subset_ceiling_preserves_exact_oracle_and_illegal_static_decomposition() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-subset-accuracy-ceiling-v1-20261020")
+    assert len(row["artifacts"]) == 2
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    assert len(result["results"]) == 16 and result["posterior_packets_verified"] == 23040
+    primary = result["primary"]
+    assert [primary[k] for k in ("exact_oracle_correct", "posthoc_fixed_correct", "posthoc_source_fixed_correct", "remaining_instancewise_gap_correct")] == [43, 39, 40, 3]
+    assert primary["decision"] == "inconclusive" and row["boundaries"]["prior_oracle_exact_accuracy_confirmed"]
+    assert row["boundaries"]["hindsight_controls_illegal"] and not row["boundaries"]["causal_headroom_verified"]
+    with np.load(ROOT / result["arrays_artifact"]["path"], allow_pickle=False) as data:
+        dev = data["dev_mask"]
+        for item in result["results"]:
+            key = f'{item["view"]}:{item["model"]}:K{item["budget"]}'
+            correct = data[key + ":correct"]
+            assert item["candidate_count"] == {1: 10, 2: 45, 3: 120, 10: 1}[item["budget"]]
+            assert correct.shape == (item["candidate_count"], 2, 288)
+            assert int(correct[:, :, dev].any(axis=0).sum()) == item["exact_accuracy_oracle_dev_correct"] == item["parent_correct_first_trueprob_oracle_dev_correct"]
+            assert int(correct[:, :, dev].sum(axis=(1, 2)).max()) == item["posthoc_dev_best_fixed_correct"]
+            assert int(correct[:, :, dev].sum(axis=2).max(axis=0).sum()) == item["posthoc_dev_source_fixed_correct"]
+            choice = data[key + ":exact_oracle_indices"]
+            assert np.array_equal(np.take_along_axis(correct, choice[None], axis=0)[0], correct.any(axis=0))
+            assert item["hindsight_controls_illegal_not_teacher"] and item["oracle_all10_adc_samples"] == 160000
+
+
 def test_paid_prefix_retains_matched_cost_and_saved_wire_replay() -> None:
     import numpy as np
 
@@ -654,12 +684,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=523, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=524, require_local=True
     )
-    assert summary["unique_ids"] == 523
+    assert summary["unique_ids"] == 524
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2028
-    assert summary["verified_local_artifacts"] == 2028
+    assert summary["unique_artifacts"] == 2030
+    assert summary["verified_local_artifacts"] == 2030
     assert summary["missing_local_artifacts"] == 0
 
 

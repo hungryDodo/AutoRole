@@ -1,4 +1,14 @@
 research_sources:
+  locata_final_release_native_activity_2020:
+    title: LOCATA Challenge final release documentation version 1.0
+    url: https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf
+    dataset: https://zenodo.org/records/3630471
+    verified: "2026-10-20"
+    source_status: Official_final_manual_Sections2_3point2point1_4_5_6_andTable1_read;actual_corpus_members_not_yet_recovered.
+    supported_claim: Final_dev_and_eval_include_source_VAD_array_delayedVAD_48k_audio_timestamps_and120Hz_optical_poses;manual_states_about1ms_postprocessed_audio_pose_sync;DICIT15_equalized_microphones_has4_8_16_32cm_subarrays_andpublished_metric_coordinates.
+    rights: Official_manual_andcorpus_page_describe_OpenDataCommonsAttribution_data_license;publication_IEEE_copyright_separate;verify_record_license_andkeep_attribution_before_source_use.
+    limitation: Labels_manual_from_playback_orclosetalk_not_anechoic_clean;pose_outliers_interpolated;four_array_configurations_do_not_bythemselves_prove_independent_distributed_ADC_clock_or_network;DICIT_native_array_geometry_not_widely_deployed_wireless_nodes.
+    consequence: First_admit_actual_metadata_clock_VAD_schema_forone_staticarray_multiplemoving_talker_dev_recording;no_full6point2GB_devZIP_or_evaldata_download;at_most98304B_API_probe_before_bounded_member_ranges_or_a_new_task_design.
   wei_gat_wireless_acoustic_fusion_2026:
     title: Flexible and Efficient Feature-Level Fusion With Wireless Acoustic Sensors Using Graph Attention Networks
     url: https://imec-publications.be/entities/publication/fecfcd0e-acdd-4133-92bb-ade56be59f46/full
