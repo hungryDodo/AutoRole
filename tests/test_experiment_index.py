@@ -229,6 +229,70 @@ def test_locata_pose_partial_transfer_is_retained_without_admission() -> None:
     assert {p.name for p in directory.iterdir()} == {"chunk_0.json", "chunk_1.json"}
 
 
+def test_locata_geometry_recovery_replays_retained_pose_bytes() -> None:
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    old = next(r for r in rows if r["id"] == "autorole-p1r-locata-geometry-metadata-v1-20261020")
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-geometry-recovery-v1-20261020")
+    assert len(row["artifacts"]) == 13
+    for artifact in [*old["artifacts"], *row["artifacts"]]:
+        path = ROOT / artifact["path"]
+        assert path.stat().st_size == artifact["size_bytes"] and MODULE._sha256(path) == artifact["sha256"]
+    prior = [json.loads((ROOT / a["path"]).read_bytes()) for a in old["artifacts"]]
+    assert prior[0]["complete"] and not prior[1]["complete"] and prior[1]["body_bytes"] == 462976
+    attempts = prior + [json.loads((ROOT / a["path"]).read_bytes()) for a in row["artifacts"] if Path(a["path"]).name.startswith("chunk_")]
+    attempts.sort(key=lambda x: x["start"])
+    position = 3195504918
+    parts = []
+    for i, attempt in enumerate(attempts):
+        body = base64.b64decode(attempt["body_base64"], validate=True)
+        assert attempt["start"] == position and attempt["status"] == 206
+        assert attempt["headers"]["Content-Range"] == f'bytes {attempt["start"]}-{attempt["end"]}/6207354195'
+        assert len(body) == attempt["body_bytes"] and hashlib.sha256(body).hexdigest() == attempt["body_sha256"]
+        assert (i == 1 and not attempt["complete"]) or (i != 1 and attempt["complete"] and len(body) == attempt["end"] - attempt["start"] + 1)
+        parts.append(body); position += len(body)
+    assert len(attempts) == 14 and position == 3199912159
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    directory = json.loads((ROOT / "outputs/p1r_spatial/locata_zip_metadata_v1.json").read_bytes())
+    activity = json.loads((ROOT / "outputs/p1r_spatial/locata_activity_metadata_v1.json").read_bytes())
+    span = b"".join(parts)
+    # This cache entry assembles previously verified bytes; it is not a network response.
+    cache = {"start": 3195504918, "end": position - 1, "bytes": len(span), "body_base64": base64.b64encode(span).decode(), "body_sha256": hashlib.sha256(span).hexdigest(), "status": 206, "headers": {"Content-Range": f'bytes 3195504918-{position-1}/6207354195'}}
+    with _locata_cached_zip(directory, [*activity["new_attempts"], cache]) as archive:
+        bodies = [archive.read(member["name"]) for member in result["members"]]
+        reference = archive.read("dev/task4/recording1/dicit/required_time.txt")
+    for member, body in zip(result["members"], bodies):
+        assert len(body) == member["bytes"] and hashlib.sha256(body).hexdigest() == member["sha256"]
+        assert f'{binascii.crc32(body) & 0xffffffff:08x}' == member["crc32"] and member["crc_verified"]
+    parsed = []
+    for body in bodies:
+        header, payload = body.split(b"\n", 1); names = header.decode("ascii").split()
+        values = np.fromstring(payload.decode("ascii"), sep=" ").reshape(-1, len(names))
+        assert values.shape[0] == 7169 and np.isfinite(values).all()
+        parsed.append((names, values))
+    reference = np.fromstring(reference.split(b"\n", 1)[1].decode("ascii"), sep=" ").reshape(-1, 7)
+    clock = ["year", "month", "day", "hour", "minute", "second"]
+    for names, values in parsed:
+        assert np.array_equal(values[:, [names.index(k) for k in clock]], reference[:, :6])
+    names, a = parsed[0]
+    xyz = lambda names, v, prefix='': v[:, [names.index(prefix + axis) for axis in 'xyz']]
+    pos = xyz(names, a); rot = a[:, [names.index(f'rotation_{i}{j}') for i in range(1, 4) for j in range(1, 4)]].reshape(-1, 3, 3)
+    mics = np.stack([xyz(names, a, f'mic{i}_') for i in range(1, 16)], axis=1)
+    nominal = np.array([(0.96,0,0),(0.64,0,0),(0.32,0,0),(0.16,0,0),(0.08,0,0),(0.04,0,0),(0,0,0),(0.96,0,0.32),(-0.04,0,0),(-0.08,0,0),(-0.16,0,0),(-0.32,0,0),(-0.64,0,0),(-0.96,0,0),(-0.96,0,0.32)])
+    local = np.einsum('tji,tmj->tmi', rot, mics - pos[:, None, :])
+    assert np.max(np.abs(rot.transpose(0, 2, 1) @ rot - np.eye(3))) <= 1e-6
+    assert np.max(np.abs(np.linalg.det(rot) - 1)) <= 1e-6
+    assert np.linalg.norm(local - nominal[None, :, :], axis=2).max() <= 0.02
+    for n, v in parsed[1:]:
+        delta = xyz(n, v) - pos; transformed = np.einsum('tji,tj->ti', rot, delta)
+        assert np.max(np.abs(np.linalg.norm(transformed, axis=1) - np.linalg.norm(delta, axis=1))) <= 1e-6
+    duplicate = np.all(reference[1:, :6] == reference[:-1, :6], axis=1)
+    changed = np.any(np.diff(a, axis=0) != 0, axis=1)
+    assert int(duplicate.sum()) == int((duplicate & changed).sum()) == 420
+    assert result["complete"] and result["geometry_semantics_admitted"]
+
+
 def test_locata_sample_clock_tail_preserves_terminal_partial() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-tail-v1-20261020")
@@ -1086,12 +1150,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=533, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=534, require_local=True
     )
-    assert summary["unique_ids"] == 533
+    assert summary["unique_ids"] == 534
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2053
-    assert summary["verified_local_artifacts"] == 2053
+    assert summary["unique_artifacts"] == 2066
+    assert summary["verified_local_artifacts"] == 2066
     assert summary["missing_local_artifacts"] == 0
 
 

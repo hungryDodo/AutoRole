@@ -1,0 +1,61 @@
+schema: autorole.locata_native_activity.v1
+id: locata_native_activity_v1
+stage: EXPLORATORY_NATIVE_DENSE_ARRAY_CONTROL
+purpose: Test causal multisource information complementarity before another selector or slow-role model; not a wireless deployment claim.
+source: locata_final_release_native_activity_2020
+geometry: outputs/p1r_spatial/locata_geometry_recovery_v1/finalize_v1.json
+sample_clock: outputs/p1r_spatial/locata_sample_clock_v1/clock_reference_audit_v1.json
+activity: outputs/p1r_spatial/locata_activity_metadata_v1.json
+archive_directory: outputs/p1r_spatial/locata_zip_metadata_v1.json
+native_roster: DICIT microphone IDs1..15, one dense equalized array; spacing0.04..1.946484m.
+splits:
+  unit: Whole physical recording across all channels, arrays and derivatives; never random overlapping windows.
+  fit: dev/task4/recording1/dicit
+  selection: dev/task4/recording2/dicit
+  decision: dev/task4/recording3/dicit
+  current_admission: Only recording1 poses,VADs and sample clock admitted; no audio yet. Other recordings need their own clock/label qualification before use.
+  identity_boundary: Recording-disjoint, not claimed speaker-disjoint; filenames share talker IDs and their identity scope is not independently verified.
+  confirmation: Three short recordings are a feasibility pilot, not population-level or frozen P7 confirmation.
+target:
+  name: Instantaneous concurrent activity count0/1/2 at the causal window endpoint.
+  labels: Sum the two source-specific DICIT-delayed ground-truth VAD tracks at that sample index; evaluator only, never sum local microphone VADs to define count.
+  window_seconds: 0.2
+  stride_seconds: 0.02
+  common_warmup_seconds: 0.25
+  timing: Fixed48kHz sample grid, trailing windows ending at the declared cut; no future samples, whole-recording normalization or bidirectional state.
+  normalization: Fit on the training recording only; any frontend adaptation or delay must be explicit and shared by all competitors.
+  reference_clock: Preserve all7169pose rows including420duplicates and first1ms pre-audio row; no pose-row accuracy denominator or zero-dt velocity.
+  pose_mapping: If needed for evaluator plots only, rightmost row at or before the sample timestamp; retain/disclose other same-time rows and their ambiguity.
+  privileged: Source identities, VAD labels, current unselected audio, future audio, source poses and hidden packet outcomes are evaluator-only.
+metrics:
+  primary: Macro-F1 over0/1/2 on the same uniform20ms endpoints; report every class and recording, not duplicate pose rows.
+  secondary: Accuracy, MAE, confusion matrix, activity boundary errors, onset/offset diagnostics and time-weighted full-interval class prevalence.
+  uncertainty: Paired temporal blocks are descriptive within-recording uncertainty; one decision recording cannot establish across-recording significance.
+baselines:
+  - Train-prior majority and constant1/constant2 controls.
+  - Shared mono model on every individual channel and validation-selected fixed subsets K1/K2/K4 with the same decoder.
+  - Strong matched causal direct magnitude-feature/posterior fusion without explicit slow role state; SACC is prior art, not our novelty.
+  - All15-channel fusion as an explicitly higher-sensing-cost reference, not a matched-budget winner.
+  - Hindsight subset ceiling for available opportunity only; reads labels/unselected current outputs and is not deployable or a distillation target.
+  - Energy-only, channel remapping and time-shifted controls; local-VAD sums are a failure sanity check, not a source-count oracle.
+costs: Charge all warmup/history acquisition, sample counts, feature work, model calls, switching and actual message bytes/hops; never give cold nodes a free rolling buffer.
+graphs: Native positions define only physical geometry; radio reachability and actually consumed information require separate declared models/logs. No measured radio/energy claim.
+gaussian_bridge: A theory-grounded field or measured-response counterfactual is a separate task family; validate against native rankings, never relabel synthetic wide deployments as native nodes.
+admission:
+  proceed: First establish legal count signal beyond trivial controls and a non-negligible matched static/direct opportunity on selection data before CTDE or role learning.
+  reject_or_rework: Diagnose source/label/clock/decoder issues or static saturation; do not tune repeated decision outcomes or force positive dynamics.
+  held_boundary: Do not open decision recording outcomes until the chosen method, cost, metrics and parser are frozen and checked.
+  model_status: Architecture and training cost not yet selected; no training is authorized by the following header-only probe.
+next_probe:
+  kind: RIFF/WAVE schema and acquisition-cost admission only, no waveform scoring.
+  member: dev/task4/recording1/dicit/audio_array_dicit.wav
+  local_header_offset: 3229292559
+  compressed_bytes: 328132476
+  expanded_bytes: 344054472
+  declared_crc32_unverified: 613d42c5
+  maximum_new_requests: 2
+  maximum_received_bytes: 65566
+  method: Read30-byte local ZIP header, then at most65536remaining prefix bytes; bounded raw-deflate decode only for RIFF/fmt/data headers, no PCM/model/preprocessing.
+  criterion: Exact selected member identity and ZIP sizes, valid RIFF/WAVE format/sample rate/channel/frame-size metadata; partial prefix cannot certify full member CRC or audio/label sample-count agreement.
+  resources: Serial one-thread nice19idleIO, each process<=25s/1GiB,curl18s/connect8s; preserve partials,stop on failure,no retries/audio scores/training/other recordings/eval/full archive.
+references: [locata_final_release_native_activity_2020, wav_container_header_semantics, mariotte_channel_combination_vad_osd_2024, rahou_bredin_multilatency_segmentation_2024, stoeter_chakrabarty_edler_habets_countnet_2018]
