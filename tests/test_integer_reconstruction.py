@@ -16,6 +16,7 @@ from autorole.train.integer_reconstruction import (
     evaluate_integer_masked_reconstruction,
 )
 from autorole.train.checkpoints import sha256_file
+from autorole.train import integer_reconstruction, reconstruction_evaluation
 from autorole.train.reconstruction_quantization import (
     ptq_q7_reconstruction_payload,
 )
@@ -63,6 +64,19 @@ def _fixture(*, continuous: bool = False) -> tuple[SensorGraphData, dict]:
         "data_fingerprint": "a" * 64,
     }
     return data, ptq_q7_reconstruction_payload(data, parent)
+
+
+def test_integer_topology_uses_shared_dataset_and_fallback_paths() -> None:
+    assert integer_reconstruction._topology is reconstruction_evaluation._topology
+    data, checkpoint = _fixture()
+    cfg = checkpoint["cfg"]
+    data.metadata["graph_provenance"] = "fixture_edges"
+    topology, provenance = integer_reconstruction._topology(data, cfg)
+    assert topology is not None and provenance == "fixture_edges"
+    for empty in (None, np.empty((2, 0), dtype=np.int64)):
+        data.edge_index = empty
+        topology, provenance = integer_reconstruction._topology(data, cfg)
+        assert topology is not None and provenance == "config_policy_topology"
 
 
 def test_integer_reconstruction_replays_q7_checkpoint_exactly(

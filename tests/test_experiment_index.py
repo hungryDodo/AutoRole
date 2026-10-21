@@ -197,6 +197,38 @@ def test_locata_reference_clock_full_retained_byte_replay() -> None:
     assert counts(floor[first[available[first]]]) == audit["unique_first_valid_floor_counts"] == [544, 2720, 3484] and audit["unique_first_valid_floor_denominator"] == 6748
 
 
+def test_locata_pose_partial_transfer_is_retained_without_admission() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-geometry-metadata-v1-20261020")
+    assert row["status"] == "FIRST_RANGE_RECEIVED__SECOND_PARTIAL_TIMEOUT__GEOMETRY_NOT_EVALUATED"
+    attempts = []
+    for artifact in row["artifacts"]:
+        path = ROOT / artifact["path"]
+        assert path.stat().st_size == artifact["size_bytes"]
+        assert MODULE._sha256(path) == artifact["sha256"]
+        raw = json.loads(path.read_bytes())
+        body = base64.b64decode(raw["body_base64"], validate=True)
+        assert len(body) == raw["body_bytes"]
+        assert hashlib.sha256(body).hexdigest() == raw["body_sha256"]
+        assert raw["status"] == 206
+        assert raw["headers"]["Content-Range"] == f'bytes {raw["start"]}-{raw["end"]}/6207354195'
+        assert raw["bindings"]["clock_audit_sha256"] == "f0547b7d66688cbf4d7ff72b1abbd33cd06da1acd11ba68a083ba281bec72aa8"
+        attempts.append(raw)
+    first, partial = attempts
+    assert first["index"] == 0 and first["complete"] and first["returncode"] == 0
+    assert first["body_bytes"] == first["end"] - first["start"] + 1 == 1048576
+    assert partial["index"] == 1 and not partial["complete"] and partial["returncode"] == 28
+    assert partial["body_bytes"] == 462976 < partial["end"] - partial["start"] + 1
+    assert first["start"] == 3195504918 and first["end"] + 1 == partial["start"]
+    assert partial["start"] + partial["body_bytes"] == 3197016470
+    assert row["boundaries"]["partial_response_not_complete_range"]
+    for key in ("pose_member_crc_verified", "geometry_admitted", "audio_downloaded",
+                "eval_data_opened", "model_training", "task_quality_or_role_evidence"):
+        assert row["boundaries"][key] is False
+    directory = (ROOT / row["raw_result"]).parent
+    assert {p.name for p in directory.iterdir()} == {"chunk_0.json", "chunk_1.json"}
+
+
 def test_locata_sample_clock_tail_preserves_terminal_partial() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-tail-v1-20261020")
@@ -1054,12 +1086,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=532, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=533, require_local=True
     )
-    assert summary["unique_ids"] == 532
+    assert summary["unique_ids"] == 533
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2051
-    assert summary["verified_local_artifacts"] == 2051
+    assert summary["unique_artifacts"] == 2053
+    assert summary["verified_local_artifacts"] == 2053
     assert summary["missing_local_artifacts"] == 0
 
 

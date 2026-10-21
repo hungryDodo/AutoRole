@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 import re
 import tomllib
@@ -23,6 +24,18 @@ TEST_SUITE_VARIABLES = (
     "CONFIRMATORY_TESTS",
     "LONG_TESTS",
 )
+
+
+def test_integer_reconstruction_reuses_canonical_topology() -> None:
+    path = ROOT / "src/autorole/train/integer_reconstruction.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    assert not any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "_topology" for node in tree.body)
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "autorole.train.reconstruction_evaluation"
+        and {alias.name for alias in node.names if alias.asname is None} >= {"_metrics", "_topology"}
+        for node in tree.body
+    )
 
 
 def test_agent_startup_is_small_and_has_no_historical_read_chain() -> None:

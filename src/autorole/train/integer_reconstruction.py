@@ -10,21 +10,11 @@ import torch
 from autorole.data.types import SensorGraphData
 from autorole.export.integer_reference import IntegerAutoRoleReference
 from autorole.graph.regimes import topology_sha256
-from autorole.graph.topology import edge_index_to_topology
 from autorole.models.cell import AutoRoleCell
 from autorole.models.quant import quantize_array_q7, round_half_away_from_zero
 from autorole.tasks.temporal_multitask import build_temporal_multitask
-from autorole.train.reconstruction_evaluation import _metrics
-from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
-
-
-def _topology(data: SensorGraphData, cfg: dict):
-    slots = int(cfg["hardware"]["max_mailbox_neighbors"])
-    if data.edge_index is not None and np.asarray(data.edge_index).size:
-        return edge_index_to_topology(
-            data.edge_index, len(data.node_ids), slots, data.edge_weight
-        ), str(data.metadata.get("graph_provenance", "dataset_edge_index"))
-    return policy_topology_from_config(data, cfg), "config_policy_topology"
+from autorole.train.reconstruction_evaluation import _metrics, _topology
+from autorole.train.routing import route_neighbor_messages
 
 
 def _q8(values: torch.Tensor) -> np.ndarray:
