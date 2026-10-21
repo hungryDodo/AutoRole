@@ -3,7 +3,7 @@ updated_at: "2026-10-21"
 status: ACTIVE
 phase: P1R_NATIVE_JOINT_ACTIVITY_ADMISSION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: bab12dcb
+head_at_state_update: 24a1ef0b
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -21,7 +21,7 @@ operating_method:
   evidence: One EXPERIMENT_INDEX.jsonl and one source register; preserve all negative and frozen evidence.
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
-  current_priority: Validated streaming source reader; execute one capped materialization pilot before matched static/direct opportunity tests. No model or role gain yet.
+  current_priority: Source materialization pilot passed with low memory; acquire remaining selected member under unchanged per-process caps, then fullCRC before any feature/model work. No role gain yet.
 
 latest_decision:
   status: EXACT_SUBSET_DECOMPOSITION_INCONCLUSIVE__NATIVE_TEMPORAL_SPATIAL_SOURCE_PROBE_NEXT
@@ -36,7 +36,7 @@ latest_decision:
     Wordclip_twoposition_pilot_has_limited_small_consumed_opportunity_andno_native_temporal_event_structure;
     seek_native_spatial_continuous_activity_to_test_jointinformation_andpersistent_responsibility_without_inventing_dynamics_for_a_win.
   claim_boundary: Consumed32dev_repeated2sources10speakerblocks_not64independent;synthetic_reliable_star_global_reference_not_localroles_nativejoint_density_int8_or_measuredradio_energy;oracle_reads_currentlabels_allnodes.
-  next_question: Do_LOCATA_actual3pose_members_match_verified_reference_rows_andpublished_metric_geometry_for_a_native_densearray_control_without_claiming_wide_wireless_nodes_or_ignoring_reference_time_duplicates.
+  next_question: After complete native audio integrity and causal frontend qualification,is there legal count signal and matched static/direct selection opportunity beyond trivial controls,without treating a densearray aswidewireless nodes.
 
 supported_claims:
   - Three native pose files pass full CRC/SHA,7169rowclock and nominal geometry checks; all420duplicate-time pose pairs differ, so zero-dt velocity is invalid. Mic distances0.04..1.946484m define one dense array, not wide wireless nodes.
@@ -78,15 +78,15 @@ ranked_hypotheses:
 
 current_experiment:
   id: locata_native_activity_v1
-  stage: STREAMING_READER_VERIFIED__CAPPED_ACQUISITION_PILOT
+  stage: PILOT_PASSED__BOUNDED_SELECTED_MEMBER_SCALE
   config: configs/tasks/locata_native_activity.yaml
   frozen_design_commit: d0288516f8c624b7e886cdd59323b8f88c3a914a
-  result: outputs/p1r_spatial/locata_audio_materialization_v1/
+  result: outputs/p1r_spatial/locata_audio_materialization_v1/batch_summary.json
   parent_result: outputs/p1r_spatial/locata_geometry_recovery_v1/finalize_v1.json
-  observed: WAV_header_declares_float64_15ch48k_120byteframes_and2867119frames;65566HTTPbytes_received_only65460compressedpayloadB;no_samples_decoded_fullCRC613d42c5_unverified. Nominal pose geometry/clock qualification retained,not measurement precision.
-  next_probe: At most12serialGETs_each<=2MiB_newbytes<=24MiB into externaldatasetroot/locata selectedfile;carrypriorcache_size_SHA_beforeeachresume. Stopfirstunacceptedfailure;acceptedtimeoutpartialmayadvanceonlyfromnewmissingfrontier,notrepeatreceivedbytes.
+  observed: Twelvefull2MiB206ranges_received25165824newB;externalcache25231284of328132476B_SHA585d272a4efba682caf7b24a259589fc3962964fd6b347f642588c16f49c853b;sum118point540s_max15point299s_RSSmax20724KiB_PSI0_noPCM_orCRC. Nominal geometry/clock qualification retained,not measurement precision.
+  next_probe: Resume fromrequest011_report_under_size_SHAguard;remaining3254523949..3557425140 is302901192B. Atmost160serialGETs_each<=2MiB_newbytes<=remaining;stopfirstunacceptedfailure_or_fullpayload_thenone_offline_CRCverify. Separate scale reports,no successful byte repeated.
   criterion: Frozen native task defines0/1/2instantaneous activity,200ms causal history,20ms stride,250ms common warmup,whole-recording fit/selection/decision boundaries andmatched static/direct costs; no speaker-disjoint/P7/wireless claim.
-  maximum_cost: Oneworker/thread/nice19idleIO,<=25s/1GiB per process,curl18s/connect8s/subprocess23s,max12GETs/24MiB thispilot;defer PSIavg10>0.1percent/RAM<3GiB/diskgate. No full archive,features,training,eval or hardware.
+  maximum_cost: Oneworker/thread/nice19idleIO,<=25s/1GiB per process,curl18s/connect8s/subprocess23s,max160additionalGETs/302901192B/4000s_stagebudget_thenoneofflineverify;defer PSIavg10>0.1percent/RAM<3GiB/diskgate. No fullarchive,PCMfeatures,training,eval or hardware.
 
 source_boundaries:
   locata: Recording1_fulltimestamp_and3poses_CRC_SHA_PASS;420duplicateposes7168covered_first1ms_prestart_globalclockfalse;one_densearray_nominalgeometry_not_measurementprecision;WAVheader_only_compressedprefix_received_no_samples_decoded_fullaudioCRC_unverified;otherrecording_outcomes_eval_closed_no_task_wireless_orphysicalsyncclaim_ETagabsent_fullMD5unverified.
@@ -103,6 +103,7 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_and_Detroit_closed.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-locata-audio-materialization-pilot-v1-20261021
   - autorole-p1r-locata-wav-header-v1-20261020
   - autorole-p1r-locata-geometry-recovery-v1-20261020
   - autorole-p1r-locata-geometry-metadata-v1-20261020
@@ -111,19 +112,20 @@ latest_decisive_evidence_ids:
   - autorole-p1r-mini-paid-prefix-v1-20261020
 
 latest_validation:
+  source_pilot: 12fullrange_reports_andhistorical_externalprefix_body_andcumulativeSHA_independently_replayed1PASS0point36s44deselected;277relatedchecks_PASS4expensive_deselected6point33s;13newreport_SHA_andall2082indexedpaths_sizes_PASS_prior535rows_unchanged;wholemember_CRCfalse. Historicalprefixremainsvalidwhen cachegrows;not task evidence.
   source_reader: 7offline_fault_tests_PASS0point16s_and276relatedchecks_PASS4expensive_deselected6point42s;20MiB_highcompression_fixture_instrumented_output<=4KiB;source_chunking64KiB_resume_size_SHA_foreignfiles_range_TLS_partial_CRC_EOF_and_nopublish_onerror_checked;dryCLI_noGET_nowrites. No real audio CRC claim.
   audio_header: Independent_retained_ZIP_prefix_RIFF_fmt_data_walk1PASS0point33s43deselected;269relatedchecks_PASS4expensive_deselected5point84s;float64_15ch48k_declared2867119frames_matches_labels_not_fullaudioCRC_or_decoded_sample_validation.
   native_clock: Full retained-byte CRC/SHA, 48kHz grid and all7169 nearest/floor VAD mappings independently replayed; 354 related checks passed, 4 expensive checks deselected. Duplicates/startup unavailability and original failed check retained.
   geometry: 12recoveryGETs_plus_original_partialprefix_unchanged_finalizer_PASS;independent_retained_bytes3memberCRC_poseclocks_andtransforms_replay1PASS0point62s42deselected;268relatedchecks_PASS4expensive_deselected6point17s;all2066paths_sizes_and13newhashes_PASS_prior533rows_unchanged. Priorfailurepreserved;nominal_table_consistency_not_metrology.
   cleanup: 364checks_PASS4expensive_deselected8point51s;1303Python_compile292YAML2JSON5TOML_parse_PASS;all2053paths_sizes_and5recent_artifact_hashes_PASS_prior532rows_and5humanfiles_unchanged. Topology11isolated_cases_match;Torch_integration_collection_failed_under1GiB_no_tests_run_no_cap_increase.
-  evidence: 535records438legacyidentities2069uniqueartifacts2388references3052374044B;prior533rows_preserved_plus16geometry_andheader_artifacts4134347B_freshhashchecked_allpaths_sizes_PASS_not_full3GBrehash.
-  dashboard: Refreshed535records2069artifacts0missing;35headline_hashes14pages4charts_navigation_filters_sourceIDs_escaping_standalone_PASS. No live simulator or browser-visual claim.
+  evidence: 536records438legacyidentities2082uniqueartifacts2401references3052402746B;prior535rows_preserved_plus13pilot_report_artifacts28702B;external25MiBprefix_notcopied_intoGit_orindexstores.
+  dashboard: Refreshed536records2082artifacts0missing;35headline_hashes14pages4charts_navigation_filters_sourceIDs_escaping_standalone_PASS. No live simulator or browser-visual claim.
 
 review_dashboard:
-  as_of: "2026-10-20"
+  as_of: "2026-10-21"
   html: AutoRole_research_dashboard.html
   source: dashboard/index.html
-  evidence_until: "2026-10-20"
+  evidence_until: "2026-10-21"
   literature_verified: "2026-10-20"
   interpretation: Derived_view_not_new_evidence;no_stable_end_to_end_role_gain_yet;actual_board_engineering_exists.
 cleanup_checkpoint:
@@ -148,7 +150,7 @@ independent_work_available:
   - Current consumed wordclip controls support diagnosis, not threshold retuning or another model sweep. Other closed evaluation boundaries remain closed.
 
 next_action: >-
-  Execute the frozen12request<=24MiB source-materialization pilot serially with scripts/data/fetch_locata_audio.py;
-  reuse65460retained bytes and verify prior run size/SHA at each resume. Preserve rejected bodies and failures; accepted transport partial is not source admission.
+  Execute the frozen selected-member scale with scripts/data/fetch_locata_audio.py --actual --resume andpriorcache size/SHA;
+  atmost160additionalserialGETs_thenoneoffline--verify_ifexactcompressedsize;preservepartials/rejectedbodies/failures,no successful bytes repeated.
   No model training until fullaudio integrity,recording-level splits,paid inputs and bounded training plan are qualified; duplicate poses never become independent examples or zero-dt velocities.
   Keep the full Goal ACTIVE; dense-array metadata is not wide-deployment, role, radio or energy evidence.

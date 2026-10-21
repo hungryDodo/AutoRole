@@ -229,6 +229,48 @@ def test_locata_pose_partial_transfer_is_retained_without_admission() -> None:
     assert {p.name for p in directory.iterdir()} == {"chunk_0.json", "chunk_1.json"}
 
 
+def test_locata_audio_materialization_pilot_replays_historical_cache_prefix() -> None:
+    import pytest
+
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-audio-materialization-pilot-v1-20261021")
+    assert len(row["artifacts"]) == 13
+    artifacts = {Path(a["path"]).name: a for a in row["artifacts"]}
+    for artifact in artifacts.values():
+        path = ROOT / artifact["path"]
+        assert path.stat().st_size == artifact["size_bytes"] and MODULE._sha256(path) == artifact["sha256"]
+    summary = json.loads((ROOT / row["raw_result"]).read_bytes())
+    reports = [json.loads((ROOT / artifacts[f'request_{i:03}.json']["path"]).read_bytes()) for i in range(12)]
+    assert summary["request_count"] == summary["full_ranges"] == 12 and summary["new_bytes"] == 12*2097152
+    assert summary["accepted_transport_partials"] == 0 and summary["cache_after_bytes"] == 25231284
+    for i, report in enumerate(reports):
+        start = 3229358125 + i*2097152; end = start+2097151
+        assert report["complete"] and report["range_complete"] and report["outcome"] == "complete"
+        assert report["status"] == 206 and report["returncode"] == 0 and report["metrics"]["ssl_verify_result"] == 0
+        assert (report["start"], report["end"], report["body_bytes"]) == (start, end, 2097152)
+        assert report["headers"]["Content-Range"] == f'bytes {start}-{end}/6207354195' and report["headers"]["Content-Length"] == "2097152"
+        assert report["cache_before"] == 65460+i*2097152 and report["cache_after"] == 65460+(i+1)*2097152
+        assert not report["whole_member_crc_verified"] and not report["pcm_samples_decoded"] and not report["cache_payload_complete"]
+    assert not summary["whole_member_crc_verified"] and not summary["pcm_samples_decoded"]
+    for key in ("whole_member_crc_verified", "pcm_samples_decoded", "features_computed", "model_training", "task_quality_or_role_evidence"):
+        assert row["boundaries"][key] is False
+    path = Path(summary["cache_path"])
+    if not path.exists(): pytest.skip("external source cache is not present")
+    assert path.stat().st_size >= summary["cache_after_bytes"]
+    retained = json.loads((ROOT / "outputs/p1r_spatial/locata_wav_header_v1/chunk_1.json").read_bytes())
+    assert MODULE._sha256(ROOT / "outputs/p1r_spatial/locata_wav_header_v1/chunk_1.json") == "0ad81a6170745afe7dcc40bcf2ccdf971374315e2cb5e46df198bfc6dae8e546"
+    prefix = base64.b64decode(retained["body_base64"], validate=True)[76:]
+    with path.open('rb') as stream:
+        first = stream.read(65460); assert first == prefix
+        cumulative = hashlib.sha256(first)
+        for report in reports:
+            chunk = stream.read(2097152)
+            assert len(chunk) == 2097152 and hashlib.sha256(chunk).hexdigest() == report["body_sha256"]
+            cumulative.update(chunk)
+            assert cumulative.hexdigest() == report["cache_after_sha256"]
+    assert cumulative.hexdigest() == summary["cache_after_sha256"]
+
+
 def test_locata_wav_header_replays_retained_prefix() -> None:
     import struct
     import zlib
@@ -1194,12 +1236,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=535, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=536, require_local=True
     )
-    assert summary["unique_ids"] == 535
+    assert summary["unique_ids"] == 536
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2069
-    assert summary["verified_local_artifacts"] == 2069
+    assert summary["unique_artifacts"] == 2082
+    assert summary["verified_local_artifacts"] == 2082
     assert summary["missing_local_artifacts"] == 0
 
 

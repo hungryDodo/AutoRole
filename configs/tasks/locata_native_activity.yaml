@@ -63,8 +63,8 @@ source_materialization_next:
   action: Run validated selected-member reader in one bounded pilot batch; reuse65460compressed bytes already received. No model or feature computation.
   command: scripts/data/fetch_locata_audio.py
   cache: Use the existing external dataset-root convention, not a base64-in-memory full-wave buffer or committed raw file.
-  remaining_archive_span: [3229358125, 3557425140]
-  remaining_bytes: 328067016
+  initial_missing_archive_span: [3229358125, 3557425140]
+  initial_missing_bytes: 328067016
   admission: Whole-member CRC613d42c5 and exact344054472expanded bytes plus PCM sample count,channel order andcausal frontend checks must precede model/effect claims.
   resource_design: Stream to disk with fixed-size buffers,one worker/thread/nice19idleIO,<=25s/1GiB per stage; check free disk/RAM/PSI and freeze acquisition batch limits before further GETs. No full6.2GB archive.
   initial_batch:
@@ -76,4 +76,15 @@ source_materialization_next:
     transport: Exact HTTP206 range/content length/archive total/identity encoding/TLS;curl18s_total8s_connect23s_subprocess,no redirects/retries. Accepted curl28 partial is explicitly not a complete range; next request starts after received bytes.
     stop: Stop on first unaccepted response,resource deferral,foreign file,integrity error,or batch cap. Preserve failures and partials; never overwrite an existing WAV or source cache.
     admission_gate: Whole compressed-size/deflate-eof/expanded-size/CRC613d42c5 before source admission; even full payload byte count or one complete HTTP range is insufficient.
+  scale_after_pilot:
+    rationale: Twelve full2MiB ranges passed with20724KiB maximum process RSS andzero memory PSI; same bounds can acquire the remaining selected member,not the full archive.
+    resume_from: outputs/p1r_spatial/locata_audio_materialization_v1/request_011.json
+    maximum_additional_requests: 160
+    maximum_new_bytes: 302901192
+    maximum_bytes_per_request: 2097152
+    expected_full_ranges_if_no_partials: 145
+    reports: outputs/p1r_spatial/locata_audio_materialization_scale_v1/
+    resource_bound: Same single-worker25s/1GiB/thread1/nice19idleIO andcurl18s/connect8s/subprocess23s limits,withfresh memory/disk gates before every request. At most4000s total stage budget,not an unbounded download.
+    stop: Stop first unaccepted response/resource/integrity failure; accepted206timeoutpartial may advance only to its new missing byte. Stop allGETs immediately at328132476cached bytes.
+    final_check: Only after exact compressed byte count,one offline streaming --verify within25s/1GiB;preserve compressed source and failed verification partial,never overwriteexistingWAV. CRC/EOF/size then publish; no PCM feature/scoring/training.
 references: [locata_final_release_native_activity_2020, wav_container_header_semantics, python_stream_deflate_reference, mariotte_channel_combination_vad_osd_2024, rahou_bredin_multilatency_segmentation_2024, stoeter_chakrabarty_edler_habets_countnet_2018]
