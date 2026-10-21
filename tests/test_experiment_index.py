@@ -19,6 +19,25 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_locata_public_metadata_does_not_admit_unread_corpus() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-native-metadata-v1-20261020")
+    assert len(row["artifacts"]) == 1
+    raw = (ROOT / row["raw_result"]).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == row["raw_result_sha256"]
+    assert len(raw) == row["artifacts"][0]["size_bytes"]
+    record = json.loads(raw)
+    body = record["original_utf8_response"].encode()
+    assert len(body) == record["response_bytes"] == 8867
+    assert hashlib.sha256(body).hexdigest() == record["response_sha256"]
+    value = json.loads(body)
+    assert record["complete"] and record["status"] == 200 and value["id"] == 3630471
+    assert value["metadata"]["license"] == record["metadata"]["license"] == {"id": "odc-by"}
+    assert record["metadata"]["files"] == [{k: f[k] for k in ("key", "size", "checksum", "links")} for f in value["files"]]
+    assert row["boundaries"]["public_metadata_only"] and row["boundaries"]["provider_archive_checksum_declaration_only"]
+    assert not any(row["boundaries"][k] for k in ("whole_archive_checksum_verified", "audio_or_VAD_downloaded", "native_clock_admitted", "native_distributed_nodes_admitted", "model_training", "role_evidence"))
+
+
 def test_subset_ceiling_preserves_exact_oracle_and_illegal_static_decomposition() -> None:
     import numpy as np
 
@@ -684,12 +703,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=524, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=525, require_local=True
     )
-    assert summary["unique_ids"] == 524
+    assert summary["unique_ids"] == 525
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2030
-    assert summary["verified_local_artifacts"] == 2030
+    assert summary["unique_artifacts"] == 2031
+    assert summary["verified_local_artifacts"] == 2031
     assert summary["missing_local_artifacts"] == 0
 
 
