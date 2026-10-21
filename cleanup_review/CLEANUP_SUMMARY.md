@@ -71,6 +71,14 @@ historical module is live. Indexed runner/config references prevent treating age
 
 ## Handoff
 
+Post-checkpoint delta rechecked after recording2 completion: all 13 changed files have current
+references; no new disposable cache/build directory or safe whole-file deletion was found.
+Obsolete running-job/progress duplication was removed from the existing active state; guide plus
+state now totals **237 lines**. Fresh verification of **549 index rows / 2,427 unique artifacts /
+3,084,132,695 bytes** passed every path, size and SHA in **4.84s**. The added evidence is research
+progress, not counted as cleanup savings. Root's related checks: **359 passed, four expensive
+checks deselected in12.57s**; 1,311 tracked Python files compile, 293 YAML and five TOML parse.
+
 Safe to continue the existing Goal, **not** a claim of scientific completion or closed historical
 coverage gaps. Use `ACTIVE_RESEARCH_STATE.yaml` for the live next action instead of duplicating it
 here. Recording2 labels have already been inspected for source qualification; do not describe

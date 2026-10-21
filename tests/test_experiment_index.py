@@ -302,6 +302,102 @@ def test_locata_audio_transport_recovery_historical_prefix() -> None:
     assert body.hexdigest() == report['body_sha256'] and digest.hexdigest() == report['cache_after_sha256'] == '1010fbfa6f1656820503b8d341e7d99d238789d2ea90811ecb712b9bb0bd1c0b'
 
 
+def test_locata_recording2_complete_source_and_selection_replay() -> None:
+    import numpy as np
+    import pytest
+    import zlib
+    import struct
+    from autorole.data import locata_activity_features as front
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    def row(name): return next(r for r in rows if r['id'] == f'autorole-p1r-locata-recording2-{name}-20261021')
+    old = row('audio-continuation-failure-v1'); recovered = row('audio-materialization-recovery-v2')
+    qualified = row('native-qualification-v1'); selected = row('selection-v1')
+    assert [len(r['artifacts']) for r in (recovered, qualified, selected)] == [48, 2, 2]
+    for r in (recovered, qualified, selected):
+        for a in r['artifacts']:
+            path = ROOT / a['path']; assert path.stat().st_size == a['size_bytes'] and MODULE._sha256(path) == a['sha256']
+    reports = [json.loads((ROOT / a['path']).read_bytes()) for a in old['artifacts'] if Path(a['path']).name.startswith('chunk_')][:118]
+    reports += [json.loads((ROOT / a['path']).read_bytes()) for a in recovered['artifacts'] if Path(a['path']).name.startswith('chunk_')]
+    assert len(reports) == 165
+    verify = json.loads((ROOT / recovered['raw_result']).read_bytes()); offset = 65460
+    assert verify['complete'] and verify['whole_member_crc_verified'] and verify['crc32'] == '4e30412c' and not verify['pcm_samples_decoded']
+    for r in reports:
+        assert r['complete'] and r['range_complete'] and r['status'] == 206 and r['returncode'] == 0 and r['metrics']['ssl_verify_result'] == 0
+        assert r['cache_before'] == offset and r['start'] == 3912648383 + offset
+        assert r['headers']['Content-Range'] == f'bytes {r["start"]}-{r["end"]}/6207354195' and r['headers']['Content-Length'] == str(r['body_bytes'])
+        offset += r['body_bytes']; assert r['cache_after'] == offset
+    assert offset == verify['compressed_bytes'] == 344312956 and verify['expanded_bytes'] == 360775872
+    result = json.loads((ROOT / selected['raw_result']).read_bytes())
+    with np.load(ROOT / selected['artifacts'][1]['path'], allow_pickle=False) as saved:
+        x = saved['features'].reshape(-1, 724).astype(np.float64); labels = saved['labels'].copy(); cuts = saved['cuts'].copy(); ids = saved['endpoint_indices'].copy()
+        predictions = {m: saved[f'{m}_predictions'].copy() for m in ('energy', 'mlp')}
+    endpoints = np.arange(12000, 3006464, 960); np.testing.assert_array_equal(cuts, endpoints[ids])
+    np.testing.assert_array_equal(ids, np.linspace(0, len(endpoints)-1, 256, dtype=np.int64))
+    assert np.bincount(labels, minlength=3).tolist() == [55, 112, 89]
+    y = np.repeat(labels, 15)
+    def check(pred, metric, truth=y):
+        c = np.bincount(truth.astype(np.int64)*3 + pred.reshape(-1).astype(np.int64), minlength=9).reshape(3, 3)
+        d = c.sum(0)+c.sum(1); f = np.divide(2*c.diagonal(), d, out=np.zeros(3), where=d != 0)
+        assert c.tolist() == metric['confusion']; np.testing.assert_allclose([np.trace(c)/len(truth), f.mean()], [metric['accuracy'], metric['macro_f1']], atol=1e-12, rtol=0)
+        np.testing.assert_allclose(f, metric['per_class_f1'], atol=1e-12, rtol=0)
+    for method in ('energy', 'mlp'):
+        binding = result['model_bindings'][method]; model_path = Path(binding['npz_path']); report_path = Path(binding['report_path'])
+        assert MODULE._sha256(model_path) == binding['npz_sha256'] and MODULE._sha256(report_path) == binding['report_sha256']
+        with np.load(model_path, allow_pickle=False) as model:
+            z = (x-model['mean'])/model['std']; logits = (z[:, :4] if method == 'energy' else z) @ model['parameter_0'] + model['parameter_1']
+            if method == 'mlp': logits = np.maximum(logits, 0) @ model['parameter_2'] + model['parameter_3']
+        np.testing.assert_array_equal(np.argmax(logits, axis=1).reshape(256, 15), predictions[method]); check(predictions[method], result['models'][method]['pooled'])
+        for block in result['models'][method]['chronological_blocks']:
+            ix = slice(block['first_index'], block['last_index']+1); yy = np.repeat(labels[ix], 15); pp = predictions[method][ix].reshape(-1)
+            check(pp, block, yy)
+        for channel, metric in enumerate(result['models'][method]['per_channel']): check(predictions[method][:, channel], metric, labels)
+    for k in range(3):
+        control = result['controls'][str(k)]; check(np.full((256, 15), k), control['pooled'])
+        for block in control['chronological_blocks']:
+            count = block['last_index'] - block['first_index'] + 1; truth = np.repeat(labels[block['first_index']:block['last_index']+1], 15)
+            check(np.full(count*15, k), block, truth)
+    assert result['controls']['train_prior']['class'] == 2 and result['controls']['train_prior']['pooled'] == result['controls']['2']['pooled']
+    assert result['complete'] and not result['model_training'] and result['model_evaluation'] and not result['recording3_opened']
+    qual = json.loads((ROOT / qualified['raw_result']).read_bytes()); assert qual['endpoint_count'] == 3120 and qual['endpoint_target_counts'] == [683, 1393, 1044]
+    vad = []
+    meta_dir = ROOT / 'outputs/p1r_spatial/locata_recording2_metadata_v1'
+    for index in (0, 2):
+        first = json.loads((meta_dir / f'request_{index:03}.json').read_bytes()); second = json.loads((meta_dir / f'request_{index+1:03}.json').read_bytes())
+        local = base64.b64decode(first['body_base64'], validate=True); suffix = base64.b64decode(second['body_base64'], validate=True)
+        for report, body in ((first, local), (second, suffix)):
+            assert report['complete'] and report['status'] == 206 and hashlib.sha256(body).hexdigest() == report['body_sha256']
+        _, _, _, _, _, _, crc, compressed, size, namelen, extralen = struct.unpack('<IHHHHHIIIHH', local)
+        payload = suffix[namelen+extralen:]; assert len(payload) == compressed
+        decoder = zlib.decompressobj(-15); body = decoder.decompress(payload, size+1)
+        assert decoder.eof and not decoder.unused_data and len(body) == size and binascii.crc32(body) == crc
+        head, body = body.split(b'\n', 1); assert head.strip() == b'VAD'
+        v = np.fromstring(body.decode('ascii'), sep=' ', dtype=np.uint8); assert len(v) == 3006464 and np.all(v <= 1); vad.append(v)
+    target = vad[0] + vad[1]
+    assert np.bincount(target, minlength=3).tolist() == [669272, 1334331, 1002861]
+    assert np.bincount(target[endpoints], minlength=3).tolist() == qual['endpoint_target_counts']
+    np.testing.assert_array_equal(target[cuts], labels)
+    with np.load(ROOT / qualified['artifacts'][1]['path'], allow_pickle=False) as saved:
+        qc = saved['cuts'].copy(); qf = saved['features'].copy()
+    assert qc.tolist() == [12000, 759840, 1508640, 2257440, 3006240] and qf.shape == (5, 15, 724)
+    cache = Path(verify['compressed_path']); wave = Path(verify['wave_path'])
+    if not cache.exists() or not wave.exists(): pytest.skip('external verified source is absent')
+    header = json.loads((ROOT / 'outputs/p1r_spatial/locata_recording2_header_v1/chunk_1.json').read_bytes())
+    prefix = base64.b64decode(header['body_base64'], validate=True)[76:]
+    with cache.open('rb') as stream:
+        first = stream.read(65460); assert first == prefix; cumulative = hashlib.sha256(first)
+        for r in reports:
+            body = hashlib.sha256(); remaining = r['body_bytes']
+            while remaining:
+                chunk = stream.read(min(65536, remaining)); assert chunk
+                body.update(chunk); cumulative.update(chunk); remaining -= len(chunk)
+            assert body.hexdigest() == r['body_sha256'] and cumulative.hexdigest() == r['cache_after_sha256']
+    assert cumulative.hexdigest() == verify['compressed_sha256'] and wave.stat().st_size == verify['expanded_bytes'] and MODULE._sha256(wave) == verify['sha256']
+    with front.VerifiedLocataWave(wave, qual['verification_report_path'], expected_verification_sha256=qual['verification_report_sha256'], recording=2) as reader:
+        for i, cut in enumerate(qc):
+            block = reader.history(int(cut), range(15))
+            for channel in range(15): np.testing.assert_array_equal(front.activity_features(block[:, channel]), qf[i, channel])
+
+
 def test_locata_recording2_metadata_independent_replay() -> None:
     import struct
     import zlib
@@ -1717,12 +1813,12 @@ def test_locata_recording2_audio_continuation_failure_replay(tmp_path) -> None:
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=546, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=549, require_local=True
     )
-    assert summary["unique_ids"] == 546
+    assert summary["unique_ids"] == 549
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2375
-    assert summary["verified_local_artifacts"] == 2375
+    assert summary["unique_artifacts"] == 2427
+    assert summary["verified_local_artifacts"] == 2427
     assert summary["missing_local_artifacts"] == 0
 
 
