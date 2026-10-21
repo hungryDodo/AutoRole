@@ -26,6 +26,139 @@ learned_spec = importlib.util.spec_from_file_location('locata_learned', ROOT / '
 learned = importlib.util.module_from_spec(learned_spec)
 learned_spec.loader.exec_module(learned)
 
+linear_spec = importlib.util.spec_from_file_location('locata_linear_convergence', ROOT / 'scripts/data/run_locata_linear_convergence.py')
+linear_convergence = importlib.util.module_from_spec(linear_spec)
+linear_spec.loader.exec_module(linear_convergence)
+
+
+def test_linear_convergence_gradient_and_stationarity():
+    pytest.importorskip('scipy')
+    rng = np.random.default_rng(214)
+    x = rng.normal(size=(1024, 4)); y = (np.arange(1024) % 3).astype(np.uint8)
+    x[:, 0] += y
+    parent = {'mean': x.mean(axis=0), 'std': np.maximum(x.std(axis=0), 1e-6),
+              'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)}
+    normalized = (x-parent['mean'])/parent['std']; weights = len(y)/(3*np.bincount(y))
+    theta = rng.normal(size=15) * .1
+    _, grad = linear_convergence.objective(theta, normalized, y, weights)
+    for i in range(15):
+        delta = np.zeros(15); delta[i] = 1e-6
+        numeric = (linear_convergence.objective(theta+delta, normalized, y, weights)[0]
+                   - linear_convergence.objective(theta-delta, normalized, y, weights)[0]) / 2e-6
+        assert grad[i] == pytest.approx(numeric, abs=1e-8)
+    result, info = linear_convergence.optimize(x, y, parent)
+    assert info['success'] and info['gradient_infinity'] <= 1e-5 and info['loss_last'] < info['loss_first']
+    assert result['parameter_0'].shape == (4, 3)
+    with pytest.raises(ValueError, match='normalization'):
+        linear_convergence.optimize(x, y, dict(parent, mean=np.zeros(4)))
+
+
+def test_linear_convergence_full_synthetic_subset_evaluation():
+    y = (np.arange(256) % 3).astype(np.uint8)
+    p = np.full((256, 15, 3), .1, dtype=np.float32)
+    p[np.arange(256)[:, None], np.arange(15)[None, :], y[:, None]] = .8
+    model = {'mean': np.zeros(4), 'std': np.ones(4), 'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)}
+    saved = {'mlp_posterior': np.stack((p, p)), 'r2_labels': y}
+    mean_report = {'summaries': {'mlp': {str(k): {'r1_selected_subset': list(range(15-k, 15))} for k in (1, 2, 4)}}}
+    old = {'summaries': {'linear': {str(k): {'own_r1_subset': list(range(k))} for k in learned.KS}}}
+    summary, rows, predictions, flag = linear_convergence.evaluate(p, {'labels': y}, mean_report, saved, model, model, old)
+    assert len(rows) == 2972 and not flag
+    assert summary['2']['old_linear_r1_subset'] == [0, 1] and summary['2']['frozen_mean_r1_subset'] == [13, 14]
+    assert summary['2']['cost']['float32_posterior_payload_bytes'] == 24
+    assert summary['2']['receiver_classifier_macs'] == 12 and len(predictions) == 32
+    assert all(np.isfinite(row[-3:-1]).all() for row in rows)
+
+
+def test_linear_convergence_rejects_optimizer_failure(monkeypatch):
+    scipy_optimize = pytest.importorskip('scipy.optimize')
+    from types import SimpleNamespace
+    x = np.random.default_rng(9).normal(size=(1024, 4)); y = (np.arange(1024) % 3).astype(np.uint8)
+    parent = {'mean': x.mean(axis=0), 'std': x.std(axis=0), 'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)}
+    def failed(function, theta, **kwargs):
+        assert kwargs['options']['maxiter'] == 256 and kwargs['options']['maxfun'] == 512
+        return SimpleNamespace(x=theta, success=False, status=1, message='iteration cap', nit=256, nfev=512)
+    monkeypatch.setattr(scipy_optimize, 'minimize', failed)
+    with pytest.raises(ValueError, match='convergence criterion') as failure:
+        linear_convergence.optimize(x, y, parent)
+    assert failure.value.info['status'] == 1 and failure.value.info['evaluations'] == 512
+    assert failure.value.info['options']['maxls'] == 20
+
+
+def test_linear_convergence_fit_never_opens_recording2(tmp_path, monkeypatch):
+    runner = linear_convergence
+    monkeypatch.setattr(runner.pilot.qualifier, '_output_path', lambda value: str(value))
+    monkeypatch.setattr(runner.source, '_resources', lambda *args: {})
+    monkeypatch.setattr(runner.pilot, 'provenance', lambda: {'head': 'synthetic'})
+    labels = (np.arange(256) % 3).astype(np.uint8)
+    monkeypatch.setattr(runner.fusion, 'load_features', lambda *args: ({'labels': labels}, {'sha256': 'input'}))
+    monkeypatch.setattr(runner.learned, 'load_oof', lambda *args: (np.full((256, 15, 3), 1/3, dtype=np.float32), []))
+    _, _, subsets = runner.learned.training_examples(np.full((256, 15, 3), 1/3, dtype=np.float32), labels, 'linear')
+    parent = {'sampled_subsets': subsets}
+    monkeypatch.setattr(runner.learned, 'load_head', lambda *args: (parent, {'sha256': runner.PARENT_SHA}))
+    monkeypatch.setattr(runner.learned, 'load_mean', lambda *args: pytest.fail('fit accessed recording 2'))
+    monkeypatch.setattr(runner, 'optimize', lambda *args: ({'parameter_0': np.zeros((4, 3))}, {'success': True}))
+    folds = sum((['--fold-report', str(i), '--fold-sha256', sha] for i, sha in enumerate(runner.learned.FOLD_SHA)), [])
+    output = tmp_path / 'fit.json'
+    args = ['--actual', '--stage', 'fit', '--r1-report', 'fake', '--parent-report', 'fake', *folds,
+            '--output-json', str(output), '--output-npz', str(tmp_path / 'fit.npz')]
+    assert runner.main(args) == 0
+    assert json.loads(output.read_text())['recording2_opened'] is False
+    with pytest.raises(FileExistsError): runner.main(args)
+
+
+def test_linear_convergence_synthetic_fit_report_and_evaluation_roundtrip(tmp_path, monkeypatch):
+    runner = linear_convergence
+    monkeypatch.setattr(runner.pilot.qualifier, '_output_path', lambda value: str(value))
+    monkeypatch.setattr(runner.source, '_resources', lambda *args: {})
+    monkeypatch.setattr(runner.pilot, 'provenance', lambda: {'head': 'synthetic'})
+    y = (np.arange(256) % 3).astype(np.uint8)
+    p = np.full((256, 15, 3), .1, dtype=np.float32)
+    p[np.arange(256)[:, None], np.arange(15)[None, :], y[:, None]] = .8
+    data = {'labels': y, 'cuts': np.arange(256) * 9600}
+    monkeypatch.setattr(runner.fusion, 'load_features', lambda *args: (data, {'sha256': 'input'}))
+    monkeypatch.setattr(runner.learned, 'load_oof', lambda *args: (p, []))
+    _, _, subsets = runner.learned.training_examples(p, y, 'linear')
+    parent = {'sampled_subsets': subsets, 'mean': np.zeros(4), 'std': np.ones(4),
+              'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)}
+    monkeypatch.setattr(runner.learned, 'load_head', lambda *args: (parent, {'sha256': runner.PARENT_SHA}))
+    arrays = {k: parent[k] for k in ('mean', 'std', 'parameter_0', 'parameter_1')}
+    arrays.update(loss_trace=np.array([2., 1.]), gradient=np.zeros(15))
+    info = {'success': True, 'gradient_infinity': 0., 'loss_first': 2., 'loss_last': 1.,
+            'method': 'L-BFGS-B', 'scipy_version': '1.16.2', 'options': runner.OPTIONS}
+    monkeypatch.setattr(runner, 'optimize', lambda *args: (arrays, info))
+    mean = {'summaries': {'mlp': {str(k): {'r1_selected_subset': list(range(k))} for k in (1, 2, 4)}}}
+    saved = {'mlp_posterior': np.stack((p, p)), 'r2_labels': y, 'r2_cuts': data['cuts']}
+    monkeypatch.setattr(runner.learned, 'load_mean', lambda *args: (mean, saved))
+    old = {'schema': runner.learned.SCHEMA, 'complete': True, 'stage': 'evaluate', 'fold_bindings': [],
+           'summaries': {'linear': {str(k): {'own_r1_subset': list(range(k))} for k in runner.learned.KS}}}
+    original_read = runner.pilot._read_pinned
+    monkeypatch.setattr(runner.pilot, '_read_pinned', lambda path, sha, cap: json.dumps(old).encode()
+                        if sha == runner.OLD_EVAL_SHA else original_read(path, sha, cap))
+    folds = sum((['--fold-report', str(i), '--fold-sha256', sha] for i, sha in enumerate(runner.learned.FOLD_SHA)), [])
+    base = ['--actual', '--r1-report', 'fake', '--parent-report', 'fake', *folds]
+    fit = tmp_path / 'fit.json'
+    assert runner.main(base + ['--stage', 'fit', '--output-json', str(fit), '--output-npz', str(tmp_path / 'fit.npz')]) == 0
+    fit_sha = hashlib.sha256(fit.read_bytes()).hexdigest()
+    result = tmp_path / 'evaluation.json'
+    args = base + ['--stage', 'evaluate', '--fit-report', str(fit), '--fit-sha256', fit_sha,
+                   '--fusion-report', 'fake', '--old-evaluation', 'fake', '--output-json', str(result),
+                   '--output-npz', str(tmp_path / 'eval.npz'), '--output-csv', str(tmp_path / 'eval.csv')]
+    assert runner.main(args) == 0
+    assert json.loads(result.read_text())['csv_rows'] == 2972
+    bad = json.loads(fit.read_text()); bad['recording2_opened'] = True
+    bad_path = tmp_path / 'bad.json'; bad_path.write_text(json.dumps(bad))
+    with pytest.raises(ValueError, match='fit report mismatch'):
+        runner.load_successor(str(bad_path), hashlib.sha256(bad_path.read_bytes()).hexdigest(), [])
+    with pytest.raises(ValueError, match='SHA'):
+        runner.load_successor(str(fit), '0' * 64, [])
+    versions = iter([{'head': 'before'}, {'head': 'after'}])
+    monkeypatch.setattr(runner.pilot, 'provenance', lambda: next(versions))
+    changed = args[:-6] + ['--output-json', str(tmp_path / 'changed.json'), '--output-npz', str(tmp_path / 'changed.npz'),
+                           '--output-csv', str(tmp_path / 'changed.csv')]
+    assert runner.main(changed) == 1
+    failure = json.loads((tmp_path / 'changed.json').read_text())
+    assert not failure['complete'] and 'provenance changed' in failure['terminal_error']
+
 
 def test_learned_fusion_features_and_fixed_training_subsets():
     active = np.array([[[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]]], dtype=np.float32)

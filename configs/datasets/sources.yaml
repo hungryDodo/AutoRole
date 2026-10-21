@@ -1,4 +1,30 @@
 research_sources:
+  scipy_lbfgsb_stationarity_1_16_2:
+    title: SciPy 1.16.2 minimize L-BFGS-B options and stopping criteria
+    url: https://docs.scipy.org/doc/scipy-1.16.2/reference/optimize.minimize-lbfgsb.html
+    verified: "2026-10-21"
+    source_status: Official_pinned_version_options_gtol_ftol_maxiter_maxfun_andanalyticjac_read;localinstalled_version1point16point2_confirmed.
+    supported_claim: gtol_bounds_maximum_projected_gradient_ftol_is_relative_objective_change_anditeration_orfunction_limits_can_terminate_unsuccessfully.
+    limitation: Solver_success_is_not_generalization_or_macroF1_optimality;our_extra_gradientgate_is_required_andtrainingcut_dependence_remains.
+    consequence: One_warmstarted_trainonly_linear_baseline_with_fixed_tolerances_andanalytic_gradient_no_sweep_workers_or_new_install;retain32step_result_andall_failures.
+  cawley_talbot_selection_bias_2010:
+    title: On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation
+    url: https://www.jmlr.org/papers/volume11/cawley10a/cawley10a.pdf
+    verified: "2026-10-21"
+    source_status: Primary_JMLR_article_introduction_andsection4point1_read.
+    supported_claim: Finite_sample_selection_criterion_variance_can_produce_model_selection_overfitting;compare_learning_andselection_procedures_together_andkeep_evaluation_separate.
+    limitation: Does_not_prove_our_LOCATA_subset_difference_is_overfitting;dependent_temporal_folds_are_not_independent_resamples_or_an_automatically_valid_nestedCV.
+    consequence: After_moment_ownsubset_gain_is_absorbed_by_mean_on_the_same_subset_report_selector_decoder_interaction_andtrainonly_ranking_stability_before_dynamic_role_attribution;never_promote_R2_hindsight_subset_to_deployable_baseline.
+    search_scope: Why_ownR1_selected_K4_policies_differ_by0point01755_F1_while_same_subset_moment_vsmean_differs_by0point000677;exclude_generic_latestpaper_lists.
+  guo_pleiss_sun_weinberger_calibration_2017:
+    title: On Calibration of Modern Neural Networks
+    url: https://proceedings.mlr.press/v70/guo17a/guo17a.pdf
+    verified: "2026-10-21"
+    source_status: Primary_ICML_PMLR_article_section4point2_equation9_andsection5_read.
+    supported_claim: Temperature_scaling_fits_one_positive_scalar_on_calibration_data_and_preserves_individual_class_argmax;better_confidence_calibration_and_better_classification_accuracy_are_distinct.
+    limitation: Our_probabilityfeature_affine_orMLP_heads_are_not_temperature_scaling;audio_development_resampling_andbalancedCE_do_not_inherit_their_image_NLP_calibration_results_or_guarantee_deployable_utility.
+    consequence: Inspect_R1_only_objective_gradient_andproper_scores_before_interpreting32Adam_steps_as_a_strong_linear_control;separate_calibration_andclassaccuracy_from_multinode_information_or_role_claims.
+    search_scope: Confidence_controls_fail_and32step_head_loss_keeps_decreasing;new_ICML2026_SMART_primary_abstract_seen_but_PDF_contenttype_unavailable_so_no_implementation_claim_or_method_import.
   sklearn_stacking_training_scope:
     title: StackingClassifier training-prediction scope
     url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.StackingClassifier.html

@@ -2157,14 +2157,106 @@ def test_locata_crossfit_independent_forward_replay(tmp_path) -> None:
     print(f'OOF pooled_accuracy={pooled[1]:.9f} pooled_macro_f1={pooled[2]:.9f} all15_accuracy={all15[1]:.9f} all15_macro_f1={all15[2]:.9f}')
 
 
+def test_locata_learned_fusion_independent_replay(tmp_path) -> None:
+    import itertools
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT/'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-learned-fusion-v1-20261021')
+    index=tmp_path/'index.jsonl'; index.write_text(json.dumps(row)+'\n')
+    assert validate_index(index,expect_rows=1,require_local=True)['verified_local_artifacts'] == 9
+    for a in row['artifacts']:
+        p=ROOT/a['path']; assert p.stat().st_size == a['size_bytes'] and MODULE._sha256(p) == a['sha256']
+    assert len(row['artifacts']) == 9 and sum(a['size_bytes'] for a in row['artifacts']) == 1838334
+    report=json.loads((ROOT/row['raw_result']).read_bytes()); assert report['complete'] and report['csv_rows'] == 11888 and report['exploratory_moment_information_flag'] is False
+    assert report['provenance_before'] == report['provenance_after'] and not report['source_pcm_opened'] and not report['recording3_opened']
+    meanpath=ROOT/'outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json'; mean=json.loads(meanpath.read_bytes())
+    assert MODULE._sha256(meanpath) == report['fusion_report_sha256'] == '277a76b5fb177cd500a21893cd0cac06539f9a40ba48b7e438fac4bff58740a0'
+    ppath=ROOT/'outputs/p1r_spatial/locata_fusion_opportunity_v1/posteriors_v1.npz'
+    assert MODULE._sha256(ppath) == '8fcadd9dff897a649c34d457e20adea3e52a4fbfad6d59ef6c2ee3d2511597e8'
+    saved=np.load(ppath,allow_pickle=False); labels=[saved['r1_labels'],saved['r2_labels']]; probs=[np.empty((256,15,3),np.float32),saved['mlp_posterior'][1]]
+    covered=np.zeros(256,dtype=np.uint8)
+    for fold,b in enumerate(report['fold_bindings']):
+        assert MODULE._sha256(Path(b['report'])) == b['sha256'] and MODULE._sha256(Path(b['npz']['path'])) == b['npz']['sha256']
+        with np.load(b['npz']['path'],allow_pickle=False) as z:
+            held=z['held_indices']; np.testing.assert_array_equal(held,np.arange(64*fold,64*(fold+1)))
+            assert not covered[held].any(); covered[held]+=1; probs[0][held]=z['held_posterior']; np.testing.assert_array_equal(z['held_labels'],labels[0][held])
+    assert covered.tolist() == [1]*256
+    def feats(p,head):
+        v=p.astype(np.float64); m=v.mean(axis=1); k=np.full((len(v),1),np.log(v.shape[1])/np.log(15))
+        return np.concatenate((m,v.max(axis=1),v.var(axis=1),k),axis=1) if head == 'moment_mlp' else np.concatenate((m,k),axis=1)
+    def predict(p,head,params):
+        if head=='mean': return p.mean(axis=1,dtype=np.float64).argmax(axis=1)
+        x=(feats(p,head)-params['mean'])/params['std']; y=x@params['parameter_0']+params['parameter_1']
+        if head!='linear': y=np.maximum(y,0)@params['parameter_2']+params['parameter_3']
+        return y.argmax(axis=1)
+    def score(y,p):
+        c=np.bincount(y.astype(np.int64)*3+p.astype(np.int64),minlength=9).reshape(3,3); d=c.sum(0)+c.sum(1)
+        f=np.divide(2*c.diagonal(),d,out=np.zeros(3),where=d!=0)
+        return c,float(np.trace(c)/len(y)),float(f.mean()),f
+    rng=np.random.default_rng(81732); subsets=np.full((256,4,15),-1,dtype=np.int8); choices=[]
+    for cut in range(256):
+        for j,k in enumerate((1,2,4,15)):
+            nodes=np.sort(rng.choice(15,size=k,replace=False)); subsets[cut,j,:k]=nodes; choices.append((cut,nodes))
+    heads={}
+    for head, count, mac in [('linear',15,12),('mean_mlp',227,196),('moment_mlp',227,208)]:
+        binding=report['head_bindings'][head]; assert MODULE._sha256(Path(binding['report']))==binding['sha256'] and MODULE._sha256(Path(binding['npz']['path']))==binding['npz']['sha256']
+        r=json.loads(Path(binding['report']).read_bytes()); assert r['complete'] and r['epochs']==32 and r['seed']==81733 and r['subset_seed']==81732 and r['parameters']==count and r['classifier_macs']==mac and r['examples']==1024
+        assert r['provenance_before']==r['provenance_after'] and r['fold_bindings']==report['fold_bindings'] and not r['recording2_opened']
+        with np.load(binding['npz']['path'],allow_pickle=False) as z: heads[head]={name:z[name] for name in z.files}
+        m=heads[head]; np.testing.assert_array_equal(m['sampled_subsets'],subsets)
+        x=np.concatenate([feats(probs[0][cut:cut+1,nodes,:],head) for cut,nodes in choices]); y=np.repeat(labels[0],4)
+        np.testing.assert_allclose(m['mean'],x.mean(axis=0),atol=1e-12,rtol=0); np.testing.assert_allclose(m['std'],np.maximum(x.std(axis=0),1e-6),atol=1e-12,rtol=0)
+        z=(x-m['mean'])/m['std']; logits=z@m['parameter_0']+m['parameter_1']
+        if head!='linear': logits=np.maximum(logits,0)@m['parameter_2']+m['parameter_3']
+        pred=logits.argmax(axis=1); np.testing.assert_array_equal(pred,m['train_predictions']); c,acc,f1,per=score(y,pred)
+        assert r['train_metrics']['confusion']==c.tolist(); np.testing.assert_allclose([r['train_metrics']['accuracy'],r['train_metrics']['macro_f1'],*r['train_metrics']['per_class_f1']],[acc,f1,*per],atol=1e-14)
+        assert len(m['loss_trace'])==33 and np.isfinite(m['loss_trace']).all() and m['loss_trace'][-1]<m['loss_trace'][0] and r['loss_first']==m['loss_trace'][0] and r['loss_last']==m['loss_trace'][-1]
+    with (ROOT/'outputs/p1r_spatial/locata_learned_fusion_v1/subsets.csv').open(newline='') as f: table=list(csv.DictReader(f))
+    assert len(table)==11888
+    prednpz=np.load(ROOT/'outputs/p1r_spatial/locata_learned_fusion_v1/predictions.npz',allow_pickle=False)
+    for head in ('linear','mean_mlp','moment_mlp','mean'):
+        for k in (1,2,4,15):
+            groups=[]; subsets_list=list(itertools.combinations(range(15),k))
+            for split in (1,2):
+                candidates=[r for r in table if r['model']==head and int(r['recording'])==split and int(r['k'])==k]; assert len(candidates)==len(subsets_list)
+                scores=[]
+                for item,subset in zip(candidates,subsets_list):
+                    assert tuple(map(int,item['subset'].split('|')))==subset
+                    p=predict(probs[split-1][:,subset,:],head,heads.get(head)); conf,acc,f1,per=score(labels[split-1],p)
+                    assert json.loads(item['confusion'])==conf.tolist(); np.testing.assert_allclose([float(item['accuracy']),float(item['macro_f1']),*[float(item[f'f1_class_{i}']) for i in range(3)]],[acc,f1,*per],atol=1e-14)
+                    scores.append((subset,f1,acc,p,per))
+                groups.append(scores)
+            own=min(groups[0],key=lambda x:(-x[1],-x[2],x[0]))[0]; best=min(groups[1],key=lambda x:(-x[1],-x[2],x[0]))[0]
+            group=report['summaries'][head][str(k)]; assert group['own_r1_subset']==list(own) and group['r2_in_sample_subset']==list(best)
+            frozen=tuple(range(15)) if k==15 else tuple(mean['summaries']['mlp'][str(k)]['r1_selected_subset'])
+            assert group['frozen_mean_r1_subset']==list(frozen) and group['receiver_classifier_macs']=={'linear':12,'mean_mlp':196,'moment_mlp':208,'mean':0}[head]
+            cost=group['cost']; assert (cost['history_samples'],cost['classifier_calls'],cost['float32_posterior_payload_bytes'])==(9600*k,k,12*k)
+            for split,values in enumerate(groups,1):
+                for name,subset in [('own_r1',own),('r2_in_sample',best),('frozen_mean_r1',frozen)]:
+                    v=next(x for x in values if x[0]==subset); control=group[f'r{split}'][name]
+                    assert control['subset']==list(subset); np.testing.assert_allclose([control['accuracy'],control['macro_f1'],*control['per_class_f1']],[v[2],v[1],*v[4]],atol=1e-14)
+                    np.testing.assert_array_equal(prednpz[f'{head}_r{split}_k{k}_{name}'],v[3])
+                if head=='mean' and split==2 and k!=15:
+                    np.testing.assert_allclose(group['r2']['frozen_mean_r1']['macro_f1'],mean['summaries']['mlp'][str(k)]['r2']['controls']['r1_selected']['macro_f1'],atol=1e-14)
+    flag=False
+    for k in ('2','4'):
+        m=report['summaries']['moment_mlp'][k]['r2']['frozen_mean_r1']
+        controls=[report['summaries'][name][k]['r2']['frozen_mean_r1'] for name in ('linear','mean_mlp','mean')]
+        flag |= all(m['macro_f1']-c['macro_f1']>.01 and m['accuracy']>=c['accuracy'] and m['per_class_f1'][1]>=c['per_class_f1'][1] for c in controls)
+    assert flag is False and flag == report['exploratory_moment_information_flag']
+    for head in ('linear','mean_mlp','moment_mlp','mean'):
+        g=report['summaries'][head]['4']; print(head,'ownK4',g['own_r1_subset'],'R2F1',g['r2']['own_r1']['macro_f1'],'frozenF1',g['r2']['frozen_mean_r1']['macro_f1'],'all15F1',report['summaries'][head]['15']['r2']['own_r1']['macro_f1'])
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=554, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=555, require_local=True
     )
-    assert summary["unique_ids"] == 554
+    assert summary["unique_ids"] == 555
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2447
-    assert summary["verified_local_artifacts"] == 2447
+    assert summary["unique_artifacts"] == 2456
+    assert summary["verified_local_artifacts"] == 2456
     assert summary["missing_local_artifacts"] == 0
 
 
