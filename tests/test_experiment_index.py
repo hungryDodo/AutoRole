@@ -2249,14 +2249,105 @@ def test_locata_learned_fusion_independent_replay(tmp_path) -> None:
         g=report['summaries'][head]['4']; print(head,'ownK4',g['own_r1_subset'],'R2F1',g['r2']['own_r1']['macro_f1'],'frozenF1',g['r2']['frozen_mean_r1']['macro_f1'],'all15F1',report['summaries'][head]['15']['r2']['own_r1']['macro_f1'])
 
 
+def test_locata_linear_convergence_independent_replay(tmp_path) -> None:
+    import itertools
+    import subprocess
+    import numpy as np
+
+    rows=[json.loads(line) for line in (ROOT/'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row=next(r for r in rows if r['id']=='autorole-p1r-locata-linear-convergence-v1-20261021')
+    index=tmp_path/'index.jsonl'; index.write_text(json.dumps(row)+'\n')
+    assert validate_index(index,expect_rows=1,require_local=True)['verified_local_artifacts']==5
+    assert len(row['artifacts'])==5 and sum(a['size_bytes'] for a in row['artifacts'])==566056
+    for a in row['artifacts']:
+        p=ROOT/a['path']; assert p.stat().st_size==a['size_bytes'] and MODULE._sha256(p)==a['sha256']
+    directory=ROOT/'outputs/p1r_spatial/locata_linear_convergence_v1'
+    fit=json.loads((directory/'fit.json').read_bytes()); report=json.loads((directory/'evaluation.json').read_bytes())
+    assert fit['complete'] and report['complete'] and fit['model_training'] and not fit['recording2_opened'] and not fit['recording3_opened']
+    assert not report['model_training'] and report['recording2_opened'] and not report['recording3_opened'] and not report['source_pcm_opened']
+    assert fit['provenance_before']==fit['provenance_after']==report['provenance_before']==report['provenance_after']
+    head = fit['provenance_before']['head']; assert head == '812ce385826eab623016e1c325ccce5a6beaef93'
+    historical = subprocess.check_output(['git', 'show', f'{head}:scripts/data/run_locata_linear_convergence.py'], cwd=ROOT)
+    assert fit['runner_sha256_before'] == fit['runner_sha256_after'] == report['runner_sha256_before'] == report['runner_sha256_after'] == hashlib.sha256(historical).hexdigest()
+    opt=fit['optimizer']; assert (opt['method'],opt['scipy_version'],opt['success'],opt['status'],opt['iterations'],opt['evaluations'])==('L-BFGS-B','1.16.2',True,0,40,44)
+    assert opt['options']=={'maxiter':256,'maxfun':512,'maxls':20,'ftol':1e-12,'gtol':1e-7}
+    oldpath=ROOT/'outputs/p1r_spatial/locata_learned_fusion_v1/evaluation.json'; old=json.loads(oldpath.read_bytes()); assert MODULE._sha256(oldpath)==report['old_evaluation_sha256']
+    meanpath=ROOT/'outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json'; mean=json.loads(meanpath.read_bytes()); assert MODULE._sha256(meanpath)==report['fusion_report_sha256']
+    ppath=ROOT/'outputs/p1r_spatial/locata_fusion_opportunity_v1/posteriors_v1.npz'; assert MODULE._sha256(ppath)=='8fcadd9dff897a649c34d457e20adea3e52a4fbfad6d59ef6c2ee3d2511597e8'
+    base=np.load(ppath,allow_pickle=False); labels=[base['r1_labels'],base['r2_labels']]; probs=[np.empty((256,15,3),np.float32),base['mlp_posterior'][1]]; coverage=np.zeros(256,np.uint8)
+    for fold,b in enumerate(fit['fold_bindings']):
+        assert MODULE._sha256(Path(b['report']))==b['sha256'] and MODULE._sha256(Path(b['npz']['path']))==b['npz']['sha256']
+        with np.load(b['npz']['path'],allow_pickle=False) as z:
+            held=z['held_indices']; np.testing.assert_array_equal(held,np.arange(fold*64,(fold+1)*64)); assert not coverage[held].any(); coverage[held]+=1; probs[0][held]=z['held_posterior']
+    assert (coverage==1).all()
+    binding=fit['parent_binding']; assert MODULE._sha256(Path(binding['report']))==binding['sha256'] and MODULE._sha256(Path(binding['npz']['path']))==binding['npz']['sha256']
+    with np.load(binding['npz']['path'],allow_pickle=False) as z: parent={name:z[name] for name in z.files}
+    with np.load(directory/'model.npz',allow_pickle=False) as z: model={name:z[name] for name in z.files}
+    np.testing.assert_array_equal(parent['mean'],model['mean']); np.testing.assert_array_equal(parent['std'],model['std'])
+    rng=np.random.default_rng(81732); subset=np.full((256,4,15),-1,np.int8); x=[]
+    for cut in range(256):
+        for j,k in enumerate((1,2,4,15)):
+            nodes=np.sort(rng.choice(15,size=k,replace=False)); subset[cut,j,:k]=nodes
+            x.append(np.r_[probs[0][cut,nodes,:].astype(np.float64).mean(axis=0),np.log(k)/np.log(15)])
+    np.testing.assert_array_equal(subset,parent['sampled_subsets']); x=np.asarray(x); y=np.repeat(labels[0],4)
+    np.testing.assert_allclose(parent['mean'],x.mean(axis=0),atol=1e-12,rtol=0); np.testing.assert_allclose(parent['std'],np.maximum(x.std(axis=0),1e-6),atol=1e-12,rtol=0)
+    x=(x-model['mean'])/model['std']; weights=len(y)/(3*np.bincount(y,minlength=3))
+    def objective(w,b):
+        logits=x@w+b; shifted=logits-logits.max(axis=1,keepdims=True); logp=shifted-np.log(np.exp(shifted).sum(axis=1,keepdims=True))
+        loss=-np.mean(weights[y]*logp[np.arange(len(y)),y])+.5e-4*np.sum(w*w)
+        d=np.exp(logp); d[np.arange(len(y)),y]-=1; d*=weights[y,None]/len(y)
+        return loss,np.r_[(x.T@d+1e-4*w).ravel(),d.sum(axis=0)]
+    first,_=objective(parent['parameter_0'],parent['parameter_1']); final,gradient=objective(model['parameter_0'],model['parameter_1'])
+    assert abs(first-opt['loss_first'])<1e-12 and abs(final-opt['loss_last'])<1e-12
+    np.testing.assert_allclose(gradient,model['gradient'],atol=1e-14,rtol=0); assert abs(np.max(np.abs(gradient))-opt['gradient_infinity'])<1e-14
+    assert len(model['loss_trace'])==44 and np.isfinite(model['loss_trace']).all() and final<first
+    def probability(active,m):
+        v=active.astype(np.float64); x=np.concatenate((v.mean(axis=1),np.full((len(v),1),np.log(v.shape[1])/np.log(15))),axis=1)
+        logits=((x-m['mean'])/m['std'])@m['parameter_0']+m['parameter_1']; exp=np.exp(logits-logits.max(axis=1,keepdims=True)); return exp/exp.sum(axis=1,keepdims=True)
+    def score(y,p):
+        pred=p.argmax(axis=1); c=np.bincount(y.astype(np.int64)*3+pred,minlength=9).reshape(3,3); den=c.sum(0)+c.sum(1)
+        f=np.divide(2*c.diagonal(),den,out=np.zeros(3),where=den!=0)
+        return c,float(np.trace(c)/len(y)),float(f.mean()),f,float(-np.log(np.maximum(p[np.arange(len(y)),y],1e-300)).mean()),float(np.mean(np.sum((p-np.eye(3)[y])**2,axis=1)))
+    with (directory/'subsets.csv').open(newline='') as f: table=list(csv.DictReader(f))
+    assert len(table)==report['csv_rows']==2972
+    saved=np.load(directory/'predictions.npz',allow_pickle=False); reconstructed={}
+    for k in (1,2,4,15):
+        subsets=list(itertools.combinations(range(15),k)); groups=[]
+        for split in (1,2):
+            candidates=[r for r in table if int(r['recording'])==split and int(r['k'])==k]; assert len(candidates)==len(subsets); scored=[]
+            for item,nodes in zip(candidates,subsets):
+                assert tuple(map(int,item['subset'].split('|')))==nodes
+                p=probability(probs[split-1][:,nodes,:],model); c,acc,f1,per,nll,brier=score(labels[split-1],p)
+                assert json.loads(item['confusion'])==c.tolist(); np.testing.assert_allclose([float(item['accuracy']),float(item['macro_f1']),*[float(item[f'f1_{i}']) for i in range(3)],float(item['nll']),float(item['brier'])],[acc,f1,*per,nll,brier],atol=1e-14)
+                scored.append((nodes,f1,acc,p,per,nll,brier))
+            groups.append(scored)
+        own=min(groups[0],key=lambda q:(-q[1],-q[2],q[0]))[0]; best=min(groups[1],key=lambda q:(-q[1],-q[2],q[0]))[0]
+        oldnodes=tuple(old['summaries']['linear'][str(k)]['own_r1_subset']); frozen=tuple(range(15)) if k==15 else tuple(mean['summaries']['mlp'][str(k)]['r1_selected_subset'])
+        group=report['summaries'][str(k)]; assert (group['own_r1_subset'],group['r2_in_sample_subset'],group['old_linear_r1_subset'],group['frozen_mean_r1_subset'])==tuple(map(list,(own,best,oldnodes,frozen)))
+        assert group['receiver_classifier_macs']==12 and group['cost']['history_samples']==9600*k and group['cost']['float32_posterior_payload_bytes']==12*k
+        for split,values in enumerate(groups,1):
+            for name,nodes in [('own_r1',own),('r2_in_sample',best),('old_linear_r1',oldnodes),('frozen_mean_r1',frozen)]:
+                v=next(a for a in values if a[0]==nodes); result=group[f'r{split}'][name]
+                np.testing.assert_allclose([result['accuracy'],result['macro_f1'],*result['per_class_f1'],result['nll'],result['brier']],[v[2],v[1],*v[4],v[5],v[6]],atol=1e-14)
+                np.testing.assert_array_equal(saved[f'r{split}_k{k}_{name}'],v[3].argmax(axis=1))
+            for name,p in [('old_linear_on_old_r1',probability(probs[split-1][:,oldnodes,:],parent)),('mean_on_old_r1',probs[split-1][:,oldnodes,:].mean(axis=1,dtype=np.float64))]:
+                c,acc,f1,per,nll,brier=score(labels[split-1],p); result=group[f'r{split}'][name]
+                assert result['confusion']==c.tolist(); np.testing.assert_allclose([result['accuracy'],result['macro_f1'],*result['per_class_f1'],result['nll'],result['brier']],[acc,f1,*per,nll,brier],atol=1e-14)
+        reconstructed[k]=group['r2']
+    flag=any(all(reconstructed[k]['old_linear_r1']['macro_f1']-reconstructed[k][n]['macro_f1']>.01 and reconstructed[k]['old_linear_r1']['accuracy']>=reconstructed[k][n]['accuracy'] and reconstructed[k]['old_linear_r1']['per_class_f1'][1]>=reconstructed[k][n]['per_class_f1'][1] for n in ('old_linear_on_old_r1','mean_on_old_r1')) for k in (2,4))
+    assert flag is True and flag==report['exploratory_transfer_flag']
+    for k in (1,2,4): print('K',k,*(f'{n}={reconstructed[k][n]["macro_f1"]:.9f}' for n in ('old_linear_r1','own_r1','frozen_mean_r1','old_linear_on_old_r1','mean_on_old_r1')))
+    assert reconstructed[1]['old_linear_r1']['macro_f1']>reconstructed[2]['old_linear_r1']['macro_f1']>reconstructed[4]['old_linear_r1']['macro_f1']
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=555, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=556, require_local=True
     )
-    assert summary["unique_ids"] == 555
+    assert summary["unique_ids"] == 556
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2456
-    assert summary["verified_local_artifacts"] == 2456
+    assert summary["unique_artifacts"] == 2461
+    assert summary["verified_local_artifacts"] == 2461
     assert summary["missing_local_artifacts"] == 0
 
 

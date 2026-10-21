@@ -53,6 +53,46 @@ def test_linear_convergence_gradient_and_stationarity():
         linear_convergence.optimize(x, y, dict(parent, mean=np.zeros(4)))
 
 
+@pytest.mark.parametrize('head,dimension', [('mean_mlp', 4), ('moment_mlp', 10)])
+def test_nonlinear_convergence_gradient_and_capped_candidate(head, dimension, monkeypatch):
+    scipy_optimize = pytest.importorskip('scipy.optimize')
+    from types import SimpleNamespace
+    rng = np.random.default_rng(881)
+    x = rng.normal(size=(1024, dimension)); y = (np.arange(1024) % 3).astype(np.uint8)
+    parent = {'mean': x.mean(axis=0), 'std': x.std(axis=0)}
+    for i, shape in enumerate(linear_convergence.SHAPES[head]): parent[f'parameter_{i}'] = rng.normal(size=shape) * .1
+    theta = np.concatenate([parent[f'parameter_{i}'].ravel() for i in range(4)])
+    assert theta.size == 227
+    z = (x-parent['mean'])/parent['std']; weights = len(y)/(3*np.bincount(y))
+    _, grad = linear_convergence.objective(theta, z, y, weights, head)
+    for i in (0, 17, 226):
+        delta = np.zeros(227); delta[i] = 1e-6
+        numeric = (linear_convergence.objective(theta+delta, z, y, weights, head)[0]
+                   - linear_convergence.objective(theta-delta, z, y, weights, head)[0]) / 2e-6
+        assert grad[i] == pytest.approx(numeric, abs=1e-8)
+    def capped(function, initial, **kwargs):
+        _, g = function(initial)
+        return SimpleNamespace(x=initial-.001*g, success=False, status=1,
+                               message='TOTAL NO. OF ITERATIONS REACHED LIMIT', nit=256, nfev=300)
+    monkeypatch.setattr(scipy_optimize, 'minimize', capped)
+    _, info = linear_convergence.optimize(x, y, parent, head)
+    assert info['capped_candidate'] and not info['optimization_stationary'] and not info['success']
+
+
+def test_nonlinear_historical_runner_identity_rejects_unsafe_commit(monkeypatch):
+    runner = linear_convergence
+    monkeypatch.setattr(runner.subprocess, 'run', lambda *args, **kwargs: None)
+    monkeypatch.setattr(runner.subprocess, 'check_output', lambda *args, **kwargs: b'frozen source')
+    report = {'runner_sha256_before': hashlib.sha256(b'frozen source').hexdigest(),
+              'provenance_before': {'head': 'a' * 40}}
+    assert runner.historical_runner_matches(report)
+    report['provenance_before']['head'] = '../unsafe'
+    assert not runner.historical_runner_matches(report)
+    report['provenance_before']['head'] = 'a' * 40
+    report['runner_sha256_before'] = '0' * 64
+    assert not runner.historical_runner_matches(report)
+
+
 def test_linear_convergence_full_synthetic_subset_evaluation():
     y = (np.arange(256) % 3).astype(np.uint8)
     p = np.full((256, 15, 3), .1, dtype=np.float32)
@@ -106,7 +146,8 @@ def test_linear_convergence_fit_never_opens_recording2(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError): runner.main(args)
 
 
-def test_linear_convergence_synthetic_fit_report_and_evaluation_roundtrip(tmp_path, monkeypatch):
+@pytest.mark.parametrize('head', ['linear', 'mean_mlp', 'moment_mlp'])
+def test_linear_convergence_synthetic_fit_report_and_evaluation_roundtrip(tmp_path, monkeypatch, head):
     runner = linear_convergence
     monkeypatch.setattr(runner.pilot.qualifier, '_output_path', lambda value: str(value))
     monkeypatch.setattr(runner.source, '_resources', lambda *args: {})
@@ -117,25 +158,33 @@ def test_linear_convergence_synthetic_fit_report_and_evaluation_roundtrip(tmp_pa
     data = {'labels': y, 'cuts': np.arange(256) * 9600}
     monkeypatch.setattr(runner.fusion, 'load_features', lambda *args: (data, {'sha256': 'input'}))
     monkeypatch.setattr(runner.learned, 'load_oof', lambda *args: (p, []))
-    _, _, subsets = runner.learned.training_examples(p, y, 'linear')
-    parent = {'sampled_subsets': subsets, 'mean': np.zeros(4), 'std': np.ones(4),
-              'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)}
-    monkeypatch.setattr(runner.learned, 'load_head', lambda *args: (parent, {'sha256': runner.PARENT_SHA}))
-    arrays = {k: parent[k] for k in ('mean', 'std', 'parameter_0', 'parameter_1')}
-    arrays.update(loss_trace=np.array([2., 1.]), gradient=np.zeros(15))
+    _, _, subsets = runner.learned.training_examples(p, y, head)
+    shapes = runner.SHAPES[head]
+    parent = {'sampled_subsets': subsets, 'mean': np.zeros(shapes[0][0]), 'std': np.ones(shapes[0][0])}
+    parent.update({f'parameter_{i}': np.zeros(shape) for i, shape in enumerate(shapes)})
+    def load_parent(path, sha, selected_head, folds):
+        assert sha == runner.PARENTS[head] and selected_head == head
+        return parent, {'sha256': sha}
+    monkeypatch.setattr(runner.learned, 'load_head', load_parent)
+    arrays = {k: v for k, v in parent.items() if k != 'sampled_subsets'}
+    arrays.update(loss_trace=np.array([2., 1.]), gradient=np.zeros(sum(int(np.prod(s)) for s in shapes)))
     info = {'success': True, 'gradient_infinity': 0., 'loss_first': 2., 'loss_last': 1.,
             'method': 'L-BFGS-B', 'scipy_version': '1.16.2', 'options': runner.OPTIONS}
+    if head != 'linear': info.update(optimization_stationary=True, capped_candidate=False)
+    if head == 'moment_mlp':
+        info.update(success=False, status=1, message='TOTAL NO. OF ITERATIONS REACHED LIMIT',
+                    iterations=256, evaluations=300, optimization_stationary=False, capped_candidate=True)
     monkeypatch.setattr(runner, 'optimize', lambda *args: (arrays, info))
     mean = {'summaries': {'mlp': {str(k): {'r1_selected_subset': list(range(k))} for k in (1, 2, 4)}}}
     saved = {'mlp_posterior': np.stack((p, p)), 'r2_labels': y, 'r2_cuts': data['cuts']}
     monkeypatch.setattr(runner.learned, 'load_mean', lambda *args: (mean, saved))
     old = {'schema': runner.learned.SCHEMA, 'complete': True, 'stage': 'evaluate', 'fold_bindings': [],
-           'summaries': {'linear': {str(k): {'own_r1_subset': list(range(k))} for k in runner.learned.KS}}}
+           'summaries': {head: {str(k): {'own_r1_subset': list(range(k))} for k in runner.learned.KS}}}
     original_read = runner.pilot._read_pinned
     monkeypatch.setattr(runner.pilot, '_read_pinned', lambda path, sha, cap: json.dumps(old).encode()
                         if sha == runner.OLD_EVAL_SHA else original_read(path, sha, cap))
     folds = sum((['--fold-report', str(i), '--fold-sha256', sha] for i, sha in enumerate(runner.learned.FOLD_SHA)), [])
-    base = ['--actual', '--r1-report', 'fake', '--parent-report', 'fake', *folds]
+    base = ['--actual', '--head', head, '--r1-report', 'fake', '--parent-report', 'fake', *folds]
     fit = tmp_path / 'fit.json'
     assert runner.main(base + ['--stage', 'fit', '--output-json', str(fit), '--output-npz', str(tmp_path / 'fit.npz')]) == 0
     fit_sha = hashlib.sha256(fit.read_bytes()).hexdigest()
@@ -144,13 +193,27 @@ def test_linear_convergence_synthetic_fit_report_and_evaluation_roundtrip(tmp_pa
                    '--fusion-report', 'fake', '--old-evaluation', 'fake', '--output-json', str(result),
                    '--output-npz', str(tmp_path / 'eval.npz'), '--output-csv', str(tmp_path / 'eval.csv')]
     assert runner.main(args) == 0
-    assert json.loads(result.read_text())['csv_rows'] == 2972
+    evaluation = json.loads(result.read_text())
+    assert evaluation['csv_rows'] == 2972
+    assert evaluation['summaries']['2']['receiver_classifier_macs'] == runner.MACS[head]
+    if head != 'linear':
+        assert evaluation['schema'] == runner.NONLINEAR_SCHEMA and evaluation['exploratory_transfer_flag'] is None
+        assert evaluation['summaries']['2']['old_parent_r1_subset'] == [0, 1]
+        assert 'old_parent_on_old_r1' in evaluation['summaries']['2']['r2']
+        assert runner.load_successor(str(fit), fit_sha, [], head)['parameter_0'].shape == shapes[0]
+        with pytest.raises(ValueError, match='fit report mismatch'):
+            runner.load_successor(str(fit), fit_sha, [], 'linear')
+        bad_label = json.loads(fit.read_text())
+        bad_label['optimizer']['optimization_stationary'] = not bad_label['optimizer']['optimization_stationary']
+        label_path = tmp_path / 'bad-label.json'; label_path.write_text(json.dumps(bad_label))
+        with pytest.raises(ValueError, match='labels mismatch'):
+            runner.load_successor(str(label_path), hashlib.sha256(label_path.read_bytes()).hexdigest(), [], head)
     bad = json.loads(fit.read_text()); bad['recording2_opened'] = True
     bad_path = tmp_path / 'bad.json'; bad_path.write_text(json.dumps(bad))
     with pytest.raises(ValueError, match='fit report mismatch'):
-        runner.load_successor(str(bad_path), hashlib.sha256(bad_path.read_bytes()).hexdigest(), [])
+        runner.load_successor(str(bad_path), hashlib.sha256(bad_path.read_bytes()).hexdigest(), [], head)
     with pytest.raises(ValueError, match='SHA'):
-        runner.load_successor(str(fit), '0' * 64, [])
+        runner.load_successor(str(fit), '0' * 64, [], head)
     versions = iter([{'head': 'before'}, {'head': 'after'}])
     monkeypatch.setattr(runner.pilot, 'provenance', lambda: next(versions))
     changed = args[:-6] + ['--output-json', str(tmp_path / 'changed.json'), '--output-npz', str(tmp_path / 'changed.npz'),
