@@ -3,7 +3,7 @@ updated_at: "2026-10-20"
 status: ACTIVE
 phase: P1R_NATIVE_JOINT_ACTIVITY_ADMISSION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 2a3925e2
+head_at_state_update: e459f9fa
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -21,7 +21,7 @@ operating_method:
   evidence: One EXPERIMENT_INDEX.jsonl and one source register; preserve all negative and frozen evidence.
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
-  current_priority: Code/context cleanup complete; preserve verified native clock and partial geometry bytes, then resume source admission without new training.
+  current_priority: Recover only missing native pose bytes; unchanged full-member CRC/schema/clock/nominal-geometry criteria precede task design and training.
 
 latest_decision:
   status: EXACT_SUBSET_DECOMPOSITION_INCONCLUSIVE__NATIVE_TEMPORAL_SPATIAL_SOURCE_PROBE_NEXT
@@ -76,16 +76,22 @@ ranked_hypotheses:
     falsifier: Oracle opportunity is not predictable or disappears under matched static/direct controls.
 
 current_experiment:
-  id: locata_geometry_metadata_v1
-  stage: TERMINAL_PARTIAL_TRANSFER__GEOMETRY_NOT_EVALUATED
+  id: locata_geometry_recovery_v1
+  stage: DESIGN_REVIEWED__SMALLER_EXACT_MISSING_RANGES
   config: ACTIVE_RESEARCH_STATE.yaml
   frozen_design_commit: 2a3925e2bd3b72b84770ae1773e468d366ec3c82
-  result: outputs/p1r_spatial/locata_geometry_metadata_v1/chunk_1.json
+  result: outputs/p1r_spatial/locata_geometry_recovery_v1/finalize_v1.json
+  instrument: /tmp/autorole_locata_geometry_recovery.py
+  parent_transfer: outputs/p1r_spatial/locata_geometry_metadata_v1/chunk_1.json
   parent_result: outputs/p1r_spatial/locata_sample_clock_v1/clock_reference_audit_v1.json
-  observed: First exact 1048576B range received; second received462976B then curl28 at18.022s. No later GETs or finalizer; no pose-member CRC or geometry admission.
+  hypothesis: Smaller exact ranges can finish the selected three native pose texts within the same process bounds; this is transport repair, not a changed scientific hypothesis.
+  information_set: Only three preselected Task4 recording1 DICIT pose texts; previously received bytes reused, no audio/eval/other recording.
+  design: 12 serial disjoint missing ranges,11times262144B_plus12105B;strict HTTPS no redirects/retries,curl18s_total8s_connect23s_subprocess; stop batch on first failure and preserve partial bytes.
+  criterion: Reuse original finalizer unchanged; three full member CRCs and sizes,7169 exact rowclocks including duplicates,finite15mic schema,Rtranspose/orthogonality/determinant checks and nominal Table1 maxerror<=0.02m; not a calibration-accuracy certificate.
+  observed: Offline parent identity/range/header/source and original partial-prefix selfchecks pass; no new GET or geometry result yet.
   retained_frontier: Contiguous1511552/4407241B; remaining3197016470..3199912158 inclusive2895689B. Reuse received bytes, never restart the full span.
   scientific_boundary: Source transport failure, not scientific rejection. Global mic/source coordinates differ from Table1 local coordinates; one dense15mic array is not independent wireless nodes.
-  maximum_cost: One numerical worker/thread, nice19/idleIO, <=25s/1GiB per stage; no audio, evaluation outcomes, training or hardware in metadata acquisition.
+  maximum_cost: One numerical worker/thread,nice19/idleIO,<=25s/1GiB per process,at most12GETs plusone offline finalizer; stop if memory PSI avg10>0.1percent or RAMavailable<3GiB; no audio,eval,training,hardware or full archive.
 
 source_boundaries:
   locata: Official_ODCBY_actual_fulltimestampCRC_SHA_2867119sample_gridPASS_twoVADs_andall7169reference_rows_retained420duplicates7168covered_first1ms_prestart_globalclockfalse;allfailurespreserved_other_dev_eval_closed_no_audio_geometry_freshconfirmation_wireless_or_physicalsyncclaim_ETagabsent_fullMD5unverified.
@@ -143,7 +149,6 @@ independent_work_available:
   - Current consumed wordclip controls support diagnosis, not threshold retuning or another model sweep. Other closed evaluation boundaries remain closed.
 
 next_action: >-
-  Continue native geometry from the exact missing frontier3197016470, not by repeating successful or partial bytes;
-  review bounded transport sizing using retained client timings before acquisition.
+  Execute reviewed geometry recovery12serial GETs and original offline finalizer only if all12 exact ranges validate; stop on firstfailure,retain partial and old failures.
   No audio or training until actual geometry and a new native TaskSpec freeze shared warmup, time weighting, recording-level splits and paid inputs.
   Keep the full Goal ACTIVE; dense-array metadata is not wide-deployment, role, radio or energy evidence.
