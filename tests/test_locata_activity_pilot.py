@@ -14,6 +14,97 @@ spec = importlib.util.spec_from_file_location("locata_pilot", ROOT / "scripts/da
 pilot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pilot)
 
+fusion_spec = importlib.util.spec_from_file_location('locata_fusion', ROOT / 'scripts/data/analyze_locata_fusion.py')
+fusion = importlib.util.module_from_spec(fusion_spec)
+fusion_spec.loader.exec_module(fusion)
+
+
+def test_fusion_subset_arithmetic_ties_oracle_and_cost():
+    p = np.array([[[.8, .1, .1], [.1, .8, .1], [.1, .1, .8]],
+                  [[.1, .8, .1], [.8, .1, .1], [.1, .1, .8]]], dtype=np.float32)
+    y = np.array([0, 1], dtype=np.uint8)
+    rows = fusion.enumerate_subsets(p, y, (1, 2))
+    for subset, metric, prediction in rows[2]:
+        expected = np.argmax((p[:, subset[0]].astype(np.float64) + p[:, subset[1]]) / 2, axis=1)
+        np.testing.assert_array_equal(prediction, expected)
+        assert metric == pilot.metrics(y, expected)
+    assert fusion.best(rows[2])[0] == (0, 2)
+    ties = fusion.enumerate_subsets(np.full((2, 3, 3), 1 / 3, dtype=np.float32), y, (2,))
+    assert fusion.best(ties[2])[0] == (0, 1)
+    summary, csvrows, oracle = fusion.analyze([p, p], [y, y], (1, 2))
+    assert len(csvrows) == 12 and oracle.shape == (2, 2, 2)
+    assert summary['1']['r1']['oracle_correct'] == 2
+    assert fusion.cost(4, 'mlp')['float32_posterior_payload_bytes'] == 48
+    assert fusion.cost(4, 'mlp')['classifier_macs'] == 4 * 23264
+    p[0, 0, 0] = np.nan
+    with pytest.raises(ValueError, match='posterior'): fusion.enumerate_subsets(p, y, (1,))
+    valid = np.full((2, 3, 3), 1 / 3, dtype=np.float32)
+    for invalid_labels in (np.array([0.0, 1.0]), np.array([0, 3])):
+        with pytest.raises(ValueError, match='posterior'): fusion.enumerate_subsets(valid, invalid_labels, (1,))
+    for bad_k in (0, True, 1.0):
+        with pytest.raises(ValueError, match='posterior'): fusion.enumerate_subsets(valid, y, (bad_k,))
+    valid[0, 0] = 0
+    with pytest.raises(ValueError, match='posterior'): fusion.enumerate_subsets(valid, y, (1,))
+
+
+def test_fusion_dry_run_and_exclusive_failure(tmp_path, monkeypatch, capsys):
+    assert fusion.main([]) == 0 and 'dry_run' in capsys.readouterr().out
+    monkeypatch.setattr(fusion.pilot, 'fit', lambda *a, **k: pytest.fail('must not fit'))
+    out = tmp_path / 'result.json'; csvpath = tmp_path / 'rows.csv'; npz = tmp_path / 'arrays.npz'
+    args = ['--actual', '--r1-report', 'missing', '--r2-report', 'missing', '--energy-report', 'missing',
+            '--mlp-report', 'missing', '--output-json', str(out), '--output-csv', str(csvpath), '--output-npz', str(npz)]
+    assert fusion.main(args) == 1
+    assert json.loads(out.read_text())['complete'] is False
+    with pytest.raises(ValueError, match='output'): fusion.main(args)
+
+
+def test_fusion_rejects_unpinned_input(tmp_path):
+    report = tmp_path / 'report.json'; report.write_text('{}')
+    with pytest.raises(ValueError, match='SHA'): fusion.load_features(report, '0' * 64, 1)
+
+
+def test_fusion_accepts_pinned_report_larger_than_64k(tmp_path):
+    endpoints = np.arange(12000, 3006464, 960, dtype=np.int64)
+    ids = np.linspace(0, len(endpoints) - 1, 256, dtype=np.int64)
+    array_path = tmp_path / 'selection.npz'
+    np.savez_compressed(array_path, features=np.zeros((256, 15, 724), np.float32),
+                        labels=np.zeros(256, np.uint8), endpoint_indices=ids, cuts=endpoints[ids],
+                        energy_predictions=np.zeros((256, 15), np.uint8), mlp_predictions=np.zeros((256, 15), np.uint8))
+    raw = array_path.read_bytes()
+    report = {'schema': pilot.SCHEMA, 'stage': 'selection', 'complete': True, 'recording3_opened': False,
+              'source_recording': pilot.R2_RECORDING, 'padding': 'x' * 70000,
+              'npz_artifact': {'path': str(array_path), 'sha256': pilot.sha(raw), 'size_bytes': len(raw)}}
+    report_path = tmp_path / 'selection.json'; report_path.write_text(json.dumps(report))
+    loaded, _ = fusion.load_features(report_path, pilot.sha(report_path.read_bytes()), 2)
+    assert loaded['features'].shape == (256, 15, 724) and report_path.stat().st_size > 65536
+
+
+def test_fusion_synthetic_stage_has_all_candidates_and_stable_provenance(tmp_path, monkeypatch):
+    data = {'features': np.zeros((256, 15, 724), dtype=np.float32),
+            'labels': np.arange(256, dtype=np.uint8) % 3, 'cuts': np.arange(256)}
+    monkeypatch.setattr(fusion, 'load_features', lambda *args: (data, {'synthetic': True}))
+    monkeypatch.setattr(fusion.pilot, 'provenance', lambda: {'head': 'synthetic'})
+    monkeypatch.setattr(fusion.source, '_resources', lambda *args: {'synthetic': True})
+    monkeypatch.setattr(fusion.pilot, 'fit', lambda *args: pytest.fail('must not fit'))
+    def model(_, __, method):
+        parameters = {'mean': np.zeros(724), 'std': np.ones(724),
+                      'parameter_0': np.zeros((4 if method == 'energy' else 724, 3 if method == 'energy' else 32)),
+                      'parameter_1': np.zeros(3 if method == 'energy' else 32)}
+        if method == 'mlp': parameters.update(parameter_2=np.zeros((32, 3)), parameter_3=np.zeros(3))
+        return parameters, {'synthetic': True}
+    monkeypatch.setattr(fusion.pilot, 'load_frozen_model', model)
+    paths = [tmp_path / name for name in ('result.json', 'rows.csv', 'arrays.npz')]
+    args = ['--actual', '--r1-report', 'synthetic', '--r2-report', 'synthetic', '--energy-report', 'synthetic',
+            '--mlp-report', 'synthetic', '--output-json', str(paths[0]), '--output-csv', str(paths[1]), '--output-npz', str(paths[2])]
+    assert fusion.main(args) == 0
+    result = json.loads(paths[0].read_text())
+    assert result['csv_rows'] == 5940 and result['provenance_before'] == result['provenance_after']
+    assert result['instrument_sha256_before'] == result['instrument_sha256_after']
+    assert result['resource_gate'] == {'synthetic': True} and result['argv'][1:] == args
+    assert 'f1_class_0,f1_class_1,f1_class_2' in paths[1].read_text().splitlines()[0]
+    assert len(paths[1].read_text().splitlines()) == 5941
+    assert result['summaries']['energy']['4']['r2_in_sample_subset'] == [0, 1, 2, 3]
+
 
 def test_cohort_boundaries():
     ids, cuts = pilot.cohort()
