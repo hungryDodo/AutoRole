@@ -87,4 +87,13 @@ source_materialization_next:
     resource_bound: Same single-worker25s/1GiB/thread1/nice19idleIO andcurl18s/connect8s/subprocess23s limits,withfresh memory/disk gates before every request. At most4000s total stage budget,not an unbounded download.
     stop: Stop first unaccepted response/resource/integrity failure; accepted206timeoutpartial may advance only to its new missing byte. Stop allGETs immediately at328132476cached bytes.
     final_check: Only after exact compressed byte count,one offline streaming --verify within25s/1GiB;preserve compressed source and failed verification partial,never overwriteexistingWAV. CRC/EOF/size then publish; no PCM feature/scoring/training.
+  completion_after_transport_probe:
+    rationale: Retained zeroHTTP_zeroByte_curl35_failure_followed_by_full_verified206_for_the_same_missing_span_supports_transient_transport_recovery_not_a_specific_server_orproxy_cause.
+    resume_from: outputs/p1r_spatial/locata_audio_materialization_recovery_v1/request_000.json
+    maximum_requests: 143
+    maximum_new_bytes: 271282016
+    reports: outputs/p1r_spatial/locata_audio_materialization_completion_v1/
+    transport_failure_allowance: Atmost8total_and2consecutive_zeroHTTP_zeroByte_curl35_failures;each_separate_report_and_unaccepted_no_cacheadvance. Stop_onthird_consecutive_or_ninth_total;all_other_unaccepted_responses_resource_or_integrity_failures_stop_immediately.
+    guard: Same_reader_TLS_exact206_identity_ranges_2MiB_caps_and_expectedcache_size_SHA_before_every_attempt;no_retry_inside_child_or_hidden_exclusions. All_requests_including_failures_count_toward143;stop_at328132476B_or3575s.
+    scope: One_thread_nice19idleIO_eachchild25s1GiB_curl18sconnect8s;one_offlineverify_after_fullpayload_only;no_other_member_PCM_features_training_eval_orhardware. Prior_failed_scale_protocol_andraws_remain_unchanged.
 references: [locata_final_release_native_activity_2020, wav_container_header_semantics, python_stream_deflate_reference, mariotte_channel_combination_vad_osd_2024, rahou_bredin_multilatency_segmentation_2024, stoeter_chakrabarty_edler_habets_countnet_2018]

@@ -1,4 +1,11 @@
 research_sources:
+  curl_transport_error_reference:
+    title: libcurl error codes
+    url: https://curl.se/libcurl/c/libcurl-errors.html
+    verified: "2026-10-21"
+    supported_claim: Error35_identifies_SSL_TLS_handshake_failure;error28_is_operation_timeout;neither_code_alone_identifies_server_proxy_or_data_corruption.
+    consequence: Retain_zeroHTTP_zeroByte_TLS_failure_separately_from_valid206_timeoutpartials;one_bounded_resume_probe_at_verified_missing_byte_without_weakening_TLS_or_range_checks.
+    limitation: A_later_success_supports_transient_transport_failure_not_a_specific_remote_root_cause;source_integrity_still_requires_whole_member_CRC_EOF_size.
   python_stream_deflate_reference:
     title: Python zlib decompression objects and bounded output
     url: https://docs.python.org/3/library/zlib.html

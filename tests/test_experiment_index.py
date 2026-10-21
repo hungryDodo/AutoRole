@@ -229,6 +229,84 @@ def test_locata_pose_partial_transfer_is_retained_without_admission() -> None:
     assert {p.name for p in directory.iterdir()} == {"chunk_0.json", "chunk_1.json"}
 
 
+def test_locata_audio_transport_recovery_historical_prefix() -> None:
+    import pytest
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-audio-transport-recovery-v1-20261021')
+    assert len(row['artifacts']) == 1
+    artifact = row['artifacts'][0]; path = ROOT / artifact['path']
+    assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256'] == row['raw_result_sha256']
+    report = json.loads(path.read_bytes())
+    assert report['complete'] and report['range_complete'] and report['status'] == 206 and report['returncode'] == 0 and report['metrics']['ssl_verify_result'] == 0
+    assert (report['start'], report['end'], report['body_bytes']) == (3284045973, 3286143124, 2097152)
+    assert report['headers']['Content-Range'] == 'bytes 3284045973-3286143124/6207354195' and report['headers']['Content-Length'] == '2097152'
+    assert (report['cache_before'], report['cache_after']) == (54753308, 56850460)
+    assert not report['whole_member_crc_verified'] and not report['pcm_samples_decoded'] and not report['cache_payload_complete']
+    cache = Path(report['cache_path'])
+    if not cache.exists(): pytest.skip('external source cache is not present')
+    assert cache.stat().st_size >= 56850460
+    with cache.open('rb') as stream:
+        digest = hashlib.sha256(); remaining = 54753308
+        while remaining:
+            chunk = stream.read(min(65536, remaining)); assert chunk
+            digest.update(chunk); remaining -= len(chunk)
+        assert digest.hexdigest() == '68a637485e4cc65a54d06785fc222a4a2e039ecc0d58a8f2bc039e10afc63a51'
+        body = hashlib.sha256(); remaining = 2097152
+        while remaining:
+            chunk = stream.read(min(65536, remaining)); assert chunk
+            body.update(chunk); digest.update(chunk); remaining -= len(chunk)
+    assert body.hexdigest() == report['body_sha256'] and digest.hexdigest() == report['cache_after_sha256'] == '1010fbfa6f1656820503b8d341e7d99d238789d2ea90811ecb712b9bb0bd1c0b'
+
+
+def test_locata_audio_materialization_scale_retains_partial_and_tls_failure() -> None:
+    import pytest
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-audio-materialization-scale-v1-20261021')
+    assert len(row['artifacts']) == 17
+    artifacts = {Path(a['path']).name: a for a in row['artifacts']}
+    for artifact in artifacts.values():
+        path = ROOT / artifact['path']
+        assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256']
+    summary = json.loads((ROOT / row['raw_result']).read_bytes())
+    reports = [json.loads((ROOT / artifacts[f'request_{i:03}.json']['path']).read_bytes()) for i in range(16)]
+    assert summary['request_count'] == 16 and summary['full_ranges'] == 14 and summary['accepted_transport_partials'] == 1
+    assert summary['new_bytes'] == 29522024 and summary['cache_after_bytes'] == 54753308
+    offset = 25231284
+    for i, report in enumerate(reports[:15]):
+        assert report['complete'] and report['status'] == 206 and report['metrics']['ssl_verify_result'] == 0
+        assert report['cache_before'] == offset and report['start'] == 3229292665+offset
+        assert report['headers']['Content-Range'] == f'bytes {report["start"]}-{report["end"]}/6207354195'
+        assert report['headers']['Content-Length'] == str(report['end']-report['start']+1)
+        assert (report['outcome'], report['returncode'], report['range_complete']) == (('complete', 0, True) if i < 14 else ('transport_partial', 28, False))
+        assert 0 < report['body_bytes'] <= 2097152 and (report['body_bytes'] == 2097152 if i < 14 else report['body_bytes'] < 2097152)
+        offset += report['body_bytes']; assert report['cache_after'] == offset
+        assert not report['whole_member_crc_verified'] and not report['pcm_samples_decoded']
+    failed = reports[15]
+    assert not failed['complete'] and failed['returncode'] == 35 and failed['status'] is None and failed['body_bytes'] == 0
+    assert failed['start'] == 3229292665+offset == 3284045973 and failed['cache_before'] == offset
+    assert not summary['whole_member_crc_verified'] and not summary['pcm_samples_decoded']
+    for key in ('whole_member_crc_verified', 'pcm_samples_decoded', 'features_computed', 'model_training', 'task_quality_or_role_evidence'):
+        assert row['boundaries'][key] is False
+    cache = Path(reports[0]['cache_path'])
+    if not cache.exists(): pytest.skip('external source cache is not present')
+    assert cache.stat().st_size >= offset == 54753308
+    with cache.open('rb') as stream:
+        cumulative = hashlib.sha256(); remaining = 25231284
+        while remaining:
+            chunk = stream.read(min(65536, remaining)); assert chunk
+            cumulative.update(chunk); remaining -= len(chunk)
+        assert cumulative.hexdigest() == '585d272a4efba682caf7b24a259589fc3962964fd6b347f642588c16f49c853b'
+        for report in reports[:15]:
+            body = hashlib.sha256(); remaining = report['body_bytes']
+            while remaining:
+                chunk = stream.read(min(65536, remaining)); assert chunk
+                cumulative.update(chunk); body.update(chunk); remaining -= len(chunk)
+            assert body.hexdigest() == report['body_sha256'] and cumulative.hexdigest() == report['cache_after_sha256']
+    assert cumulative.hexdigest() == summary['cache_after_sha256'] == '68a637485e4cc65a54d06785fc222a4a2e039ecc0d58a8f2bc039e10afc63a51'
+
+
 def test_locata_audio_materialization_pilot_replays_historical_cache_prefix() -> None:
     import pytest
 
@@ -1236,12 +1314,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=536, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=538, require_local=True
     )
-    assert summary["unique_ids"] == 536
+    assert summary["unique_ids"] == 538
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2082
-    assert summary["verified_local_artifacts"] == 2082
+    assert summary["unique_artifacts"] == 2100
+    assert summary["verified_local_artifacts"] == 2100
     assert summary["missing_local_artifacts"] == 0
 
 
