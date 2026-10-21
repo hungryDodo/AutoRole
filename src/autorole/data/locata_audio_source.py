@@ -10,6 +10,7 @@ from pathlib import Path
 import resource
 import shutil
 import stat
+import struct
 import subprocess
 import tempfile
 import time
@@ -257,3 +258,146 @@ def verify_cache(root, report):
 def cache_root(path=None):
     if path is not None and not Path(path).exists(): raise ValueError('explicit dataset root does not exist')
     return resolve_data_root(path)
+
+
+R2_DIRECTORY = ROOT / 'outputs/p1r_spatial/locata_zip_metadata_v1.json'
+R2_DIRECTORY_SHA = '2446ce868d5df9a0c0bfc8947001a48c0eaf8476f163badb2509e375619880ff'
+R2_OFFSET = 3912648277
+R2_NAME = b'dev/task4/recording2/dicit/audio_array_dicit.wav'
+R2_COMPRESSED = 344312956
+R2_EXPANDED = 360775872
+R2_CRC = 0x4e30412c
+
+
+def inspect_local_header(raw):
+    """Validate the frozen recording-two member, not an arbitrary ZIP entry."""
+    if len(raw) != 30: raise ValueError('local header must be exactly 30 bytes')
+    signature, _, flags, method, _, _, crc, compressed, expanded, name_length, extra_length = struct.unpack('<IHHHHHIIIHH', raw)
+    if (signature != 0x04034b50 or flags != 0 or method != 8 or crc != R2_CRC
+            or compressed != R2_COMPRESSED or expanded != R2_EXPANDED or name_length != len(R2_NAME)
+            or name_length + extra_length >= 65536):
+        raise ValueError('recording2 ZIP local header mismatch')
+    return {'name_length': name_length, 'extra_length': extra_length,
+            'payload_offset': R2_OFFSET + 30 + name_length + extra_length}
+
+
+def inspect_wave_prefix(compressed):
+    """Inflate only the exact bytes needed to reach the data chunk header."""
+    decoder = zlib.decompressobj(-15)
+    pending = compressed
+    count = 0
+    def read(size):
+        nonlocal pending, count
+        if size < 0 or count + size > 65536: raise ValueError('decoded header exceeds cap')
+        output = bytearray()
+        while len(output) < size:
+            before = len(pending)
+            chunk = decoder.decompress(pending, size - len(output))
+            pending = decoder.unconsumed_tail
+            output.extend(chunk)
+            if not chunk and len(pending) == before: raise ValueError('incomplete compressed WAV header')
+        count += size
+        return bytes(output)
+    magic, riff_size, kind = struct.unpack('<4sI4s', read(12))
+    if magic != b'RIFF' or kind != b'WAVE' or riff_size + 8 != R2_EXPANDED: raise ValueError('invalid RIFF header')
+    fmt = False
+    while count + 8 <= min(R2_EXPANDED, 65536):
+        tag, size = struct.unpack('<4sI', read(8))
+        if count + size + (size & 1) > R2_EXPANDED: raise ValueError('invalid RIFF chunk length')
+        if tag == b'data':
+            if not fmt or size == 0 or size % 120: raise ValueError('invalid WAV data chunk')
+            return {'data_offset': count, 'data_bytes': size, 'frames': size // 120,
+                    'channels': 15, 'sample_rate_hz': 48000, 'format': 3, 'bits_per_sample': 64,
+                    'block_align': 120, 'byte_rate': 5760000, 'decoded_header_bytes': count}
+        if tag == b'fmt ':
+            if fmt or size < 16: raise ValueError('invalid or duplicate fmt')
+            if struct.unpack('<HHIIHH', read(16)) != (3, 15, 48000, 5760000, 120, 64): raise ValueError('unexpected WAV format')
+            fmt = True
+            read(size - 16 + (size & 1))
+        else:
+            read(size + (size & 1))
+    raise ValueError('missing WAV data chunk')
+
+
+def _prior_r2_header(path, expected_sha):
+    if not isinstance(expected_sha, str) or len(expected_sha) != 64 or any(c not in '0123456789abcdef' for c in expected_sha): raise ValueError('invalid prior report SHA')
+    fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode) or os.fstat(fd).st_size > BUFFER: raise ValueError('invalid prior report')
+        raw = os.read(fd, BUFFER + 1)
+    finally: os.close(fd)
+    if _sha(raw) != expected_sha: raise ValueError('prior report SHA mismatch')
+    prior = json.loads(raw)
+    body = base64.b64decode(prior['body_base64'], validate=True)
+    if (prior.get('complete') is not True or prior.get('probe') != 'recording2_local_header'
+            or prior.get('member') != R2_NAME.decode('ascii')
+            or prior.get('directory_sha256') != R2_DIRECTORY_SHA or prior.get('start') != R2_OFFSET
+            or prior.get('end') != R2_OFFSET + 29 or prior.get('body_bytes') != 30
+            or prior.get('body_sha256') != _sha(body) or prior.get('status') != 206
+            or prior.get('returncode') != 0 or prior.get('metrics', {}).get('ssl_verify_result') != 0
+            or prior.get('headers', {}).get('Content-Range') != f'bytes {R2_OFFSET}-{R2_OFFSET + 29}/{ARCHIVE_SIZE}'
+            or prior.get('headers', {}).get('Content-Length') != '30'
+            or prior.get('headers', {}).get('Content-Encoding', 'identity').lower() != 'identity'):
+        raise ValueError('prior report identity mismatch')
+    return inspect_local_header(body)
+
+
+def probe_recording2_header(report, *, prior_report=None, prior_sha256=None):
+    if (prior_report is None) != (prior_sha256 is None): raise ValueError('prior report and SHA must be paired')
+    report = Path(report)
+    fd = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    started = time.monotonic()
+    result = {'complete': False, 'probe': 'recording2_wave_header' if prior_report else 'recording2_local_header',
+              'directory_sha256': R2_DIRECTORY_SHA, 'whole_member_crc_verified': False,
+              'member': R2_NAME.decode('ascii'), 'local_header_offset': R2_OFFSET,
+              'compressed_bytes': R2_COMPRESSED, 'expanded_bytes': R2_EXPANDED, 'declared_crc32': f'{R2_CRC:08x}',
+              'pcm_samples_decoded': False, 'model_training': False, 'eval_data_opened': False,
+              'body_bytes': 0, 'body_base64': '', 'body_sha256': _sha(b'')}
+    try:
+        result['provenance'] = _provenance()
+        if _sha(R2_DIRECTORY.read_bytes()) != R2_DIRECTORY_SHA: raise ValueError('directory artifact SHA mismatch')
+        local = _prior_r2_header(prior_report, prior_sha256) if prior_report else None
+        if prior_report: result.update(prior_header_report=str(prior_report), prior_header_sha256=prior_sha256)
+        start = R2_OFFSET + (30 if local else 0)
+        length = 65536 if local else 30
+        end = start + length - 1
+        result.update(start=start, end=end, resource_gate=_resources(report.parent, length + 2*BUFFER))
+        cmd = ['curl','--disable','--silent','--show-error','--proto','=https','--max-redirs','0','--connect-timeout','8','--max-time','18','--max-filesize',str(length),'--header','Accept-Encoding: identity','--range',f'{start}-{end}','--write-out','%{json}',URL]
+        with tempfile.TemporaryDirectory(prefix='locata-header-') as tmp:
+            bodypath = Path(tmp)/'body'; hdrpath = Path(tmp)/'headers'
+            actual = cmd[:-3]+['--dump-header',str(hdrpath),'--output',str(bodypath)]+cmd[-3:]
+            result['command'] = actual
+            try:
+                proc = subprocess.run(actual, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=23, check=False)
+                rc = proc.returncode; stderr = proc.stderr.decode('utf-8','replace')[:4096]
+                try: metrics = json.loads(proc.stdout)
+                except (ValueError, UnicodeDecodeError): metrics = {}
+            except (subprocess.TimeoutExpired, OSError) as exc:
+                rc = None; stderr = str(exc)[:4096]; metrics = {}
+            size = bodypath.stat().st_size if bodypath.exists() else 0
+            if size > length:
+                result['body_bytes'] = size
+                result['rejected_body_path'], result['body_sha256'] = _retain_rejected(report, bodypath)
+                raise ValueError('body exceeds requested range')
+            body = bodypath.read_bytes() if size else b''
+            result.update(returncode=rc, stderr=stderr, body_bytes=len(body), body_base64=base64.b64encode(body).decode(), body_sha256=_sha(body), metrics=metrics)
+            try:
+                if hdrpath.exists() and hdrpath.stat().st_size > BUFFER: raise ValueError('response headers exceed cap')
+                status, headers = _headers(hdrpath.read_bytes() if hdrpath.exists() else b'')
+                result.update(status=status, headers=headers)
+                if rc != 0 or len(body) != length or accept_response(status, headers, rc, metrics.get('ssl_verify_result'), start, end, ARCHIVE_SIZE, len(body)) != 'complete': raise ValueError('header response is not complete')
+                if local:
+                    prefix = local['name_length'] + local['extra_length']
+                    if body[:local['name_length']] != R2_NAME: raise ValueError('ZIP member filename mismatch')
+                    result.update(local_header=local, wave_header=inspect_wave_prefix(body[prefix:]))
+                else:
+                    result['local_header'] = inspect_local_header(body)
+                result['complete'] = True
+            except Exception:
+                if body: result['rejected_body_path'], _ = _retain_rejected(report, bodypath)
+                raise
+    except Exception as exc: result['terminal_error'] = type(exc).__name__ + ': ' + str(exc)[:500]
+    finally:
+        result['elapsed_seconds'] = time.monotonic()-started; result['peak_rss_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        with os.fdopen(fd, 'w') as stream: json.dump(result, stream, sort_keys=True, indent=2, allow_nan=False); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+    return result

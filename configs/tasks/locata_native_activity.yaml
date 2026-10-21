@@ -45,7 +45,7 @@ admission:
   proceed: First establish legal count signal beyond trivial controls and a non-negligible matched static/direct opportunity on selection data before CTDE or role learning.
   reject_or_rework: Diagnose source/label/clock/decoder issues or static saturation; do not tune repeated decision outcomes or force positive dynamics.
   held_boundary: Do not open decision recording outcomes until the chosen method, cost, metrics and parser are frozen and checked.
-  model_status: Source/frontend qualified; only the train-signal pilot below is selected. No validation/test evaluation, CTDE, role learning or deployment claim yet.
+  model_status: Source/frontend qualified; frozen train-signal pilot completed andsaved_weights_retained. No validation/test evaluation, CTDE, role learning or deployment claim yet.
 train_signal_pilot:
   purpose: Test shared local decoder capacity and optimization on qualified training-only native data; never use fit scores as generalization or a causal headroom ceiling.
   cohort: 256unique_linspace_indices_from_all2975uniform20ms_endpoints_of_recording1;all15channels_share_one_model;no_random_window_split_or_otherrecordings.
@@ -56,6 +56,21 @@ train_signal_pilot:
   metrics: Fit_only_loss_trace_accuracy_macroF1_confusion_perclassF1_andperchannel_results_vs_constant0_1_2_andtrainprior;source_recording_anddependence_explicit;no_bootstrap_significance_on_training.
   decision: Finite_gradient_checked_optimizer_and_loss_decrease_qualify_pipeline_for_later_recording2_selection. Failure_diagnoses_features_optimization_or_capacity_not_role_or_task_rejection;recording3_stays_closed.
   cost: One_prepare_plus_two_fit_stages_each25s1GiB_thread1_nice19idleIO_fresh_RAM_PSI_disk_gates;max75s_compute;compactfeatures_andweights_JSON_NPZ_only;nohardware_or_otherdata.
+selection_source_header_probe:
+  hypothesis: Recording2_selected_member_has_matching_directory_localheader_andnative_WAV_declarations_allowing_later_source_admission_not_model_evaluation.
+  information: Existing_SHA_pinned_archive_directory_andatmosttwo_newHTTP_ranges;no_PCM_delayedVAD_labels_orpolicy_scores.
+  member: dev/task4/recording2/dicit/audio_array_dicit.wav
+  directory_sha256: 2446ce868d5df9a0c0bfc8947001a48c0eaf8476f163badb2509e375619880ff
+  local_header_offset: 3912648277
+  compressed_bytes: 344312956
+  expanded_bytes: 360775872
+  declared_crc32_unverified: 4e30412c
+  source_vad_identities: Recording2_directory_names_talker2_andtalker5;not_inference_inputs_andnot_assumed_recording1_talker1_2.
+  method: First30byte_localheader_then65536byte_suffix_prefix;verify_filename_flags_method_sizes_CRC_against_directory_thenincremental_rawdeflate_headerwalk_stop_beforedata_payload. Do_not_infer_payload_offset_or_framecount_before_header.
+  criterion: Exact_source_identity_HTTP206_TLS_ranges_lengths_andvalidRIFF_fmt_data_declarations;partialheader_only_never_fullCRC_or_clock_label_admission.
+  resource_bound: Atmost2GETs_total65566B_each25s1GiB_oneworkerthread_nice19idleIO_curl18s_connect8s_fresh_RAM_PSI_disk_gates;stop_firstfailure_no_retry_orredirect_fullarchive_othermember_orhardware.
+  outputs: outputs/p1r_spatial/locata_recording2_header_v1/
+  subsequent_boundary: Separate_clock_delayedVAD_andwholeWAV_admission_before_frozenweights_crossrecording_evaluation;recording3_outcomes_closed;no_new_training_or_threshold_sweep.
 frontend_admission_next:
   scope: Deterministic waveform/frontend qualification_only_after_fullmember_CRC_EOF_size_SHA;no_model_fitting_or_other_recording_access.
   input: Native48kHz_float64_15channel_interleaved;one_mono9600sample_trailing_history_at_each_inclusive_cut,no_resampling_or_new_delay.

@@ -302,6 +302,58 @@ def test_locata_audio_transport_recovery_historical_prefix() -> None:
     assert body.hexdigest() == report['body_sha256'] and digest.hexdigest() == report['cache_after_sha256'] == '1010fbfa6f1656820503b8d341e7d99d238789d2ea90811ecb712b9bb0bd1c0b'
 
 
+def test_locata_train_signal_saved_predictions_replay() -> None:
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-train-signal-pilot-v1-20261021')
+    assert len(row['artifacts']) == 6
+    artifacts = {Path(a['path']).name: a for a in row['artifacts']}
+    for artifact in artifacts.values():
+        path = ROOT / artifact['path']
+        assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256']
+    prepare = json.loads((ROOT / artifacts['prepare_v1.json']['path']).read_bytes())
+    with np.load(ROOT / artifacts['prepared_v1.npz']['path'], allow_pickle=False) as saved:
+        features = saved['features'].copy(); labels = saved['labels'].copy(); cuts = saved['cuts'].copy()
+    assert features.shape == (256, 15, 724) and features.dtype == np.float32
+    assert labels.shape == cuts.shape == (256,) and np.bincount(labels, minlength=3).tolist() == [20, 104, 132]
+    assert len(np.unique(cuts)) == 256 and np.isfinite(features).all()
+    np.testing.assert_array_equal(cuts, np.arange(12000, 2867119, 960)[np.linspace(0, 2974, 256, dtype=np.int64)])
+    assert prepare['complete'] and not prepare['model_training'] and not prepare['eval_data_opened']
+    assert row['config_sha256'] == '9554bc439b530b226d0b49ff7f0b7db514514249add498de2be7cfc1ba60a2ed'
+    assert prepare['npz_artifact']['sha256'] == artifacts['prepared_v1.npz']['sha256']
+    flat = features.reshape(-1, 724).astype(np.float64); y = np.repeat(labels, 15)
+    mean = flat.mean(axis=0); std = np.maximum(flat.std(axis=0), 1e-6)
+    def check_metrics(prediction, expected):
+        confusion = np.bincount(y.astype(np.int64) * 3 + prediction.astype(np.int64), minlength=9).reshape(3, 3)
+        denominator = confusion.sum(axis=0) + confusion.sum(axis=1)
+        f1 = np.divide(2 * confusion.diagonal(), denominator, out=np.zeros(3), where=denominator != 0)
+        assert confusion.tolist() == expected['confusion']
+        np.testing.assert_allclose([np.trace(confusion) / len(y), f1.mean()], [expected['accuracy'], expected['macro_f1']], rtol=0, atol=1e-12)
+    for method, parameter_count in [('energy', 15), ('mlp', 23299)]:
+        report = json.loads((ROOT / artifacts[f'{method}_v1.json']['path']).read_bytes())
+        assert report['complete'] and report['prepare_report_sha256'] == artifacts['prepare_v1.json']['sha256']
+        assert report['model_training'] and not report['eval_data_opened'] and report['provenance_unchanged']
+        assert report['provenance'] == report['provenance_after']
+        assert report['npz_artifact']['sha256'] == artifacts[f'{method}_v1.npz']['sha256']
+        assert report['provenance']['pilot_sha256'] == '83e034a7f4409af3de2e0cf72ca2179bf9dc40b5e3718cf7d0cc40d84a376709'
+        assert report['parameters'] == parameter_count and report['shared_normalizer'] and report['shared_weights']
+        with np.load(ROOT / artifacts[f'{method}_v1.npz']['path'], allow_pickle=False) as saved:
+            np.testing.assert_array_equal(saved['mean'], mean); np.testing.assert_array_equal(saved['std'], std)
+            parameters = [saved[f'parameter_{i}'] for i in range(2 if method == 'energy' else 4)]
+            assert sum(p.size for p in parameters) == parameter_count
+            x = ((flat - mean) / std)[:, :4 if method == 'energy' else 724]
+            logits = x @ parameters[0] + parameters[1]
+            if method == 'mlp': logits = np.maximum(logits, 0) @ parameters[2] + parameters[3]
+            prediction = np.argmax(logits, axis=1)
+            np.testing.assert_array_equal(prediction.reshape(256, 15), saved['predictions'])
+            assert np.isfinite(saved['loss_trace']).all() and saved['loss_trace'][-1] < saved['loss_trace'][0]
+        check_metrics(prediction, report['fit_only'])
+        for cls in range(3): check_metrics(np.full(len(y), cls), report['controls'][str(cls)])
+        check_metrics(np.full(len(y), 2), report['controls']['train_prior'])
+    assert row['boundaries']['training_only'] and not row['boundaries']['generalization_established'] and not row['boundaries']['role_gain_established']
+
+
 def test_locata_native_qualification_saved_windows_and_labels() -> None:
     import numpy as np
     import pytest
@@ -1449,12 +1501,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=541, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=542, require_local=True
     )
-    assert summary["unique_ids"] == 541
+    assert summary["unique_ids"] == 542
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2236
-    assert summary["verified_local_artifacts"] == 2236
+    assert summary["unique_artifacts"] == 2242
+    assert summary["verified_local_artifacts"] == 2242
     assert summary["missing_local_artifacts"] == 0
 
 

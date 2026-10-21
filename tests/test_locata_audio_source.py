@@ -1,6 +1,9 @@
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
+import struct
+import sys
 from types import SimpleNamespace
 import zlib
 
@@ -107,3 +110,110 @@ def test_headers_lock_and_foreign_final(tmp_path, monkeypatch):
 
 def test_explicit_nonexistent_root_is_rejected(tmp_path):
     with pytest.raises(ValueError): source.cache_root(tmp_path/'missing')
+
+
+def _r2_local(**changes):
+    fields = dict(signature=0x04034b50, version=20, flags=0, method=8, clock=0, date=0,
+                  crc=source.R2_CRC, compressed=source.R2_COMPRESSED, expanded=source.R2_EXPANDED,
+                  name=len(source.R2_NAME), extra=4)
+    fields.update(changes)
+    return struct.pack('<IHHHHHIIIHH', *fields.values())
+
+
+def _r2_wave():
+    data = b'\0' * 12000
+    fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, 3, 15, 48000, 5760000, 120, 64)
+    junk = b'JUNK' + struct.pack('<I', 3) + b'abc\0'
+    payload = b'WAVE' + fmt + junk + b'data' + struct.pack('<I', len(data)) + data
+    return b'RIFF' + struct.pack('<I', len(payload)) + payload
+
+
+def test_r2_local_header_strictness():
+    result = source.inspect_local_header(_r2_local())
+    assert result['payload_offset'] == source.R2_OFFSET + 30 + len(source.R2_NAME) + 4
+    for changes in ({'crc': 0}, {'compressed': 1}, {'expanded': 1}, {'flags': 8}, {'method': 0}, {'name': 2}):
+        with pytest.raises(ValueError): source.inspect_local_header(_r2_local(**changes))
+
+
+def test_r2_wave_header_never_inflates_pcm(monkeypatch):
+    wave = _r2_wave()
+    monkeypatch.setattr(source, 'R2_EXPANDED', len(wave))
+    c = zlib.compressobj(wbits=-15); compressed = c.compress(wave) + c.flush()
+    real = zlib.decompressobj; observed = []
+    class Guard:
+        def __init__(self): self.inner = real(-15)
+        def decompress(self, chunk, maximum):
+            out = self.inner.decompress(chunk, maximum); observed.append(len(out)); return out
+        def __getattr__(self, name): return getattr(self.inner, name)
+    monkeypatch.setattr(source.zlib, 'decompressobj', lambda *_: Guard())
+    result = source.inspect_wave_prefix(compressed)
+    assert result['data_offset'] == 56 and result['data_bytes'] == 12000 and result['frames'] == 100
+    assert sum(observed) == result['data_offset']
+    with pytest.raises(ValueError): source.inspect_wave_prefix(compressed[:2])
+
+
+def test_r2_probe_two_stages_and_wrong_name(tmp_path, monkeypatch):
+    wave = _r2_wave(); monkeypatch.setattr(source, 'R2_EXPANDED', len(wave))
+    directory = tmp_path/'directory'; directory.write_bytes(b'directory')
+    monkeypatch.setattr(source, 'R2_DIRECTORY', directory)
+    monkeypatch.setattr(source, 'R2_DIRECTORY_SHA', hashlib.sha256(b'directory').hexdigest())
+    monkeypatch.setattr(source, '_resources', lambda *args: {})
+    monkeypatch.setattr(source, '_provenance', lambda: {})
+    c = zlib.compressobj(wbits=-15); compressed = c.compress(wave) + c.flush()
+    local = _r2_local()
+    suffix = source.R2_NAME + b'extr' + compressed
+    suffix += bytes(65536-len(suffix))
+    calls = []
+    def request(cmd, **kwargs):
+        calls.append(cmd)
+        start, end = map(int, cmd[cmd.index('--range')+1].split('-'))
+        body = local if len(calls) == 1 else suffix
+        Path(cmd[cmd.index('--output')+1]).write_bytes(body)
+        Path(cmd[cmd.index('--dump-header')+1]).write_text(f'HTTP/1.1 206 OK\r\nContent-Range: bytes {start}-{end}/{source.ARCHIVE_SIZE}\r\nContent-Length: {end-start+1}\r\n\r\n')
+        return SimpleNamespace(returncode=0, stdout=json.dumps({'ssl_verify_result':0}).encode(), stderr=b'')
+    monkeypatch.setattr(source.subprocess, 'run', request)
+    first_path = tmp_path/'first.json'
+    first = source.probe_recording2_header(first_path)
+    assert first['complete'] and first['body_bytes'] == 30 and len(calls) == 1
+    pin = hashlib.sha256(first_path.read_bytes()).hexdigest()
+    second = source.probe_recording2_header(tmp_path/'second.json', prior_report=first_path, prior_sha256=pin)
+    assert second['complete'] and second['wave_header']['frames'] == 100 and len(calls) == 2
+    assert not second['pcm_samples_decoded'] and not second['whole_member_crc_verified']
+    assert calls[1][calls[1].index('--range')+1] == f'{source.R2_OFFSET+30}-{source.R2_OFFSET+65565}'
+    suffix = b'X' + suffix[1:]
+    third = source.probe_recording2_header(tmp_path/'third.json', prior_report=first_path, prior_sha256=pin)
+    assert not third['complete'] and 'filename' in third['terminal_error']
+    assert Path(third['rejected_body_path']).read_bytes() == suffix
+    source.probe_recording2_header(tmp_path/'wrongpin.json', prior_report=first_path, prior_sha256='0'*64)
+    assert len(calls) == 3
+    with pytest.raises(FileExistsError): source.probe_recording2_header(first_path)
+    assert len(calls) == 3
+
+
+@pytest.mark.parametrize('status,rc,tls,size', [(200,0,0,30), (206,28,0,5), (206,0,1,30)])
+def test_r2_probe_rejects_http_partial_and_tls(tmp_path, monkeypatch, status, rc, tls, size):
+    directory = tmp_path/'directory'; directory.write_bytes(b'directory')
+    monkeypatch.setattr(source, 'R2_DIRECTORY', directory)
+    monkeypatch.setattr(source, 'R2_DIRECTORY_SHA', hashlib.sha256(b'directory').hexdigest())
+    monkeypatch.setattr(source, '_resources', lambda *args: {})
+    monkeypatch.setattr(source, '_provenance', lambda: {})
+    def request(cmd, **kwargs):
+        start, end = map(int, cmd[cmd.index('--range')+1].split('-'))
+        Path(cmd[cmd.index('--output')+1]).write_bytes(_r2_local()[:size])
+        Path(cmd[cmd.index('--dump-header')+1]).write_text(f'HTTP/1.1 {status} response\r\nContent-Range: bytes {start}-{end}/{source.ARCHIVE_SIZE}\r\nContent-Length: {end-start+1}\r\n\r\n')
+        return SimpleNamespace(returncode=rc, stdout=json.dumps({'ssl_verify_result':tls}).encode(), stderr=b'')
+    monkeypatch.setattr(source.subprocess, 'run', request)
+    result = source.probe_recording2_header(tmp_path/'result.json')
+    assert not result['complete'] and result['body_bytes'] == size
+
+
+def test_cli_default_is_source_free(tmp_path, monkeypatch, capsys):
+    path = Path(__file__).resolve().parents[1] / 'scripts/data/fetch_locata_audio.py'
+    spec = importlib.util.spec_from_file_location('locata_fetch_test', path)
+    cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
+    monkeypatch.setattr(sys, 'argv', [str(path)])
+    monkeypatch.setattr(source, 'cache_root', lambda value=None: tmp_path)
+    monkeypatch.setattr(source, 'probe_recording2_header', lambda *a, **k: pytest.fail('dry run requested source'))
+    monkeypatch.setattr(source, 'acquire', lambda *a, **k: pytest.fail('dry run requested source'))
+    assert cli.main() == 0
+    assert json.loads(capsys.readouterr().out)['mode'] == 'dry_run'
