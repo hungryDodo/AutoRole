@@ -2010,14 +2010,97 @@ def test_locata_boundary_shift_independent_replay(tmp_path) -> None:
     assert near['standardized_error'] < 2*stable['standardized_error'] and result['priority_r1_chosen_K1'] == 'mixed'
 
 
+def test_locata_direct_decoders_independent_exhaustive_replay(tmp_path) -> None:
+    import itertools
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    entries = [next(r for r in rows if r['id'] == f'autorole-p1r-locata-{name}-v1-20261021') for name in ('confidence-gate','certainty-weighted')]
+    index = tmp_path/'index.jsonl'; index.write_text(''.join(json.dumps(r)+'\n' for r in entries))
+    assert validate_index(index, expect_rows=2, require_local=True)['verified_local_artifacts'] == 6
+    mean_path = ROOT/'outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json'
+    mean = json.loads(mean_path.read_bytes()); assert MODULE._sha256(mean_path) == '277a76b5fb177cd500a21893cd0cac06539f9a40ba48b7e438fac4bff58740a0'
+    ppath = ROOT/'outputs/p1r_spatial/locata_fusion_opportunity_v1/posteriors_v1.npz'
+    assert MODULE._sha256(ppath) == '8fcadd9dff897a649c34d457e20adea3e52a4fbfad6d59ef6c2ee3d2511597e8'
+    posterior = np.load(ppath, allow_pickle=False)
+    def predict(active, decoder):
+        if decoder == 'confidence_gate':
+            return active[np.arange(len(active)), active.max(axis=2).argmax(axis=1)].argmax(axis=1)
+        values = active.astype(np.float64); total = values.sum(axis=2, keepdims=True)
+        normalized = np.divide(values, total, out=np.full_like(values, 1/3), where=total>0)
+        logp = np.zeros_like(normalized); np.log(normalized, out=logp, where=normalized>0)
+        weight = np.clip(1 + (normalized*logp).sum(axis=2)/np.log(3), 0, 1)
+        denom = weight.sum(axis=1, keepdims=True)
+        weight = np.divide(weight, denom, out=np.full_like(weight, 1/active.shape[1]), where=denom>1e-12)
+        return (values*weight[:,:,None]).sum(axis=1).argmax(axis=1)
+    def scores(labels, pred):
+        conf = np.bincount(labels.astype(np.int64)*3+pred, minlength=9).reshape(3,3)
+        denominator = conf.sum(0)+conf.sum(1)
+        f1 = np.divide(2*conf.diagonal(), denominator, out=np.zeros(3), where=denominator != 0)
+        return conf, float(np.trace(conf)/len(labels)), float(f1.mean()), f1
+    for entry in entries:
+        for item in entry['artifacts']:
+            path = ROOT/item['path']; assert path.stat().st_size == item['size_bytes'] and MODULE._sha256(path) == item['sha256']
+        report = json.loads((ROOT/entry['raw_result']).read_bytes()); decoder = report['decoder']
+        assert report['complete'] and report['csv_rows'] == 5940 and report['provenance_before'] == report['provenance_after']
+        assert not report['source_pcm_opened'] and not report['model_training'] and not report['recording3_opened']
+        assert report['exploratory_positive_flag'] == {'energy':False,'mlp':False}
+        assert report['mean_fusion_sha256'] == MODULE._sha256(mean_path) and report['mean_posterior_artifact']['sha256'] == MODULE._sha256(ppath)
+        saved = np.load(ROOT/entry['artifacts'][2]['path'], allow_pickle=False)
+        assert not any('posterior' in name for name in saved.files)
+        assert all(saved[name].ndim <= 3 and saved[name].shape != (2,256,15,3) for name in saved.files)
+        with (ROOT/entry['artifacts'][1]['path']).open(newline='') as f: table = list(csv.DictReader(f))
+        assert len(table) == 5940
+        for method in ('energy','mlp'):
+            positive = False
+            for split in (1,2):
+                labels = posterior[f'r{split}_labels']; probs = posterior[method+'_posterior'][split-1]
+                np.testing.assert_array_equal(saved[f'r{split}_labels'], labels)
+                for ki,k in enumerate((1,2,4)):
+                    candidates = [r for r in table if r['model'] == method and int(r['recording']) == split and int(r['k']) == k]
+                    subsets = list(itertools.combinations(range(15), k)); assert len(candidates) == len(subsets)
+                    scored = []; oracle = np.zeros(256, dtype=bool)
+                    for item, subset in zip(candidates, subsets):
+                        assert tuple(map(int,item['subset'].split('|'))) == subset
+                        pred = predict(probs[:,subset,:], decoder); conf, acc, macro, f1 = scores(labels,pred)
+                        assert json.loads(item['confusion']) == conf.tolist()
+                        np.testing.assert_allclose([float(item['accuracy']),float(item['macro_f1']),*[float(item[f'f1_class_{c}']) for c in range(3)]],[acc,macro,*f1],atol=1e-14)
+                        if k == 1: np.testing.assert_array_equal(pred, probs[:,subset,:].mean(axis=1,dtype=np.float64).argmax(axis=1))
+                        oracle |= pred == labels; scored.append((subset,macro,acc,pred,f1))
+                    np.testing.assert_array_equal(saved[method+'_oracle'][ki,split-1],oracle)
+                    detail = report['summaries'][method][str(k)]; current = detail[f'r{split}']
+                    assert current['oracle_correct'] == int(oracle.sum())
+                    assert current['oracle_class_correct'] == [int((oracle & (labels==c)).sum()) for c in range(3)]
+                    best = min(scored,key=lambda x:(-x[1],-x[2],x[0])); accbest = min(scored,key=lambda x:(-x[2],-x[1],x[0]))
+                    assert detail['r1_selected_subset' if split==1 else 'r2_in_sample_subset'] == list(best[0])
+                    assert current['controls']['best_static_accuracy']['subset'] == list(accbest[0])
+                    assert abs(current['oracle_minus_best_static_accuracy']-(oracle.mean()-accbest[2])) < 1e-14
+                    for label, key in (('r1_selected','r1_selected_subset'),('r2_in_sample','r2_in_sample_subset')):
+                        chosen = next(x for x in scored if list(x[0])==detail[key]); control = current['controls'][label]
+                        np.testing.assert_allclose([control['accuracy'],control['macro_f1'],*control['per_class_f1']],[chosen[2],chosen[1],*chosen[4]],atol=1e-14)
+                    for label, key in (('mean_r1_selected','r1_selected_subset'),('mean_r2_in_sample','r2_in_sample_subset')):
+                        subset = mean['summaries'][method][str(k)][key]; chosen = next(x for x in scored if list(x[0])==subset)
+                        oldpred = probs[:,subset,:].mean(axis=1,dtype=np.float64).argmax(axis=1); _,oldacc,oldf,oldclass = scores(labels,oldpred)
+                        control = current['controls'][label]
+                        np.testing.assert_array_equal(saved[f'{method}_r{split}_k{k}_{label}'],chosen[3])
+                        np.testing.assert_allclose([control['accuracy'],control['macro_f1'],control['delta_accuracy'],control['delta_macro_f1'],control['delta_class1_f1']],[chosen[2],chosen[1],chosen[2]-oldacc,chosen[1]-oldf,chosen[4][1]-oldclass[1]],atol=1e-14)
+                        if split==2 and label=='mean_r1_selected' and k in (2,4): positive |= chosen[1]-oldf>.01 and chosen[2]-oldacc>=0 and chosen[4][1]-oldclass[1]>=0
+                    cost = detail['fixed_cost']; assert (cost['history_samples'],cost['frontend_calls'],cost['classifier_calls'],cost['float32_posterior_payload_bytes'],cost['classifier_macs']) == (9600*k,k,k,12*k,k*(12 if method=='energy' else 23264))
+                pred = predict(probs,decoder); conf,acc,macro,f1 = scores(labels,pred)
+                ref = report['summaries'][method][f'r{split}_all15']; assert ref['metrics']['confusion'] == conf.tolist()
+                np.testing.assert_allclose([ref['metrics']['accuracy'],ref['metrics']['macro_f1'],*ref['metrics']['per_class_f1']],[acc,macro,*f1],atol=1e-14)
+                assert ref['cost']['history_samples'] == 144000 and ref['cost']['float32_posterior_payload_bytes'] == 180
+            assert positive == report['exploratory_positive_flag'][method] == False
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=551, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=553, require_local=True
     )
-    assert summary["unique_ids"] == 551
+    assert summary["unique_ids"] == 553
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2433
-    assert summary["verified_local_artifacts"] == 2433
+    assert summary["unique_artifacts"] == 2439
+    assert summary["verified_local_artifacts"] == 2439
     assert summary["missing_local_artifacts"] == 0
 
 

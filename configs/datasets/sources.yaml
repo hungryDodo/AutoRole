@@ -1,4 +1,12 @@
 research_sources:
+  sklearn_stacking_training_scope:
+    title: StackingClassifier training-prediction scope
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.StackingClassifier.html
+    verified: "2026-10-21"
+    source_status: Official_cv_andprefit_parameter_notes_read;no_library_install_or_claim_of_project_reproduction.
+    supported_claim: Standard_stacking_trains_final_estimator_on_crossvalidated_base_predictions;prefit_mode_uses_same_training_predictions_anddocumentation_warns_of_high_overfit_risk_when_base_andstacker_share_training_data.
+    limitation: DefaultStratifiedKFold_is_not_a_valid_independence_model_for_correlated_native_windows;this_warning_doesnot_prove_a_prefit_successor_cannot_transfer_or_supply_a_guarantee_for_temporal_crossfitting.
+    consequence: Check_trainonly_temporal_block_classsupport_before_fitting_reliability_on_R1_in_sampleposteriors;use_explicit_joint_oroutoffit_training_andK1_recalibration_control_wherevalid;keep_R2_selection_andR3_closed_boundaries_no_newdependency.
   curl_transport_error_reference:
     title: libcurl error codes
     url: https://curl.se/libcurl/c/libcurl-errors.html
@@ -34,6 +42,8 @@ research_sources:
     recording2_frontend_artifact: outputs/p1r_spatial/locata_recording2_native_qualification_v1/qualification_v1.json
     recording2_selection_artifact: outputs/p1r_spatial/locata_recording2_selection_v1/selection_v1.json
     frozen_fusion_artifact: outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json
+    boundary_shift_artifact: outputs/p1r_spatial/locata_boundary_shift_v1/diagnostic_v1.json
+    direct_control_artifacts: [outputs/p1r_spatial/locata_confidence_gate_v1/analysis_v1.json, outputs/p1r_spatial/locata_certainty_weighted_v1/analysis_v1.json]
     author_reader: https://github.com/cevers/sap_locata_io
     reader_verified: Official_load_data_struct2time_elapsed_time_get_truth_code_read;calendar_fields_use_MATLAB_etime_cumsum_required_valid_flag_filters_pose_rows_andworld_to_array_is_Rtranspose_times_source_minus_array;reader_loads_audio_timestamps_butdoesnot_certify_causal_samplewise_alignment_or_interpolation.
     supported_claim: Final_dev_and_eval_include_source_VAD_array_delayedVAD_48k_audio_timestamps_and120Hz_optical_poses;manual_states_about1ms_postprocessed_audio_pose_sync;DICIT15_equalized_microphones_has4_8_16_32cm_subarrays_andpublished_metric_coordinates.
