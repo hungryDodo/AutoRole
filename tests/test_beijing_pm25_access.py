@@ -11,6 +11,8 @@ import numpy as np
 import pytest
 import yaml
 
+from beijing_pm25_test_support import _model
+
 from autorole.data.beijing_pm25 import BeijingPM25Trace, STATIONS
 from autorole.data.beijing_pm25_access import (
     ACCESS_ARMS,
@@ -21,29 +23,11 @@ from autorole.data.beijing_pm25_access import (
     fit_shared_trigger,
     run_access_arm,
 )
-from autorole.data.beijing_pm25_state_space import ForecastModel
 from autorole.data.beijing_pm25_access_frontier import load_access_frontier_config
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/beijing_pm25_priced_access_frontier.yaml"
-
-
-def _model() -> ForecastModel:
-    weights = np.eye(12) * 0.72 + (np.ones((12, 12)) - np.eye(12)) * 0.018
-    return ForecastModel(
-        mean=np.ones(12) * 30.0,
-        scale=np.ones(12) * 10.0,
-        weights=weights,
-        bias=np.zeros(12),
-        diagonal_weights=np.ones(12) * 0.76,
-        diagonal_bias=np.zeros(12),
-        leverage=np.sum(weights**2, axis=1),
-        process_covariance=np.eye(12) * 0.08 + 0.01,
-        measurement_variance=np.ones(12) * 0.01,
-        local_residual_variance=np.ones(12) * 0.12,
-        fit_pairs=500,
-    )
 
 
 def _trace(hours: int = 120) -> BeijingPM25Trace:
