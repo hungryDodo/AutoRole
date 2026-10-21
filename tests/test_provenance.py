@@ -23,6 +23,69 @@ from autorole.utils.provenance import (
 )
 
 
+@pytest.mark.parametrize("case", ["match", "modified", "outside", "git_failure"])
+def test_committed_bytes_preserves_launch_identity(tmp_path: Path, monkeypatch, case: str) -> None:
+    import autorole.utils.provenance as provenance
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    path = root / "config.yaml" if case != "outside" else tmp_path / "foreign.yaml"
+    path.write_bytes(b"working bytes")
+    calls = []
+
+    def check_output(command, *, cwd):
+        calls.append((command, cwd))
+        if case == "git_failure":
+            raise subprocess.CalledProcessError(128, command)
+        return b"different bytes" if case == "modified" else b"working bytes"
+
+    monkeypatch.setattr(provenance.subprocess, "check_output", check_output)
+    if case == "outside":
+        with pytest.raises(ValueError):
+            provenance.committed_bytes(path, root, "retained-launch-head")
+        assert calls == []
+    else:
+        if case == "modified":
+            with pytest.raises(RuntimeError, match="config.yaml differs from the launch commit"):
+                provenance.committed_bytes(path, root, "retained-launch-head")
+        elif case == "git_failure":
+            with pytest.raises(subprocess.CalledProcessError):
+                provenance.committed_bytes(path, root, "retained-launch-head")
+        else:
+            assert provenance.committed_bytes(path, root, "retained-launch-head") == b"working bytes"
+        assert calls == [(["git", "show", "retained-launch-head:config.yaml"], root)]
+    assert path.read_bytes() == b"working bytes"
+
+
+@pytest.mark.parametrize("stem", [
+    "robust_raw_pooling", "calibrated_late_fusion", "paid_router_confirmation",
+    "task_fusion", "expert_correctness",
+])
+def test_fogstar_committed_bytes_delegates_current_launch_state(stem: str, tmp_path: Path) -> None:
+    from autorole.utils.provenance import committed_bytes
+
+    path = Path(__file__).resolve().parents[1] / f"scripts/data/run_fogstar_{stem}.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    assert any(
+        isinstance(node, ast.ImportFrom) and node.module == "autorole.utils.provenance"
+        and any(alias.name == "committed_bytes" and alias.asname == "_committed_bytes_from"
+                for alias in node.names)
+        for node in tree.body
+    )
+    wrapper = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                   and node.name == "_committed_bytes")
+    captured = []
+    namespace = {"Path": Path, "_committed_bytes_from": lambda *args: captured.append(args) or b"fixture",
+                 "ROOT": tmp_path, "LAUNCH_STATE": ("initial-head", ())}
+    exec(compile(ast.Module(body=[wrapper], type_ignores=[]), str(path), "exec"), namespace)
+    namespace["ROOT"] = tmp_path / "updated-root"
+    namespace["LAUNCH_STATE"] = ("updated-head", ())
+    candidate = tmp_path / "input.yaml"
+    assert namespace["_committed_bytes"](candidate) == b"fixture"
+    assert captured == [(candidate, namespace["ROOT"], "updated-head")]
+    assert callable(committed_bytes)
+
+
 @pytest.mark.parametrize('case', ['ignored', 'outside', 'existing', 'broken_symlink', 'live_symlink', 'unignored', 'git_failure'])
 def test_safe_ignored_output_contract(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str) -> None:
     import autorole.utils.provenance as provenance

@@ -10,7 +10,6 @@ import json
 import os
 from pathlib import Path
 import stat
-import subprocess
 import sys
 from typing import Any, Mapping
 
@@ -22,6 +21,7 @@ OUTPUT_ROOT = ROOT / "outputs/p1r_fogstar"
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.utils.provenance import repository_state_lines as _repository_state_lines
+from autorole.utils.provenance import committed_bytes as _committed_bytes_from
 
 
 def _repository_state() -> tuple[str, tuple[str, ...]]:
@@ -49,15 +49,7 @@ def _sha256(raw: bytes) -> str:
 
 
 def _committed_bytes(path: Path) -> bytes:
-    resolved = path.resolve()
-    relative = resolved.relative_to(ROOT)
-    raw = resolved.read_bytes()
-    committed = subprocess.check_output(
-        ["git", "show", f"{LAUNCH_STATE[0]}:{relative.as_posix()}"], cwd=ROOT,
-    )
-    if raw != committed:
-        raise RuntimeError(f"{relative} differs from the launch commit")
-    return raw
+    return _committed_bytes_from(path, ROOT, LAUNCH_STATE[0])
 
 
 def _regular_bytes(path: Path) -> bytes:

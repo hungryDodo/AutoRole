@@ -44,6 +44,19 @@ def repository_state_lines(root: str | Path) -> tuple[str, tuple[str, ...]]:
     return head, status
 
 
+def committed_bytes(path: Path, root: Path, head: str) -> bytes:
+    """Read an input only if its working bytes match the retained launch commit."""
+    resolved = path.resolve()
+    relative = resolved.relative_to(root)
+    raw = resolved.read_bytes()
+    committed = subprocess.check_output(
+        ["git", "show", f"{head}:{relative.as_posix()}"], cwd=root,
+    )
+    if raw != committed:
+        raise RuntimeError(f"{relative} differs from the launch commit")
+    return raw
+
+
 def repository_state_paths(root: str | Path) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     """Keep tracked status lines and sorted untracked paths in the legacy format."""
     head, status = repository_state(root)

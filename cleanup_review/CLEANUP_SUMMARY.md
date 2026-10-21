@@ -1,66 +1,77 @@
 # Repository cleanup checkpoint
 
-2026-10-21; branch `research/p1-data-semantics-20260901`; pass starts at `6c558b7b`.
-Whole-tree inventory/reference review and targeted semantic cleanup, not a claim that every
-historical line was reread or every experiment reproduced. Earlier checkpoints remain in Git.
+2026-10-21; branch `research/p1-data-semantics-20260901`; this pass starts at `5667952c`.
+All-directory inventory, source duplicate/reference review and evidence verification, not a claim
+that every historical line was reread or every research experiment was reproduced.
 
-## Actual DELETE / MERGE
+## Actual MERGE / DELETE
 
-- Deleted the 12-line duplicate UK-AIR `_kalman_update`; import the existing Indoor implementation
-  through an already-present dependency. Same `FieldModel`, NumPy operations and module API;
-  no new module, library or scientific method. Production file shrank by 11 net lines.
-- Removed the empty generated directory `outputs/dashboard/`; no file or evidence was inside.
-  The dashboard builder can recreate it for its optional browser fixture.
-- Replaced this stale cleanup handoff instead of adding another report. Corrected the active
-  state's obsolete source frontier using the already-finished transfer reports; Goal, hypotheses,
-  frozen TaskSpec and research route are unchanged. No download/research run launched by cleanup.
-- Previous topology/Intel consolidations are not counted again. No safe whole-file deletion
-  established; no cache/build tree or byte-identical tracked source/config/document found.
+- Removed five copies of synthetic fixture implementations from the room-climate causal,
+  matched-logit and event-code suites and the FoG-STAR robust-pooling and calibrated-fusion suites.
+  Two shared test helpers retain the original signatures, defaults and AST-identical bodies;
+  all 34 existing test functions remain. Net reduction: **87 fixture/support lines**.
+- Replaced five identical FoG-STAR `_committed_bytes` implementations with thin compatibility
+  wrappers around the existing provenance module. Root/head bindings, byte comparison, path
+  rejection and Git exceptions are unchanged. Net reduction: **27 production lines**.
+- Added nine parametrized checks in two test functions for that shared input contract. No unique
+  regression test, original result or failed-run evidence was deleted.
+- Replaced this stale handoff and compressed the active state's superseded transport-validation
+  summaries. Historical details stay in the single index/Git, not another archive or ledger.
+- No disposable cache/build tree or safe whole-file deletion was established. Five old precheck
+  logs belong to the uncertain historical P1 bundle; their `.log` suffix is not deletion authority.
+  Earlier UK-Kalman/topology consolidation and empty-directory removal are not counted again.
 
-## Coverage and KEEP
+## Coverage and scale
 
 | Measure | Before | After |
 |---|---:|---:|
-| Regular files | 3,900 | 3,900 |
-| Directories, including root | 501 | 500 |
-| Logical size | ~3.23 GB | ~3.23 GB |
+| Regular files | 4,040 | 4,042 |
+| Directories, including root | 504 | 504 |
+| Logical disk size | ~3.232 GB | ~3.232 GB |
+| Test files | 437 | 437 |
+| Mandatory guide + active state | 244 lines | 233 lines |
 
-Counts exclude `.git`, `.venv` and symlink targets, including the external dataset store.
-Code, scripts, tests, configs, firmware, docs, root controls, dashboard and all five raw stores
-were included in the structural inventory. Code scan covered 1,306 Python files; source-only
-AST duplicate groups of at least eight lines fell from nine to eight. Remaining similar helpers
-are not automatically interchangeable: e.g. Intel Pareto routines resolve different metric vectors.
+Counts exclude `.git`, virtual environments and symlink targets/external dataset storage. The
+two extra files are shared helpers, not new tests/reports; implementation size fell rather than
+merely moving history into an archive. Source, scripts, tests, configs, firmware, docs, root
+controls, dashboard and all five raw stores were included in structural/reference checks.
 
-- Single index unchanged: **536 records / 2,401 references / 2,082 unique artifacts /
-  3,052,402,746 declared bytes**. All artifact paths, sizes and row references resolve without
-  conflict; this is not a new 3GB content rehash. Original positives, negatives and failures kept.
-- Firmware, 21 hardware artifacts, licenses, third-party provenance and research infrastructure
-  unchanged. Large evidence stores and historical ZIP deliveries are not disposable build output.
-- **436 test files / 3,079 test definitions** remain classified once: unit343, integration42,
-  hardware-host39, integrity3, long-run9. Existing regression coverage was not deleted.
-- Three existing review categories remain in `HUMAN_REVIEW_QUEUE.csv`: uncertain weekly-package
-  work, unindexed P1 support/restoration material, and historical ZIP identities. No new archive.
-  Pre-existing Makefile changes and four untracked weekly-package files remain untouched.
-- One worktree, two meaningful local branches, no stash; `main` has unique commits, so no branch
-  or worktree was removed. Research Goal remains ACTIVE and scientifically incomplete.
+- **541 index rows / 2,555 references / 2,236 unique artifacts / 3,052,965,326 bytes** retained.
+  Every indexed artifact passed fresh existence, size and streaming SHA-256 checks in **1.94s**.
+  Duplicate IDs/conflicting artifact identities were also checked. This pass did not alter index
+  rows, raw results, configs, frozen boundaries or negative conclusions.
+- Firmware's 67 files, all 21 hardware artifacts, licenses, third-party provenance and research
+  infrastructure remain. The external native WAV/partial cache is not disposable repository output.
+- Current test structure: unit344, integration42, hardware-host39, integrity3, long-run9;
+  **3,102 test definitions**, including two added contract tests. Makefile assigns every test once.
+- Three existing review categories remain in `HUMAN_REVIEW_QUEUE.csv`: four untracked weekly
+  package files, 86 historical P1 support/restoration files, and historical delivery ZIP identity.
+  The two other unindexed raw files are active ResearchOps behavior config/log, not scratch output.
+- One worktree, no stash, no temporary branch to remove. `main` is a retained baseline ancestor,
+  not an expendable stage branch. No remote mutation, history rewrite or new worktree.
 
-## Fresh validation
+## Fresh validation and limits
 
-- New reuse guard first failed on the duplicate, then **279 relevant tests passed in4.18s**.
-- Original and shared update ASTs match; **12 differential cases are bit-exact** across empty,
-  single, complete and reversed observation subsets. Independent static review found no cycle,
-  changed globals or API/monkeypatch regression. An initial one-node differential fixture was
-  invalid under the existing `FieldModel` contract; corrected to valid2/3/7-node fixtures.
-- **1,306 Python files compile without bytecode; 293 YAML, 2 JSON and 5 TOML files parse**.
-- **41 evidence-retention tests passed in4.29s; four expensive replays deselected**.
-  No training, preprocessing, hardware, long suite or Torch collection used for cleanup.
-- Guide + active state: **228 lines**. Evidence index, five protected human files, active Goal,
-  TaskSpec, source register, infrastructure and original evidence remain unchanged; diff check passes.
+- Five fixture suites: **34 passed**, split as8/13/13 in9.52/11.63/21.18s. Initial combined run
+  reached the25s cap after23 passes; bounded split runs completed without failures.
+- Provenance/hygiene: **213 passed in1.78s**; new contract checks first failed before extraction.
+  Independent static review confirmed semantic equivalence and no import cycle.
+- Evidence-retention checks: **46 passed, four expensive replays deselected, in6.05s**.
+- All five modified runner defaults: exit0, ready=true, scientific_run=false, writes_output=false.
+- **1,311 Python files compile without bytecode; 293 YAML and five TOML files parse**.
+- The monolithic `validate_experiment_index.py --require-local --expect-rows 541` invocation hit
+  the25s cap and is **not recorded as PASS**. Separate full artifact-byte verification above
+  completed; the bounded retention suite is not claimed to be a fresh all-history/config replay.
+- Checks use one numerical process/thread, nice19/idleIO and25s/1GiB stages; no training, new
+  preprocessing, hardware experiment, long confirmatory suite or held-out boundary opening.
 
-## Resumable handoff
+## Handoff
 
-The prior source transfer is terminal, not live: 15 accepted requests and a zero-byte TLS failure
-on request015. Preserve all17reports and the external54,753,308-byte partial. No full audio CRC,
-sample decode or model result exists. Next research action is to index that completed failure and
-diagnose transport; any later resume starts at byte3284045973 with the recorded size/SHA guard,
-not the obsolete pilot frontier. Cleanup does not reopen consumed evaluation boundaries.
+Safe to continue the existing Goal after these checks, **not** a claim that the research is
+scientifically complete or that every historical coverage gap is closed. Native recording1's
+source/frontend qualification is now retained; the train-only signal pilot is frozen but has not
+run. Recording2/3 outcomes remain unopened. Resume that exact next action, not the old failed
+transfer frontier. Goal stays ACTIVE; no replacement Goal, new governance or review ZIP.
+
+Pre-existing research-state/TaskSpec/index/test edits and the human Makefile plus four weekly
+package files are preserved. Cleanup changes are separable from those pending work items.
