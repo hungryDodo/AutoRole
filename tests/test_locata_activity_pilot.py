@@ -18,6 +18,110 @@ fusion_spec = importlib.util.spec_from_file_location('locata_fusion', ROOT / 'sc
 fusion = importlib.util.module_from_spec(fusion_spec)
 fusion_spec.loader.exec_module(fusion)
 
+crossfit_spec = importlib.util.spec_from_file_location('locata_crossfit', ROOT / 'scripts/data/run_locata_crossfit.py')
+crossfit_runner = importlib.util.module_from_spec(crossfit_spec)
+crossfit_spec.loader.exec_module(crossfit_runner)
+
+
+def test_crossfit_train_only_normalizer_and_held_poison():
+    rng = np.random.default_rng(3)
+    labels = np.arange(256, dtype=np.uint8) % 3
+    features = rng.normal(size=(256, 15, 724)).astype(np.float32)
+    features[:, :, 0] += labels[:, None] * 2
+    data = {'features': features, 'labels': labels, 'cuts': np.arange(256, dtype=np.int64) * 12000}
+    train, held = crossfit_runner.fold_indices(0)
+    first, summary = crossfit_runner.crossfit(data, 0)
+    altered = dict(data, features=features.copy())
+    altered['features'][held] += 500
+    second, _ = crossfit_runner.crossfit(altered, 0)
+    assert len(train) == 192 and len(held) == 64 and summary['train_class_counts'] == [64, 64, 64]
+    for key in ('mean', 'std', 'loss_trace', 'parameter_0', 'parameter_1', 'parameter_2', 'parameter_3'):
+        np.testing.assert_array_equal(first[key], second[key])
+    np.testing.assert_allclose(first['mean'], features[train].reshape(-1, 724).astype(np.float64).mean(axis=0))
+    assert first['held_posterior'].shape == (64, 15, 3)
+    assert len(set(np.concatenate([crossfit_runner.fold_indices(i)[1] for i in range(4)]))) == 256
+    with pytest.raises(ValueError, match='fold'): crossfit_runner.fold_indices(True)
+    with pytest.raises(ValueError, match='lacks a class'):
+        crossfit_runner.crossfit(dict(data, labels=np.zeros(256, dtype=np.uint8)), 0)
+    with pytest.raises(ValueError, match='overlapping'):
+        crossfit_runner.crossfit(dict(data, cuts=np.arange(256, dtype=np.int64)), 0)
+    unsigned_cuts = data['cuts'].astype(np.uint64)
+    unsigned_cuts[0] = 12000
+    unsigned_cuts[1] = 0
+    with pytest.raises(ValueError, match='overlapping'):
+        crossfit_runner.crossfit(dict(data, cuts=unsigned_cuts), 0)
+
+
+def test_crossfit_rejects_negative_sum_one_posterior(monkeypatch):
+    data = {'features': np.zeros((256, 15, 724), dtype=np.float32),
+            'labels': np.arange(256, dtype=np.uint8) % 3,
+            'cuts': np.arange(256, dtype=np.int64) * 12000}
+    fitted = {'mean': np.zeros(724), 'std': np.ones(724), 'loss_trace': np.linspace(2, 1, 33)}
+    fitted.update({f'parameter_{i}': np.zeros(1) for i in range(4)})
+    details = {'parameters': 23299, 'epochs': 32, 'seed': 81731}
+    monkeypatch.setattr(crossfit_runner.pilot, 'fit', lambda *args: (fitted, details))
+    invalid = np.empty((64, 15, 3), dtype=np.float32)
+    invalid[:] = [-0.25, 0.5, 0.75]
+    monkeypatch.setattr(crossfit_runner.fusion, 'posterior', lambda *args: invalid)
+    with pytest.raises(ValueError, match='held posterior'):
+        crossfit_runner.crossfit(data, 0)
+
+
+def test_crossfit_cli_dry_failure_and_exclusivity(tmp_path, monkeypatch, capsys):
+    assert crossfit_runner.main([]) == 0 and 'dry_run' in capsys.readouterr().out
+    monkeypatch.setattr(crossfit_runner.source, '_resources', lambda *args: {'synthetic': True})
+    output = tmp_path / 'fold.json'; arrays = tmp_path / 'fold.npz'
+    args = ['--actual', '--fold', '0', '--r1-report', str(tmp_path / 'missing'),
+            '--output-json', str(output), '--output-npz', str(arrays)]
+    assert crossfit_runner.main(args) == 1
+    result = json.loads(output.read_text())
+    assert not result['complete'] and not result['recording2_opened'] and not arrays.exists()
+    with pytest.raises(ValueError, match='output'): crossfit_runner.main(args)
+
+
+@pytest.mark.parametrize('changed', [False, True])
+def test_crossfit_provenance_and_output_binding(tmp_path, monkeypatch, changed):
+    monkeypatch.setattr(crossfit_runner.source, '_resources', lambda *args: {'synthetic': True})
+    monkeypatch.setattr(crossfit_runner.fusion, 'load_features', lambda *args: ({}, {'synthetic': True}))
+    monkeypatch.setattr(crossfit_runner, 'crossfit', lambda *args: ({'held_predictions': np.zeros((64, 15), np.uint8)}, {}))
+    states = iter([{'head': 'before'}, {'head': 'after' if changed else 'before'}])
+    monkeypatch.setattr(crossfit_runner.pilot, 'provenance', lambda: next(states))
+    output = tmp_path / 'fold.json'; arrays = tmp_path / 'fold.npz'
+    args = ['--actual', '--fold', '1', '--r1-report', 'synthetic', '--output-json', str(output), '--output-npz', str(arrays)]
+    assert crossfit_runner.main(args) == int(changed)
+    result = json.loads(output.read_text())
+    assert result['complete'] is (not changed)
+    if changed:
+        assert 'provenance changed' in result['terminal_error']
+    else:
+        raw = arrays.read_bytes()
+        assert result['npz_artifact'] == {
+            'path': str(arrays), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'size_bytes': len(raw),
+        }
+    assert result['input'] == {'synthetic': True}
+    assert result['provenance_before'] == {'head': 'before'}
+    assert result['provenance_after'] == {'head': 'after' if changed else 'before'}
+    assert result['runner_sha256_before'] == result['runner_sha256_after']
+    assert result['fusion_sha256_before'] == result['fusion_sha256_after']
+
+
+def test_crossfit_fit_failure_preserves_established_identity(tmp_path, monkeypatch):
+    monkeypatch.setattr(crossfit_runner.source, '_resources', lambda *args: {'synthetic': True})
+    monkeypatch.setattr(crossfit_runner.pilot, 'provenance', lambda: {'head': 'before'})
+    monkeypatch.setattr(crossfit_runner.fusion, 'load_features', lambda *args: ({}, {'input_sha256': 'synthetic'}))
+    def fail(*args):
+        raise ValueError('synthetic fit failure')
+    monkeypatch.setattr(crossfit_runner, 'crossfit', fail)
+    output = tmp_path / 'fold.json'; arrays = tmp_path / 'fold.npz'
+    args = ['--actual', '--fold', '1', '--r1-report', 'synthetic', '--output-json', str(output), '--output-npz', str(arrays)]
+    assert crossfit_runner.main(args) == 1
+    report = json.loads(output.read_text())
+    assert not report['complete'] and report['input'] == {'input_sha256': 'synthetic'}
+    assert report['provenance_before'] == {'head': 'before'}
+    assert len(report['runner_sha256_before']) == len(report['fusion_sha256_before']) == 64
+    assert not arrays.exists()
+
 
 def test_fusion_subset_arithmetic_ties_oracle_and_cost():
     p = np.array([[[.8, .1, .1], [.1, .8, .1], [.1, .1, .8]],
