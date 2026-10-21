@@ -1658,14 +1658,71 @@ def test_locata_recording2_audio_pilot_independent_replay(tmp_path) -> None:
             assert cumulative.hexdigest() == report['cache_after_sha256']
 
 
+def test_locata_recording2_audio_continuation_failure_replay(tmp_path) -> None:
+    import pytest
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-recording2-audio-continuation-failure-v1-20261021')
+    index = tmp_path / 'index.jsonl'; index.write_text(json.dumps(row) + '\n')
+    assert validate_index(index, expect_rows=1, require_local=True)['verified_local_artifacts'] == 119
+    assert len(row['artifacts']) == 119 and row['raw_result'] == row['artifacts'][-1]['path']
+    header_raw = (ROOT / 'outputs/p1r_spatial/locata_recording2_header_v1/chunk_1.json').read_bytes()
+    pin = 'a6bd07f09a4500b036f6e24916a4eceb320c03b7efd89a1856b44ae15134b5ef'
+    assert hashlib.sha256(header_raw).hexdigest() == pin
+    prefix = base64.b64decode(json.loads(header_raw)['body_base64'], validate=True)[76:]
+    assert len(prefix) == 65460
+    reports = []; offset = len(prefix)
+    for i, artifact in enumerate(row['artifacts']):
+        path = ROOT / artifact['path']; raw = path.read_bytes()
+        assert path.name == f'chunk_{i:03}.json' and len(raw) == artifact['size_bytes']
+        assert hashlib.sha256(raw).hexdigest() == artifact['sha256']
+        report = json.loads(raw); reports.append(report)
+        assert report['source_recording'] == 'dev/task4/recording2/dicit'
+        assert report['member'] == 'dev/task4/recording2/dicit/audio_array_dicit.wav'
+        assert report['prefix_artifact_sha256'] == pin
+        assert (report['declared_payload_offset'], report['declared_compressed_bytes'], report['declared_expanded_bytes'], report['declared_crc32'], report['declared_prefix_bytes']) == (3912648383, 344312956, 360775872, '4e30412c', 65460)
+        assert not report['pcm_samples_decoded'] and not report['whole_member_crc_verified'] and not report['cache_payload_complete']
+        assert report['cache_before'] == offset and report['start'] == 3912648383 + offset
+        assert report['end'] == report['start'] + 2097151
+        if i == 118:
+            assert not report['complete'] and not report['range_complete'] and report['returncode'] == 28
+            assert report['status'] is None and report['headers'] == {} and report['body_bytes'] == 0
+            assert report['body_sha256'] == hashlib.sha256(b'').hexdigest()
+            assert report['metrics']['http_code'] == 0 and report['metrics']['ssl_verify_result'] == 1
+            assert report['metrics']['time_total'] == 8.002683 and report['metrics']['size_download'] == 0
+            continue
+        assert report['complete'] and report['range_complete'] and report['outcome'] == 'complete'
+        assert report['status'] == 206 and report['returncode'] == 0 and report['metrics']['ssl_verify_result'] == 0
+        assert report['body_bytes'] == 2097152 and report['headers']['Content-Length'] == '2097152'
+        assert report['headers']['Content-Range'] == f'bytes {report["start"]}-{report["end"]}/6207354195'
+        offset += report['body_bytes']; assert report['cache_after'] == offset
+    expected = 'e5b3d66da83681b35729c118e27983dd42333a5c0d7f02ca0021743db8924767'
+    assert offset == 247529396 and reports[117]['cache_after_sha256'] == expected
+    assert row['raw_result_sha256'] == '7894708168213487dce751139393d9236b723dfe47adb019a73cbad64eac8906'
+    cache = Path(reports[0]['cache_path'])
+    if not cache.exists(): pytest.skip('external compressed source cache absent; retained report checks passed')
+    assert cache.stat().st_size >= offset
+    with cache.open('rb') as stream:
+        assert stream.read(len(prefix)) == prefix
+        cumulative = hashlib.sha256(prefix)
+        for report in reports[:118]:
+            body = hashlib.sha256(); remaining = report['body_bytes']
+            while remaining:
+                chunk = stream.read(min(65536, remaining)); assert chunk
+                body.update(chunk); cumulative.update(chunk); remaining -= len(chunk)
+            assert body.hexdigest() == report['body_sha256']
+            assert cumulative.hexdigest() == report['cache_after_sha256']
+        assert cumulative.hexdigest() == expected and stream.tell() == reports[-1]['cache_before']
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=545, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=546, require_local=True
     )
-    assert summary["unique_ids"] == 545
+    assert summary["unique_ids"] == 546
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2268
-    assert summary["verified_local_artifacts"] == 2268
+    assert summary["unique_artifacts"] == 2375
+    assert summary["verified_local_artifacts"] == 2375
     assert summary["missing_local_artifacts"] == 0
 
 
