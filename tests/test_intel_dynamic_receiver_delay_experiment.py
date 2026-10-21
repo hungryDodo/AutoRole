@@ -9,6 +9,9 @@ import sys
 
 import pytest
 
+from autorole.data import intel_dynamic_receiver_delay_experiment as delay_experiment
+from autorole.data import intel_dynamic_receiver_teacher_experiment as teacher_experiment
+
 from autorole.data.intel_dynamic_receiver_delay_experiment import (
     ARM_IDS,
     DELAY_ARM_IDS,
@@ -23,6 +26,19 @@ from autorole.data.intel_dynamic_receiver_teacher_experiment import CONTROL_IDS,
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/intel_dynamic_receiver_delay_v1.yaml"
+
+
+def test_shared_qualification_identity_and_inclusive_boundaries() -> None:
+    assert delay_experiment._qualifies is teacher_experiment._qualifies
+    config = {"decision": {"minimum_primary_gain": 0.1, "minimum_positive_seeds_of_8": 4,
+                           "minimum_positive_blocks_of_21": 7}}
+    metrics = {"q90_weighted": {"relative_gain": 0.1, "positive_seeds": 4,
+                               "seed_bootstrap_95": [0.01, 0.2], "positive_time_blocks": 7},
+               "mean_age": {"relative_gain": 0.0}, "full_mse": {"relative_gain": 0.0}}
+    assert delay_experiment._qualifies({"metrics": metrics}, config)["passes"]
+    metrics["q90_weighted"]["seed_bootstrap_95"][0] = 0.0
+    checks = delay_experiment._qualifies({"metrics": metrics}, config)
+    assert not checks["positive_bootstrap_lower"] and not checks["passes"]
 
 
 def test_config_freezes_delay_curve_and_parent_parity() -> None:

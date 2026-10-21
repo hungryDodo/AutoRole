@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from numbers import Integral
 from typing import Mapping
 
 from autorole.data.intel_directed_link import (
@@ -16,6 +15,7 @@ from autorole.data.intel_directed_link import (
     PUBLIC_AGGREGATE_SCOPE,
     DirectedDataTree,
     SelectedPrrMatrix,
+    _node_id,
     build_directed_data_tree,
     tree_from_parents,
 )
@@ -27,16 +27,6 @@ OBJECTIVE_ORDER = (
     "total_bidirectional_etx",
     "canonical_parent_vector",
 )
-
-
-def _node_id(value: object) -> str:
-    if isinstance(value, bool):
-        raise ValueError("node IDs must be integers or non-empty strings")
-    if isinstance(value, Integral):
-        return str(int(value))
-    if isinstance(value, str) and value.strip():
-        return value.strip()
-    raise ValueError("node IDs must be integers or non-empty strings")
 
 
 @dataclass(frozen=True)

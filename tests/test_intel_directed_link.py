@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
+import numpy as np
+
+from autorole.data import intel_directed_link, intel_load_aware_tree
 
 from autorole.data.intel_directed_link import (
     AGGREGATE_IID_SENSITIVITY,
@@ -21,6 +24,15 @@ from autorole.data.intel_load_aware_tree import (
 def _matrix(rows, nodes):
     frame = pd.DataFrame(rows, columns=("src", "dst", "prob"))
     return parse_selected_prr_matrix(frame, nodes)
+
+
+def test_node_id_shared_helper_identity_and_boundaries() -> None:
+    assert intel_load_aware_tree._node_id is intel_directed_link._node_id
+    assert intel_load_aware_tree._node_id(np.int64(7)) == "7"
+    assert intel_load_aware_tree._node_id("  node  ") == "node"
+    for value in (True, False, "", "  ", None):
+        with pytest.raises(ValueError, match="node IDs must be integers or non-empty strings"):
+            intel_load_aware_tree._node_id(value)
 
 
 def test_asymmetric_prr_and_static_path_probabilities_are_preserved() -> None:

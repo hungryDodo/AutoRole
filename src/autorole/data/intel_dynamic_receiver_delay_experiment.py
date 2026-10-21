@@ -24,6 +24,7 @@ from autorole.data.intel_dynamic_receiver_teacher_experiment import (
     _comparison,
     _control_run,
     _control_traces,
+    _qualifies,
     _row,
     _transport,
 )
@@ -206,20 +207,6 @@ def _validate_rows(rows: Sequence[Mapping[str, object]], config: Mapping[str, ob
             not prediction_ok,
         )):
             raise ValueError("Intel receiver-delay budget or replay evidence is invalid")
-
-
-def _qualifies(comparison: Mapping[str, object], config: Mapping[str, object]) -> dict[str, bool]:
-    rule = config["decision"]
-    metrics = comparison["metrics"]
-    checks = {
-        "primary_gain": metrics["q90_weighted"]["relative_gain"] >= float(rule["minimum_primary_gain"]),
-        "mean_age_nonincrease": metrics["mean_age"]["relative_gain"] >= 0.0,
-        "full_mse_nonincrease": metrics["full_mse"]["relative_gain"] >= 0.0,
-        "positive_seeds": metrics["q90_weighted"]["positive_seeds"] >= int(rule["minimum_positive_seeds_of_8"]),
-        "positive_bootstrap_lower": metrics["q90_weighted"]["seed_bootstrap_95"][0] > 0.0,
-        "positive_time_blocks": metrics["q90_weighted"]["positive_time_blocks"] >= int(rule["minimum_positive_blocks_of_21"]),
-    }
-    return {**checks, "passes": all(checks.values())}
 
 
 def _evaluate(rows: Sequence[Mapping[str, object]], config: Mapping[str, object]) -> dict[str, object]:
