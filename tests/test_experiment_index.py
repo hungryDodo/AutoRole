@@ -2093,14 +2093,78 @@ def test_locata_direct_decoders_independent_exhaustive_replay(tmp_path) -> None:
             assert positive == report['exploratory_positive_flag'][method] == False
 
 
+def test_locata_crossfit_independent_forward_replay(tmp_path) -> None:
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT/'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-crossfit-v1-20261021')
+    index = tmp_path/'index.jsonl'; index.write_text(json.dumps(row)+'\n')
+    assert validate_index(index,expect_rows=1,require_local=True)['verified_local_artifacts'] == 8
+    assert len(row['artifacts']) == 8 and sum(a['size_bytes'] for a in row['artifacts']) == 844167
+    for item in row['artifacts']:
+        path = ROOT/item['path']; assert path.stat().st_size == item['size_bytes'] and MODULE._sha256(path) == item['sha256']
+    prepare = ROOT/'outputs/p1r_spatial/locata_train_signal_v1/prepare_v1.json'
+    assert MODULE._sha256(prepare) == 'ac14eca33ead8bda517c4af4da1ca9877f6430b7519ae6ee028cbcf5fd91a58f'
+    report = json.loads(prepare.read_bytes()); source = Path(report['npz_artifact']['path'])
+    assert MODULE._sha256(source) == report['npz_artifact']['sha256'] == '8c610d82a6391c1133afc86173d636c25839d116bd25bead7fe156e86bfdd5bd'
+    with np.load(source,allow_pickle=False) as data: features,labels,cuts = data['features'],data['labels'],data['cuts']
+    assert features.shape == (256,15,724) and features.dtype == np.float32 and np.isfinite(features).all()
+    oof = np.empty((256,15,3),dtype=np.float32); coverage = np.zeros(256,dtype=np.uint8)
+    def metric(y,p):
+        confusion = np.bincount(y.astype(np.int64)*3+p.astype(np.int64),minlength=9).reshape(3,3)
+        den = confusion.sum(0)+confusion.sum(1)
+        f = np.divide(2*confusion.diagonal(),den,out=np.zeros(3),where=den!=0)
+        return confusion, np.trace(confusion)/len(y), f.mean(), f
+    for fold in range(4):
+        j = ROOT/f'outputs/p1r_spatial/locata_crossfit_v1/fold{fold}.json'; n = ROOT/f'outputs/p1r_spatial/locata_crossfit_v1/fold{fold}.npz'
+        r = json.loads(j.read_bytes()); a = r['npz_artifact']
+        assert r['complete'] and r['stage'] == 'crossfit' and r['fold'] == fold and r['epochs'] == 32 and r['seed'] == 81731 and r['parameters'] == 23299 and r['shared_weights']
+        assert not r['source_pcm_opened'] and not r['recording2_opened'] and not r['recording3_opened']
+        assert r['input']['report_sha256'] == MODULE._sha256(prepare) and r['input']['sha256'] == MODULE._sha256(source)
+        assert r['provenance_before'] == r['provenance_after'] and r['provenance_before']['head'] == 'f21d3bf85501c0e77841de160dade6116835f6a7'
+        assert r['runner_sha256_before'] == r['runner_sha256_after'] == MODULE._sha256(ROOT/'scripts/data/run_locata_crossfit.py')
+        assert r['fusion_sha256_before'] == r['fusion_sha256_after'] == MODULE._sha256(ROOT/'scripts/data/analyze_locata_fusion.py')
+        assert r['provenance_before']['pilot_sha256'] == MODULE._sha256(ROOT/'scripts/data/run_locata_activity_pilot.py')
+        assert a['path'] == str(n) and a['sha256'] == MODULE._sha256(n) and a['size_bytes'] == n.stat().st_size
+        with zipfile.ZipFile(n) as archive:
+            members = archive.infolist(); assert len(members) == 14 and len({v.filename for v in members}) == 14 and sum(v.file_size for v in members) < 2*1024*1024
+        with np.load(n,allow_pickle=False) as z:
+            expected = {'mean','std','loss_trace','parameter_0','parameter_1','parameter_2','parameter_3','train_indices','held_indices','train_cuts','held_cuts','held_labels','held_posterior','held_predictions'}
+            assert set(z.files) == expected
+            held = np.arange(fold*64,(fold+1)*64); train = np.concatenate((np.arange(fold*64),np.arange((fold+1)*64,256)))
+            np.testing.assert_array_equal(z['train_indices'],train); np.testing.assert_array_equal(z['held_indices'],held)
+            assert r['train_indices'] == train.tolist() and r['held_indices'] == held.tolist() and r['train_cut_count'] == 192 and r['held_cut_count'] == 64
+            np.testing.assert_array_equal(z['train_cuts'],cuts[train]); np.testing.assert_array_equal(z['held_cuts'],cuts[held]); np.testing.assert_array_equal(z['held_labels'],labels[held])
+            assert r['train_cuts'] == cuts[train].tolist() and r['held_cuts'] == cuts[held].tolist()
+            assert r['train_class_counts'] == np.bincount(labels[train],minlength=3).tolist() and all(r['train_class_counts'])
+            assert r['held_class_counts'] == np.bincount(labels[held],minlength=3).tolist()
+            trainx = features[train].reshape(-1,724).astype(np.float64)
+            np.testing.assert_allclose(z['mean'],trainx.mean(axis=0),rtol=0,atol=1e-12)
+            np.testing.assert_allclose(z['std'],np.maximum(trainx.std(axis=0),1e-6),rtol=0,atol=1e-12)
+            loss=z['loss_trace']; assert loss.shape == (33,) and np.isfinite(loss).all() and loss[-1] < loss[0]
+            assert loss[0] == r['loss_first'] and loss[-1] == r['loss_last'] and r['normalizer_fit'] == 'training complement only'
+            for name,shape in [('parameter_0',(724,32)),('parameter_1',(32,)),('parameter_2',(32,3)),('parameter_3',(3,))]: assert z[name].shape == shape and np.isfinite(z[name]).all()
+            x=(features[held].astype(np.float64)-z['mean'])/z['std']; logits=np.maximum(x@z['parameter_0']+z['parameter_1'],0)@z['parameter_2']+z['parameter_3']
+            exp=np.exp(logits-logits.max(axis=-1,keepdims=True)); probs=(exp/exp.sum(axis=-1,keepdims=True)).astype(np.float32)
+            assert z['held_posterior'].dtype == np.float32 and z['held_posterior'].shape == (64,15,3)
+            np.testing.assert_array_equal(probs,z['held_posterior']); pred=probs.argmax(axis=-1); np.testing.assert_array_equal(pred,z['held_predictions'])
+            conf,acc,f1,per=metric(np.repeat(labels[held],15),pred.reshape(-1)); m=r['held_metrics']
+            assert m['confusion'] == conf.tolist(); np.testing.assert_allclose([m['accuracy'],m['macro_f1'],*m['per_class_f1']],[acc,f1,*per],atol=1e-14)
+            assert np.all(coverage[held] == 0); coverage[held]+=1; oof[held]=probs
+            print(f'fold{fold} held_accuracy={acc:.9f} held_macro_f1={f1:.9f} loss={loss[0]:.9f}->{loss[-1]:.9f}')
+    assert np.all(coverage==1) and np.isfinite(oof).all()
+    pooled=metric(np.repeat(labels,15),oof.argmax(axis=-1).reshape(-1)); all15=metric(labels,oof.mean(axis=1,dtype=np.float64).argmax(axis=-1))
+    print(f'OOF pooled_accuracy={pooled[1]:.9f} pooled_macro_f1={pooled[2]:.9f} all15_accuracy={all15[1]:.9f} all15_macro_f1={all15[2]:.9f}')
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=553, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=554, require_local=True
     )
-    assert summary["unique_ids"] == 553
+    assert summary["unique_ids"] == 554
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2439
-    assert summary["verified_local_artifacts"] == 2439
+    assert summary["unique_artifacts"] == 2447
+    assert summary["verified_local_artifacts"] == 2447
     assert summary["missing_local_artifacts"] == 0
 
 

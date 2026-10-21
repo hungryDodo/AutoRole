@@ -22,6 +22,172 @@ crossfit_spec = importlib.util.spec_from_file_location('locata_crossfit', ROOT /
 crossfit_runner = importlib.util.module_from_spec(crossfit_spec)
 crossfit_spec.loader.exec_module(crossfit_runner)
 
+learned_spec = importlib.util.spec_from_file_location('locata_learned', ROOT / 'scripts/data/run_locata_learned_fusion.py')
+learned = importlib.util.module_from_spec(learned_spec)
+learned_spec.loader.exec_module(learned)
+
+
+def test_learned_fusion_features_and_fixed_training_subsets():
+    active = np.array([[[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]]], dtype=np.float32)
+    value = learned.head_features(active, 'moment_mlp')[0]
+    np.testing.assert_allclose(value[:3], active.astype(np.float64).mean(axis=1)[0])
+    np.testing.assert_allclose(value[3:6], active.max(axis=1)[0])
+    np.testing.assert_allclose(value[6:9], active.astype(np.float64).var(axis=1)[0])
+    assert value[9] == pytest.approx(np.log(2) / np.log(15))
+    np.testing.assert_array_equal(value, learned.head_features(active[:, ::-1], 'moment_mlp')[0])
+    invalid = active.copy()
+    invalid[0, 0] = [-0.1, 0.5, 0.6]
+    with pytest.raises(ValueError, match='posteriors'):
+        learned.head_features(invalid, 'linear')
+    oof = np.full((256, 15, 3), 1 / 3, dtype=np.float32)
+    labels = np.arange(256, dtype=np.uint8) % 3
+    x, y, subsets = learned.training_examples(oof, labels, 'linear')
+    _, _, other = learned.training_examples(oof, labels, 'moment_mlp')
+    assert x.shape == (1024, 4)
+    np.testing.assert_array_equal(y, np.repeat(labels, 4))
+    np.testing.assert_array_equal(subsets, other)
+    for j, k in enumerate(learned.KS):
+        assert np.all(subsets[:, j, k:] == -1)
+        assert all(len(set(row[:k])) == k for row in subsets[:, j])
+
+
+@pytest.mark.parametrize('head,dimension,parameters', [('linear', 4, 15), ('mean_mlp', 4, 227), ('moment_mlp', 10, 227)])
+def test_learned_fusion_fit_synthetic(head, dimension, parameters):
+    rng = np.random.default_rng(44)
+    labels = np.arange(1024, dtype=np.uint8) % 3
+    features = rng.normal(size=(1024, dimension))
+    features[:, 0] += labels * 2
+    result = learned.fit_head(features, labels, head)
+    assert result['loss_trace'][-1] < result['loss_trace'][0]
+    assert sum(value.size for key, value in result.items() if key.startswith('parameter_')) == parameters
+    np.testing.assert_allclose(result['mean'], features.mean(axis=0))
+    assert learned.model_predict_features(features, head, result).shape == (1024,)
+    with pytest.raises(ValueError, match='labels'):
+        learned.fit_head(features, np.full(1024, 3), head)
+
+
+def test_learned_fusion_dry_run_and_fold_pins(capsys):
+    assert learned.main([]) == 0
+    assert json.loads(capsys.readouterr().out)['source_read'] is False
+    with pytest.raises(ValueError, match='pinned'):
+        learned.load_oof(['a'] * 4, ['0'] * 4, {})
+
+
+def test_learned_fusion_synthetic_fit_evaluate_and_guards(tmp_path, monkeypatch):
+    labels = (np.arange(256) % 3).astype(np.uint8)
+    oof = np.full((256, 15, 3), .1, dtype=np.float32)
+    oof[np.arange(256)[:, None], np.arange(15)[None, :], labels[:, None]] = .8
+    data = {'labels': labels, 'cuts': np.arange(256) * 9600}
+    binding = {'report_sha256': pilot.PREPARE_SHA}
+    folds = [{'sha256': sha} for sha in learned.FOLD_SHA]
+    monkeypatch.setattr(learned.pilot.qualifier, '_output_path', lambda path: str(path))
+    monkeypatch.setattr(learned.source, '_resources', lambda *args: {'accepted': True})
+    monkeypatch.setattr(learned.pilot, 'provenance', lambda: {'head': 'synthetic'})
+    monkeypatch.setattr(learned.fusion, 'load_features', lambda *args: (data, binding))
+    monkeypatch.setattr(learned, 'load_oof', lambda *args: (oof, folds))
+    reports = sum((['--fold-report', str(i), '--fold-sha256', sha] for i, sha in enumerate(learned.FOLD_SHA)), [])
+    base = ['--actual', '--r1-report', 'synthetic', *reports]
+    json_path, npz_path = tmp_path / 'fit.json', tmp_path / 'fit.npz'
+    monkeypatch.setattr(learned, 'load_mean', lambda *args: pytest.fail('fit accessed recording 2'))
+    assert learned.main(base + ['--stage', 'fit', '--head', 'linear', '--output-json', str(json_path),
+                                '--output-npz', str(npz_path)]) == 0
+    fit_report = json.loads(json_path.read_text())
+    assert fit_report['complete'] and not fit_report['recording2_opened']
+    with np.load(npz_path, allow_pickle=False) as fit_arrays:
+        assert fit_arrays['sampled_subsets'].shape == (256, 4, 15)
+    with pytest.raises(FileExistsError):
+        learned.main(base + ['--stage', 'fit', '--head', 'linear', '--output-json', str(json_path),
+                             '--output-npz', str(npz_path)])
+
+    mean_report = {'summaries': {'mlp': {str(k): {'r1_selected_subset': list(range(15-k, 15))}
+                                         for k in (1, 2, 4)}}}
+    saved = {'mlp_posterior': np.stack([oof, oof]), 'r2_labels': labels, 'r2_cuts': data['cuts']}
+    monkeypatch.setattr(learned, 'load_mean', lambda *args: (mean_report, saved))
+    def synthetic_head(path, sha, head, fold_bindings):
+        dim, width = (10, 16) if head == 'moment_mlp' else (4, 28)
+        parameters = {'mean': np.zeros(dim), 'std': np.ones(dim)}
+        if head == 'linear':
+            parameters.update(parameter_0=np.zeros((dim, 3)), parameter_1=np.zeros(3))
+        else:
+            parameters.update(parameter_0=np.zeros((dim, width)), parameter_1=np.zeros(width),
+                              parameter_2=np.zeros((width, 3)), parameter_3=np.zeros(3))
+        return parameters, {'report': path, 'sha256': sha}
+    monkeypatch.setattr(learned, 'load_head', synthetic_head)
+    output = [tmp_path / 'evaluation.json', tmp_path / 'evaluation.npz', tmp_path / 'evaluation.csv']
+    args = base + ['--stage', 'evaluate', '--fusion-report', 'synthetic']
+    for name in ('linear', 'mean-mlp', 'moment-mlp'):
+        args += [f'--{name}-report', name, f'--{name}-sha256', 'fake']
+    args += ['--output-json', str(output[0]), '--output-npz', str(output[1]), '--output-csv', str(output[2])]
+    assert learned.main(args) == 0
+    report = json.loads(output[0].read_text())
+    assert report['csv_rows'] == 11888 and not report['exploratory_moment_information_flag']
+    assert len(output[2].read_text().splitlines()) == 11889
+    group = report['summaries']['linear']['2']
+    assert group['own_r1_subset'] == [0, 1] and group['r2_in_sample_subset'] == [0, 1]
+    assert group['frozen_mean_r1_subset'] == [13, 14]
+    assert group['cost']['history_samples'] == 19200 and group['cost']['float32_posterior_payload_bytes'] == 24
+    assert group['receiver_classifier_macs'] == 12
+    with np.load(output[1], allow_pickle=False) as arrays:
+        np.testing.assert_array_equal(arrays['linear_r1_k1_own_r1'], arrays['linear_r2_k1_frozen_mean_r1'])
+        assert 'mlp_posterior' not in arrays
+
+
+def test_learned_fusion_fit_input_rejects_float_labels():
+    with pytest.raises(ValueError, match='training examples'):
+        learned.training_examples(np.full((256, 15, 3), 1/3, dtype=np.float32), np.zeros(256), 'linear')
+
+
+def test_learned_fusion_positive_gate_requires_all_matched_controls():
+    base = {'macro_f1': .7, 'accuracy': .7, 'per_class_f1': [.7, .7, .7]}
+    better = {'macro_f1': .72, 'accuracy': .7, 'per_class_f1': [.7, .7, .7]}
+    summaries = {name: {str(k): {'r2': {'frozen_mean_r1': dict(base)}} for k in (2, 4)}
+                 for name in (*learned.HEADS, 'mean')}
+    summaries['moment_mlp']['2']['r2']['frozen_mean_r1'] = better
+    assert learned.positive_flag(summaries)
+    better['per_class_f1'] = [.7, .69, .7]
+    assert not learned.positive_flag(summaries)
+
+
+def test_learned_fusion_head_pin_and_array_validation(monkeypatch):
+    report = {'schema': learned.SCHEMA, 'complete': True, 'stage': 'fit', 'head': 'linear', 'epochs': 32,
+              'seed': 81733, 'fold_bindings': [], 'source_pcm_opened': False, 'recording2_opened': False,
+              'recording3_opened': False, 'provenance_before': {}, 'provenance_after': {},
+              'runner_sha256_before': learned.pilot.sha(Path(learned.__file__).read_bytes()),
+              'runner_sha256_after': learned.pilot.sha(Path(learned.__file__).read_bytes()), 'npz_artifact': {}}
+    arrays = {'mean': np.zeros(4), 'std': np.ones(4), 'loss_trace': np.linspace(2, 1, 33),
+              'sampled_subsets': np.zeros((256, 4, 15), dtype=np.int8),
+              'train_predictions': np.zeros(1024, dtype=np.uint8),
+              'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)}
+    monkeypatch.setattr(learned.pilot, '_read_pinned', lambda *args: json.dumps(report).encode())
+    monkeypatch.setattr(learned, 'pinned_npz', lambda *args: arrays)
+    assert learned.load_head('head.json', 'sha', 'linear', [])[0] is arrays
+    with pytest.raises(ValueError, match='identity'):
+        learned.load_head('head.json', 'sha', 'linear', [{'sha256': 'different'}])
+    arrays['parameter_0'] = np.full((4, 3), np.nan)
+    with pytest.raises(ValueError, match='arrays'):
+        learned.load_head('head.json', 'sha', 'linear', [])
+
+
+def test_learned_fusion_provenance_failure_keeps_identity(tmp_path, monkeypatch):
+    monkeypatch.setattr(learned.pilot.qualifier, '_output_path', lambda path: str(path))
+    monkeypatch.setattr(learned.source, '_resources', lambda *args: {'accepted': True})
+    values = iter([{'head': 'before'}, {'head': 'after'}])
+    monkeypatch.setattr(learned.pilot, 'provenance', lambda: next(values))
+    monkeypatch.setattr(learned.fusion, 'load_features', lambda *args: ({'labels': np.arange(256) % 3}, {'sha256': 'input'}))
+    monkeypatch.setattr(learned, 'load_oof', lambda *args: (np.full((256, 15, 3), 1/3, dtype=np.float32), []))
+    monkeypatch.setattr(learned, 'fit_head', lambda x, y, head: {
+        'mean': np.zeros(4), 'std': np.ones(4), 'loss_trace': np.linspace(2, 1, 33),
+        'parameter_0': np.zeros((4, 3)), 'parameter_1': np.zeros(3)})
+    reports = sum((['--fold-report', str(i), '--fold-sha256', sha] for i, sha in enumerate(learned.FOLD_SHA)), [])
+    path = tmp_path / 'failure.json'
+    args = ['--actual', '--stage', 'fit', '--head', 'linear', '--r1-report', 'fake', *reports,
+            '--output-json', str(path), '--output-npz', str(tmp_path / 'failure.npz')]
+    assert learned.main(args) == 1
+    result = json.loads(path.read_text())
+    assert not result['complete'] and 'provenance changed' in result['terminal_error']
+    assert result['input']['sha256'] == 'input' and result['provenance_before'] != result['provenance_after']
+    assert result['runner_sha256_before'] == result['runner_sha256_after']
+
 
 def test_crossfit_train_only_normalizer_and_held_poison():
     rng = np.random.default_rng(3)
