@@ -19,6 +19,45 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
+def test_paid_prefix_retains_matched_cost_and_saved_wire_replay() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-mini-paid-prefix-v1-20261020")
+    assert len(row["artifacts"]) == 11
+    for artifact in row["artifacts"]:
+        raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    result = json.loads((ROOT / row["raw_result"]).read_bytes())
+    folder = ROOT / "outputs/p1r_spatial/mini_paid_prefix_v1"
+    audit = json.loads((folder / "audit_v1.json").read_bytes())
+    assert len(result["results"]) == audit["rows_verified"] == 40
+    assert (audit["score_packets_verified"], audit["posterior_packets_verified"], audit["grant_packets_verified"]) == (10368, 23040, 6912)
+    assert len(audit["paired_intervals"]) == 14 and audit["max_independent_ridge_weight_delta"] < 1e-8
+    assert not result["primary"]["interest_not_novelty"] and not row["boundaries"]["interest_gate_passed"]
+    for key in ("static_cost_matched_ADC", "current_full_posteriors_not_adaptive_inputs", "saved_wire_replay_not_full_independent"):
+        assert row["boundaries"][key]
+    assert not row["boundaries"]["measured_energy"] and not row["boundaries"]["persistent_role_necessary"]
+    with np.load(folder / "arrays_v1.npz", allow_pickle=False) as data:
+        labels, groups, fit, dev = data["labels"], data["groups"], data["fit_mask"], data["dev_mask"]
+        assert (fit.sum(), dev.sum(), len(set(groups[dev]))) == (256, 32, 10)
+        assert not np.any(fit & dev) and not set(groups[fit]).intersection(groups[dev])
+        for rec in result["results"]:
+            key = f'{rec["view"]}:{rec["model"]}:{rec["policy"]}'
+            p, costs = data["prob:" + key], data["cost:" + key]
+            assert p.shape == (2, 288, 8) and costs.shape == (2, 288, 13)
+            for phase, mask in (("fit", fit), ("dev", dev)):
+                assert np.mean(p[:, mask].argmax(axis=-1) == labels[mask][None, :]) == rec[phase]["accuracy"]
+            privileged = rec["policy"].startswith(("true_source_", "illegal_oracle"))
+            assert rec["causal_under_assumed_protocol"] is not privileged
+        for policy, correct, tx in (("pair_ridge_K2", 37, 294.625), ("static_K3", 38, 120.0)):
+            key = "stored_scale:AB_mlp:" + policy
+            p, cost, choices = data["prob:" + key], data["cost:" + key], data["choice:" + key]
+            assert np.sum(p[:, dev].argmax(axis=-1) == labels[dev][None, :]) == correct
+            assert np.all(cost[:, dev, 0] == 48000) and cost[:, dev, 1].mean() == tx
+            assert choices.shape == (2, 288, 2 if policy == "pair_ridge_K2" else 3)
+
+
 def test_measured_mean_alignment_is_shared_fit_only_and_retained() -> None:
     import numpy as np
 
@@ -615,12 +654,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=522, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=523, require_local=True
     )
-    assert summary["unique_ids"] == 522
+    assert summary["unique_ids"] == 523
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2017
-    assert summary["verified_local_artifacts"] == 2017
+    assert summary["unique_artifacts"] == 2028
+    assert summary["verified_local_artifacts"] == 2028
     assert summary["missing_local_artifacts"] == 0
 
 

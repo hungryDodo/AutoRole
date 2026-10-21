@@ -1,4 +1,13 @@
 research_sources:
+  wei_gat_wireless_acoustic_fusion_2026:
+    title: Flexible and Efficient Feature-Level Fusion With Wireless Acoustic Sensors Using Graph Attention Networks
+    url: https://imec-publications.be/entities/publication/fecfcd0e-acdd-4133-92bb-ade56be59f46/full
+    doi: 10.1109/JIOT.2026.3696047
+    verified: "2026-10-20"
+    source_status: Official_IMEC_metadata_andabstract_verified_only;IEEE_IoT_Journal13_issue15_pages34733to34748;record_exposes_no_fulltext_files_andno_authorcode_recovered_in_bounded_title_lookup.
+    supported_claim: Abstract_describes_domestic_acoustic_event_classification_with_GAT_featurefusion_message_condensation_and_variable_sensor_roster_or_failures;claims_better_than_decisionfusion_at_similar_communication_cost.
+    limitation: No_full_methods_tables_nodecount_datasetidentity_message_dimensions_compute_energy_or_node_selection_verified;abstract_only_not_reproduction_or_proof_ofabsence_of_such_details.
+    consequence: Dynamic_topology_GAT_or_message_compression_alone_is_not_novelty;do_not_add_a_fusionNN_after_negative_paidprefix_without_exact_task_opportunity_andmatched_static_direct_fusion_costs;obtain_fulltext_before_implementing_its_baseline.
   kaldi_feature_mean_adaptation_reference:
     title: Feature and model-space transforms in Kaldi
     url: https://kaldi-asr.org/doc/transform.html
