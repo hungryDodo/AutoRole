@@ -5,12 +5,14 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from autorole.data.room_climate import RoomClimateMeasurement
 from autorole.data.room_climate_reporting import fit_reporting_dynamics
+from autorole.data import room_climate_event_code_evaluation, room_climate_residual_burst_evaluation
 from autorole.data.room_climate_residual_burst import (
     ResidualBasis,
     ResidualPolicy,
@@ -28,6 +30,13 @@ from autorole.data.room_climate_residual_burst import (
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/room_climate_residual_burst_factorial.yaml"
 RUNNER = ROOT / "scripts/data/run_room_climate_residual_burst.py"
+
+
+def test_incorrect_age_shared_helper_retains_reset_and_threshold_behavior() -> None:
+    helper = room_climate_event_code_evaluation._incorrect_ages
+    assert room_climate_residual_burst_evaluation._incorrect_ages is helper
+    trace = SimpleNamespace(labels=np.array([1, 1, 0, 1, 1]), absolute_time_ms=np.array([0, 1000, 2500, 4000, 7000]))
+    np.testing.assert_array_equal(helper(trace, np.array([0.1, 0.2, 0.2, 0.1, 0.5]), 0.5), [0, 1, 0, 0, 0])
 
 
 def _measurement(rows: int = 24) -> RoomClimateMeasurement:

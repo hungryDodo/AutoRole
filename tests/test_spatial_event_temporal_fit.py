@@ -8,11 +8,23 @@ import pytest
 import yaml
 
 from autorole.data.spatial_event_temporal_fit import _summarize, validate_temporal_fit_config
+from autorole.data import spatial_event_censored_fit, spatial_event_temporal_fit, spatial_event_temporal_summary_contract
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "configs/tasks/spatial_event_temporal_evidence_fit_matrix.yaml"
 CONFIG = yaml.safe_load(CONFIG_PATH.read_text())
+
+
+def test_cell_parsers_share_contract_and_preserve_malformed_rows() -> None:
+    original = spatial_event_censored_fit._cells
+    assert spatial_event_temporal_fit._cells is original
+    assert spatial_event_temporal_summary_contract._cells is original
+    assert original([{"density": 2, "budget_id": "b", "expected_k": "4"}]) == (("2", "b", 4),)
+    for rows in (None, (), [{}], [None], [{"density": "a", "budget_id": "b", "expected_k": "bad"}]):
+        assert original(rows) == ()
+    with pytest.raises(OverflowError):
+        original([{"density": "a", "budget_id": "b", "expected_k": float("inf")}])
 
 
 def test_temporal_fit_config_locks_parallel_roster_and_post_fit_boundary() -> None:

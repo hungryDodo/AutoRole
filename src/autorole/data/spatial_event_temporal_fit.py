@@ -7,7 +7,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from autorole.data.spatial_event_censored_fit import CELLS, FIT_SEEDS, PHASES
+from autorole.data.spatial_event_censored_fit import CELLS, FIT_SEEDS, PHASES, _cells
 from autorole.data.spatial_event_finite_hop import _evaluate, _ideal_tracker_actions
 from autorole.data.spatial_event_protocols import one_byte_scores, run_protocol
 from autorole.data.spatial_event_reporter_lease import _cell_assets, _validate_source
@@ -20,18 +20,6 @@ from autorole.data.spatial_event_temporal_evidence import (
     temporal_evidence_codes,
     temporal_teacher_actions,
 )
-
-
-def _cells(rows: object) -> tuple[tuple[str, str, int], ...]:
-    if not isinstance(rows, list):
-        return ()
-    try:
-        return tuple(
-            (str(row["density"]), str(row["budget_id"]), int(row["expected_k"]))
-            for row in rows
-        )
-    except (KeyError, TypeError, ValueError):
-        return ()
 
 
 def validate_temporal_fit_config(config: Mapping[str, Any]) -> dict[str, Any]:

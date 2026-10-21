@@ -44,6 +44,15 @@ def repository_state_lines(root: str | Path) -> tuple[str, tuple[str, ...]]:
     return head, status
 
 
+def repository_state_paths(root: str | Path) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
+    """Keep tracked status lines and sorted untracked paths in the legacy format."""
+    head, status = repository_state(root)
+    lines = status.splitlines()
+    tracked = tuple(line for line in lines if not line.startswith("?? "))
+    untracked = tuple(sorted(line[3:] for line in lines if line.startswith("?? ")))
+    return head, tracked, untracked
+
+
 def strict_json_object(raw: bytes, label: str) -> dict[str, object]:
     """Parse retained objects with the legacy duplicate/constant rejection rules."""
     def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -270,6 +279,7 @@ __all__ = [
     "file_evidence",
     "generator_provenance",
     "repository_state",
+    "repository_state_paths",
     "safe_ignored_output",
     "sha256_path",
     "source_snapshot",

@@ -13,7 +13,7 @@ from autorole.data.room_climate_event_code import (
     build_event_code_basis,
     fit_transition_hazard,
 )
-from autorole.data.room_climate_event_code_evaluation import SPLITS
+from autorole.data.room_climate_event_code_evaluation import SPLITS, _incorrect_ages
 from autorole.data.room_climate_reporting import fit_reporting_dynamics
 from autorole.data.room_climate_reporting_evaluation import split_measurements
 from autorole.data.room_climate_reporting_metrics import (
@@ -66,25 +66,6 @@ class FittedResidualArm:
             "selection_score": dict(self.selection_score),
             "decoder_candidates": list(self.decoder_candidates),
         }
-
-
-def _incorrect_ages(
-    trace: EventFeatureTrace, probabilities: np.ndarray, threshold: float
-) -> np.ndarray:
-    decisions = probabilities >= threshold
-    labels = trace.labels.astype(bool)
-    result = np.zeros(len(labels), dtype=np.float64)
-    start: int | None = None
-    for row, wrong in enumerate(decisions != labels):
-        if wrong:
-            if start is None:
-                start = int(trace.absolute_time_ms[row])
-            result[row] = max(
-                0.0, (int(trace.absolute_time_ms[row]) - start) / 1000.0
-            )
-        else:
-            start = None
-    return result
 
 
 def _score(

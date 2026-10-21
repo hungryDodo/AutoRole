@@ -28,23 +28,9 @@ ALLOWED_UNTRACKED = {
 
 
 def _repository_state() -> tuple[str, tuple[str, ...], tuple[str, ...]]:
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
-    lines = subprocess.run(
-        ["git", "status", "--porcelain=v1", "--untracked-files=all"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.splitlines()
-    tracked = tuple(line for line in lines if not line.startswith("?? "))
-    untracked = tuple(sorted(line[3:] for line in lines if line.startswith("?? ")))
-    return head, tracked, untracked
+    from autorole.utils.provenance import repository_state_paths
+
+    return repository_state_paths(ROOT)
 
 
 def _exclusive_json(path: Path, payload: object) -> None:

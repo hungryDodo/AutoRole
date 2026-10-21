@@ -494,6 +494,56 @@ def test_exclusive_json_private_sorted_bytes_and_cleanup(tmp_path: Path, monkeyp
     assert not incomplete.exists()
 
 
+@pytest.mark.parametrize("status", [
+    "",
+    " M tracked\n?? z-last\n?? a first\nR  old -> new\n",
+    '?? "quoted path"\n M leading\n\n?? duplicate\n?? duplicate\n',
+])
+def test_repository_state_paths_preserves_partition_and_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: str,
+) -> None:
+    import autorole.utils.provenance as provenance
+
+    calls = []
+    monkeypatch.setattr(provenance, "repository_state", lambda root: (calls.append(root) or ("head", status)))
+    helper = getattr(provenance, "repository_state_paths", None)
+    assert callable(helper)
+    lines = status.splitlines()
+    assert helper(tmp_path) == (
+        "head",
+        tuple(line for line in lines if not line.startswith("?? ")),
+        tuple(sorted(line[3:] for line in lines if line.startswith("?? "))),
+    )
+    assert calls == [tmp_path]
+
+
+@pytest.mark.parametrize("script", [
+    "run_batadal_all_scada_modality_capacity_rootcause.py",
+    "run_batadal_tail_calibrated_fusion_rootcause.py",
+    "run_batadal_pressure_suitability.py",
+    "run_epa_aqs_pm25_exact_conflict_slots.py",
+    "run_epa_aqs_pm25_task_conflict_slots.py",
+])
+def test_partitioned_state_runners_reuse_helper_with_current_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, script: str,
+) -> None:
+    import autorole.utils.provenance as provenance
+
+    source = Path(__file__).resolve().parents[1] / "scripts/data" / script
+    spec = importlib.util.spec_from_file_location("partitioned_state_runner", source)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    calls = []
+    expected = ("head", (" M Makefile",), ("weekly repair.py",))
+    helper = getattr(provenance, "repository_state_paths", None)
+    assert callable(helper)
+    monkeypatch.setattr(provenance, "repository_state_paths", lambda root: (calls.append(root) or expected))
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    assert runner._repository_state() == expected
+    assert calls == [tmp_path]
+
+
 def test_repository_state_preserves_raw_status_and_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from autorole.data.spatial_event_censored_fit import CELLS, FIT_SEEDS, PHASES
+from autorole.data.spatial_event_censored_fit import CELLS, FIT_SEEDS, PHASES, _cells
 from autorole.data.spatial_event_temporal_evidence import MODEL_DEFINITIONS
 
 
@@ -22,18 +22,6 @@ PARENT_IDENTITIES = {
         "e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822",
     ),
 }
-
-
-def _cells(rows: object) -> tuple[tuple[str, str, int], ...]:
-    if not isinstance(rows, list):
-        return ()
-    try:
-        return tuple(
-            (str(row["density"]), str(row["budget_id"]), int(row["expected_k"]))
-            for row in rows
-        )
-    except (KeyError, TypeError, ValueError):
-        return ()
 
 
 def validate_temporal_summary_config(config: Mapping[str, Any]) -> dict[str, Any]:
