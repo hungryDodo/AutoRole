@@ -3,7 +3,7 @@ updated_at: "2026-10-21"
 status: ACTIVE
 phase: P1R_NATIVE_JOINT_ACTIVITY_ADMISSION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: abf8fe5e
+head_at_state_update: 0ef91406
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -80,14 +80,14 @@ ranked_hypotheses:
 
 current_experiment:
   id: locata_native_activity_v1
-  stage: RECORDING2_STATIC_DIRECT_OPPORTUNITY_COMPLETE__ROOT_CAUSE_NEXT
+  stage: BOUNDARY_SHIFT_DIAGNOSTIC_DESIGN_FROZEN
   live_job: null
   config: configs/tasks/locata_native_activity.yaml
   frozen_design_commit: d0288516f8c624b7e886cdd59323b8f88c3a914a
   result: outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json
   parent_result: outputs/p1r_spatial/locata_recording2_selection_v1/selection_v1.json
   observed: One_actual_fusion_analysis_complete0point549s121640KiB_5940candidate_rows3artifacts1161090B;independent_frozenweights_allcandidate_metrics_staticchoices_andoracle_replay_PASS. No_source_PCM_fit_orrecording3.
-  next_probe: Predeclare_one_boundary_age_anddistribution_shift_diagnostic_using_existing_VAD_features_andpredictions_before_any_utility_learner_orcontroller;config_completed_sourceplans_now_compact_resultreferences_not_repeatcommands.
+  next_probe: Implement_boundary_shift_diagnostic_TaskSpec_in_existing_fusion_analyzer;synthetic_causalage_emptybin_classmix_andpinnedinput_tests_then_one_actual_saveddata_stage_no_primary_scorechange.
   criterion: Frozen native task defines0/1/2instantaneous activity,200ms causal history,20ms stride,250ms common warmup,whole-recording fit/selection/decision boundaries andmatched static/direct costs; no speaker-disjoint/P7/wireless claim.
   maximum_cost: Futurederived_checks25s1GiB_thread1_nice19idleIO_freshgates_no_source_GET_fit_r3_orhardware. All_acquisition_qualification_selection_andfusion_jobs_terminal_no_background_compute.
 
@@ -161,8 +161,8 @@ independent_work_available:
   - Current consumed wordclip controls support diagnosis, not threshold retuning or another model sweep. Other closed evaluation boundaries remain closed.
 
 next_action: >-
-  Focused_validation_fusion_result_andcompleted_plan_compaction_done;no_live_jobs_to_restart.
-  Then_freeze_andexecute_one_exploratory_boundary_age_andfeature_shift_diagnostic_on_existing_r1_r2_VAD_features_predictions;
+  Previous_turn_progress_verified_at0ef91406;no_live_jobs_to_restart. Boundary_shift_diagnostic_TaskSpec_frozen_before_execution.
+  Implement_validate_andexecute_one_exploratory_diagnostic_on_existing_r1_r2_VAD_features_predictions;
   preserve_primary_scores_allcuts_andclosed_recording3;separate_hindsight_from_legal_observability_anddo_not_train_roles_before_costed_utility_evidence.
   No_more_source_GETs_refits_or_label_retuning;recording3_stays_closed. Literature_changes_diagnostic_questions_not_frozen_primary_scores.
   Duplicateposes_never_independent_examples_or_zero_dt_velocities;no_CTDE_role_learning_until_matched_static_direct_opportunity_on_selection_data.
