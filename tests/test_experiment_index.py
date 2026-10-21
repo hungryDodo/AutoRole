@@ -1884,14 +1884,140 @@ def test_locata_recording2_audio_continuation_failure_replay(tmp_path) -> None:
         assert cumulative.hexdigest() == expected and stream.tell() == reports[-1]['cache_before']
 
 
+def test_locata_boundary_shift_independent_replay(tmp_path) -> None:
+    import numpy as np
+    import struct
+    import zlib
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    def row(name): return next(r for r in rows if r['id'] == name)
+    entry = row('autorole-p1r-locata-boundary-shift-v1-20261021')
+    index = tmp_path / 'index.jsonl'; index.write_text(json.dumps(entry) + '\n')
+    assert validate_index(index, expect_rows=1, require_local=True)['verified_local_artifacts'] == 3
+    for artifact in entry['artifacts']:
+        path = ROOT / artifact['path']; assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256']
+    report = json.loads((ROOT / entry['raw_result']).read_bytes())
+    assert report['complete'] and report['csv_rows'] == 192 and report['provenance_before'] == report['provenance_after']
+    assert not report['source_pcm_opened'] and not report['model_training'] and not report['recording3_opened']
+    directory_row = row('autorole-p1r-locata-zip-metadata-v1-20261020')
+    activity_row = row('autorole-p1r-locata-activity-metadata-v1-20261020')
+    for item in (directory_row, activity_row): assert MODULE._sha256(ROOT / item['raw_result']) == item['raw_result_sha256']
+    directory = json.loads((ROOT / directory_row['raw_result']).read_bytes())
+    activity = json.loads((ROOT / activity_row['raw_result']).read_bytes())
+    with _locata_cached_zip(directory, activity['new_attempts']) as archive:
+        bodies1 = [archive.read('dev/task4/recording1/dicit/VAD_dicit_talker%d.txt' % n) for n in (1, 2)]
+    meta = row('autorole-p1r-locata-recording2-metadata-qualification-v1-20261021')
+    bodies2 = []
+    for i in (0, 2):
+        reports = []
+        for artifact in meta['artifacts'][i:i+2]:
+            raw = (ROOT / artifact['path']).read_bytes(); assert len(raw) == artifact['size_bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
+            item = json.loads(raw); body = base64.b64decode(item['body_base64'], validate=True)
+            assert item['complete'] and hashlib.sha256(body).hexdigest() == item['body_sha256']; reports.append(body)
+        _, _, _, _, _, _, crc, compressed, size, namelen, extra = struct.unpack('<IHHHHHIIIHH', reports[0])
+        payload = reports[1][namelen+extra:]; assert len(payload) == compressed
+        decoder = zlib.decompressobj(-15); body = decoder.decompress(payload, size+1)
+        assert decoder.eof and not decoder.unused_data and len(body) == size and binascii.crc32(body) == crc
+        bodies2.append(body)
+    targets = []
+    for bodies, frames in ((bodies1, 2867119), (bodies2, 3006464)):
+        vad = []
+        for body in bodies:
+            header, numeric = body.split(b'\n', 1); assert header.strip() == b'VAD'
+            values = np.fromstring(numeric.decode('ascii'), sep=' ', dtype=np.uint8)
+            assert len(values) == frames and np.all(values <= 1); vad.append(values)
+        targets.append(vad[0] + vad[1])
+    ages = np.load(ROOT / entry['artifacts'][2]['path'], allow_pickle=False)
+    fusion_path = Path(report['fusion_npz']['path']); assert MODULE._sha256(fusion_path) == report['fusion_npz']['sha256']
+    fusion_report = json.loads((ROOT / 'outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json').read_bytes())
+    assert MODULE._sha256(ROOT / 'outputs/p1r_spatial/locata_fusion_opportunity_v1/analysis_v1.json') == report['fusion_sha256']
+    with np.load(fusion_path, allow_pickle=False) as fusion:
+        inputs = []
+        for split, target in enumerate(targets, 1):
+            source = report['inputs'][split-1]; assert MODULE._sha256(Path(source['path'])) == source['sha256']
+            with np.load(source['path'], allow_pickle=False) as saved:
+                cuts = saved['cuts'].copy(); labels = saved['labels'].copy(); features = saved['features'].copy()
+            np.testing.assert_array_equal(labels, target[cuts]); np.testing.assert_array_equal(cuts, fusion[f'r{split}_cuts'])
+            transitions = np.flatnonzero(target[1:] != target[:-1]) + 1
+            actual = np.array([int(cut - max((int(t) for t in transitions if t <= cut), default=cut+1)) for cut in cuts])
+            bins = np.where(actual < 0, 0, np.where(actual < 1920, 1, np.where(actual < 9600, 2, 3)))
+            np.testing.assert_array_equal(transitions, ages[f'r{split}_transitions']); np.testing.assert_array_equal(actual, ages[f'r{split}_ages']); np.testing.assert_array_equal(bins, ages[f'r{split}_bins'])
+            inputs.append((labels, features, bins))
+        with (ROOT / entry['artifacts'][1]['path']).open(newline='') as stream: table = list(csv.DictReader(stream))
+        assert len(table) == 192 and len({(r['model'], r['recording'], r['control'], r['bin']) for r in table}) == 192
+        masks = {'all': lambda b: b >= 0, 'initial_unknown': lambda b: b == 0, 'near40': lambda b: b == 1, 'mid200': lambda b: b == 2, 'near_under200': lambda b: (b == 1) | (b == 2), 'stable200plus': lambda b: b == 3}
+        for item in table:
+            method, split, control, name = item['model'], int(item['recording']), item['control'], item['bin']
+            labels, _, bins = inputs[split-1]; probs = fusion[method+'_posterior'][split-1]; mask = masks[name](bins)
+            if control == 'pooled_mono': pred = probs.argmax(axis=2)[mask].reshape(-1); truth = np.repeat(labels[mask], 15)
+            else:
+                if control == 'all15': subset = list(range(15))
+                else:
+                    k = int(control[-1]); group = fusion_report['summaries'][method][str(k)]
+                    subset = group['r1_selected_subset' if control.startswith('r1_') else 'r2_in_sample_subset']
+                pred = probs[mask][:, subset, :].mean(axis=1, dtype=np.float64).argmax(axis=1); truth = labels[mask]
+            data = json.loads(item['metrics_json']); assert data == report['analyses'][method][f'r{split}'][control]['slices'][name]
+            conf = np.bincount(truth.astype(np.int64)*3 + pred, minlength=9).reshape(3, 3)
+            assert data['support'] == len(truth) and data['unique_timecuts'] == int(mask.sum()) and data['metrics']['confusion'] == conf.tolist()
+            denominator = conf.sum(0) + conf.sum(1)
+            f1 = np.divide(2*conf.diagonal(), denominator, out=np.zeros(3), where=denominator != 0)
+            np.testing.assert_allclose(data['metrics']['per_class_f1'], f1, atol=1e-12)
+            if len(truth): assert abs(data['metrics']['accuracy'] - np.trace(conf)/len(truth)) < 1e-12
+            assert abs(data['metrics']['macro_f1'] - f1.mean()) < 1e-12
+            counts = conf.sum(axis=1); errors = counts - conf.diagonal()
+            assert data['class_counts'] == counts.tolist()
+            for c in range(3):
+                if counts[c]: assert abs(data['class_error'][c] - errors[c]/counts[c]) < 1e-12
+                else: assert data['class_error'][c] is None
+            if np.all(counts):
+                std = np.dot(np.bincount(labels, minlength=3)/len(labels), errors/counts)
+                assert abs(data['standardized_error']-std) < 1e-12
+            else: assert data['standardized_error'] is None
+            if control not in ('pooled_mono', 'all15'):
+                oracle = fusion[method+'_oracle'][(1,2,4).index(k),split-1][mask].astype(bool)
+                assert data['oracle_correct'] == int(oracle.sum()) and data['oracle_recoverable_errors'] == int((oracle & (pred != truth)).sum())
+                assert data['oracle_class_correct'] == [int((oracle & (truth == c)).sum()) for c in range(3)]
+                assert data['oracle_unavailable_errors'] == int((~oracle & (pred != truth)).sum())
+        for method in ('energy', 'mlp'):
+            for split, (labels, _, _) in enumerate(inputs, 1):
+                for k in (1, 2, 4):
+                    subset = fusion_report['summaries'][method][str(k)]['r1_selected_subset']
+                    p = fusion[method+'_posterior'][split-1][:, subset, :].mean(axis=1, dtype=np.float64); pred = p.argmax(axis=1); confidence = p.max(axis=1)
+                    detail = report['analyses'][method][f'r{split}'][f'r1_chosen_K{k}']['confidence']
+                    for c in range(3):
+                        for name, mask in (('correct', (labels == c) & (pred == labels)), ('wrong', (labels == c) & (pred != labels))):
+                            part = confidence[mask]; rec = detail[str(c)][name]; assert rec['support'] == len(part)
+                            if len(part): np.testing.assert_allclose([rec['mean'], rec['median']], [part.mean(), np.median(part)], atol=1e-12)
+    with np.load(report['models']['mlp']['npz_path'], allow_pickle=False) as model: mean, std = model['mean'], model['std']
+    vectors = {}
+    for split, (labels, features, _) in enumerate(inputs):
+        z = (features.astype(np.float64)-mean)/std
+        for group, span in (('energy4', slice(0,4)), ('logmel720', slice(4,724))):
+            for key in ('all', '0', '1', '2'):
+                chosen = z if key == 'all' else z[labels == int(key)]; value = chosen[..., span]; rec = report['feature_shift'][split][group][key]
+                assert rec['feature_values'] == value.size and rec['support_cuts'] == len(chosen)
+                assert rec['abs_gt5'] == int((np.abs(value)>5).sum()) and rec['abs_gt10'] == int((np.abs(value)>10).sum())
+                assert abs(rec['mean_z'] - value.mean()) < 1e-12
+                assert abs(rec['rms_z'] - np.sqrt(np.mean(value*value))) < 1e-12
+                vectors[split,group,key] = value.mean(axis=(0,1))
+    for group in ('energy4','logmel720'):
+        for key in ('all','0','1','2'):
+            shift = np.sqrt(np.mean((vectors[1,group,key]-vectors[0,group,key])**2))
+            assert abs(shift-report['mean_vector_difference_rms'][group][key]) < 1e-12
+    result = report['analyses']['mlp']['r2']; near = result['r1_chosen_K1']['slices']['near_under200']; stable = result['r1_chosen_K1']['slices']['stable200plus']
+    assert (near['support'], near['class_counts'], stable['support'], stable['class_counts']) == (64,[11,34,19],177,[29,78,70])
+    assert (near['support']-np.trace(near['metrics']['confusion']), stable['support']-np.trace(stable['metrics']['confusion'])) == (25,38)
+    assert near['standardized_error'] < 2*stable['standardized_error'] and result['priority_r1_chosen_K1'] == 'mixed'
+
+
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=550, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=551, require_local=True
     )
-    assert summary["unique_ids"] == 550
+    assert summary["unique_ids"] == 551
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2430
-    assert summary["verified_local_artifacts"] == 2430
+    assert summary["unique_artifacts"] == 2433
+    assert summary["verified_local_artifacts"] == 2433
     assert summary["missing_local_artifacts"] == 0
 
 
