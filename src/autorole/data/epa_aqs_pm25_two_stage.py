@@ -21,13 +21,13 @@ from autorole.data.epa_aqs_pm25_opportunity import (
     DEFAULT_CONFIG as OPPORTUNITY_CONFIG,
     DEVELOPMENT_BOUNDARY,
     FIELD_IDS,
+    _model as _fit_model,
     load_opportunity_config,
     sha256_path,
 )
 from autorole.data.epa_aqs_pm25_opportunity_model import (
     AQSReplay,
     build_action_trace,
-    fit_forecast_model,
     replay_action_trace,
 )
 from autorole.data.epa_aqs_pm25_qualifier_sensitivity import (
@@ -118,16 +118,6 @@ def _load_parent(row: Mapping[str, object], label: str) -> dict[str, object]:
     if checks.get("held_2024_values_opened") is not False:
         raise ValueError(f"EPA AQS {label} parent opened held values")
     return dict(result)
-
-
-def _fit_model(trace: EPAAQSFieldTrace, config: Mapping[str, object]):
-    row = _mapping(config["model"], "model")
-    return fit_forecast_model(
-        trace, ridge=float(row["ridge"]),
-        measurement_fraction=float(row["measurement_variance_fraction_of_process_diagonal"]),
-        minimum_variance=float(row["minimum_variance"]),
-        maximum_spectral_radius=float(row["maximum_spectral_radius"]),
-    )
 
 
 def _parent_rows(

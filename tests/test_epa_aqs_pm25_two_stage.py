@@ -30,6 +30,38 @@ from autorole.data.epa_aqs_pm25_two_stage_model import (
 )
 
 
+def test_shared_opportunity_model_adapter(monkeypatch):
+    from autorole.data import (
+        epa_aqs_pm25_opportunity as original,
+        epa_aqs_pm25_qualifier_sensitivity as qualifier,
+        epa_aqs_pm25_two_stage as two,
+    )
+
+    assert two._fit_model is qualifier._fit_model is original._model
+    seen = []
+
+    def capture(trace, **kwargs):
+        seen.append((trace, kwargs))
+        return 'model'
+
+    monkeypatch.setattr(original, 'fit_forecast_model', capture)
+    cfg = {'model': {
+        'ridge': '1.25',
+        'measurement_variance_fraction_of_process_diagonal': '0.5',
+        'minimum_variance': '0.01',
+        'maximum_spectral_radius': '0.9',
+    }}
+    assert two._fit_model('trace', cfg) == 'model'
+    assert seen == [('trace', {
+        'ridge': 1.25,
+        'measurement_fraction': 0.5,
+        'minimum_variance': 0.01,
+        'maximum_spectral_radius': 0.9,
+    })]
+    with pytest.raises(ValueError, match='model must be a mapping'):
+        qualifier._fit_model('trace', {'model': []})
+
+
 def _trace(deployment: str, year: int, *, phase: float = 0.0) -> EPAAQSFieldTrace:
     nodes, hours = 4, 8760
     time = np.arange(hours, dtype=np.float64)

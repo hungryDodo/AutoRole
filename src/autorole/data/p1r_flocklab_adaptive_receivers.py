@@ -26,6 +26,7 @@ from autorole.data.p1r_flocklab_adaptive_receivers_mechanisms import (
 from autorole.data.p1r_flocklab_cross_month import (
     CrossMonthConfig,
     _block_interval,
+    _case_gains,
     _case_slices,
     _improvement,
     fit_frozen_recipe,
@@ -39,18 +40,6 @@ from autorole.data.p1r_flocklab_opportunistic_mechanisms import (
 )
 from autorole.data.p1r_flocklab_packet_semantics import _prior
 from autorole.data.p1r_flocklab_persistent_probe import PersistentProbeConfig, _recipe_inputs
-
-
-def _case_gains(
-    reference: AdaptiveReceiverArm, candidate: AdaptiveReceiverArm, cases: int,
-) -> list[float]:
-    return [
-        _improvement(
-            float(reference.per_test_loss[start:stop].mean()),
-            float(candidate.per_test_loss[start:stop].mean()),
-        )
-        for start, stop in _case_slices(reference.losses.shape[1], cases)
-    ]
 
 
 def _row(

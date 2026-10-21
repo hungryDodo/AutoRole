@@ -385,6 +385,16 @@ def _improvement(reference: float, candidate: float) -> float:
     return (reference - candidate) / reference
 
 
+def _case_gains(reference, candidate, cases: int) -> list[float]:
+    return [
+        _improvement(
+            float(reference.per_test_loss[start:stop].mean()),
+            float(candidate.per_test_loss[start:stop].mean()),
+        )
+        for start, stop in _case_slices(reference.losses.shape[1], cases)
+    ]
+
+
 def _block_interval(reference: np.ndarray, candidate: np.ndarray, cases: tuple[tuple[int, int], ...]) -> tuple[float, float]:
     case_sums = tuple(
         (float(reference[start:stop].sum()), float(candidate[start:stop].sum()), stop - start)

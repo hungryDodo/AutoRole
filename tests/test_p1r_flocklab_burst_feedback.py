@@ -21,6 +21,27 @@ from autorole.data.p1r_flocklab_burst_feedback_mechanisms import (
 from autorole.data.p1r_flocklab_opportunistic_mechanisms import PriorityPlan
 
 
+def test_shared_case_gains_partition_and_zero_reference():
+    from types import SimpleNamespace
+    from autorole.data import (
+        p1r_flocklab_adaptive_receivers as adaptive,
+        p1r_flocklab_burst_feedback as burst,
+        p1r_flocklab_cross_month as common,
+    )
+
+    assert adaptive._case_gains is burst._case_gains is common._case_gains
+    ref = SimpleNamespace(
+        losses=np.zeros((1, 5)), per_test_loss=np.array([2., 2., 2., 4., 4.])
+    )
+    candidate = SimpleNamespace(per_test_loss=np.ones(5))
+    assert common._case_gains(ref, candidate, 2) == [0.5, 0.75]
+    with pytest.raises(ValueError, match='partition'):
+        common._case_gains(ref, candidate, 6)
+    ref.per_test_loss[:] = 0
+    with pytest.raises(ValueError, match='denominator'):
+        common._case_gains(ref, candidate, 2)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/flocklab_native_burst_feedback_ceiling.yaml"
 RUNNER = ROOT / "scripts/data/run_p1r_flocklab_burst_feedback.py"

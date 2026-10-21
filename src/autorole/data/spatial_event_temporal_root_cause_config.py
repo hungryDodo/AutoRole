@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from autorole.data.spatial_event_predictive_config import _cells
 from autorole.data.spatial_event_temporal_root_cause_models import MODEL_NAMES
 
 
@@ -20,18 +21,6 @@ ARMS = ("static_fit", "round_robin") + tuple(
     for model in ("raw_current",) + MODEL_NAMES
     for decoder in DECODERS
 )
-
-
-def _cells(value: object) -> tuple[tuple[str, str, int], ...]:
-    if not isinstance(value, list):
-        return ()
-    try:
-        return tuple(
-            (str(row["density"]), str(row["budget_id"]), int(row["expected_k"]))
-            for row in value
-        )
-    except (KeyError, TypeError, ValueError):
-        return ()
 
 
 def validate_temporal_root_cause_config(config: Mapping[str, Any]) -> dict[str, Any]:

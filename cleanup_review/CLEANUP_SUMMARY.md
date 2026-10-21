@@ -1,99 +1,71 @@
 # Repository cleanup checkpoint
 
-2026-10-21; branch `research/p1-data-semantics-20260901`; latest pass starts at `947a8c7a`.
-This updates the existing cleanup checkpoint, not a second ledger. The earlier consolidation is
-retained in `f1f85d09`. Coverage is all-directory inventory, code duplicate/reference review and
-complete indexed artifact-byte verification, not every historical line reread or experiment rerun.
+2026-10-21; branch `research/p1-data-semantics-20260901`; this pass starts at `6d565115`.
+This replaces the previous checkpoint's duplicated progress/handoff prose, not the experiment
+index. Scope: every-directory inventory, code/reference/duplicate review and all indexed raw
+bytes; not a claim to have reread every historical line or reproduced every experiment.
 
-## Actual MERGE / DELETE
+## Actual consolidation
 
-- Latest pass removes repeated fixture bodies from nine suites: five Beijing PM2.5 model copies,
-  two FlockLab trace/roster/pool copies, and two room-climate measurement copies. Two small shared
-  helpers and the existing room-climate helper replace these bodies; the reporting wrapper keeps
-  its 96-row default, while timing/content keeps 64. Distinct Beijing traces remain distinct.
-  **142 lines removed net**, including helpers; all **76 test-function bodies are AST-unchanged**.
-  This is actual implementation consolidation, not deletion of unique regression coverage.
-- Earlier `f1f85d09`: five fixture suites consolidated (**87 lines net**) and five FoG-STAR
-  committed-input readers delegated to the existing provenance utility (**27 production lines
-  net**); nine parametrized contract checks added. Those changes remain, not counted as new work.
-- Removed this summary's obsolete handoff that said the training pilot had not run. The active
-  state/index already record its completion and recording2 metadata qualification. Research state,
-  source registration and pending evidence edits are otherwise left unchanged by this pass.
-- No disposable cache/build tree or safe whole-file deletion was established. No archive tree,
-  new report series, experiment rerun, or raw-evidence rewrite was introduced.
+- EPA AQS two-stage and qualifier-sensitivity adapters now reuse the existing opportunity
+  model-fitting helper, including its mapping validation and numeric coercions.
+- Two spatial-event configuration validators reuse the existing predictive configuration's
+  effective-cell parser, preserving malformed-input behavior and frozen configuration checks.
+- FlockLab adaptive-receiver and burst-feedback evaluators share their identical case-gain
+  calculation in the already-imported cross-month module. Partitioning, zero-denominator
+  rejection and floating-point operations are unchanged.
+- Seven production files: **16 lines added / 74 deleted; net 58 removed**. Six duplicate
+  function bodies are gone; no new utility file, dependency, CLI or experiment was introduced.
+- Three existing test files gain three focused regressions. Independent AST comparison confirms
+  all 18 pre-existing test functions/decorators in those files are unchanged. Shared helper
+  bodies/defaults also match their removed copies. Repository searches found no consumers of
+  the former local dependency imports; monkeypatches must now target the shared owner module.
+- The earlier fixture/provenance consolidations remain in Git (`f1f85d09`, `86810b38`). Their
+  chronological reports are no longer repeated here. The completed LOCATA-plan compaction is
+  retained; this maintenance pass does not modify its current TaskSpec or active research state.
 
-## Coverage and scale
+## Coverage and retention
 
-| Measure | Before latest pass | After latest pass |
+| Measure | Before this pass | After this pass |
 |---|---:|---:|
-| Regular files | 4,064 | 4,066 |
-| Directories, including root | 507 | 507 |
-| Logical disk size | ~3.253 GB | ~3.253 GB |
+| Regular files | 4,250 | 4,250 |
+| Directories, including root | 515 | 515 |
+| Logical disk size | ~3.267 GB | ~3.267 GB |
 | Tracked test files | 436 | 436 |
-| Mandatory guide + active state | 245 lines | 245 lines |
+| Tracked test-function definitions | 3,143 | 3,146 |
+| Mandatory guide + active state | 251 lines | 251 lines |
 
-Counts exclude `.git`, virtual environments and symlink targets/external dataset storage. The
-two extra files are shared helpers, not new tests/reports. All 589 source files, 287 scripts
-(including two protected untracked files), 292 configs, 67 firmware files, seven docs, tests,
-root controls, dashboard, project instruction metadata and all five raw stores were inventoried.
-No byte-identical tracked whole-file pair >=128 bytes was found; this does not prove every
-historical module is live. Indexed runner/config references prevent treating age as obsolescence.
+Counts exclude `.git`, virtual environments, node_modules and symlink targets. Source, scripts,
+tests, configs, firmware, docs, dashboard, root controls, metadata and all five raw stores were
+inventoried. AST duplicate review covered 1,312 tracked Python files; no byte-identical tracked
+whole-file pair of at least 128 bytes was found. No disposable cache/build/temp tree was found,
+so no whole file was deleted merely to reduce the count or because its experiment was negative.
 
-- **544 index rows / 2,575 references / 2,256 unique artifacts / 3,073,916,282 unique bytes**.
-  Every indexed artifact passed fresh existence, size, safe-path and streaming SHA-256 checks
-  in **3.19s**: zero missing files, conflicting artifact identities, size or hash mismatches.
-  Repeated references total 3,089,390,702 bytes; they are not extra physical copies to delete.
-  This cleanup pass did not alter index rows, raw results, configs or frozen boundaries.
-- Firmware's 67 files, all 21 hardware artifacts, licenses, third-party provenance and research
-  infrastructure remain. The external native WAV/partial cache is not disposable repository output.
-- **3,117 tracked test-function definitions** remain; the two untracked weekly test files are
-  additional protected work. Makefile's exactly-one-suite assignment check passes in this tree.
-- Three existing review categories remain in `HUMAN_REVIEW_QUEUE.csv`: four untracked weekly
-  package files, 86 historical P1 support/restoration files, and historical delivery ZIP identity.
-  Five precheck logs (3,828 bytes) belong to that uncertain P1 material and are not deleted merely
-  for having a `.log` suffix. Six root ZIPs remain historical deliveries, not disposable caches.
-- One worktree, no stash, no temporary branch to remove. `main` is a retained baseline ancestor,
-  not an expendable stage branch. No history rewrite, infrastructure changes or new worktree.
+- **553 index rows / 2,770 references / 2,439 unique artifacts / 3,087,703,338 unique bytes**.
+  Fresh streaming verification of every raw path, size, SHA and result binding passed in
+  **2.073s**, with zero missing files, conflicting identities or mismatches. Repeated references
+  are not duplicate physical copies. The index and raw bytes are unchanged by this pass.
+- Firmware's 67 files, all 21 hardware artifacts, licenses, third-party provenance, ResearchOps,
+  hooks/Skills, external native-source cache and six historical delivery ZIPs remain intact.
+- Of 88 unindexed raw-store files, 86 are historical P1 support/restoration material already in
+  the review queue; two are ResearchOps behavior configuration/log files, not disposable output.
+- Existing `HUMAN_REVIEW_QUEUE.csv` retains three concrete categories: four untracked weekly
+  package files; the P1 support material; historical ZIP delivery identities. Keep these in place,
+  not in a new archive. The pre-existing two-line Makefile edit and four untracked files are
+  unchanged and excluded from this cleanup's commit.
+- One worktree, two retained local branches and no stash; no expendable stage branch was found.
 
-## Fresh validation and limits
+## Fresh checks and handoff
 
-- Nine changed fixture suites: **92 passed**, split as26/31/21/14 in1.90/3.71/6.57/14.33s.
-  Before/after fixture fingerprints match; repeated calls return independent arrays. Root also
-  verified all 76 test bodies and the extracted Beijing/FlockLab fixture bodies by AST comparison.
-- Provenance/hygiene: **213 passed in1.79s**; test-suite ownership and startup limits pass.
-- **1,315 Python files compile without bytecode; 293 YAML and five TOML files parse**. Production
-  dataset modules and scripts are included, not accidentally excluded with root raw `data/`.
-- `git diff --check` passes. No new dependency, changed CLI or production behavior.
-- Full raw-artifact-byte verification is not a rerun of all historical experiments/configs.
-  The earlier monolithic index validator hit its25s cap and is not relabeled PASS here.
-- Checks use one numerical process/thread, nice19/idleIO and25s/1GiB stages; no training, new
-  preprocessing, hardware experiment, long confirmatory suite or held-out boundary opening.
+- **306 distinct related checks passed**: core/provenance/hygiene/FlockLab 263 in 3.04s; EPA 28
+  in 10.08s; spatial-event 15 in 17.80s. They include offline CLI/default-no-write checks and
+  synthetic tests, not new scientific runs. The three consolidation regressions failed before
+  aliasing and passed afterward; no unique regression was removed.
+- **1,316 Python files compile without bytecode; 303 YAML and five TOML files parse**.
+  `git diff --check` passes. No full training, hardware or confirmatory suite was run. Raw-byte
+  verification does not claim full historical-config replay or scientific reproduction.
+- Checks used one numerical worker/thread, nice19/idle I/O and at most 25s/1GiB per stage.
+  No research protocol, split, source data, metric, model or result was changed.
 
-## Handoff
-
-Post-checkpoint delta rechecked after recording2 completion: all 13 changed files have current
-references; no new disposable cache/build directory or safe whole-file deletion was found.
-Obsolete running-job/progress duplication was removed from the existing active state; guide plus
-state totals **240 lines** after the following research checkpoint. Fresh verification of **549 index rows / 2,427 unique artifacts /
-3,084,132,695 bytes** passed every path, size and SHA in **4.84s**. The added evidence is research
-progress, not counted as cleanup savings. Root's related checks: **359 passed, four expensive
-checks deselected in12.57s**; 1,311 tracked Python files compile, 293 YAML and five TOML parse.
-
-The native task configuration was then reduced **230 → 101 lines** by replacing eight completed
-acquisition/recovery plans with nine verified source-result references. All 23 retained top-level
-values were equal before refreshing the descriptive completion status; task semantics, frozen
-split/labels/budgets and model recipe were not retuned. The prior config is retained at `abf8fe5e`
-and its historical hash remains in the single evidence index. No raw source/report was removed.
-The subsequent saved-feature fusion diagnostic adds three useful artifacts, not cleanup savings:
-the index now has 550 rows / 2,430 unique artifacts. Its 5,940 CSV rows independently replay.
-After compaction, **365 related checks passed in12.95s**, four expensive checks were deliberately
-not run. The four newly retained rows' **55 artifacts** also pass the production validator,
-including restoration of the prior configuration identity from Git after its plans were pruned.
-
-Safe to continue the existing Goal, **not** a claim of scientific completion or closed historical
-coverage gaps. Use `ACTIVE_RESEARCH_STATE.yaml` for the live next action instead of duplicating it
-here. Recording2 labels have already been inspected for source qualification; do not describe
-them as unopened. Goal stays ACTIVE; no replacement Goal, new governance or review ZIP.
-
-Pre-existing research-state/TaskSpec/index/test edits and the human Makefile plus four weekly
-package files are preserved. Cleanup changes remain separable from those pending work items.
+The repository is leaner and ready for the existing next action. Research Goal/state remain
+unchanged; use `ACTIVE_RESEARCH_STATE.yaml` for that action, not another duplicated plan here.

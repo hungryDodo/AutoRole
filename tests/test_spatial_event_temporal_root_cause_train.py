@@ -20,6 +20,21 @@ from autorole.data.spatial_event_temporal_root_cause_train import (
 )
 
 
+def test_shared_effective_cells_malformed_behavior():
+    from autorole.data import (
+        spatial_event_predictive_config as predictive,
+        spatial_event_temporal_root_cause_config as root,
+        spatial_event_temporal_summary_validation_config as summary,
+    )
+
+    assert root._cells is summary._cells is predictive._cells
+    row = {'density': 4, 'budget_id': 'b', 'expected_k': '2'}
+    assert predictive._cells([row]) == (('4', 'b', 2),)
+    malformed = [{'density': 'a', 'budget_id': 'b', 'expected_k': 'bad'}]
+    for value in (None, {}, [None], [{}], malformed):
+        assert predictive._cells(value) == ()
+
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = yaml.safe_load((
     ROOT / "configs/tasks/spatial_event_temporal_root_cause_train.yaml"

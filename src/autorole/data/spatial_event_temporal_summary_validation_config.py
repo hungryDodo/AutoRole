@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from autorole.data.spatial_event_predictive_config import _cells
 
 VALIDATION_SEEDS = (202609223, 202609233, 202609241, 202609251, 202609263)
 PHASES = tuple(range(8))
@@ -47,18 +48,6 @@ PARENTS = {
         "e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822",
     ),
 }
-
-
-def _cells(value: object) -> tuple[tuple[str, str, int], ...]:
-    if not isinstance(value, list):
-        return ()
-    try:
-        return tuple(
-            (str(row["density"]), str(row["budget_id"]), int(row["expected_k"]))
-            for row in value
-        )
-    except (KeyError, TypeError, ValueError):
-        return ()
 
 
 def validate_temporal_summary_validation_config(

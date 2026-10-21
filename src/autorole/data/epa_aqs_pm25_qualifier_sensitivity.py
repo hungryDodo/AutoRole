@@ -21,14 +21,13 @@ from autorole.data.epa_aqs_pm25_opportunity import (
     DEFAULT_CONFIG as OPPORTUNITY_CONFIG,
     DEVELOPMENT_BOUNDARY,
     FIELD_IDS,
+    _model as _fit_model,
     load_opportunity_config,
     sha256_path,
 )
 from autorole.data.epa_aqs_pm25_opportunity_model import (
-    AQSForecastModel,
     AQSReplay,
     build_action_trace,
-    fit_forecast_model,
     replay_action_trace,
 )
 
@@ -142,17 +141,6 @@ def qualifier_masks(qualifiers: np.ndarray) -> Mapping[str, np.ndarray]:
     for mask in masks.values():
         mask.setflags(write=False)
     return masks
-
-
-def _fit_model(trace: EPAAQSFieldTrace, config: Mapping[str, object]) -> AQSForecastModel:
-    row = _mapping(config["model"], "model")
-    return fit_forecast_model(
-        trace,
-        ridge=float(row["ridge"]),
-        measurement_fraction=float(row["measurement_variance_fraction_of_process_diagonal"]),
-        minimum_variance=float(row["minimum_variance"]),
-        maximum_spectral_radius=float(row["maximum_spectral_radius"]),
-    )
 
 
 def _parent_rows(
