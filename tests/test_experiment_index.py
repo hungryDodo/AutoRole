@@ -536,6 +536,50 @@ def test_locata_audio_materialization_pilot_replays_historical_cache_prefix() ->
     assert cumulative.hexdigest() == summary["cache_after_sha256"]
 
 
+def test_locata_recording2_wav_header_replays_retained_prefix() -> None:
+    import struct
+    import zlib
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-recording2-wav-header-v1-20261021')
+    assert len(row['artifacts']) == 2
+    artifacts = {Path(a['path']).name: a for a in row['artifacts']}
+    assert [artifacts[f'chunk_{i}.json']['sha256'] for i in range(2)] == ['e689054ff24c46d79836c1c7c67860ef36028527fc3632ce40fab9a7e207bc18', 'a6bd07f09a4500b036f6e24916a4eceb320c03b7efd89a1856b44ae15134b5ef']
+    chunks = []
+    for i, (start, end) in enumerate(((3912648277, 3912648306), (3912648307, 3912713842))):
+        artifact = artifacts[f'chunk_{i}.json']; path = ROOT / artifact['path']
+        assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256']
+        report = json.loads(path.read_bytes()); body = base64.b64decode(report['body_base64'], validate=True)
+        assert report['complete'] and report['returncode'] == 0 and report['status'] == 206 and report['metrics']['ssl_verify_result'] == 0
+        assert report['provenance']['instrument_sha256'] == '5c65a49bff7a8362b75842bad44f8bb6707c6c6cd85153dffbff7727b686dcb5'
+        assert (report['start'], report['end'], len(body)) == (start, end, end-start+1)
+        assert report['headers']['Content-Range'] == f'bytes {start}-{end}/6207354195' and report['headers']['Content-Length'] == str(len(body))
+        assert hashlib.sha256(body).hexdigest() == report['body_sha256'] and not report['pcm_samples_decoded'] and not report['whole_member_crc_verified']
+        chunks.append((report, body))
+    directory_path = ROOT / 'outputs/p1r_spatial/locata_zip_metadata_v1.json'
+    assert MODULE._sha256(directory_path) == '2446ce868d5df9a0c0bfc8947001a48c0eaf8476f163badb2509e375619880ff'
+    with _locata_cached_zip(json.loads(directory_path.read_bytes())) as archive:
+        info = archive.getinfo('dev/task4/recording2/dicit/audio_array_dicit.wav')
+    assert (info.header_offset, info.compress_size, info.file_size, info.CRC, info.compress_type) == (3912648277, 344312956, 360775872, 0x4e30412c, 8)
+    sig, _, flags, method, _, _, crc, compressed, size, namelen, extralen = struct.unpack('<IHHHHHIIIHH', chunks[0][1])
+    assert (sig, flags, method, crc, compressed, size, namelen, extralen) == (0x04034b50, 0, 8, info.CRC, info.compress_size, info.file_size, 48, 28)
+    assert chunks[1][1][:namelen].decode() == info.filename and info.header_offset + 30 + namelen + extralen == 3912648383
+    compressed_prefix = chunks[1][1][namelen+extralen:]; assert len(compressed_prefix) == 65460
+    prefix = zlib.decompressobj(-15).decompress(compressed_prefix, 192)
+    assert len(prefix) == 192 and prefix[:4] == b'RIFF' and prefix[8:12] == b'WAVE' and struct.unpack_from('<I', prefix, 4)[0] + 8 == info.file_size
+    offset = 12; fmt = None
+    while offset + 8 <= len(prefix):
+        kind, length = struct.unpack_from('<4sI', prefix, offset); start = offset + 8
+        if kind == b'fmt ': fmt = struct.unpack_from('<HHIIHH', prefix, start)
+        if kind == b'data': break
+        assert start + length <= len(prefix); offset = start + length + (length & 1)
+    assert kind == b'data' and fmt == (3, 15, 48000, 5760000, 120, 64)
+    assert (start, length, length // 120) == (192, 360775680, 3006464)
+    wav = chunks[1][0]['wave_header']
+    assert (wav['format'], wav['channels'], wav['sample_rate_hz'], wav['byte_rate'], wav['block_align'], wav['bits_per_sample'], wav['data_offset'], wav['data_bytes'], wav['frames'], wav['decoded_header_bytes']) == (*fmt, 192, 360775680, 3006464, 192)
+    assert not row['boundaries']['whole_member_crc_verified'] and not row['boundaries']['pcm_samples_decoded'] and not row['boundaries']['vad_labels_opened']
+
+
 def test_locata_wav_header_replays_retained_prefix() -> None:
     import struct
     import zlib
@@ -1501,12 +1545,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=542, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=543, require_local=True
     )
-    assert summary["unique_ids"] == 542
+    assert summary["unique_ids"] == 543
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2242
-    assert summary["verified_local_artifacts"] == 2242
+    assert summary["unique_artifacts"] == 2244
+    assert summary["verified_local_artifacts"] == 2244
     assert summary["missing_local_artifacts"] == 0
 
 

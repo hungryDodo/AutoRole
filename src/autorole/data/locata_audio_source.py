@@ -380,7 +380,8 @@ def probe_recording2_header(report, *, prior_report=None, prior_sha256=None):
                 result['rejected_body_path'], result['body_sha256'] = _retain_rejected(report, bodypath)
                 raise ValueError('body exceeds requested range')
             body = bodypath.read_bytes() if size else b''
-            result.update(returncode=rc, stderr=stderr, body_bytes=len(body), body_base64=base64.b64encode(body).decode(), body_sha256=_sha(body), metrics=metrics)
+            result.update(returncode=rc, stderr=stderr, body_bytes=len(body), body_base64=base64.b64encode(body).decode(), body_sha256=_sha(body),
+                          metrics={key: metrics[key] for key in ('http_code', 'ssl_verify_result', 'time_total', 'time_starttransfer', 'size_download') if key in metrics})
             try:
                 if hdrpath.exists() and hdrpath.stat().st_size > BUFFER: raise ValueError('response headers exceed cap')
                 status, headers = _headers(hdrpath.read_bytes() if hdrpath.exists() else b'')
