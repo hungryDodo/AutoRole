@@ -12,6 +12,7 @@ UNIT_TESTS := \
 	tests/test_data_types.py \
 	tests/test_locata_audio_source.py \
 	tests/test_locata_activity_features.py \
+	tests/test_locata_activity_pilot.py \
 	tests/test_beijing_pm25_opportunity.py \
 	tests/test_beijing_pm25_event_frontier.py \
 	tests/test_beijing_pm25_access.py \

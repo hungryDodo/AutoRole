@@ -302,6 +302,47 @@ def test_locata_audio_transport_recovery_historical_prefix() -> None:
     assert body.hexdigest() == report['body_sha256'] and digest.hexdigest() == report['cache_after_sha256'] == '1010fbfa6f1656820503b8d341e7d99d238789d2ea90811ecb712b9bb0bd1c0b'
 
 
+def test_locata_native_qualification_saved_windows_and_labels() -> None:
+    import numpy as np
+    import pytest
+    from autorole.data import locata_activity_features as front
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-native-qualification-v1-20261021')
+    assert len(row['artifacts']) == 2
+    for artifact in row['artifacts']:
+        path = ROOT / artifact['path']
+        assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256']
+    result = json.loads((ROOT / row['raw_result']).read_bytes())
+    assert result['complete'] and result['pcm_samples_decoded'] and result['features_computed']
+    assert not result['model_training'] and not result['eval_data_opened']
+    assert (result['frames'], result['channels'], result['sample_rate_hz']) == (2867119, 15, 48000)
+    assert result['endpoint_count'] == 2975 and result['endpoint_target_counts'] == [227, 1207, 1541]
+    assert result['full_interval_target_counts'] == [231171, 1157074, 1478874]
+    assert row['boundaries']['whole_member_crc_verified'] and not row['boundaries']['task_quality_or_role_evidence']
+    with np.load(ROOT / row['artifacts'][1]['path'], allow_pickle=False) as saved:
+        cuts = saved['cuts'].copy(); features = saved['features'].copy()
+    assert cuts.tolist() == [12000, 725280, 1439520, 2152800, 2867040]
+    assert features.shape == (5, 15, 724) and features.dtype == np.float32 and np.isfinite(features).all()
+    directory = json.loads((ROOT / 'outputs/p1r_spatial/locata_zip_metadata_v1.json').read_bytes())
+    activity = json.loads((ROOT / 'outputs/p1r_spatial/locata_activity_metadata_v1.json').read_bytes())
+    base = 'dev/task4/recording1/dicit/'
+    with _locata_cached_zip(directory, activity['new_attempts']) as archive:
+        labels = [np.fromstring(archive.read(base + name).decode().split('\n', 1)[1], sep=' ', dtype=np.uint8)
+                  for name in ('VAD_dicit_talker1.txt', 'VAD_dicit_talker2.txt')]
+    assert all(len(label) == 2867119 and np.all(label <= 1) for label in labels)
+    target = labels[0] + labels[1]; endpoints = np.arange(12000, 2867119, 960)
+    assert np.bincount(target, minlength=3).tolist() == result['full_interval_target_counts']
+    assert np.bincount(target[endpoints], minlength=3).tolist() == result['endpoint_target_counts']
+    wave = Path(result['wave_path'])
+    if not wave.exists(): pytest.skip('external verified WAV is absent')
+    with front.VerifiedLocataWave(wave, Path(result['verification_report_path']), expected_verification_sha256=result['verification_report_sha256']) as reader:
+        for i, cut in enumerate(cuts):
+            block = reader.history(int(cut), range(15))
+            for channel in range(15):
+                np.testing.assert_array_equal(front.activity_features(block[:, channel]), features[i, channel])
+
+
 def test_locata_audio_completion_v2_full_member_replay() -> None:
     import pytest
 
@@ -1408,12 +1449,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=540, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=541, require_local=True
     )
-    assert summary["unique_ids"] == 540
+    assert summary["unique_ids"] == 541
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2234
-    assert summary["verified_local_artifacts"] == 2234
+    assert summary["unique_artifacts"] == 2236
+    assert summary["verified_local_artifacts"] == 2236
     assert summary["missing_local_artifacts"] == 0
 
 
