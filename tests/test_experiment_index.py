@@ -99,6 +99,104 @@ def test_locata_activity_metadata_replays_only_three_retained_members() -> None:
     assert not result["clock_admitted"] and "no audio" in result["scope"].lower()
 
 
+def test_locata_reference_clock_full_retained_byte_replay() -> None:
+    import zlib
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    ids = ["autorole-p1r-locata-sample-clock-v1-20261020", "autorole-p1r-locata-sample-clock-recovery-v1-20261020",
+           "autorole-p1r-locata-sample-clock-tail-v1-20261020", "autorole-p1r-locata-sample-clock-gap-v1-20261020",
+           "autorole-p1r-locata-clock-reference-audit-v1-20261020"]
+    selected = [next(r for r in records if r["id"] == name) for name in ids]
+    artifacts = {Path(a["path"]).name: a for row in selected for a in row["artifacts"]}
+    assert len(selected[-2]["artifacts"]) + len(selected[-1]["artifacts"]) == 3
+    for row in selected[-2:]:
+        for artifact in row["artifacts"]:
+            raw = (ROOT / artifact["path"]).read_bytes()
+            assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    def read(name):
+        artifact = artifacts[name]; raw = (ROOT / artifact["path"]).read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+        return json.loads(raw)
+
+    prepare = read("prepare_v1.json")
+    compressed = bytearray()
+    for index in range(8):
+        item = read(f"chunk_{index}.json" if index < 2 else f"recovery_chunk_{index}.json")
+        attempt = item["attempts"][0] if index < 2 else item["attempt"]
+        body = base64.b64decode(attempt["body_base64"], validate=True)
+        assert hashlib.sha256(body).hexdigest() == attempt["body_sha256"]
+        assert (attempt["start"], attempt["end"]) == tuple(prepare["ranges"][index])
+        assert attempt["status"] == 206 and len(body) == attempt["bytes"]
+        assert item["complete"] == (index != 7)
+        assert len(body) == (131072 if index == 7 else 1048576)
+        compressed.extend(body)
+    for index in range(2):
+        item = read(f"tail_chunk_{index}.json"); attempt = item["attempt"]
+        body = base64.b64decode(attempt["body_base64"], validate=True)
+        assert item["complete"] and attempt["status"] == 206 and len(body) == attempt["bytes"] == 131072
+        assert attempt["start"] == 3215301945 + index * 131072 and hashlib.sha256(body).hexdigest() == attempt["body_sha256"]
+        compressed.extend(body)
+    gap = read("curl_gap_v1.json"); body = base64.b64decode(gap["body_base64"], validate=True)
+    assert gap["complete"] and gap["status"] == 206 and len(body) == gap["body_bytes"] == 168100
+    assert gap["headers"]["Content-Range"] == "bytes 3215564089-3215732188/6207354195" and hashlib.sha256(body).hexdigest() == gap["body_sha256"]
+    compressed.extend(body)
+    assert len(compressed) == 7901348 and hashlib.sha256(compressed).hexdigest() == "4c10b7b2e885c09bdac3cd940ce6a70704bbaa312d5b2ab854faaf46d37c0d4a"
+    decoder = zlib.decompressobj(-15); text = decoder.decompress(bytes(compressed), 100 * 1024 * 1024 + 1)
+    assert decoder.eof and not decoder.unused_data and not decoder.unconsumed_tail
+    assert len(text) == 88278680 and zlib.crc32(text) == 0x91adefa8
+    assert hashlib.sha256(text).hexdigest() == "8c9cc84c779291587e20d30d18a41c1d654cf7d16f46a93940650df82e8b2e66"
+    failed = read("finalize_gap_v1.json")
+    assert not failed["complete"] and failed["full_member_CRC_verified"] and failed["terminal_error"] == "ValueError: invalid required frame sequence"
+    header, payload = text.split(b"\n", 1)
+    assert header.split() == [b"year", b"month", b"day", b"hour", b"minute", b"second"]
+    values = np.fromstring(payload.decode("ascii"), sep=" ").reshape(-1, 6)
+    assert values.shape == (2867119, 6) and np.isfinite(values).all()
+    assert np.all(values[:, :4] == [2017, 8, 19, 15]) and np.all(np.isin(values[:, 4], [4, 5]))
+    sample_ns = (values[:, 4].astype(np.int64)-4)*60_000_000_000 + np.rint(values[:, 5]*1e9).astype(np.int64)
+    assert np.array_equal(sample_ns, sample_ns[0] + (np.arange(len(sample_ns), dtype=np.int64)*62500+1)//3)
+    del text, payload, values, compressed
+    directory = json.loads((ROOT / "outputs/p1r_spatial/locata_zip_metadata_v1.json").read_bytes())
+    activity = json.loads((ROOT / "outputs/p1r_spatial/locata_activity_metadata_v1.json").read_bytes())
+    with _locata_cached_zip(directory, activity["new_attempts"]) as archive:
+        base = "dev/task4/recording1/dicit/"
+        payloads = [archive.read(base + name) for name in ("VAD_dicit_talker1.txt", "VAD_dicit_talker2.txt", "required_time.txt")]
+    vad = []
+    for payload in payloads[:2]:
+        label_header, numeric = payload.split(b"\n", 1); assert label_header.strip() == b"VAD"
+        v = np.fromstring(numeric.decode("ascii"), sep=" ")
+        assert len(v) == len(sample_ns) and np.all((v == 0) | (v == 1)); vad.append(v.astype(np.uint8))
+    required = payloads[2].decode("ascii").splitlines()
+    assert required[0].split() == ["year", "month", "day", "hour", "minute", "second", "valid_flag"]
+    refs = np.fromstring(' '.join(required[1:]), sep=" ").reshape(-1, 7)
+    assert refs.shape == (7169, 7) and np.isfinite(refs).all() and np.all(refs[:, :4] == [2017, 8, 19, 15]) and np.all(refs[:, 6] == 1)
+    ref_ns = (refs[:, 4].astype(np.int64)-4)*60_000_000_000 + np.rint(refs[:, 5]*1e9).astype(np.int64)
+    diff = np.diff(ref_ns); assert np.all(diff >= 0) and np.count_nonzero(diff == 0) == 420
+    unique, first = np.unique(ref_ns, return_index=True); assert len(unique) == 6749
+    positions = np.searchsorted(sample_ns, ref_ns, side="left")
+    low = np.maximum(positions-1, 0); high = np.minimum(positions, len(sample_ns)-1)
+    near = np.where(np.abs(sample_ns[low]-ref_ns) <= np.abs(sample_ns[high]-ref_ns), low, high)
+    floor = np.searchsorted(sample_ns, ref_ns, side="right")-1
+    available = (ref_ns >= sample_ns[0]) & (ref_ns <= sample_ns[-1]) & (floor >= 0)
+    assert not available[0] and np.count_nonzero(available) == 7168 and sample_ns[0]-ref_ns[0] == 1000000
+    assert np.max(ref_ns[available]-sample_ns[floor[available]]) == 0
+    audit = read("clock_reference_audit_v1.json"); saved = audit["required_rows"]
+    assert audit["complete"] and audit["full_metadata_grid_verified"] and not audit["clock_admitted"] and not audit["all_valid_frames_causal_coverage"]
+    assert len(saved) == len(refs) and audit["full_member_CRC_verified"]
+    for i, r in enumerate(saved):
+        assert r["reference_row_index"] == i and r["valid"] and r["within_sample_interval"] == bool(available[i])
+        assert r["nearest_index"] == near[i] and r["nearest_error_ns"] == abs(int(sample_ns[near[i]])-int(ref_ns[i]))
+        assert r["causal_floor_index"] == floor[i]
+        assert r["causal_floor_lag_ns"] == (None if floor[i] < 0 else int(ref_ns[i]-sample_ns[floor[i]]))
+        assert r["nearest_vad_active_count"] == int(vad[0][near[i]] + vad[1][near[i]])
+        assert r["causal_vad_active_count"] == (None if floor[i] < 0 else int(vad[0][floor[i]] + vad[1][floor[i]]))
+    def counts(idx): return np.bincount(vad[0][idx] + vad[1][idx], minlength=3).tolist()
+    assert counts(near) == audit["nearest_valid_row_counts"] == [577, 2894, 3698] and audit["nearest_valid_row_denominator"] == 7169
+    assert counts(floor[available]) == audit["floor_available_valid_row_counts"] == [576, 2894, 3698] and audit["floor_available_valid_row_denominator"] == 7168
+    assert counts(near[first]) == audit["unique_first_valid_nearest_counts"] == [545, 2720, 3484] and audit["unique_first_valid_nearest_denominator"] == 6749
+    assert counts(floor[first[available[first]]]) == audit["unique_first_valid_floor_counts"] == [544, 2720, 3484] and audit["unique_first_valid_floor_denominator"] == 6748
+
+
 def test_locata_sample_clock_tail_preserves_terminal_partial() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-tail-v1-20261020")
@@ -956,12 +1054,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=531, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=532, require_local=True
     )
-    assert summary["unique_ids"] == 531
+    assert summary["unique_ids"] == 532
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2050
-    assert summary["verified_local_artifacts"] == 2050
+    assert summary["unique_artifacts"] == 2051
+    assert summary["verified_local_artifacts"] == 2051
     assert summary["missing_local_artifacts"] == 0
 
 
