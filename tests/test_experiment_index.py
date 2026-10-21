@@ -99,6 +99,65 @@ def test_locata_activity_metadata_replays_only_three_retained_members() -> None:
     assert not result["clock_admitted"] and "no audio" in result["scope"].lower()
 
 
+def test_locata_sample_clock_preserves_partial_ranges_without_admission() -> None:
+    rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in rows if r["id"] == "autorole-p1r-locata-sample-clock-v1-20261020")
+    artifacts = {a["path"]: a for a in row["artifacts"]}
+    for path, artifact in artifacts.items():
+        raw = (ROOT / path).read_bytes()
+        assert len(raw) == artifact["size_bytes"]
+        assert hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    prepare_path = next(p for p in artifacts if p.endswith("/prepare_v1.json"))
+    prepare_raw = (ROOT / prepare_path).read_bytes()
+    prepare = json.loads(prepare_raw)
+    assert len(prepare_raw) == artifacts[prepare_path]["size_bytes"]
+    assert hashlib.sha256(prepare_raw).hexdigest() == artifacts[prepare_path]["sha256"]
+    assert hashlib.sha256(prepare["instrument_source"].encode()).hexdigest() == prepare["source_sha256"]
+    assert prepare["activity_sha256"] == "fcd325820e4f2d47ba1a297d542416af04b95adeadc6299f751ece174cb37c3b"
+    assert prepare["complete"] and prepare["no_audio"] and prepare["no_eval"]
+    ranges = [tuple(x) for x in prepare["ranges"]]
+    assert ranges[0][0] == 3207830841 and ranges[-1][1] == 3215732188
+    assert len(ranges) == 8 and all(end >= start and end - start + 1 <= 1048576 for start, end in ranges)
+    assert all(ranges[i][1] + 1 == ranges[i + 1][0] for i in range(7))
+    assert sum(end - start + 1 for start, end in ranges) == 7901348
+    assert len(prepare["attempts"]) == 2
+    for attempt in prepare["attempts"]:
+        assert attempt["status"] == 206
+        assert attempt["headers"]["Content-Range"] == f'bytes {attempt["start"]}-{attempt["end"]}/6207354195'
+        assert int(attempt["headers"]["Content-Length"]) == attempt["bytes"]
+        assert "Content-Encoding" not in attempt["headers"]
+    chunks = sorted(p for p in artifacts if "/chunk_" in p and p.endswith(".json"))
+    assert len(chunks) == 3 and not any(p.endswith("finalize_v1.json") for p in artifacts)
+    received = []
+    for path in chunks:
+        raw = (ROOT / path).read_bytes()
+        record = json.loads(raw)
+        assert len(raw) == artifacts[path]["size_bytes"]
+        assert hashlib.sha256(raw).hexdigest() == artifacts[path]["sha256"]
+        assert record["activity_sha256"] == prepare["activity_sha256"]
+        assert record["source_sha256"] == prepare["source_sha256"]
+        assert record["instrument_source"] == prepare["instrument_source"]
+        assert hashlib.sha256(record["instrument_source"].encode()).hexdigest() == record["source_sha256"]
+        assert record["no_audio"] and record["no_eval"]
+        if record["complete"]:
+            assert len(record["attempts"]) == 1
+            attempt = next(a for a in record["attempts"] if a.get("body_base64"))
+            body = base64.b64decode(attempt["body_base64"], validate=True)
+            assert len(body) == attempt["bytes"] == record["end"] - record["start"] + 1
+            assert hashlib.sha256(body).hexdigest() == attempt["body_sha256"]
+            assert attempt["status"] == 206
+            assert attempt["headers"]["Content-Range"] == f'bytes {record["start"]}-{record["end"]}/6207354195'
+            assert int(attempt["headers"]["Content-Length"]) == len(body)
+            assert "Content-Encoding" not in attempt["headers"]
+            received.append((record["start"], record["end"]))
+        else:
+            assert record["action"] == 2 and "TimeoutError" in record["terminal_error"]
+            assert len(record["attempts"]) == 1 and record["attempts"][0]["status"] is None
+            assert not record["attempts"][0].get("body_base64") and record["attempts"][0].get("bytes", 0) == 0
+    assert received == [tuple(prepare["ranges"][0]), tuple(prepare["ranges"][1])]
+    assert not prepare["clock_admitted"]
+
+
 def test_locata_public_metadata_does_not_admit_unread_corpus() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in rows if r["id"] == "autorole-p1r-locata-native-metadata-v1-20261020")
@@ -783,12 +842,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=527, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=528, require_local=True
     )
-    assert summary["unique_ids"] == 527
+    assert summary["unique_ids"] == 528
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2033
-    assert summary["verified_local_artifacts"] == 2033
+    assert summary["unique_artifacts"] == 2038
+    assert summary["verified_local_artifacts"] == 2038
     assert summary["missing_local_artifacts"] == 0
 
 
