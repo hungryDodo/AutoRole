@@ -74,10 +74,21 @@ historical module is live. Indexed runner/config references prevent treating age
 Post-checkpoint delta rechecked after recording2 completion: all 13 changed files have current
 references; no new disposable cache/build directory or safe whole-file deletion was found.
 Obsolete running-job/progress duplication was removed from the existing active state; guide plus
-state now totals **237 lines**. Fresh verification of **549 index rows / 2,427 unique artifacts /
+state totals **240 lines** after the following research checkpoint. Fresh verification of **549 index rows / 2,427 unique artifacts /
 3,084,132,695 bytes** passed every path, size and SHA in **4.84s**. The added evidence is research
 progress, not counted as cleanup savings. Root's related checks: **359 passed, four expensive
 checks deselected in12.57s**; 1,311 tracked Python files compile, 293 YAML and five TOML parse.
+
+The native task configuration was then reduced **230 → 101 lines** by replacing eight completed
+acquisition/recovery plans with nine verified source-result references. All 23 retained top-level
+values were equal before refreshing the descriptive completion status; task semantics, frozen
+split/labels/budgets and model recipe were not retuned. The prior config is retained at `abf8fe5e`
+and its historical hash remains in the single evidence index. No raw source/report was removed.
+The subsequent saved-feature fusion diagnostic adds three useful artifacts, not cleanup savings:
+the index now has 550 rows / 2,430 unique artifacts. Its 5,940 CSV rows independently replay.
+After compaction, **365 related checks passed in12.95s**, four expensive checks were deliberately
+not run. The four newly retained rows' **55 artifacts** also pass the production validator,
+including restoration of the prior configuration identity from Git after its plans were pruned.
 
 Safe to continue the existing Goal, **not** a claim of scientific completion or closed historical
 coverage gaps. Use `ACTIVE_RESEARCH_STATE.yaml` for the live next action instead of duplicating it

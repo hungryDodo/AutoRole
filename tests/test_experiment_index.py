@@ -47,6 +47,79 @@ def _locata_cached_zip(result, extra_attempts=()):
     return zipfile.ZipFile(CachedOnly())
 
 
+def test_locata_fusion_saved_posteriors_and_all_subsets_replay():
+    import itertools
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-fusion-opportunity-v1-20261021')
+    for item in row['artifacts']:
+        raw = (ROOT / item['path']).read_bytes()
+        assert len(raw) == item['size_bytes'] and hashlib.sha256(raw).hexdigest() == item['sha256']
+    report = json.loads((ROOT / row['raw_result']).read_bytes())
+    assert report['complete'] and report['csv_rows'] == 5940 and not report['source_pcm_opened']
+    assert not report['recording3_opened'] and not report['model_training']
+    saved = np.load(ROOT / row['artifacts'][2]['path'], allow_pickle=False)
+    inputs = []
+    for item in report['inputs']:
+        raw = Path(item['path']).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == item['sha256'] and len(raw) == item['size_bytes']
+        with np.load(io.BytesIO(raw), allow_pickle=False) as a:
+            inputs.append((a['features'], a['labels']))
+    with (ROOT / row['artifacts'][1]['path']).open(newline='') as f:
+        table = list(csv.DictReader(f))
+    assert len(table) == 5940
+    for method in ('energy', 'mlp'):
+        binding = report['models'][method]
+        raw = Path(binding['npz_path']).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == binding['npz_sha256']
+        assert hashlib.sha256(Path(binding['report_path']).read_bytes()).hexdigest() == binding['report_sha256']
+        with np.load(io.BytesIO(raw), allow_pickle=False) as m:
+            posterior = []
+            for features, _ in inputs:
+                x = (features.astype(np.float64) - m['mean']) / m['std']
+                logits = (x[..., :4] if method == 'energy' else x) @ m['parameter_0'] + m['parameter_1']
+                if method == 'mlp': logits = np.maximum(logits, 0) @ m['parameter_2'] + m['parameter_3']
+                exp = np.exp(logits - logits.max(axis=-1, keepdims=True))
+                posterior.append((exp / exp.sum(axis=-1, keepdims=True)).astype(np.float32))
+        np.testing.assert_array_equal(posterior, saved[method + '_posterior'])
+        for split, (probs, (_, labels)) in enumerate(zip(posterior, inputs), 1):
+            for ki, k in enumerate((1, 2, 4)):
+                candidates = [r for r in table if r['model'] == method and int(r['recording']) == split and int(r['k']) == k]
+                subsets = list(itertools.combinations(range(15), k)); assert len(candidates) == len(subsets)
+                scored = []; oracle = np.zeros(256, dtype=bool)
+                for entry, subset in zip(candidates, subsets):
+                    assert tuple(map(int, entry['subset'].split('|'))) == subset
+                    pred = probs[:, subset, :].mean(axis=1, dtype=np.float64).argmax(axis=1)
+                    conf = np.zeros((3, 3), dtype=np.int64); np.add.at(conf, (labels, pred), 1)
+                    denom = conf.sum(0) + conf.sum(1)
+                    f1 = np.divide(2 * np.diag(conf), denom, out=np.zeros(3), where=denom != 0)
+                    acc = float((pred == labels).mean()); macro = float(f1.mean())
+                    assert json.loads(entry['confusion']) == conf.tolist()
+                    np.testing.assert_allclose([float(entry['accuracy']), float(entry['macro_f1']), *[float(entry[f'f1_class_{i}']) for i in range(3)]], [acc, macro, *f1], atol=1e-14)
+                    oracle |= pred == labels; scored.append((subset, macro, acc))
+                np.testing.assert_array_equal(oracle, saved[method + '_oracle'][ki, split - 1])
+                group = report['summaries'][method][str(k)]; detail = group[f'r{split}']
+                assert detail['oracle_correct'] == int(oracle.sum())
+                assert detail['oracle_class_correct'] == [int((oracle & (labels == c)).sum()) for c in range(3)]
+                macrobest = min(scored, key=lambda x: (-x[1], -x[2], x[0]))
+                accbest = min(scored, key=lambda x: (-x[2], -x[1], x[0]))
+                assert group['r1_selected_subset' if split == 1 else 'r2_in_sample_subset'] == list(macrobest[0])
+                assert detail['controls']['best_static_accuracy']['subset'] == list(accbest[0])
+                for name, chosen in [('r1_selected', group['r1_selected_subset']), ('r2_in_sample', group['r2_in_sample_subset'])]:
+                    reference = next(v for v in scored if v[0] == tuple(chosen))
+                    assert detail['controls'][name]['subset'] == chosen
+                    np.testing.assert_allclose([detail['controls'][name]['macro_f1'], detail['controls'][name]['accuracy']], reference[1:], atol=1e-14)
+                assert abs(detail['oracle_minus_best_static_accuracy'] - (oracle.mean() - accbest[2])) < 1e-14
+                assert group['fixed_cost']['history_samples'] == k * 9600
+                assert group['fixed_cost']['float32_posterior_payload_bytes'] == k * 12
+                assert group['fixed_cost']['classifier_macs'] == k * (12 if method == 'energy' else 23264)
+            pred = probs.mean(axis=1, dtype=np.float64).argmax(axis=1)
+            conf = np.zeros((3, 3), dtype=np.int64); np.add.at(conf, (labels, pred), 1)
+            assert report['summaries'][method][f'r{split}_all15']['metrics']['confusion'] == conf.tolist()
+            assert report['summaries'][method][f'r{split}_all15']['cost']['history_samples'] == 15 * 9600
+
+
 def test_locata_zip_directory_replays_without_audio_or_network() -> None:
     records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
     row = next(r for r in records if r["id"] == "autorole-p1r-locata-zip-metadata-v1-20261020")
@@ -1813,12 +1886,12 @@ def test_locata_recording2_audio_continuation_failure_replay(tmp_path) -> None:
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=549, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=550, require_local=True
     )
-    assert summary["unique_ids"] == 549
+    assert summary["unique_ids"] == 550
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2427
-    assert summary["verified_local_artifacts"] == 2427
+    assert summary["unique_artifacts"] == 2430
+    assert summary["verified_local_artifacts"] == 2430
     assert summary["missing_local_artifacts"] == 0
 
 
