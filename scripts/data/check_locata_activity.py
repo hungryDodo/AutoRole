@@ -12,6 +12,9 @@ import subprocess
 import sys
 import time
 import zipfile
+import zlib
+import warnings
+from datetime import date
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -26,6 +29,106 @@ ACTIVITY_SHA = "fcd325820e4f2d47ba1a297d542416af04b95adeadc6299f751ece174cb37c3b
 DIRECTORY_SHA = "2446ce868d5df9a0c0bfc8947001a48c0eaf8476f163badb2509e375619880ff"
 PREFIX = "dev/task4/recording1/dicit/"
 NAMES = (PREFIX + "VAD_dicit_talker1.txt", PREFIX + "VAD_dicit_talker2.txt")
+R2_HEADER = ROOT / 'outputs/p1r_spatial/locata_recording2_header_v1/chunk_1.json'
+R2_HEADER_SHA = 'a6bd07f09a4500b036f6e24916a4eceb320c03b7efd89a1856b44ae15134b5ef'
+R2_PREFIX = 'dev/task4/recording2/dicit/'
+R2_NAMES = tuple(R2_PREFIX + x for x in ('VAD_dicit_talker2.txt', 'VAD_dicit_talker5.txt', 'required_time.txt', 'audio_array_timestamps_dicit.txt'))
+CLOCK_HEADER = b'year month day hour minute second'
+
+
+def _inflate_member(item):
+    compressed = item['compressed']
+    if len(compressed) != item['compressed_bytes'] or item['expanded_bytes'] > 100 * 1024 * 1024:
+        raise ValueError('invalid compressed or expanded size')
+    decoder = zlib.decompressobj(-15); output = bytearray(); crc = 0
+    for pos in range(0, len(compressed), 65536):
+        pending = compressed[pos:pos + 65536]
+        while pending:
+            chunk = decoder.decompress(pending, 65536); pending = decoder.unconsumed_tail
+            output.extend(chunk); crc = binascii.crc32(chunk, crc)
+            if len(output) > item['expanded_bytes'] or decoder.unused_data:
+                raise ValueError('oversized or trailing deflate data')
+    if not decoder.eof or len(output) != item['expanded_bytes'] or f'{crc & 0xffffffff:08x}' != item['crc32']:
+        raise ValueError('deflate length, EOF or CRC mismatch')
+    return output
+
+
+def _clock_values(raw, *, required=False, origin=None):
+    stream = io.BytesIO(raw); header = stream.readline()
+    expected = CLOCK_HEADER + (b' valid_flag' if required else b'')
+    if not header or header.split() != expected.split():
+        raise ValueError('invalid clock header')
+    width = 7 if required else 6
+    batches = []
+    while True:
+        lines = []
+        for _ in range(16384):
+            line = stream.readline()
+            if not line: break
+            if len(line.split()) != width:
+                raise ValueError('invalid clock row width')
+            lines.append(line)
+        if not lines: break
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', DeprecationWarning)
+            values = np.fromstring(b''.join(lines).decode('ascii'), sep=' ', dtype=np.float64)
+        if values.size != len(lines) * width: raise ValueError('invalid clock fields')
+        batches.append(values.reshape(-1, width))
+    if not batches: raise ValueError('empty clock')
+    a = np.concatenate(batches)
+    del batches, values, lines, stream
+    if not np.isfinite(a).all() or not np.equal(a[:, :5], np.floor(a[:, :5])).all():
+        raise ValueError('invalid calendar')
+    if np.any((a[:, 3] < 0) | (a[:, 3] > 23) | (a[:, 4] < 0) | (a[:, 4] > 59) | (a[:, 5] < 0) | (a[:, 5] >= 60)):
+        raise ValueError('clock field out of range')
+    boundaries = np.flatnonzero(np.any(a[1:, :3] != a[:-1, :3], axis=1)) + 1
+    starts = np.concatenate(([0], boundaries)); ends = np.concatenate((boundaries, [len(a)]))
+    days = np.empty(len(a), dtype=np.int64)
+    for start, end in zip(starts, ends):
+        days[start:end] = date(*(int(v) for v in a[start, :3])).toordinal()
+    if origin is None: origin = int(days[0])
+    if np.any(np.abs(days-origin) > 100000): raise ValueError('calendar span overflow')
+    ns = ((days-origin)*86400 + a[:, 3].astype(np.int64)*3600 + a[:, 4].astype(np.int64)*60)*1000000000 + np.rint(a[:, 5]*1e9).astype(np.int64)
+    flags = None
+    if required:
+        if np.any((a[:, 6] != 0) & (a[:, 6] != 1)): raise ValueError('invalid validity flag')
+        flags = a[:, 6].astype(np.uint8)
+    return ns, flags, origin
+
+
+def qualify_recording2_metadata(directory, result, *, frames=3006464):
+    from autorole.data import locata_audio_source as source
+    header = _pinned_json(R2_HEADER, R2_HEADER_SHA)
+    w = header['wave_header']
+    if not header['complete'] or (w['frames'], w['sample_rate_hz'], w['channels'], w['data_offset']) != (3006464, 48000, 15, 192):
+        raise ValueError('recording-two header mismatch')
+    members = source.retained_recording2_metadata(directory)
+    if len(members) != 4 or {m['name'] for m in members} != set(R2_NAMES): raise ValueError('selected member set mismatch')
+    decoded = {}; descriptors = []
+    result['verified_members'] = descriptors
+    for item in members:
+        if item['directory_sha256'] != DIRECTORY_SHA: raise ValueError('directory identity mismatch')
+        if item['name'] in R2_NAMES[:2]: result['selection_labels_accessed'] = True
+        body = _inflate_member(item); decoded[item['name']] = body
+        descriptors.append({k: item[k] for k in ('name', 'compressed_bytes', 'expanded_bytes', 'crc32', 'directory_sha256', 'reports')} | {'compressed_sha256': _sha(item['compressed']), 'expanded_sha256': _sha(body)})
+    result['selection_labels_parsed'] = True
+    labels = [parse_vad(decoded[name], frames) for name in R2_NAMES[:2]]
+    sample, _, origin = _clock_values(decoded[R2_NAMES[3]])
+    required, flags, _ = _clock_values(decoded[R2_NAMES[2]], required=True, origin=origin)
+    if len(sample) != frames or len(sample) < 2 or np.any(np.diff(sample) <= 0): raise ValueError('invalid sample clock length or ordering')
+    residual = np.abs(sample - (sample[0] + (np.arange(frames, dtype=np.int64)*62500 + 1)//3))
+    if np.any(residual > 2): raise ValueError('sample clock grid mismatch')
+    differences = np.diff(required)
+    if np.any(differences < 0): raise ValueError('reference clock decreases')
+    valid = flags.astype(bool); inside = (required >= sample[0]) & (required <= sample[-1])
+    target = labels[0] + labels[1]
+    return {'complete': True, 'selected_members': descriptors, 'frames': frames, 'sample_rate_hz': 48000,
+            'vad_source_ids': [2, 5], 'vad_lengths': [len(x) for x in labels],
+            'vad_positive_counts': [int(x.sum()) for x in labels], 'vad_transitions': [int(np.count_nonzero(x[1:] != x[:-1])) for x in labels],
+            'target_counts': np.bincount(target, minlength=3).tolist(),
+            'sample_clock': {'rows': len(sample), 'grid_max_residual_ns': int(residual.max()), 'grid_tolerance_ns': 2},
+            'required_time': {'rows': len(required), 'duplicate_adjacent_rows': int(np.count_nonzero(differences == 0)), 'valid_rows': int(valid.sum()), 'valid_inside_sample_interval': int(np.count_nonzero(valid & inside)), 'valid_before_sample_start': int(np.count_nonzero(valid & (required < sample[0]))), 'valid_after_sample_end': int(np.count_nonzero(valid & (required > sample[-1]))), 'max_gap_ns': int(differences.max()) if len(differences) else 0},
+            'recording2_header_sha256': R2_HEADER_SHA, 'clock_admitted_as_physical_sync': False}
 
 
 def _sha(raw):
@@ -193,13 +296,41 @@ def _output_path(value):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--actual", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--actual", action="store_true")
+    modes.add_argument("--qualify-recording2-metadata", action="store_true")
+    parser.add_argument("--metadata-dir")
     parser.add_argument("--wave")
     parser.add_argument("--verification-report")
     parser.add_argument("--verification-sha256")
     parser.add_argument("--output-npz")
     parser.add_argument("--output-json")
     args = parser.parse_args(argv)
+    if args.qualify_recording2_metadata:
+        if not args.metadata_dir or not args.output_json or any((args.wave, args.verification_report, args.verification_sha256, args.output_npz)):
+            parser.error('recording-two metadata mode requires only --metadata-dir and --output-json')
+        try:
+            path = _output_path(args.output_json)
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        except (OSError, ValueError) as exc:
+            print(f'output preflight failed: {exc}', file=sys.stderr); return 1
+        started = time.monotonic()
+        result = {'schema': 'autorole.locata_recording2_metadata_qualification.v1', 'complete': False,
+                  'source_recording': 'dev/task4/recording2/dicit', 'selection_labels_accessed': False, 'selection_labels_parsed': False,
+                  'pcm_samples_decoded': False, 'model_training': False, 'model_evaluation': False,
+                  'recording3_opened': False}
+        try:
+            result.update(qualify_recording2_metadata(args.metadata_dir, result))
+        except Exception as exc:
+            result['terminal_error'] = f'{type(exc).__name__}: {str(exc)[:500]}'
+        result['provenance'] = provenance()
+        from autorole.data import locata_audio_source as source
+        result['provenance']['metadata_collector_sha256'] = _sha(Path(source.__file__).read_bytes())
+        result['elapsed_seconds'] = time.monotonic() - started
+        result['peak_rss_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        with os.fdopen(fd, 'w', encoding='utf-8') as out:
+            json.dump(result, out, sort_keys=True, indent=2, allow_nan=False); out.write('\n')
+        return 0 if result['complete'] else 1
     if not args.actual:
         print(json.dumps({"mode": "dry_run", "scope": "verified recording-one qualification only"}))
         return 0

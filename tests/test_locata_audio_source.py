@@ -217,3 +217,89 @@ def test_cli_default_is_source_free(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(source, 'acquire', lambda *a, **k: pytest.fail('dry run requested source'))
     assert cli.main() == 0
     assert json.loads(capsys.readouterr().out)['mode'] == 'dry_run'
+
+
+def _metadata_fixture(tmp_path, monkeypatch):
+    directory = tmp_path/'directory'; directory.write_bytes(b'directory')
+    monkeypatch.setattr(source, 'R2_DIRECTORY', directory)
+    monkeypatch.setattr(source, 'R2_DIRECTORY_SHA', hashlib.sha256(b'directory').hexdigest())
+    monkeypatch.setattr(source, 'MAX_GET', 16)
+    monkeypatch.setattr(source, '_resources', lambda *args: {})
+    monkeypatch.setattr(source, '_provenance', lambda: {})
+    members = tuple((f'm{i}', 1000+i*100, 20, 60, 0x12340000+i) for i in range(4))
+    monkeypatch.setattr(source, 'R2_METADATA', members)
+    blocks = {}
+    for name, offset, compressed, expanded, crc in members:
+        header = struct.pack('<IHHHHHIIIHH', 0x04034b50, 20, 0, 8, 0, 0, crc, compressed, expanded, len(name), 2)
+        blocks[offset] = header + name.encode() + b'xx' + bytes([crc & 255])*compressed
+    reports = tmp_path/'reports'; reports.mkdir()
+    calls = []
+    def request(cmd, **kwargs):
+        start, end = map(int, cmd[cmd.index('--range')+1].split('-'))
+        calls.append((start,end))
+        offset = next(k for k, v in blocks.items() if k <= start and end < k + len(v))
+        body = blocks[offset][start-offset:end-offset+1]
+        Path(cmd[cmd.index('--output')+1]).write_bytes(body)
+        Path(cmd[cmd.index('--dump-header')+1]).write_text(f'HTTP/1.1 206 OK\r\nContent-Range: bytes {start}-{end}/{source.ARCHIVE_SIZE}\r\nContent-Length: {len(body)}\r\n\r\n')
+        return SimpleNamespace(returncode=0, stdout=json.dumps({'ssl_verify_result':0}).encode(), stderr=b'')
+    monkeypatch.setattr(source.subprocess, 'run', request)
+    monkeypatch.setattr(source.zlib, 'decompressobj', lambda *args: pytest.fail('metadata was decompressed'))
+    return reports, blocks, calls
+
+
+def test_metadata_replay_multirange_without_duplicates_or_decompression(tmp_path, monkeypatch):
+    reports, _, calls = _metadata_fixture(tmp_path, monkeypatch)
+    for i in range(12):
+        result = source.collect_recording2_metadata(reports/f'request_{i:03d}.json')
+        assert result['complete']
+        assert result['all_selected_metadata_received'] == (i == 11)
+    assert len(calls) == len(set(calls)) == 12
+    for i in range(4):
+        offset = source.R2_METADATA[i][1]
+        assert calls[3*i:3*i+3] == [(offset,offset+29), (offset+30,offset+45), (offset+46,offset+53)]
+    members = source.retained_recording2_metadata(reports)
+    assert [row['name'] for row in members] == [row[0] for row in source.R2_METADATA]
+    assert [len(row['compressed']) for row in members] == [20]*4
+    result = source.collect_recording2_metadata(reports/'request_012.json')
+    assert not result['complete'] and 'already collected' in result['terminal_error'] and len(calls) == 12
+
+
+@pytest.mark.parametrize('fault', ['tamper', 'hole', 'foreign', 'wrong_header', 'wrong_name'])
+def test_metadata_replay_rejects_invalid_state_without_new_request(tmp_path, monkeypatch, fault):
+    reports, blocks, calls = _metadata_fixture(tmp_path, monkeypatch)
+    if fault == 'wrong_header':
+        offset = source.R2_METADATA[0][1]; blocks[offset] = b'X' + blocks[offset][1:]
+        result = source.collect_recording2_metadata(reports/'request_000.json')
+        assert not result['complete'] and len(calls) == 1
+        return
+    first = source.collect_recording2_metadata(reports/'request_000.json')
+    assert first['complete']
+    if fault == 'tamper':
+        path = reports/'request_000.json'; row = json.loads(path.read_text()); row['body_sha256'] = '0'*64; path.write_text(json.dumps(row))
+    elif fault == 'hole':
+        (reports/'request_000.json').rename(reports/'request_001.json')
+    elif fault == 'foreign':
+        (reports/'unrelated').write_text('keep')
+    else:
+        offset = source.R2_METADATA[0][1]; block = blocks[offset]; blocks[offset] = block[:30] + b'X' + block[31:]
+    result = source.collect_recording2_metadata(reports/'request_001.json' if fault != 'hole' else reports/'request_002.json')
+    assert not result['complete']
+    assert len(calls) == (2 if fault == 'wrong_name' else 1)
+    with pytest.raises(ValueError): source.retained_recording2_metadata(reports)
+
+
+@pytest.mark.parametrize('status,rc,tls,size', [(200,0,0,30), (206,28,0,5), (206,0,1,30)])
+def test_metadata_rejects_unaccepted_response_and_stops(tmp_path, monkeypatch, status, rc, tls, size):
+    reports, _, calls = _metadata_fixture(tmp_path, monkeypatch)
+    def request(cmd, **kwargs):
+        calls.append(cmd)
+        start, end = map(int, cmd[cmd.index('--range')+1].split('-'))
+        Path(cmd[cmd.index('--output')+1]).write_bytes(b'x'*size)
+        Path(cmd[cmd.index('--dump-header')+1]).write_text(f'HTTP/1.1 {status} response\r\nContent-Range: bytes {start}-{end}/{source.ARCHIVE_SIZE}\r\nContent-Length: {end-start+1}\r\n\r\n')
+        return SimpleNamespace(returncode=rc, stdout=json.dumps({'ssl_verify_result':tls}).encode(), stderr=b'')
+    monkeypatch.setattr(source.subprocess, 'run', request)
+    failed = source.collect_recording2_metadata(reports/'request_000.json')
+    assert not failed['complete'] and failed['body_bytes'] == size
+    again = source.collect_recording2_metadata(reports/'request_001.json')
+    assert not again['complete'] and len(calls) == 1
+    with pytest.raises(FileExistsError): source.collect_recording2_metadata(reports/'request_000.json')

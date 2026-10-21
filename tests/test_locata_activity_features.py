@@ -191,6 +191,76 @@ def _qualifier():
     return module
 
 
+def test_recording2_metadata_integrity_and_clock(monkeypatch):
+    import zlib
+    from autorole.data import locata_audio_source as source
+
+    q = _qualifier(); frames = 4
+    header = {'complete': True, 'wave_header': {'frames': 3006464, 'sample_rate_hz': 48000, 'channels': 15, 'data_offset': 192}}
+    monkeypatch.setattr(q, '_pinned_json', lambda *args: header)
+    clock = b'year month day hour minute second\n' + b''.join(f'2017 8 19 15 4 {10+i/48000:.14f}\n'.encode() for i in range(frames))
+    required = b'year month day hour minute second valid_flag\n2017 8 19 15 4 9.999 1\n2017 8 19 15 4 10 1\n2017 8 19 15 4 10 1\n'
+    bodies = [b'VAD\n0\n1\n0\n1\n', b'VAD\n0\n0\n1\n1\n', required, clock]
+    def members():
+        result = []
+        for name, body in zip(q.R2_NAMES, bodies):
+            encoder = zlib.compressobj(wbits=-15); compressed = encoder.compress(body) + encoder.flush()
+            result.append({'name': name, 'compressed': compressed, 'compressed_bytes': len(compressed), 'expanded_bytes': len(body), 'crc32': f'{binascii.crc32(body):08x}', 'directory_sha256': q.DIRECTORY_SHA, 'reports': []})
+        return result
+    items = members(); monkeypatch.setattr(source, 'retained_recording2_metadata', lambda _: items)
+    flags = {'selection_labels_accessed': False, 'selection_labels_parsed': False}; result = q.qualify_recording2_metadata('unused', flags, frames=frames)
+    assert flags['selection_labels_accessed'] and flags['selection_labels_parsed'] and result['target_counts'] == [1, 2, 1]
+    assert result['required_time']['duplicate_adjacent_rows'] == 1 and result['required_time']['valid_before_sample_start'] == 1
+    items[3]['crc32'] = '00000000'; flags = {'selection_labels_accessed': False, 'selection_labels_parsed': False}
+    original_parse = q.parse_vad; calls = []
+    monkeypatch.setattr(q, 'parse_vad', lambda *args: calls.append(args) or original_parse(*args))
+    with pytest.raises(ValueError, match='CRC'): q.qualify_recording2_metadata('unused', flags, frames=frames)
+    assert flags['selection_labels_accessed'] and not flags['selection_labels_parsed'] and not calls
+    item = members()[0]; item['compressed'] += b'x'; item['compressed_bytes'] += 1
+    with pytest.raises(ValueError): q._inflate_member(item)
+    item = members()[0]; item['compressed'] = item['compressed'][:-1]; item['compressed_bytes'] -= 1
+    with pytest.raises(ValueError): q._inflate_member(item)
+    bodies[3] = clock.replace(b'10.00004166666667', b'10.00006250000000')
+    items[:] = members()
+    with pytest.raises(ValueError, match='clock'): q.qualify_recording2_metadata('unused', {}, frames=frames)
+    bodies[3] = clock; bodies[0] = b'WRONG\n0\n1\n0\n1\n'; items[:] = members()
+    with pytest.raises(ValueError, match='VAD header'): q.qualify_recording2_metadata('unused', {}, frames=frames)
+    bodies[0] = b'VAD\n0\n1\n'; items[:] = members()
+    with pytest.raises(ValueError, match='sample count'): q.qualify_recording2_metadata('unused', {}, frames=frames)
+    items[:] = members(); items[0]['name'] = q.R2_PREFIX + 'VAD_dicit_talker1.txt'
+    with pytest.raises(ValueError, match='member set'): q.qualify_recording2_metadata('unused', {}, frames=frames)
+
+
+def test_recording2_clock_terminal_row_and_malformed_suffix():
+    q = _qualifier()
+    body = b'year month day hour minute second\n2017 8 19 15 4 10\n2017 8 19 15 4 10.00002083333333'
+    values, _, _ = q._clock_values(body)
+    assert values.tolist()[1] - values.tolist()[0] == 20833
+    with pytest.raises((ValueError, DeprecationWarning)):
+        q._clock_values(body + b'junk')
+
+
+def test_recording2_metadata_cli_exclusive_and_failure(tmp_path, monkeypatch, capsys):
+    q = _qualifier()
+    assert q.main([]) == 0 and 'dry_run' in capsys.readouterr().out
+    with pytest.raises(SystemExit): q.main(['--actual', '--qualify-recording2-metadata'])
+    output = tmp_path / 'result.json'
+    def fail(_directory, _result): raise ValueError('synthetic integrity failure')
+    monkeypatch.setattr(q, 'qualify_recording2_metadata', fail)
+    args = ['--qualify-recording2-metadata', '--metadata-dir', str(tmp_path), '--output-json', str(output)]
+    assert q.main(args) == 1
+    saved = json.loads(output.read_text())
+    assert not saved['complete'] and not saved['selection_labels_accessed'] and not saved['selection_labels_parsed'] and 'synthetic integrity failure' in saved['terminal_error']
+    before = output.read_bytes(); assert q.main(args) == 1 and output.read_bytes() == before
+    output2 = tmp_path / 'success.json'
+    def success(_directory, result):
+        result['selection_labels_accessed'] = True
+        return {'complete': True, 'selected_members': [{'name': 'synthetic'}]}
+    monkeypatch.setattr(q, 'qualify_recording2_metadata', success)
+    assert q.main(['--qualify-recording2-metadata', '--metadata-dir', str(tmp_path), '--output-json', str(output2)]) == 0
+    saved = json.loads(output2.read_text()); assert saved['complete'] and saved['selection_labels_accessed'] and saved['selected_members'] == [{'name': 'synthetic'}]
+
+
 def test_iter_blocks_bounded_and_identity(tmp_path, monkeypatch):
     path, report, _, samples = _fixture(tmp_path, monkeypatch)
     with _reader(path, report) as reader:

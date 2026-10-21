@@ -342,6 +342,39 @@ def _prior_r2_header(path, expected_sha):
     return inspect_local_header(body)
 
 
+def _strict_range_request(report, result, start, length):
+    end = start + length - 1
+    cmd = ['curl','--disable','--silent','--show-error','--proto','=https','--max-redirs','0','--connect-timeout','8','--max-time','18','--max-filesize',str(length),'--header','Accept-Encoding: identity','--range',f'{start}-{end}','--write-out','%{json}',URL]
+    with tempfile.TemporaryDirectory(prefix='locata-range-') as tmp:
+        bodypath = Path(tmp)/'body'; hdrpath = Path(tmp)/'headers'
+        actual = cmd[:-3]+['--dump-header',str(hdrpath),'--output',str(bodypath)]+cmd[-3:]
+        result['command'] = actual
+        try:
+            proc = subprocess.run(actual, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=23, check=False)
+            rc = proc.returncode; stderr = proc.stderr.decode('utf-8','replace')[:4096]
+            try: metrics = json.loads(proc.stdout)
+            except (ValueError, UnicodeDecodeError): metrics = {}
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            rc = None; stderr = str(exc)[:4096]; metrics = {}
+        size = bodypath.stat().st_size if bodypath.exists() else 0
+        if size > length:
+            result['body_bytes'] = size
+            result['rejected_body_path'], result['body_sha256'] = _retain_rejected(report, bodypath)
+            raise ValueError('body exceeds requested range')
+        body = bodypath.read_bytes() if size else b''
+        result.update(returncode=rc, stderr=stderr, body_bytes=len(body), body_base64=base64.b64encode(body).decode(), body_sha256=_sha(body),
+                      metrics={key: metrics[key] for key in ('http_code', 'ssl_verify_result', 'time_total', 'time_starttransfer', 'size_download') if key in metrics})
+        try:
+            if hdrpath.exists() and hdrpath.stat().st_size > BUFFER: raise ValueError('response headers exceed cap')
+            status, headers = _headers(hdrpath.read_bytes() if hdrpath.exists() else b'')
+            result.update(status=status, headers=headers)
+            if rc != 0 or len(body) != length or accept_response(status, headers, rc, metrics.get('ssl_verify_result'), start, end, ARCHIVE_SIZE, len(body)) != 'complete': raise ValueError('range response is not complete')
+            return body
+        except Exception:
+            if body: result['rejected_body_path'], _ = _retain_rejected(report, bodypath)
+            raise
+
+
 def probe_recording2_header(report, *, prior_report=None, prior_sha256=None):
     if (prior_report is None) != (prior_sha256 is None): raise ValueError('prior report and SHA must be paired')
     report = Path(report)
@@ -362,43 +395,147 @@ def probe_recording2_header(report, *, prior_report=None, prior_sha256=None):
         length = 65536 if local else 30
         end = start + length - 1
         result.update(start=start, end=end, resource_gate=_resources(report.parent, length + 2*BUFFER))
-        cmd = ['curl','--disable','--silent','--show-error','--proto','=https','--max-redirs','0','--connect-timeout','8','--max-time','18','--max-filesize',str(length),'--header','Accept-Encoding: identity','--range',f'{start}-{end}','--write-out','%{json}',URL]
-        with tempfile.TemporaryDirectory(prefix='locata-header-') as tmp:
-            bodypath = Path(tmp)/'body'; hdrpath = Path(tmp)/'headers'
-            actual = cmd[:-3]+['--dump-header',str(hdrpath),'--output',str(bodypath)]+cmd[-3:]
-            result['command'] = actual
-            try:
-                proc = subprocess.run(actual, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=23, check=False)
-                rc = proc.returncode; stderr = proc.stderr.decode('utf-8','replace')[:4096]
-                try: metrics = json.loads(proc.stdout)
-                except (ValueError, UnicodeDecodeError): metrics = {}
-            except (subprocess.TimeoutExpired, OSError) as exc:
-                rc = None; stderr = str(exc)[:4096]; metrics = {}
-            size = bodypath.stat().st_size if bodypath.exists() else 0
-            if size > length:
-                result['body_bytes'] = size
-                result['rejected_body_path'], result['body_sha256'] = _retain_rejected(report, bodypath)
-                raise ValueError('body exceeds requested range')
-            body = bodypath.read_bytes() if size else b''
-            result.update(returncode=rc, stderr=stderr, body_bytes=len(body), body_base64=base64.b64encode(body).decode(), body_sha256=_sha(body),
-                          metrics={key: metrics[key] for key in ('http_code', 'ssl_verify_result', 'time_total', 'time_starttransfer', 'size_download') if key in metrics})
-            try:
-                if hdrpath.exists() and hdrpath.stat().st_size > BUFFER: raise ValueError('response headers exceed cap')
-                status, headers = _headers(hdrpath.read_bytes() if hdrpath.exists() else b'')
-                result.update(status=status, headers=headers)
-                if rc != 0 or len(body) != length or accept_response(status, headers, rc, metrics.get('ssl_verify_result'), start, end, ARCHIVE_SIZE, len(body)) != 'complete': raise ValueError('header response is not complete')
-                if local:
-                    prefix = local['name_length'] + local['extra_length']
-                    if body[:local['name_length']] != R2_NAME: raise ValueError('ZIP member filename mismatch')
-                    result.update(local_header=local, wave_header=inspect_wave_prefix(body[prefix:]))
-                else:
-                    result['local_header'] = inspect_local_header(body)
-                result['complete'] = True
-            except Exception:
-                if body: result['rejected_body_path'], _ = _retain_rejected(report, bodypath)
-                raise
+        body = _strict_range_request(report, result, start, length)
+        try:
+            if local:
+                prefix = local['name_length'] + local['extra_length']
+                if body[:local['name_length']] != R2_NAME: raise ValueError('ZIP member filename mismatch')
+                result.update(local_header=local, wave_header=inspect_wave_prefix(body[prefix:]))
+            else:
+                result['local_header'] = inspect_local_header(body)
+            result['complete'] = True
+        except Exception:
+            rejected = report.with_name(report.name+'.rejected.bin')
+            out = os.open(rejected, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os,'O_NOFOLLOW',0), 0o600)
+            with os.fdopen(out, 'wb') as stream: stream.write(body); stream.flush(); os.fsync(stream.fileno())
+            result['rejected_body_path'] = str(rejected)
+            raise
     except Exception as exc: result['terminal_error'] = type(exc).__name__ + ': ' + str(exc)[:500]
     finally:
         result['elapsed_seconds'] = time.monotonic()-started; result['peak_rss_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        with os.fdopen(fd, 'w') as stream: json.dump(result, stream, sort_keys=True, indent=2, allow_nan=False); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
+    return result
+
+
+R2_METADATA = (
+    ('dev/task4/recording2/dicit/VAD_dicit_talker2.txt', 3882039310, 8863, 9019397, 0x519d917d),
+    ('dev/task4/recording2/dicit/VAD_dicit_talker5.txt', 3881228689, 8871, 9019397, 0xa037a4db),
+    ('dev/task4/recording2/dicit/required_time.txt', 4256961339, 20940, 185700, 0x28acd036),
+    ('dev/task4/recording2/dicit/audio_array_timestamps_dicit.txt', 3882854205, 8210208, 92373649, 0x42a0b30b),
+)
+R2_METADATA_REQUESTS = 14
+R2_METADATA_BYTES = 9 * 1024 * 1024
+
+
+def _metadata_local(raw, member):
+    if len(raw) != 30: raise ValueError('invalid metadata local header length')
+    signature, _, flags, method, _, _, crc, compressed, expanded, name_len, extra_len = struct.unpack('<IHHHHHIIIHH', raw)
+    name, offset, expected_compressed, expected_expanded, expected_crc = member
+    if (signature != 0x04034b50 or flags != 0 or method != 8 or crc != expected_crc
+            or compressed != expected_compressed or expanded != expected_expanded
+            or name_len != len(name.encode('ascii')) or name_len + extra_len > 65535):
+        raise ValueError('metadata local header mismatch')
+    return name_len + extra_len
+
+
+def _metadata_replay(directory, *, reserved=None):
+    directory = Path(directory)
+    if directory.is_symlink() or not directory.is_dir() or directory.resolve() != directory.absolute(): raise ValueError('unsafe metadata report directory')
+    names = sorted(p.name for p in directory.iterdir() if p.name != reserved)
+    if names != [f'request_{i:03d}.json' for i in range(len(names))] or len(names) > R2_METADATA_REQUESTS:
+        raise ValueError('unexpected, missing, or noncontiguous metadata reports')
+    completed = []; member_index = 0; prefix_size = None; suffix = bytearray(); total = 0; receipts = []
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result: raise ValueError('duplicate metadata report key')
+            result[key] = value
+        return result
+    for index, name in enumerate(names):
+        if member_index >= len(R2_METADATA): raise ValueError('reports continue after completion')
+        member = R2_METADATA[member_index]
+        path = directory/name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > max(BUFFER, 3*MAX_GET): raise ValueError('invalid metadata report file')
+        report_raw = path.read_bytes()
+        row = json.loads(report_raw, object_pairs_hook=unique)
+        start = member[1] if prefix_size is None else member[1] + 30 + len(suffix)
+        length = 30 if prefix_size is None else min(MAX_GET, prefix_size + member[2] - len(suffix))
+        body = base64.b64decode(row['body_base64'], validate=True)
+        if (row.get('complete') is not True or row.get('probe') != 'recording2_metadata_range'
+                or row.get('directory_sha256') != R2_DIRECTORY_SHA or row.get('member') != member[0]
+                or row.get('start') != start or row.get('end') != start+length-1
+                or row.get('body_bytes') != length or len(body) != length or row.get('body_sha256') != _sha(body)
+                or row.get('status') != 206 or row.get('returncode') != 0
+                or row.get('metrics', {}).get('ssl_verify_result') != 0):
+            raise ValueError('invalid metadata report or range identity')
+        accept_response(row['status'], row['headers'], row['returncode'], 0, start, start+length-1, ARCHIVE_SIZE, len(body))
+        total += length
+        if total > R2_METADATA_BYTES: raise ValueError('metadata body budget exceeded')
+        receipts.append({'path': str(path.absolute()), 'sha256': _sha(report_raw)})
+        if prefix_size is None:
+            prefix_size = _metadata_local(body, member)
+        else:
+            suffix.extend(body)
+            name_bytes = member[0].encode('ascii')
+            if suffix[:min(len(suffix), len(name_bytes))] != name_bytes[:min(len(suffix), len(name_bytes))]: raise ValueError('metadata filename mismatch')
+            if len(suffix) == prefix_size + member[2]:
+                completed.append({'name': member[0], 'compressed': bytes(suffix[prefix_size:]),
+                                  'compressed_bytes': member[2], 'expanded_bytes': member[3],
+                                  'crc32': f'{member[4]:08x}', 'directory_sha256': R2_DIRECTORY_SHA,
+                                  'reports': receipts})
+                member_index += 1; prefix_size = None; suffix = bytearray(); receipts = []
+        if row.get('all_selected_metadata_received') is not (member_index == len(R2_METADATA)):
+            raise ValueError('metadata completion flag mismatch')
+    return completed, member_index, prefix_size, suffix, total, len(names)
+
+
+def retained_recording2_metadata(directory):
+    """Return four covered compressed members; this does not decompress or verify CRC."""
+    if _sha(R2_DIRECTORY.read_bytes()) != R2_DIRECTORY_SHA: raise ValueError('directory artifact SHA mismatch')
+    completed, index, _, _, _, _ = _metadata_replay(directory)
+    if index != len(R2_METADATA): raise ValueError('metadata collection is incomplete')
+    return completed
+
+
+def collect_recording2_metadata(report):
+    """Reserve one report and collect exactly the next deterministic archive range."""
+    report = Path(report)
+    if not report.name.startswith('request_') or len(report.name) != 16 or not report.name[8:11].isdigit() or report.name[11:] != '.json':
+        raise ValueError('report must be named request_NNN.json')
+    if report.parent.is_symlink() or not report.parent.is_dir() or report.parent.resolve() != report.parent.absolute():
+        raise ValueError('unsafe metadata report directory')
+    fd = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    start_time = time.monotonic()
+    result = {'complete': False, 'probe': 'recording2_metadata_range', 'directory_sha256': R2_DIRECTORY_SHA,
+              'whole_member_crc_verified': False, 'metadata_decoded': False, 'pcm_samples_decoded': False,
+              'model_training': False, 'eval_data_opened': False, 'body_bytes': 0,
+              'body_base64': '', 'body_sha256': _sha(b'')}
+    try:
+        result['provenance'] = _provenance()
+        if _sha(R2_DIRECTORY.read_bytes()) != R2_DIRECTORY_SHA: raise ValueError('directory artifact SHA mismatch')
+        completed, index, prefix_size, suffix, total, count = _metadata_replay(report.parent, reserved=report.name)
+        if report.name != f'request_{count:03d}.json': raise ValueError('report is not the next sequence number')
+        if index == len(R2_METADATA): raise ValueError('all metadata already collected')
+        if count >= R2_METADATA_REQUESTS: raise ValueError('metadata request budget exhausted')
+        member = R2_METADATA[index]
+        start = member[1] if prefix_size is None else member[1] + 30 + len(suffix)
+        length = 30 if prefix_size is None else min(MAX_GET, prefix_size + member[2] - len(suffix))
+        if length <= 0 or total + length > R2_METADATA_BYTES: raise ValueError('metadata range or body budget exhausted')
+        result.update(member=member[0], local_header_offset=member[1], compressed_bytes=member[2],
+                      expanded_bytes=member[3], declared_crc32=f'{member[4]:08x}', start=start, end=start+length-1,
+                      resource_gate=_resources(report.parent, length + 2*BUFFER))
+        body = _strict_range_request(report, result, start, length)
+        if prefix_size is None:
+            _metadata_local(body, member)
+        else:
+            suffix.extend(body)
+            name_bytes = member[0].encode('ascii')
+            if suffix[:min(len(suffix), len(name_bytes))] != name_bytes[:min(len(suffix), len(name_bytes))]: raise ValueError('metadata filename mismatch')
+        result['all_selected_metadata_received'] = (index == len(R2_METADATA)-1 and prefix_size is not None
+                                                    and len(suffix) == prefix_size + member[2])
+        result['complete'] = True
+    except Exception as exc: result['terminal_error'] = type(exc).__name__ + ': ' + str(exc)[:500]
+    finally:
+        result['elapsed_seconds'] = time.monotonic()-start_time; result['peak_rss_kib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         with os.fdopen(fd, 'w') as stream: json.dump(result, stream, sort_keys=True, indent=2, allow_nan=False); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
     return result
