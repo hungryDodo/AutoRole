@@ -302,6 +302,74 @@ def test_locata_audio_transport_recovery_historical_prefix() -> None:
     assert body.hexdigest() == report['body_sha256'] and digest.hexdigest() == report['cache_after_sha256'] == '1010fbfa6f1656820503b8d341e7d99d238789d2ea90811ecb712b9bb0bd1c0b'
 
 
+def test_locata_recording2_metadata_independent_replay() -> None:
+    import struct
+    import zlib
+    from datetime import date
+    import numpy as np
+
+    rows = [json.loads(line) for line in (ROOT / 'EXPERIMENT_INDEX.jsonl').read_text().splitlines()]
+    row = next(r for r in rows if r['id'] == 'autorole-p1r-locata-recording2-metadata-qualification-v1-20261021')
+    assert len(row['artifacts']) == 12
+    artifacts = {Path(a['path']).name: a for a in row['artifacts']}
+    for artifact in artifacts.values():
+        path = ROOT / artifact['path']; assert path.stat().st_size == artifact['size_bytes'] and MODULE._sha256(path) == artifact['sha256']
+    assert row['raw_result_sha256'] == 'b009e91878c3d42fd0b2c19cd082883f23fcb6f8393ea43c7a4845230e46ec5e'
+    result = json.loads((ROOT / row['raw_result']).read_bytes())
+    assert result['complete'] and result['selection_labels_accessed'] and result['selection_labels_parsed']
+    assert not result['pcm_samples_decoded'] and not result['model_training'] and not result['model_evaluation'] and not result['recording3_opened']
+    attempts = []
+    for i in range(11):
+        report = json.loads((ROOT / artifacts[f'request_{i:03}.json']['path']).read_bytes())
+        body = base64.b64decode(report['body_base64'], validate=True)
+        assert report['complete'] and report['status'] == 206 and report['returncode'] == 0 and report['metrics']['ssl_verify_result'] == 0
+        assert len(body) == report['body_bytes'] == report['end'] - report['start'] + 1 and hashlib.sha256(body).hexdigest() == report['body_sha256']
+        assert report['headers']['Content-Range'] == f'bytes {report["start"]}-{report["end"]}/6207354195' and report['headers']['Content-Length'] == str(len(body))
+        attempts.append((report, body))
+    assert sum(len(body) for _, body in attempts) == 8249313
+    directory_path = ROOT / 'outputs/p1r_spatial/locata_zip_metadata_v1.json'
+    assert MODULE._sha256(directory_path) == '2446ce868d5df9a0c0bfc8947001a48c0eaf8476f163badb2509e375619880ff'
+    decoded = {}
+    with _locata_cached_zip(json.loads(directory_path.read_bytes())) as archive:
+        for member in result['selected_members']:
+            info = archive.getinfo(member['name']); parts = [(r, b) for r, b in attempts if r['member'] == member['name']]
+            assert len(parts) >= 2 and len(parts[0][1]) == 30 and parts[0][0]['start'] == info.header_offset
+            sig, _, flags, method, _, _, crc, compressed, size, namelen, extralen = struct.unpack('<IHHHHHIIIHH', parts[0][1])
+            assert (sig, flags, method, crc, compressed, size) == (0x04034b50, 0, 8, info.CRC, info.compress_size, info.file_size)
+            assert all(parts[i][0]['start'] == parts[i-1][0]['end'] + 1 for i in range(1, len(parts)))
+            suffix = b''.join(b for _, b in parts[1:]); assert suffix[:namelen].decode() == member['name']
+            payload = suffix[namelen+extralen:]; assert len(payload) == compressed and hashlib.sha256(payload).hexdigest() == member['compressed_sha256']
+            decoder = zlib.decompressobj(-15); body = decoder.decompress(payload, size+1)
+            assert decoder.eof and not decoder.unused_data and not decoder.unconsumed_tail and len(body) == size
+            assert f'{binascii.crc32(body):08x}' == member['crc32'] and hashlib.sha256(body).hexdigest() == member['expanded_sha256']
+            decoded[Path(member['name']).name] = body
+    labels = []
+    for name in ('VAD_dicit_talker2.txt', 'VAD_dicit_talker5.txt'):
+        header, body = decoded.pop(name).split(b'\n', 1); assert header.strip() == b'VAD'
+        v = np.fromstring(body.decode('ascii'), sep=' ', dtype=np.uint8)
+        assert len(v) == 3006464 and np.all(v <= 1); labels.append(v)
+    assert [int(x.sum()) for x in labels] == [1687853, 1652200]
+    assert [int(np.count_nonzero(x[1:] != x[:-1])) for x in labels] == [41, 41]
+    assert np.bincount(labels[0] + labels[1], minlength=3).tolist() == [669272, 1334331, 1002861]
+    text = decoded.pop('audio_array_timestamps_dicit.txt'); header, body = text.split(b'\n', 1)
+    assert header.split() == [b'year', b'month', b'day', b'hour', b'minute', b'second']
+    values = np.fromstring(body.decode('ascii'), sep=' ').reshape(-1, 6)
+    assert values.shape == (3006464, 6) and np.isfinite(values).all() and np.all(values[:, :3] == values[0, :3])
+    origin = date(*(int(x) for x in values[0, :3])).toordinal()
+    sample = ((values[:, 3].astype(np.int64)*60 + values[:, 4].astype(np.int64))*60)*1000000000 + np.rint(values[:, 5]*1e9).astype(np.int64)
+    assert np.array_equal(sample, sample[0] + (np.arange(len(sample), dtype=np.int64)*62500+1)//3)
+    del text, body, values
+    header, body = decoded.pop('required_time.txt').split(b'\n', 1)
+    assert header.split() == [b'year', b'month', b'day', b'hour', b'minute', b'second', b'valid_flag']
+    refs = np.fromstring(body.decode('ascii'), sep=' ').reshape(-1, 7)
+    assert refs.shape == (7518, 7) and np.isfinite(refs).all() and np.all(refs[:, 6] == 1)
+    days = np.array([date(*(int(x) for x in r[:3])).toordinal()-origin for r in refs], dtype=np.int64)
+    ns = ((days*24 + refs[:, 3].astype(np.int64))*60 + refs[:, 4].astype(np.int64))*60000000000 + np.rint(refs[:, 5]*1e9).astype(np.int64)
+    diffs = np.diff(ns); assert np.all(diffs >= 0) and np.count_nonzero(diffs == 0) == 339 and diffs.max() == 27000000
+    assert (np.count_nonzero(ns < sample[0]), np.count_nonzero(ns > sample[-1]), np.count_nonzero((ns >= sample[0]) & (ns <= sample[-1]))) == (1, 1, 7516)
+    assert not result['clock_admitted_as_physical_sync'] and row['boundaries']['selection_labels_inspected'] and not row['boundaries']['whole_wav_crc_verified']
+
+
 def test_locata_train_signal_saved_predictions_replay() -> None:
     import numpy as np
 
@@ -1545,12 +1613,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=543, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=544, require_local=True
     )
-    assert summary["unique_ids"] == 543
+    assert summary["unique_ids"] == 544
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2244
-    assert summary["verified_local_artifacts"] == 2244
+    assert summary["unique_artifacts"] == 2256
+    assert summary["verified_local_artifacts"] == 2256
     assert summary["missing_local_artifacts"] == 0
 
 

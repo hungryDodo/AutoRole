@@ -31,6 +31,8 @@ PREFIX = "dev/task4/recording1/dicit/"
 NAMES = (PREFIX + "VAD_dicit_talker1.txt", PREFIX + "VAD_dicit_talker2.txt")
 R2_HEADER = ROOT / 'outputs/p1r_spatial/locata_recording2_header_v1/chunk_1.json'
 R2_HEADER_SHA = 'a6bd07f09a4500b036f6e24916a4eceb320c03b7efd89a1856b44ae15134b5ef'
+R2_METADATA_QUALIFICATION = ROOT / 'outputs/p1r_spatial/locata_recording2_metadata_qualification_v1.json'
+R2_METADATA_QUALIFICATION_SHA = 'b009e91878c3d42fd0b2c19cd082883f23fcb6f8393ea43c7a4845230e46ec5e'
 R2_PREFIX = 'dev/task4/recording2/dicit/'
 R2_NAMES = tuple(R2_PREFIX + x for x in ('VAD_dicit_talker2.txt', 'VAD_dicit_talker5.txt', 'required_time.txt', 'audio_array_timestamps_dicit.txt'))
 CLOCK_HEADER = b'year month day hour minute second'
@@ -218,7 +220,33 @@ def load_labels():
     return labels
 
 
-def qualify(wave, report, report_sha):
+def load_recording2_labels(directory):
+    from autorole.data import locata_audio_source as source
+    qualification = _pinned_json(R2_METADATA_QUALIFICATION, R2_METADATA_QUALIFICATION_SHA)
+    if (not qualification.get('complete') or not qualification.get('selection_labels_parsed')
+            or qualification.get('frames') != 3006464 or qualification.get('vad_source_ids') != [2, 5]
+            or qualification.get('recording2_header_sha256') != R2_HEADER_SHA):
+        raise ValueError('recording-two metadata qualification mismatch')
+    members = source.retained_recording2_metadata(directory)
+    recorded = {row['name']: row for row in qualification['selected_members']}
+    if len(members) != 4 or set(recorded) != set(R2_NAMES) or {m['name'] for m in members} != set(R2_NAMES):
+        raise ValueError('recording-two selected members mismatch')
+    by_name = {m['name']: m for m in members}
+    for item in members:
+        saved = recorded[item['name']]
+        if (item['directory_sha256'] != DIRECTORY_SHA or saved['directory_sha256'] != DIRECTORY_SHA
+                or item['reports'] != saved['reports'] or _sha(item['compressed']) != saved['compressed_sha256']
+                or any(item[k] != saved[k] for k in ('compressed_bytes', 'expanded_bytes', 'crc32'))):
+            raise ValueError('recording-two retained member identity mismatch')
+    labels = []
+    for name in R2_NAMES[:2]:
+        body = _inflate_member(by_name[name])
+        if _sha(body) != recorded[name]['expanded_sha256']: raise ValueError('recording-two VAD SHA mismatch')
+        labels.append(parse_vad(body, 3006464))
+    return labels
+
+
+def qualify(wave, report, report_sha, *, recording=1, metadata_dir=None):
     """Return qualification arrays and JSON-safe summaries for one verified WAV."""
     start = time.monotonic()
     minima = np.full(front.CHANNELS, np.inf)
@@ -226,7 +254,9 @@ def qualify(wave, report, report_sha):
     squares = np.zeros(front.CHANNELS)
     over_one = np.zeros(front.CHANNELS, dtype=np.int64)
     count = 0
-    with front.VerifiedLocataWave(wave, report, expected_verification_sha256=report_sha) as reader:
+    # Bind metadata before opening PCM. The reader independently pins whole-WAV verification.
+    labels = load_recording2_labels(metadata_dir) if recording == 2 else None
+    with front.VerifiedLocataWave(wave, report, expected_verification_sha256=report_sha, recording=recording) as reader:
         for block in reader.iter_blocks():
             count += len(block)
             minima = np.minimum(minima, block.min(axis=0))
@@ -234,9 +264,9 @@ def qualify(wave, report, report_sha):
             with np.errstate(over="ignore", invalid="ignore"):
                 squares += np.sum(block * block, axis=0)
             over_one += np.count_nonzero(np.abs(block) > 1, axis=0)
-        if count != front.FRAMES or not np.isfinite(squares).all():
+        if count != reader.frames or not np.isfinite(squares).all():
             raise ValueError("invalid sample count or RMS overflow")
-        endpoints = np.arange(12000, front.FRAMES, 960, dtype=np.int64)
+        endpoints = np.arange(12000, reader.frames, 960, dtype=np.int64)
         if len(endpoints) < 5:
             raise ValueError("fewer than five endpoints")
         cuts = endpoints[np.linspace(0, len(endpoints) - 1, 5, dtype=np.int64)]
@@ -246,16 +276,16 @@ def qualify(wave, report, report_sha):
             for channel in range(front.CHANNELS):
                 features[i, channel] = front.activity_features(block[:, channel])
         wave_sha = reader.wave_sha256
-    labels = load_labels()
+    if labels is None: labels = load_labels()
     target = labels[0] + labels[1]
-    if len(target) != front.FRAMES or np.any(target > 2):
+    if len(target) != count or np.any(target > 2):
         raise ValueError("invalid activity target")
     totals = np.bincount(target, minlength=3)
     result = {
         "schema": "autorole.locata_activity_qualification.v1", "complete": True,
         "pcm_samples_decoded": True, "features_computed": True, "model_training": False,
-        "eval_data_opened": False, "source_recording": "dev/task4/recording1/dicit",
-        "scope": "recording-one source and causal frontend qualification; no model fitting or performance evaluation",
+        "eval_data_opened": False, "source_recording": f"dev/task4/recording{recording}/dicit",
+        "scope": ("recording-one source and causal frontend qualification; no model fitting or performance evaluation" if recording == 1 else "recording-two source and causal frontend qualification; no model fitting or performance evaluation"),
         "frames": count, "channels": front.CHANNELS, "sample_rate_hz": front.RATE,
         "channel_min": minima.tolist(), "channel_max": maxima.tolist(),
         "channel_rms": np.sqrt(squares / count).tolist(), "channel_abs_gt_one_count": over_one.tolist(),
@@ -265,9 +295,12 @@ def qualify(wave, report, report_sha):
         "cuts": cuts.tolist(), "features_shape": list(features.shape), "evaluator_only_labels": True,
         "verification_report_path": str(Path(report).absolute()), "verification_report_sha256": report_sha,
         "wave_path": str(Path(wave).absolute()), "wave_sha256": wave_sha,
-        "activity_metadata_sha256": ACTIVITY_SHA, "zip_metadata_sha256": DIRECTORY_SHA,
+        "activity_metadata_sha256": R2_METADATA_QUALIFICATION_SHA if recording == 2 else ACTIVITY_SHA, "zip_metadata_sha256": DIRECTORY_SHA,
         "elapsed_seconds": time.monotonic() - start, "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     }
+    if recording == 2:
+        result.update(selection_labels_accessed=True, selection_audio_opened=True, model_evaluation=False,
+                      recording3_opened=False, physical_sync_proven=False)
     return {"cuts": cuts, "features": features}, result
 
 
@@ -299,6 +332,7 @@ def main(argv=None):
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--actual", action="store_true")
     modes.add_argument("--qualify-recording2-metadata", action="store_true")
+    modes.add_argument("--qualify-recording2-pcm", action="store_true")
     parser.add_argument("--metadata-dir")
     parser.add_argument("--wave")
     parser.add_argument("--verification-report")
@@ -331,11 +365,13 @@ def main(argv=None):
         with os.fdopen(fd, 'w', encoding='utf-8') as out:
             json.dump(result, out, sort_keys=True, indent=2, allow_nan=False); out.write('\n')
         return 0 if result['complete'] else 1
-    if not args.actual:
+    if not args.actual and not args.qualify_recording2_pcm:
         print(json.dumps({"mode": "dry_run", "scope": "verified recording-one qualification only"}))
         return 0
     if not all((args.wave, args.verification_report, args.verification_sha256, args.output_npz, args.output_json)):
         parser.error("--actual requires wave, verification report and SHA, and both outputs")
+    if args.qualify_recording2_pcm and not args.metadata_dir:
+        parser.error('recording-two PCM mode requires --metadata-dir')
     try:
         npz_path = _output_path(args.output_npz)
         json_path = _output_path(args.output_json)
@@ -346,20 +382,28 @@ def main(argv=None):
         print(f"output preflight failed: {exc}", file=sys.stderr)
         return 1
     started = time.monotonic()
+    recording = 2 if args.qualify_recording2_pcm else 1
     result = {"schema": "autorole.locata_activity_qualification.v1", "complete": False,
-              "source_recording": "dev/task4/recording1/dicit", "model_training": False,
+              "source_recording": f"dev/task4/recording{recording}/dicit", "model_training": False,
               "eval_data_opened": False, "verification_report_path": str(Path(args.verification_report).absolute()),
               "verification_report_sha256": args.verification_sha256, "wave_path": str(Path(args.wave).absolute())}
+    if recording == 2:
+        result.update(selection_labels_accessed=True, model_evaluation=False, recording3_opened=False,
+                      physical_sync_proven=False, selection_audio_access_on_failure='unknown if scan failed after opening')
     exit_code = 1
     npz_created = False
     try:
-        arrays, qualified = qualify(args.wave, args.verification_report, args.verification_sha256)
+        if recording == 2:
+            arrays, qualified = qualify(args.wave, args.verification_report, args.verification_sha256, recording=2, metadata_dir=args.metadata_dir)
+        else:
+            arrays, qualified = qualify(args.wave, args.verification_report, args.verification_sha256)
         npz_fd = os.open(npz_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         npz_created = True
         with os.fdopen(npz_fd, "wb") as out:
             np.savez_compressed(out, **arrays)
         raw = Path(npz_path).read_bytes()
         result.update(qualified)
+        if recording == 2: result.pop('selection_audio_access_on_failure', None)
         result["npz_artifact"] = {"path": npz_path, "sha256": _sha(raw), "size_bytes": len(raw)}
         exit_code = 0
     except Exception as exc:

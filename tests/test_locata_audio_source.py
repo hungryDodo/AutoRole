@@ -1,4 +1,5 @@
 import hashlib
+import base64
 import importlib.util
 import json
 from pathlib import Path
@@ -6,6 +7,7 @@ import struct
 import sys
 from types import SimpleNamespace
 import zlib
+from dataclasses import replace
 
 import pytest
 
@@ -217,6 +219,10 @@ def test_cli_default_is_source_free(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(source, 'acquire', lambda *a, **k: pytest.fail('dry run requested source'))
     assert cli.main() == 0
     assert json.loads(capsys.readouterr().out)['mode'] == 'dry_run'
+    monkeypatch.setattr(sys, 'argv', [str(path), '--recording2'])
+    monkeypatch.setattr(source, 'retained_recording2_prefix', lambda *a: pytest.fail('dry run opened header'))
+    assert cli.main() == 0
+    assert 'recording2/dicit' in json.loads(capsys.readouterr().out)['cache_directory']
 
 
 def _metadata_fixture(tmp_path, monkeypatch):
@@ -303,3 +309,118 @@ def test_metadata_rejects_unaccepted_response_and_stops(tmp_path, monkeypatch, s
     again = source.collect_recording2_metadata(reports/'request_001.json')
     assert not again['complete'] and len(calls) == 1
     with pytest.raises(FileExistsError): source.collect_recording2_metadata(reports/'request_000.json')
+
+
+def test_recording2_stream_resume_verify_and_foreign_file(tmp_path, monkeypatch):
+    plain = b'synthetic wave' * 1000
+    compressor = zlib.compressobj(wbits=-15); compressed = compressor.compress(plain) + compressor.flush()
+    member = source.WaveMember(2, 1000, len(compressed), len(plain), zlib.crc32(plain), 3,
+                               Path('locata/dev/task4/recording2/dicit'), 'synthetic')
+    monkeypatch.setattr(source, 'recording2_member', lambda: member)
+    monkeypatch.setattr(source, 'retained_recording2_prefix', lambda selected: compressed[:3] if selected == member else pytest.fail('wrong member'))
+    monkeypatch.setattr(source, '_resources', lambda *args: {})
+    monkeypatch.setattr(source, '_provenance', lambda: {})
+    calls = []
+    def request(cmd, **kwargs):
+        start, end = map(int, cmd[cmd.index('--range')+1].split('-'))
+        calls.append((start, end))
+        body = compressed[start-member.payload:end-member.payload+1]
+        Path(cmd[cmd.index('--output')+1]).write_bytes(body)
+        Path(cmd[cmd.index('--dump-header')+1]).write_text(f'HTTP/1.1 206 OK\r\nContent-Range: bytes {start}-{end}/{source.ARCHIVE_SIZE}\r\nContent-Length: {len(body)}\r\n\r\n')
+        return SimpleNamespace(returncode=0, stdout=json.dumps({'ssl_verify_result':0}).encode(), stderr=b'')
+    monkeypatch.setattr(source.subprocess, 'run', request)
+    first = source.acquire(tmp_path, tmp_path/'first.json', limit=4, member=member)
+    assert first['complete'] and calls[0] == (1003, 1006)
+    bad = source.acquire(tmp_path, tmp_path/'bad.json', resume=True, limit=4, member=member,
+                         expected_cache_bytes=first['cache_after'], expected_cache_sha256='0'*64)
+    assert not bad['complete'] and len(calls) == 1
+    current = first
+    while not current['cache_payload_complete']:
+        current = source.acquire(tmp_path, tmp_path/f'part{len(calls)}.json', resume=True, limit=4, member=member,
+                                 expected_cache_bytes=current['cache_after'], expected_cache_sha256=current['cache_after_sha256'])
+        assert current['complete']
+    directory = tmp_path/member.relative
+    result = source.verify_cache(tmp_path, tmp_path/'verify.json', member=member)
+    assert result['complete'] and result['whole_member_crc_verified']
+    identity = {'source_recording': 'dev/task4/recording2/dicit',
+                'member': 'dev/task4/recording2/dicit/audio_array_dicit.wav',
+                'prefix_artifact_sha256': 'synthetic', 'declared_payload_offset': 1000,
+                'declared_compressed_bytes': len(compressed), 'declared_expanded_bytes': len(plain),
+                'declared_crc32': f'{zlib.crc32(plain):08x}', 'declared_prefix_bytes': 3}
+    assert all(first[key] == value and result[key] == value for key, value in identity.items())
+    assert (directory/source.WAVE).read_bytes() == plain
+    again = source.verify_cache(tmp_path, tmp_path/'again.json', member=member)
+    assert not again['complete'] and (directory/source.WAVE).read_bytes() == plain
+    assert not (tmp_path/source.RELATIVE/source.WAVE).exists()
+
+
+def test_invalid_explicit_member_rejected_before_io(tmp_path, monkeypatch):
+    original = source.recording1_member()
+    invalid = [replace(original, relative=Path('../escape')),
+               replace(original, relative=Path('/absolute')),
+               replace(original, payload=original.payload + 1),
+               replace(original, recording=99)]
+    monkeypatch.setattr(source, 'retained_prefix', lambda: pytest.fail('unexpected prefix access'))
+    monkeypatch.setattr(source.subprocess, 'run', lambda *a, **k: pytest.fail('unexpected network'))
+    for member in invalid:
+        for action in (source.acquire, source.verify_cache):
+            with pytest.raises(ValueError, match='unrecognized wave member'):
+                action(tmp_path, tmp_path/'report.json', member=member)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_recording2_prefix_pinned_schema_and_identity(tmp_path, monkeypatch):
+    directory = tmp_path/'directory'; directory.write_bytes(b'directory')
+    monkeypatch.setattr(source, 'R2_DIRECTORY', directory)
+    monkeypatch.setattr(source, 'R2_DIRECTORY_SHA', hashlib.sha256(b'directory').hexdigest())
+    local = _r2_local(extra=28)
+    base = {'complete': True, 'member': source.R2_NAME.decode(), 'directory_sha256': source.R2_DIRECTORY_SHA,
+            'local_header_offset': source.R2_OFFSET, 'compressed_bytes': source.R2_COMPRESSED,
+            'expanded_bytes': source.R2_EXPANDED, 'declared_crc32': f'{source.R2_CRC:08x}',
+            'status': 206, 'returncode': 0, 'metrics': {'ssl_verify_result': 0}}
+    def row(probe, start, body):
+        end = start + len(body) - 1
+        return {**base, 'probe': probe, 'start': start, 'end': end, 'body_bytes': len(body),
+                'body_base64': base64.b64encode(body).decode(), 'body_sha256': hashlib.sha256(body).hexdigest(),
+                'headers': {'Content-Range': f'bytes {start}-{end}/{source.ARCHIVE_SIZE}', 'Content-Length': str(len(body))}}
+    first_path = tmp_path/'first.json'; first = row('recording2_local_header', source.R2_OFFSET, local)
+    first_path.write_text(json.dumps(first)); first_sha = hashlib.sha256(first_path.read_bytes()).hexdigest()
+    monkeypatch.setattr(source, 'R2_LOCAL_HEADER', first_path); monkeypatch.setattr(source, 'R2_LOCAL_HEADER_SHA', first_sha)
+    expected = {'data_offset': 192, 'data_bytes': 360775680, 'frames': 3006464, 'channels': 15,
+                'sample_rate_hz': 48000, 'format': 3, 'bits_per_sample': 64,
+                'block_align': 120, 'byte_rate': 5760000, 'decoded_header_bytes': 192}
+    monkeypatch.setattr(source, 'inspect_wave_prefix', lambda compressed: expected)
+    body = source.R2_NAME + bytes(28) + b'x'*65460
+    second = row('recording2_wave_header', source.R2_OFFSET+30, body)
+    second.update(prior_header_sha256=first_sha, local_header=source.inspect_local_header(local), wave_header=expected)
+    second_path = tmp_path/'second.json'; second_path.write_text(json.dumps(second))
+    monkeypatch.setattr(source, 'R2_WAVE_HEADER', second_path)
+    monkeypatch.setattr(source, 'R2_WAVE_HEADER_SHA', hashlib.sha256(second_path.read_bytes()).hexdigest())
+    member = source.recording2_member()
+    assert source.retained_recording2_prefix(member) == b'x'*65460
+    with pytest.raises(ValueError): source.retained_recording2_prefix(source.recording1_member())
+    second['member'] = 'recording1'; second_path.write_text(json.dumps(second))
+    with pytest.raises(ValueError, match='SHA'): source.retained_recording2_prefix(member)
+    monkeypatch.setattr(source, 'R2_WAVE_HEADER_SHA', hashlib.sha256(second_path.read_bytes()).hexdigest())
+    with pytest.raises(ValueError, match='report mismatch'): source.retained_recording2_prefix(source.recording2_member())
+
+
+def test_recording2_crc_failure_and_symlink_cache(tmp_path, monkeypatch):
+    plain = b'fixture' * 100
+    compressor = zlib.compressobj(wbits=-15); compressed = compressor.compress(plain) + compressor.flush()
+    member = source.WaveMember(2, 1000, len(compressed), len(plain), 0, 3, Path('locata/dev/task4/recording2/dicit'), 'synthetic')
+    monkeypatch.setattr(source, 'recording2_member', lambda: member)
+    monkeypatch.setattr(source, 'retained_recording2_prefix', lambda selected: compressed[:3])
+    monkeypatch.setattr(source, '_resources', lambda *args: {})
+    monkeypatch.setattr(source, '_provenance', lambda: {})
+    directory = tmp_path/member.relative; directory.mkdir(parents=True)
+    part = directory/source.PART; part.write_bytes(compressed)
+    result = source.verify_cache(tmp_path, tmp_path/'crc.json', member=member)
+    assert not result['complete'] and not (directory/source.WAVE).exists()
+    assert (directory/(source.WAVE+'.verify.part')).exists()
+    part.unlink()
+    foreign = tmp_path/'foreign'; foreign.write_bytes(compressed)
+    part.symlink_to(foreign)
+    result = source.acquire(tmp_path, tmp_path/'link.json', resume=True, member=member,
+                            expected_cache_bytes=len(compressed), expected_cache_sha256=hashlib.sha256(compressed).hexdigest())
+    assert not result['complete'] and foreign.read_bytes() == compressed

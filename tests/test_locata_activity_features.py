@@ -191,6 +191,34 @@ def _qualifier():
     return module
 
 
+def test_recording2_reader_uses_per_instance_member(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from autorole.data import locata_audio_source as source
+
+    path, report_path, report, samples = _fixture(tmp_path, monkeypatch)
+    member = replace(source.recording2_member(), expanded=locata.EXPANDED, compressed=123, crc=int(locata.CRC, 16))
+    monkeypatch.setattr(source, 'recording2_member', lambda: member)
+    report.update(source_recording='dev/task4/recording2/dicit', member='dev/task4/recording2/dicit/audio_array_dicit.wav', prefix_artifact_sha256=member.header_sha,
+                  declared_payload_offset=member.payload, declared_compressed_bytes=member.compressed,
+                  declared_expanded_bytes=member.expanded, declared_crc32=f'{member.crc:08x}', declared_prefix_bytes=member.prefix)
+    report_path.write_text(json.dumps(report))
+    def reader():
+        return locata.VerifiedLocataWave(path, report_path, expected_verification_sha256=hashlib.sha256(report_path.read_bytes()).hexdigest(), recording=2)
+    for invalid in (True, 2.0, '2', 3):
+        with pytest.raises(ValueError, match='recording'):
+            locata.VerifiedLocataWave(path, report_path, expected_verification_sha256='a'*64, recording=invalid)
+    with reader() as r2, _reader(path, report_path) as r1:
+        np.testing.assert_array_equal(r2.history(locata.HISTORY-1, [1, 0]), samples[:locata.HISTORY, [1, 0]])
+        np.testing.assert_array_equal(r1.history(locata.HISTORY-1, [0]), r2.history(locata.HISTORY-1, [0]))
+        with pytest.raises(ValueError): r2.history(r2.frames, [0])
+    report['prefix_artifact_sha256'] = '0' * 64; report_path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='identity'):
+        with reader(): pass
+    report['prefix_artifact_sha256'] = member.header_sha; report['source_recording'] = 'dev/task4/recording1/dicit'; report_path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='identity'):
+        with reader(): pass
+
+
 def test_recording2_metadata_integrity_and_clock(monkeypatch):
     import zlib
     from autorole.data import locata_audio_source as source
@@ -259,6 +287,40 @@ def test_recording2_metadata_cli_exclusive_and_failure(tmp_path, monkeypatch, ca
     monkeypatch.setattr(q, 'qualify_recording2_metadata', success)
     assert q.main(['--qualify-recording2-metadata', '--metadata-dir', str(tmp_path), '--output-json', str(output2)]) == 0
     saved = json.loads(output2.read_text()); assert saved['complete'] and saved['selection_labels_accessed'] and saved['selected_members'] == [{'name': 'synthetic'}]
+
+
+def test_recording2_labels_bind_all_members_before_parsing(monkeypatch):
+    import zlib
+    from autorole.data import locata_audio_source as source
+    q = _qualifier(); members = []; saved = []
+    for name in q.R2_NAMES:
+        body = b'VAD\n0\n1\n'; enc = zlib.compressobj(wbits=-15); compressed = enc.compress(body) + enc.flush()
+        item = {'name': name, 'compressed': compressed, 'compressed_bytes': len(compressed), 'expanded_bytes': len(body), 'crc32': f'{binascii.crc32(body):08x}', 'directory_sha256': q.DIRECTORY_SHA, 'reports': [{'path': name, 'sha256': 'a'*64}]}
+        members.append(item)
+        saved.append({k: item[k] for k in ('name', 'compressed_bytes', 'expanded_bytes', 'crc32', 'directory_sha256', 'reports')} | {'compressed_sha256': q._sha(compressed), 'expanded_sha256': q._sha(body)})
+    qualification = {'complete': True, 'selection_labels_parsed': True, 'frames': 3006464, 'vad_source_ids': [2, 5], 'recording2_header_sha256': q.R2_HEADER_SHA, 'selected_members': saved}
+    monkeypatch.setattr(q, '_pinned_json', lambda *args: qualification)
+    monkeypatch.setattr(source, 'retained_recording2_metadata', lambda _: members)
+    calls = []
+    monkeypatch.setattr(q, 'parse_vad', lambda body, frames: calls.append((body, frames)) or np.array([0, 1], dtype=np.uint8))
+    assert len(q.load_recording2_labels('unused')) == 2 and [c[1] for c in calls] == [3006464, 3006464]
+    calls.clear(); members[3]['crc32'] = '00000000'
+    with pytest.raises(ValueError, match='identity'): q.load_recording2_labels('unused')
+    assert not calls
+    members[3]['crc32'] = saved[3]['crc32']; members[0]['compressed'] += b'x'
+    with pytest.raises(ValueError, match='identity'): q.load_recording2_labels('unused')
+    assert not calls
+
+
+def test_recording2_pcm_cli_reserves_failure_report(tmp_path, monkeypatch):
+    q = _qualifier(); out = tmp_path / 'result.json'; npz = tmp_path / 'features.npz'
+    def fail(*args, **kwargs): raise ValueError('synthetic verification failure')
+    monkeypatch.setattr(q, 'qualify', fail)
+    args = ['--qualify-recording2-pcm', '--metadata-dir', str(tmp_path), '--wave', 'missing.wav', '--verification-report', 'missing.json', '--verification-sha256', 'a'*64, '--output-npz', str(npz), '--output-json', str(out)]
+    assert q.main(args) == 1 and not npz.exists()
+    result = json.loads(out.read_text())
+    assert not result['complete'] and result['selection_labels_accessed'] and 'synthetic verification failure' in result['terminal_error']
+    with pytest.raises(SystemExit): q.main(['--actual', '--qualify-recording2-pcm'])
 
 
 def test_iter_blocks_bounded_and_identity(tmp_path, monkeypatch):

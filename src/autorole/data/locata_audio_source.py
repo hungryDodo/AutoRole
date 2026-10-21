@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import time
 import zlib
+from dataclasses import dataclass
 
 from autorole.data.paths import resolve_data_root
 
@@ -33,6 +34,43 @@ BUFFER = 65536
 RELATIVE = Path('locata/dev/task4/recording1/dicit')
 PART = 'audio_array_dicit.wav.deflate.part'
 WAVE = 'audio_array_dicit.wav'
+
+
+@dataclass(frozen=True)
+class WaveMember:
+    recording: int
+    payload: int
+    compressed: int
+    expanded: int
+    crc: int
+    prefix: int
+    relative: Path
+    header_sha: str
+
+
+def recording1_member():
+    return WaveMember(1, PAYLOAD, COMPRESSED, EXPANDED, CRC, PREFIX, RELATIVE, HEADER_SHA)
+
+
+def recording2_member():
+    return WaveMember(2, 3912648383, 344312956, 360775872, 0x4e30412c, 65460,
+                      Path('locata/dev/task4/recording2/dicit'), R2_WAVE_HEADER_SHA)
+
+
+def _selected_member(member):
+    if member is None:
+        return recording1_member()
+    if not isinstance(member, WaveMember) or member not in (recording1_member(), recording2_member()):
+        raise ValueError('unrecognized wave member specification')
+    return member
+
+
+def _member_identity(member):
+    name = str(member.relative.relative_to('locata'))
+    return {'source_recording': name, 'member': name + '/' + WAVE,
+            'prefix_artifact_sha256': member.header_sha, 'declared_payload_offset': member.payload,
+            'declared_compressed_bytes': member.compressed, 'declared_expanded_bytes': member.expanded,
+            'declared_crc32': f'{member.crc:08x}', 'declared_prefix_bytes': member.prefix}
 
 
 def _sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -77,11 +115,12 @@ def open_private(path, *, create):
         os.close(fd); raise
 
 
-def _directory(root):
+def _directory(root, member=None):
+    member = recording1_member() if member is None else member
     root = Path(root)
     if not root.is_dir() or root.is_symlink() or root.resolve() != root.absolute(): raise ValueError('unsafe dataset root')
     current = root
-    for name in RELATIVE.parts:
+    for name in member.relative.parts:
         current = current / name
         try: current.mkdir(mode=0o700)
         except FileExistsError: pass
@@ -121,19 +160,20 @@ def _resources(directory, needed):
     return {'available_kib':avail, 'psi_avg10_percent':pressure, 'free_disk_bytes':shutil.disk_usage(directory).free}
 
 
-def acquire(root, report, *, resume=False, limit=MAX_GET, expected_cache_bytes=None, expected_cache_sha256=None):
+def acquire(root, report, *, resume=False, limit=MAX_GET, expected_cache_bytes=None, expected_cache_sha256=None, member=None):
+    member = _selected_member(member)
     if not 1 <= limit <= MAX_GET: raise ValueError('range limit exceeds 2 MiB')
     if resume != (expected_cache_bytes is not None and expected_cache_sha256 is not None): raise ValueError('resume requires expected cache size and SHA-256')
     if not resume and (expected_cache_bytes is not None or expected_cache_sha256 is not None): raise ValueError('cache expectations require resume')
-    prefix = retained_prefix()
-    if len(prefix) != PREFIX: raise ValueError('prefix size mismatch')
+    prefix = retained_prefix() if member.recording == 1 else retained_recording2_prefix(member)
+    if len(prefix) != member.prefix: raise ValueError('prefix size mismatch')
     report = Path(report)
     report_fd = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
-    started = time.monotonic(); result = {'complete':False, 'range_complete':False, 'cache_payload_complete':False, 'whole_member_crc_verified':False, 'pcm_samples_decoded':False, 'source_url':URL, 'prefix_artifact_sha256':HEADER_SHA}
+    started = time.monotonic(); result = {'complete':False, 'range_complete':False, 'cache_payload_complete':False, 'whole_member_crc_verified':False, 'pcm_samples_decoded':False, 'source_url':URL, **_member_identity(member)}
     part_fd = None
     try:
         result['provenance'] = _provenance()
-        directory = _directory(root); result['resource_gate'] = _resources(directory, limit + 2*BUFFER)
+        directory = _directory(root, member); result['resource_gate'] = _resources(directory, limit + 2*BUFFER)
         part = directory / PART
         if part.exists() or part.is_symlink():
             if not resume: raise ValueError('existing cache requires --resume')
@@ -148,10 +188,10 @@ def acquire(root, report, *, resume=False, limit=MAX_GET, expected_cache_bytes=N
                 view = view[written:]
             os.fsync(part_fd)
         size = os.fstat(part_fd).st_size
-        if not PREFIX <= size <= COMPRESSED or os.pread(part_fd, PREFIX, 0) != prefix: raise ValueError('cache prefix or length mismatch')
+        if not member.prefix <= size <= member.compressed or os.pread(part_fd, member.prefix, 0) != prefix: raise ValueError('cache prefix or length mismatch')
         if resume and (size != expected_cache_bytes or _file_sha(part_fd) != expected_cache_sha256): raise ValueError('cache size or SHA-256 does not match prior report')
-        if size == COMPRESSED: raise ValueError('cache already complete; use --verify')
-        start = PAYLOAD+size; end = min(start+limit-1, PAYLOAD+COMPRESSED-1)
+        if size == member.compressed: raise ValueError('cache already complete; use --verify')
+        start = member.payload+size; end = min(start+limit-1, member.payload+member.compressed-1)
         cmd = ['curl','--disable','--silent','--show-error','--proto','=https','--max-redirs','0','--connect-timeout','8','--max-time','18','--max-filesize',str(end-start+1),'--header','Accept-Encoding: identity','--range',f'{start}-{end}','--write-out','%{json}',URL]
         result.update(command=cmd, cache_path=str(part), cache_before=size, start=start, end=end)
         with tempfile.TemporaryDirectory(prefix='locata-audio-') as tmp:
@@ -191,7 +231,7 @@ def acquire(root, report, *, resume=False, limit=MAX_GET, expected_cache_bytes=N
                 except BaseException:
                     os.ftruncate(part_fd, size); os.fsync(part_fd); raise
                 after = os.fstat(part_fd).st_size
-                result.update(complete=True, outcome=decision, range_complete=decision == 'complete', cache_payload_complete=after == COMPRESSED,
+                result.update(complete=True, outcome=decision, range_complete=decision == 'complete', cache_payload_complete=after == member.compressed,
                               whole_member_crc_verified=False, pcm_samples_decoded=False, cache_after=after, cache_after_sha256=_file_sha(part_fd))
             except Exception as exc:
                 if body:
@@ -236,16 +276,17 @@ def verify_deflate(path, partial, compressed_size, expanded_size, expected_crc, 
     finally: os.close(source_fd)
 
 
-def verify_cache(root, report):
+def verify_cache(root, report, *, member=None):
+    member = _selected_member(member)
     report_fd = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os,'O_NOFOLLOW',0), 0o600)
-    started = time.monotonic(); result = {'complete':False, 'scope':'Whole member validation only; no PCM sample decoding.'}
+    started = time.monotonic(); result = {'complete':False, 'scope':'Whole member validation only; no PCM sample decoding.', **_member_identity(member)}
     try:
         result['provenance'] = _provenance()
-        directory = _directory(root); result['resource_gate'] = _resources(directory, EXPANDED + BUFFER)
-        prefix = retained_prefix(); part = directory/PART
+        directory = _directory(root, member); result['resource_gate'] = _resources(directory, member.expanded + BUFFER)
+        prefix = retained_prefix() if member.recording == 1 else retained_recording2_prefix(member); part = directory/PART
         final = directory/WAVE; partial = directory/(WAVE+'.verify.part')
         if final.exists() or final.is_symlink(): raise FileExistsError('final WAV already exists')
-        result.update(verify_deflate(part, partial, COMPRESSED, EXPANDED, CRC, expected_prefix=prefix))
+        result.update(verify_deflate(part, partial, member.compressed, member.expanded, member.crc, expected_prefix=prefix))
         os.link(partial, final, follow_symlinks=False); partial.unlink()
         result.update(complete=True, wave_path=str(final), compressed_path=str(part))
     except Exception as exc: result['terminal_error'] = type(exc).__name__ + ': ' + str(exc)[:500]
@@ -267,6 +308,10 @@ R2_NAME = b'dev/task4/recording2/dicit/audio_array_dicit.wav'
 R2_COMPRESSED = 344312956
 R2_EXPANDED = 360775872
 R2_CRC = 0x4e30412c
+R2_LOCAL_HEADER = ROOT / 'outputs/p1r_spatial/locata_recording2_header_v1/chunk_0.json'
+R2_LOCAL_HEADER_SHA = 'e689054ff24c46d79836c1c7c67860ef36028527fc3632ce40fab9a7e207bc18'
+R2_WAVE_HEADER = ROOT / 'outputs/p1r_spatial/locata_recording2_header_v1/chunk_1.json'
+R2_WAVE_HEADER_SHA = 'a6bd07f09a4500b036f6e24916a4eceb320c03b7efd89a1856b44ae15134b5ef'
 
 
 def inspect_local_header(raw):
@@ -331,6 +376,8 @@ def _prior_r2_header(path, expected_sha):
     body = base64.b64decode(prior['body_base64'], validate=True)
     if (prior.get('complete') is not True or prior.get('probe') != 'recording2_local_header'
             or prior.get('member') != R2_NAME.decode('ascii')
+            or prior.get('local_header_offset') != R2_OFFSET or prior.get('compressed_bytes') != R2_COMPRESSED
+            or prior.get('expanded_bytes') != R2_EXPANDED or prior.get('declared_crc32') != f'{R2_CRC:08x}'
             or prior.get('directory_sha256') != R2_DIRECTORY_SHA or prior.get('start') != R2_OFFSET
             or prior.get('end') != R2_OFFSET + 29 or prior.get('body_bytes') != 30
             or prior.get('body_sha256') != _sha(body) or prior.get('status') != 206
@@ -340,6 +387,37 @@ def _prior_r2_header(path, expected_sha):
             or prior.get('headers', {}).get('Content-Encoding', 'identity').lower() != 'identity'):
         raise ValueError('prior report identity mismatch')
     return inspect_local_header(body)
+
+
+def retained_recording2_prefix(member):
+    if member != recording2_member(): raise ValueError('recording2 member identity mismatch')
+    if _sha(R2_DIRECTORY.read_bytes()) != R2_DIRECTORY_SHA: raise ValueError('directory artifact SHA mismatch')
+    local = _prior_r2_header(R2_LOCAL_HEADER, R2_LOCAL_HEADER_SHA)
+    raw = R2_WAVE_HEADER.read_bytes()
+    if _sha(raw) != R2_WAVE_HEADER_SHA: raise ValueError('recording2 wave header SHA mismatch')
+    row = json.loads(raw)
+    body = base64.b64decode(row['body_base64'], validate=True)
+    start = R2_OFFSET + 30; end = start + 65535
+    if (row.get('complete') is not True or row.get('probe') != 'recording2_wave_header'
+            or row.get('member') != R2_NAME.decode('ascii') or row.get('directory_sha256') != R2_DIRECTORY_SHA
+            or row.get('local_header_offset') != R2_OFFSET or row.get('compressed_bytes') != member.compressed
+            or row.get('expanded_bytes') != member.expanded or row.get('declared_crc32') != f'{member.crc:08x}'
+            or row.get('prior_header_sha256') != R2_LOCAL_HEADER_SHA or row.get('start') != start or row.get('end') != end
+            or row.get('body_bytes') != 65536 or len(body) != 65536 or row.get('body_sha256') != _sha(body)
+            or row.get('status') != 206 or row.get('returncode') != 0 or row.get('metrics', {}).get('ssl_verify_result') != 0
+            or row.get('headers', {}).get('Content-Range') != f'bytes {start}-{end}/{ARCHIVE_SIZE}'
+            or row.get('headers', {}).get('Content-Length') != '65536'
+            or row.get('headers', {}).get('Content-Encoding', 'identity').lower() != 'identity'
+            or row.get('local_header') != local or local['payload_offset'] != member.payload):
+        raise ValueError('recording2 wave header report mismatch')
+    prefix_offset = local['name_length'] + local['extra_length']
+    if body[:local['name_length']] != R2_NAME or prefix_offset != 76: raise ValueError('recording2 member name or prefix mismatch')
+    wave = inspect_wave_prefix(body[prefix_offset:])
+    expected = {'data_offset': 192, 'data_bytes': 360775680, 'frames': 3006464,
+                'channels': 15, 'sample_rate_hz': 48000, 'format': 3, 'bits_per_sample': 64,
+                'block_align': 120, 'byte_rate': 5760000, 'decoded_header_bytes': 192}
+    if wave != expected or row.get('wave_header') != expected: raise ValueError('recording2 WAV declaration mismatch')
+    return body[prefix_offset:]
 
 
 def _strict_range_request(report, result, start, length):

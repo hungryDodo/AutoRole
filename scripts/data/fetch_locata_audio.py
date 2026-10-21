@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--expected-cache-bytes', type=int)
     parser.add_argument('--expected-cache-sha256')
     parser.add_argument('--data-root')
+    parser.add_argument('--recording2', action='store_true')
     parser.add_argument('--report', type=Path)
     parser.add_argument('--prior-header-report', type=Path)
     parser.add_argument('--prior-header-sha256')
@@ -31,6 +32,7 @@ def main():
     if not args.resume and (args.expected_cache_bytes is not None or args.expected_cache_sha256 is not None): parser.error('cache expectations require --resume')
     if bool(args.prior_header_report) != bool(args.prior_header_sha256): parser.error('prior header report and SHA must be paired')
     if args.prior_header_report and not args.probe_recording2_header: parser.error('prior header arguments require probe mode')
+    if args.recording2 and (args.probe_recording2_header or args.recording2_metadata): parser.error('--recording2 applies to acquisition and verification only')
     if args.recording2_metadata:
         if args.report is None: parser.error('metadata mode requires --report')
         if args.data_root is not None: parser.error('metadata mode does not use a data root')
@@ -44,11 +46,12 @@ def main():
         print(json.dumps({key: value for key, value in result.items() if key != 'body_base64'}, sort_keys=True))
         return 0 if result['complete'] else 1
     root = source.cache_root(args.data_root)
+    member = source.recording2_member() if args.recording2 else source.recording1_member()
     if not args.actual and not args.verify:
-        print(json.dumps({'mode':'dry_run', 'cache_directory':str(root/source.RELATIVE), 'compressed_bytes':source.COMPRESSED, 'maximum_request_bytes':source.MAX_GET}))
+        print(json.dumps({'mode':'dry_run', 'cache_directory':str(root/member.relative), 'compressed_bytes':member.compressed, 'maximum_request_bytes':source.MAX_GET}))
         return 0
     if args.report is None: parser.error('--actual and --verify require --report')
-    result = source.acquire(root, args.report, resume=args.resume, expected_cache_bytes=args.expected_cache_bytes, expected_cache_sha256=args.expected_cache_sha256) if args.actual else source.verify_cache(root, args.report)
+    result = source.acquire(root, args.report, resume=args.resume, expected_cache_bytes=args.expected_cache_bytes, expected_cache_sha256=args.expected_cache_sha256, member=member) if args.actual else source.verify_cache(root, args.report, member=member)
     print(json.dumps(result, sort_keys=True))
     return 0 if result['complete'] else 1
 

@@ -87,7 +87,20 @@ def _identity(fd):
 class VerifiedLocataWave:
     """Open one verified selected member; samples are decoded only on request."""
 
-    def __init__(self, wave_path, verification_json, *, expected_verification_sha256):
+    def __init__(self, wave_path, verification_json, *, expected_verification_sha256, recording=1):
+        if isinstance(recording, bool) or not isinstance(recording, (int, np.integer)) or recording not in (1, 2):
+            raise ValueError('unsupported recording')
+        self.recording = recording
+        if recording == 2:
+            from autorole.data.locata_audio_source import recording2_member
+            self.member = recording2_member()
+            self.expanded, self.compressed, self.crc = self.member.expanded, self.member.compressed, f'{self.member.crc:08x}'
+            self.frames = (self.expanded - DATA_OFFSET) // BLOCK_ALIGN
+            self.data_bytes = self.frames * BLOCK_ALIGN
+            if self.data_bytes + DATA_OFFSET != self.expanded: raise ValueError('invalid recording layout')
+        else:
+            self.member = None
+            self.expanded, self.compressed, self.crc, self.frames, self.data_bytes = EXPANDED, COMPRESSED, CRC, FRAMES, DATA_BYTES
         self.wave_path = os.path.abspath(os.fspath(wave_path))
         self.report_path = os.path.abspath(os.fspath(verification_json))
         self.report_sha = expected_verification_sha256
@@ -118,22 +131,31 @@ class VerifiedLocataWave:
         report = json.loads(raw, object_pairs_hook=unique_object)
         if (not isinstance(report, dict) or report.get("complete") is not True
                 or report.get("whole_member_crc_verified") is not True
-                or report.get("crc32") != CRC or report.get("expanded_bytes") != EXPANDED
-                or report.get("compressed_bytes") != COMPRESSED
+                or report.get("crc32") != self.crc or report.get("expanded_bytes") != self.expanded
+                or report.get("compressed_bytes") != self.compressed
                 or report.get("wave_path") != self.wave_path):
             raise ValueError("verification report does not identify the selected member")
+        if self.member is not None and (report.get('source_recording') != 'dev/task4/recording2/dicit'
+                or report.get('member') != 'dev/task4/recording2/dicit/audio_array_dicit.wav'
+                or report.get('prefix_artifact_sha256') != self.member.header_sha
+                or report.get('declared_payload_offset') != self.member.payload
+                or report.get('declared_compressed_bytes') != self.member.compressed
+                or report.get('declared_expanded_bytes') != self.member.expanded
+                or report.get('declared_crc32') != self.crc
+                or report.get('declared_prefix_bytes') != self.member.prefix):
+            raise ValueError('verification report recording identity mismatch')
         expected_sha = report.get("sha256")
         if not isinstance(expected_sha, str) or len(expected_sha) != 64 or any(c not in "0123456789abcdef" for c in expected_sha):
             raise ValueError("invalid verification SHA-256")
         fd = _open_regular(self.wave_path)
         try:
             before = _identity(fd)
-            if before[2] != EXPANDED:
+            if before[2] != self.expanded:
                 raise ValueError("WAV size mismatch")
             digest = hashlib.sha256()
             offset = 0
-            while offset < EXPANDED:
-                chunk = os.pread(fd, min(BUFFER, EXPANDED - offset), offset)
+            while offset < self.expanded:
+                chunk = os.pread(fd, min(BUFFER, self.expanded - offset), offset)
                 if not chunk:
                     raise ValueError("truncated WAV")
                 digest.update(chunk)
@@ -149,8 +171,7 @@ class VerifiedLocataWave:
             raise
         return self
 
-    @staticmethod
-    def _validate_header(fd):
+    def _validate_header(self, fd):
         def read(offset, size):
             raw = os.pread(fd, size, offset)
             if len(raw) != size:
@@ -158,16 +179,16 @@ class VerifiedLocataWave:
             return raw
 
         magic, size, kind = struct.unpack("<4sI4s", read(0, 12))
-        if magic != b"RIFF" or kind != b"WAVE" or size + 8 != EXPANDED:
+        if magic != b"RIFF" or kind != b"WAVE" or size + 8 != self.expanded:
             raise ValueError("invalid RIFF header")
         pos = 12
         fmt = data = False
-        while pos < EXPANDED:
+        while pos < self.expanded:
             tag, length = struct.unpack("<4sI", read(pos, 8))
             start = pos + 8
             end = start + length
             next_pos = end + (length & 1)
-            if next_pos > EXPANDED:
+            if next_pos > self.expanded:
                 raise ValueError("truncated RIFF chunk")
             if tag == b"fmt ":
                 if fmt or length < 16:
@@ -177,18 +198,18 @@ class VerifiedLocataWave:
                 if values != (3, CHANNELS, RATE, BYTE_RATE, BLOCK_ALIGN, 64):
                     raise ValueError("unexpected WAV format")
             elif tag == b"data":
-                if data or start != DATA_OFFSET or length != DATA_BYTES or length != FRAMES * BLOCK_ALIGN:
+                if data or start != DATA_OFFSET or length != self.data_bytes or length != self.frames * BLOCK_ALIGN:
                     raise ValueError("invalid or duplicate data chunk")
                 data = True
             pos = next_pos
-        if pos != EXPANDED or not fmt or not data:
+        if pos != self.expanded or not fmt or not data:
             raise ValueError("missing WAV chunks")
 
     def history(self, cut, channels):
         """Return finite float64 history with shape (9600, number of channels)."""
         if self._fd is None:
             raise ValueError("reader is not open")
-        if isinstance(cut, bool) or not isinstance(cut, (int, np.integer)) or not HISTORY - 1 <= cut < FRAMES:
+        if isinstance(cut, bool) or not isinstance(cut, (int, np.integer)) or not HISTORY - 1 <= cut < self.frames:
             raise ValueError("invalid cut")
         channels = tuple(channels)
         if (not channels or any(isinstance(c, bool) or not isinstance(c, (int, np.integer)) or not 0 <= c < CHANNELS for c in channels)
@@ -211,10 +232,10 @@ class VerifiedLocataWave:
         if (isinstance(block_frames, bool) or not isinstance(block_frames, int)
                 or not 1 <= block_frames <= 4096):
             raise ValueError("block size must be between 1 and 4096 frames")
-        for start in range(0, FRAMES, block_frames):
+        for start in range(0, self.frames, block_frames):
             if self._fd is None or _identity(self._fd) != self._identity:
                 raise ValueError("WAV changed after verification")
-            count = min(block_frames, FRAMES - start)
+            count = min(block_frames, self.frames - start)
             raw = os.pread(self._fd, count * BLOCK_ALIGN, DATA_OFFSET + start * BLOCK_ALIGN)
             if len(raw) != count * BLOCK_ALIGN or _identity(self._fd) != self._identity:
                 raise ValueError("WAV changed or truncated")
