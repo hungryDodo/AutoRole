@@ -1,67 +1,66 @@
 # Repository cleanup checkpoint
 
-2026-10-20; branch `research/p1-data-semantics-20260901`; current pass starts at `2a3925e2`.
-Whole-tree structural/reference review plus targeted semantic consolidation, not a claim that
-every historical line was reread or every experiment reproduced. Previous details remain in Git.
+2026-10-21; branch `research/p1-data-semantics-20260901`; pass starts at `6c558b7b`.
+Whole-tree inventory/reference review and targeted semantic cleanup, not a claim that every
+historical line was reread or every experiment reproduced. Earlier checkpoints remain in Git.
 
-## Actual simplification in this pass
+## Actual DELETE / MERGE
 
-- Removed the duplicate `integer_reconstruction._topology` function and its two redundant imports.
-  Reuse `reconstruction_evaluation._topology` through an already-existing dependency.
-  Production file: **398 → 388 lines; 15,579 → 15,056 bytes**. No new helper layer or dependency.
-- Condensed the active state's repeated historical validation prose and evidence-ID list.
-  Earlier state: **189 lines / 22,215 bytes**. Current guide + state is about **220 lines**;
-  the state is about **13 KB**, down roughly **40%** in bytes. Goal and resource/safety bounds remain.
-  Historical facts/raws are still recoverable through the single experiment index and Git.
-- Added one lightweight structural regression and one deferred Torch behavioral regression.
-  No existing test, unique coverage, raw result, frozen config, metric or split was deleted.
-- Retained the just-finished geometry transfer failure in the existing index, not a new report.
-  Exact first range and 462,976-byte partial second range stay intact; pose CRC/geometry is unverified.
-- Corrected an active-summary arithmetic typo: prior gap/reference artifacts total **2,488,889 bytes**.
-  No original result or artifact identity was changed.
-- Refreshed the existing derived dashboard so the newest evidence and failed transfer are visible.
-  No new dashboard framework, Skill, governance file, archive or parallel ledger.
+- Deleted the 12-line duplicate UK-AIR `_kalman_update`; import the existing Indoor implementation
+  through an already-present dependency. Same `FieldModel`, NumPy operations and module API;
+  no new module, library or scientific method. Production file shrank by 11 net lines.
+- Removed the empty generated directory `outputs/dashboard/`; no file or evidence was inside.
+  The dashboard builder can recreate it for its optional browser fixture.
+- Replaced this stale cleanup handoff instead of adding another report. Corrected the active
+  state's obsolete source frontier using the already-finished transfer reports; Goal, hypotheses,
+  frozen TaskSpec and research route are unchanged. No download/research run launched by cleanup.
+- Previous topology/Intel consolidations are not counted again. No safe whole-file deletion
+  established; no cache/build tree or byte-identical tracked source/config/document found.
 
-Previous checkpoint `1b06e095` removed two Intel duplicate helpers (−23 production lines /
-−1,192 bytes). Those earlier changes are **not counted again** in this pass.
+## Coverage and KEEP
 
-## Whole-tree coverage and protection
+| Measure | Before | After |
+|---|---:|---:|
+| Regular files | 3,900 | 3,900 |
+| Directories, including root | 501 | 500 |
+| Logical size | ~3.23 GB | ~3.23 GB |
 
-- **3,850 regular files / 497 directories including root**, approximately **3.23 GB**,
-  excluding `.git`, `.venv` and symlink targets. Cleanup changes no file/directory count.
-  Disk remains evidence-dominated; this is code/context reduction, not a bulk disk-space claim.
-- Structural coverage: src587, scripts284, tests438, configs291, firmware67, docs7,
-  outputs1675, runs118, artifacts21, data5, legacy .researchops322; root/control/dashboard included.
-- **533 index records / 2,372 references / 2,053 unique artifacts / 3,048,239,697 bytes**.
-  All paths and sizes checked; earlier532 rows byte-identical. Five recent artifacts freshly hashed.
-  This is not a new full-store3GB hash audit. Failed, negative and superseded scientific evidence kept.
-- No cache/build tree, safe unreferenced whole source/test file or disposable worktree/branch found.
-  One worktree, two meaningful local branches, no stash. Old age/negative score is not a delete rule.
-- Existing small `HUMAN_REVIEW_QUEUE.csv` remains authoritative for protected uncertain work:
-  86 unindexed P1 support/restoration files (965,985B), historical delivery ZIP identities,
-  four pre-existing weekly-package scripts/tests. No mass move to an archive.
-- Pre-existing Makefile edits and those four files remain byte-identical and outside this change.
-  Hardware captures, firmware, licenses, third-party provenance and ResearchOps/hooks unchanged.
-- Active state and source register are current summaries. Historical raw/config contents were not edited.
+Counts exclude `.git`, `.venv` and symlink targets, including the external dataset store.
+Code, scripts, tests, configs, firmware, docs, root controls, dashboard and all five raw stores
+were included in the structural inventory. Code scan covered 1,306 Python files; source-only
+AST duplicate groups of at least eight lines fell from nine to eight. Remaining similar helpers
+are not automatically interchangeable: e.g. Intel Pareto routines resolve different metric vectors.
 
-## Fresh checks and limits
+- Single index unchanged: **536 records / 2,401 references / 2,082 unique artifacts /
+  3,052,402,746 declared bytes**. All artifact paths, sizes and row references resolve without
+  conflict; this is not a new 3GB content rehash. Original positives, negatives and failures kept.
+- Firmware, 21 hardware artifacts, licenses, third-party provenance and research infrastructure
+  unchanged. Large evidence stores and historical ZIP deliveries are not disposable build output.
+- **436 test files / 3,079 test definitions** remain classified once: unit343, integration42,
+  hardware-host39, integrity3, long-run9. Existing regression coverage was not deleted.
+- Three existing review categories remain in `HUMAN_REVIEW_QUEUE.csv`: uncertain weekly-package
+  work, unindexed P1 support/restoration material, and historical ZIP identities. No new archive.
+  Pre-existing Makefile changes and four untracked weekly-package files remain untouched.
+- One worktree, two meaningful local branches, no stash; `main` has unique commits, so no branch
+  or worktree was removed. Research Goal remains ACTIVE and scientifically incomplete.
 
-- **364 relevant tests passed in8.51s; four expensive replays deselected**.
-  Includes topology, provenance, repository hygiene, native-clock replay and new partial-transfer guard.
-- Original and canonical topology helper ASTs are identical; **11 isolated differential cases** match
-  using actual NumPy/graph code: weighted edges, invalid inputs, degree refusal and config fallbacks.
-  The lightweight consolidation guard rejects the original duplicate structure.
-- **Torch integration could not collect** under the existing1GiB cap:
-  `libtorch_cpu.so: failed to map segment from shared object`. Zero such tests ran; not reported PASS.
-  No resource-cap increase. Isolated checks are not a full Torch integration substitute.
-- **1,303 Python files compile without bytecode; all tracked292YAML,2JSON,5TOML parse**.
-  New/recent raw SHA validation:3rows/5artifacts/4,543,552B pass, historical config accessible.
-- Dashboard:533records/2053artifacts/0missing;35headline hashes and14pages/4charts/nav/filter checks pass.
-  Generated HTML is a derived local view, not a live simulator or browser-visual verification.
-- `git diff --check`, protected-five-file hashes, unchanged Goal and old-index-prefix checks pass.
-- Single numeric thread, nice19/idleIO, <=25s/1GiB stages; no training, preprocessing,
-  scientific rerun, download, hardware operation or long suite launched for this cleanup.
+## Fresh validation
 
-Maintenance complete. Goal remains ACTIVE and scientifically incomplete.
-Next: resume native geometry from the missing byte frontier3197016470, not by repeating retained
-bytes; geometry and a frozen native TaskSpec must precede audio/model work.
+- New reuse guard first failed on the duplicate, then **279 relevant tests passed in4.18s**.
+- Original and shared update ASTs match; **12 differential cases are bit-exact** across empty,
+  single, complete and reversed observation subsets. Independent static review found no cycle,
+  changed globals or API/monkeypatch regression. An initial one-node differential fixture was
+  invalid under the existing `FieldModel` contract; corrected to valid2/3/7-node fixtures.
+- **1,306 Python files compile without bytecode; 293 YAML, 2 JSON and 5 TOML files parse**.
+- **41 evidence-retention tests passed in4.29s; four expensive replays deselected**.
+  No training, preprocessing, hardware, long suite or Torch collection used for cleanup.
+- Guide + active state: **228 lines**. Evidence index, five protected human files, active Goal,
+  TaskSpec, source register, infrastructure and original evidence remain unchanged; diff check passes.
+
+## Resumable handoff
+
+The prior source transfer is terminal, not live: 15 accepted requests and a zero-byte TLS failure
+on request015. Preserve all17reports and the external54,753,308-byte partial. No full audio CRC,
+sample decode or model result exists. Next research action is to index that completed failure and
+diagnose transport; any later resume starts at byte3284045973 with the recorded size/SHA guard,
+not the obsolete pilot frontier. Cleanup does not reopen consumed evaluation boundaries.

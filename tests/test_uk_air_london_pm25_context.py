@@ -66,6 +66,13 @@ def _correlated(rows: int = 800, nodes: int = 5) -> tuple[np.ndarray, np.ndarray
     return values, observed
 
 
+def test_decoder_reuses_the_shared_field_update() -> None:
+    from autorole.data import indoor_spatial_patterns_context_transfer as indoor
+    from autorole.data import uk_air_london_pm25_context as uk_air
+
+    assert uk_air._kalman_update is indoor._kalman_update
+
+
 def test_missing_field_fit_uses_only_observed_consecutive_pairs() -> None:
     values, observed = _correlated()
     model = fit_missing_field_model(values[:500], observed[:500])

@@ -18,6 +18,7 @@ from autorole.data.indoor_spatial_patterns_context_transfer import (
     FEATURE_INDICES,
     RUN_CAP,
     ContextModel,
+    _kalman_update,
 )
 from autorole.data.indoor_spatial_patterns_reporting import FieldModel
 
@@ -324,18 +325,6 @@ def build_scheduled_trace(
         policy, reports, sensing, None, None, None,
         _trace_sha(policy, reports, sensing, None, None, None),
     )
-
-
-def _kalman_update(
-    state: np.ndarray, covariance: np.ndarray, nodes: np.ndarray,
-    observations: np.ndarray, field: FieldModel,
-) -> tuple[np.ndarray, np.ndarray]:
-    innovation = covariance[np.ix_(nodes, nodes)] + np.diag(field.measurement_variance[nodes])
-    gain = np.linalg.solve(innovation, covariance[nodes, :]).T
-    state = state + gain @ (observations - state[nodes])
-    covariance = covariance - gain @ covariance[nodes, :]
-    state[nodes] = observations
-    return state, (covariance + covariance.T) / 2
 
 
 def decode_trace(
