@@ -106,6 +106,93 @@ def test_fusion_synthetic_stage_has_all_candidates_and_stable_provenance(tmp_pat
     assert result['summaries']['energy']['4']['r2_in_sample_subset'] == [0, 1, 2, 3]
 
 
+def test_boundary_transition_age_is_causal_and_bins_are_left_closed():
+    target = np.zeros(13000, dtype=np.uint8); target[100:]=1; target[12000:]=2
+    cuts = np.array([0, 100, 2019, 2020, 9699, 9700], dtype=np.int64)
+    transitions, ages, bins = fusion.transition_age(target, cuts)
+    assert transitions.tolist() == [100, 12000]
+    assert ages.tolist() == [-1, 0, 1919, 1920, 9599, 9600]
+    assert bins.tolist() == [0, 1, 1, 2, 2, 3]
+    poisoned = target.copy(); poisoned[10000:] = 0
+    np.testing.assert_array_equal(fusion.transition_age(poisoned, cuts)[1], ages)
+    for bad_target, bad_cuts in [(target.astype(float), cuts), (target, cuts.astype(float)),
+                                  (target, np.array([-1])), (target.reshape(1, -1), cuts),
+                                  (target, cuts.reshape(1, -1))]:
+        with pytest.raises(ValueError, match='transition'): fusion.transition_age(bad_target, bad_cuts)
+
+
+def test_boundary_slices_classmix_empty_and_zero_error():
+    y = np.array([0, 1, 2, 0, 1, 2], dtype=np.uint8)
+    pred = y.copy(); bins = np.array([1, 1, 1, 3, 3, 3], dtype=np.uint8)
+    values = fusion.diagnostic_slices(y, pred, bins, np.ones(6, dtype=bool))
+    assert values['mid200']['metrics'] is None and values['mid200']['standardized_error'] is None
+    assert values['near_under200']['standardized_error'] == 0
+    assert values['stable200plus']['oracle_recoverable_errors'] == 0
+    assert values['stable200plus']['oracle_unavailable_errors'] == 0
+    assert fusion.priority(values['near_under200'], values['stable200plus'], 0, [2, 2, 2]) == 'insufficient'
+    missing = fusion.slice_metrics(y[:2], pred[:2])
+    assert fusion.standardized_error(missing, [2, 2, 2]) is None
+    confidence = fusion.confidence_summary(y, pred, np.ones(6))
+    assert confidence['0']['wrong']['mean'] is None
+    y = np.tile(np.arange(3, dtype=np.uint8), 16)
+    pred = y.copy(); pred[:16] = (pred[:16] + 1) % 3
+    values = fusion.diagnostic_slices(y, pred, np.array([1] * 24 + [3] * 24, np.uint8))
+    assert fusion.priority(values['near_under200'], values['stable200plus'], 16, [16, 16, 16]) == 'boundary_dominant'
+    mono = fusion.diagnostic_slices(np.repeat(y, 15), np.repeat(pred, 15),
+                                    np.repeat(np.array([1] * 24 + [3] * 24, np.uint8), 15), observations_per_cut=15)
+    assert mono['near40']['support'] == 360 and mono['near40']['unique_timecuts'] == 24
+    assert mono['near40']['class_counts_timecuts'] == [8, 8, 8]
+    shift = fusion.feature_shift(np.zeros((2, 15, 724), np.float32), np.array([0, 1]), np.zeros(724), np.ones(724))
+    assert shift['energy4']['all']['feature_values'] == 120
+    assert shift['energy4']['all']['per_channel'][0]['feature_values'] == 8
+
+
+def test_boundary_mode_exclusive_and_pinned_failure(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit): fusion.main(['--actual', '--diagnostics'])
+    monkeypatch.setattr(fusion.source, '_resources', lambda *args: {'synthetic': True})
+    monkeypatch.setattr(fusion.pilot, 'provenance', lambda: {'head': 'synthetic'})
+    paths = [tmp_path / name for name in ('result.json', 'rows.csv', 'arrays.npz')]
+    args = ['--diagnostics', '--r1-report', 'missing', '--r2-report', 'missing', '--energy-report', 'missing',
+            '--mlp-report', 'missing', '--fusion-report', 'missing', '--r2-metadata-dir', 'missing',
+            '--output-json', str(paths[0]), '--output-csv', str(paths[1]), '--output-npz', str(paths[2])]
+    assert fusion.main(args) == 1
+    assert json.loads(paths[0].read_text())['complete'] is False
+    assert not paths[1].exists() and not paths[2].exists()
+
+
+def test_boundary_synthetic_stage_rejects_changed_provenance(tmp_path, monkeypatch):
+    y = np.arange(256, dtype=np.uint8) % 3
+    data = {'features': np.zeros((256, 15, 724), np.float32), 'labels': y, 'cuts': np.arange(256)}
+    probs = np.full((2, 256, 15, 3), 1 / 3, dtype=np.float32)
+    summaries, masks = {}, {}
+    for method in ('energy', 'mlp'):
+        summaries[method], _, masks[method] = fusion.analyze(probs, [y, y])
+        for s in range(2):
+            summaries[method][f'r{s+1}_all15'] = {'metrics': pilot.metrics(y, np.zeros(256, dtype=int))}
+    saved = io.BytesIO()
+    np.savez_compressed(saved, energy_posterior=probs, mlp_posterior=probs,
+                        energy_oracle=masks['energy'], mlp_oracle=masks['mlp'],
+                        r1_labels=y, r2_labels=y, r1_cuts=data['cuts'], r2_cuts=data['cuts'])
+    raw = saved.getvalue()
+    artifact = {'path': '/synthetic.npz', 'sha256': pilot.sha(raw), 'size_bytes': len(raw)}
+    report = {'complete': True, 'schema': fusion.SCHEMA, 'csv_rows': 5940, 'artifacts': [artifact], 'summaries': summaries}
+    monkeypatch.setattr(fusion.pilot, '_read_pinned', lambda path, sha, cap: json.dumps(report).encode() if path == 'fusion' else raw)
+    monkeypatch.setattr(fusion, 'load_features', lambda *args: (data, {'synthetic': True}))
+    monkeypatch.setattr(fusion.pilot, 'load_frozen_model', lambda *args: ({'mean': np.zeros(724), 'std': np.ones(724)}, {}))
+    monkeypatch.setattr(fusion.pilot.qualifier, 'load_labels', lambda: [y, np.zeros_like(y)])
+    monkeypatch.setattr(fusion.pilot.qualifier, 'load_recording2_labels', lambda _: [y, np.zeros_like(y)])
+    monkeypatch.setattr(fusion.source, '_resources', lambda *args: {'synthetic': True})
+    seen = iter([{'head': 'before'}, {'head': 'changed'}])
+    monkeypatch.setattr(fusion.pilot, 'provenance', lambda: next(seen))
+    paths = [tmp_path / name for name in ('result.json', 'rows.csv', 'arrays.npz')]
+    args = ['--diagnostics', '--r1-report', 'r1', '--r2-report', 'r2', '--energy-report', 'e', '--mlp-report', 'm',
+            '--fusion-report', 'fusion', '--r2-metadata-dir', 'dir', '--output-json', str(paths[0]),
+            '--output-csv', str(paths[1]), '--output-npz', str(paths[2])]
+    assert fusion.main(args) == 1
+    report = json.loads(paths[0].read_text())
+    assert not report['complete'] and 'provenance changed' in report['terminal_error']
+
+
 def test_cohort_boundaries():
     ids, cuts = pilot.cohort()
     endpoints = np.arange(12000, pilot.front.FRAMES, 960)
