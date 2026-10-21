@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Dry-run by default; acquire one selected-member range or verify its cache."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / 'src') not in sys.path:
+    sys.path.insert(0, str(ROOT / 'src'))
+from autorole.data import locata_audio_source as source
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--actual', action='store_true')
+    mode.add_argument('--verify', action='store_true')
+    parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--expected-cache-bytes', type=int)
+    parser.add_argument('--expected-cache-sha256')
+    parser.add_argument('--data-root')
+    parser.add_argument('--report', type=Path)
+    args = parser.parse_args()
+    if args.resume and not args.actual: parser.error('--resume requires --actual')
+    if args.resume != (args.expected_cache_bytes is not None and args.expected_cache_sha256 is not None): parser.error('--resume requires both expected cache size and SHA-256')
+    if not args.resume and (args.expected_cache_bytes is not None or args.expected_cache_sha256 is not None): parser.error('cache expectations require --resume')
+    root = source.cache_root(args.data_root)
+    if not args.actual and not args.verify:
+        print(json.dumps({'mode':'dry_run', 'cache_directory':str(root/source.RELATIVE), 'compressed_bytes':source.COMPRESSED, 'maximum_request_bytes':source.MAX_GET}))
+        return 0
+    if args.report is None: parser.error('--actual and --verify require --report')
+    result = source.acquire(root, args.report, resume=args.resume, expected_cache_bytes=args.expected_cache_bytes, expected_cache_sha256=args.expected_cache_sha256) if args.actual else source.verify_cache(root, args.report)
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result['complete'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

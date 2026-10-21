@@ -1,4 +1,11 @@
 research_sources:
+  python_stream_deflate_reference:
+    title: Python zlib decompression objects and bounded output
+    url: https://docs.python.org/3/library/zlib.html
+    verified: "2026-10-21"
+    supported_claim: Nonzero_max_length_bounds_each_decompress_return;unconsumed_tail_must_be_fed_back;eof_distinguishes_truncation;unused_data_is_trailing_input;flush_length_is_initial_capacity_not_a_hard_output_limit.
+    consequence: Stream_selected_member_with64KiB_buffers_and_incremental_size_CRC_SHA_checks;no_unbounded_flush_or_whole_WAV_heap_buffer;partial_transport_is_not_source_admission.
+    limitation: CRC_is_integrity_not_cryptographic_authentication;library_API_correctness_does_not_establish_native_task_gain_or_physical_sync.
   locata_final_release_native_activity_2020:
     title: LOCATA Challenge final release documentation version 1.0
     url: https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf

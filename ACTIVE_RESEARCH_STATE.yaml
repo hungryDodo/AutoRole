@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-10-20"
+updated_at: "2026-10-21"
 status: ACTIVE
 phase: P1R_NATIVE_JOINT_ACTIVITY_ADMISSION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d0288516
+head_at_state_update: bab12dcb
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -21,7 +21,7 @@ operating_method:
   evidence: One EXPERIMENT_INDEX.jsonl and one source register; preserve all negative and frozen evidence.
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
-  current_priority: Native geometry and WAV declarations qualified; implement streaming source cache/CRC before bounded materialization and matched static/direct opportunity tests. No model or role gain yet.
+  current_priority: Validated streaming source reader; execute one capped materialization pilot before matched static/direct opportunity tests. No model or role gain yet.
 
 latest_decision:
   status: EXACT_SUBSET_DECOMPOSITION_INCONCLUSIVE__NATIVE_TEMPORAL_SPATIAL_SOURCE_PROBE_NEXT
@@ -78,15 +78,15 @@ ranked_hypotheses:
 
 current_experiment:
   id: locata_native_activity_v1
-  stage: HEADER_DECLARATIONS_VERIFIED__STREAMING_SOURCE_READER_NEXT
+  stage: STREAMING_READER_VERIFIED__CAPPED_ACQUISITION_PILOT
   config: configs/tasks/locata_native_activity.yaml
   frozen_design_commit: d0288516f8c624b7e886cdd59323b8f88c3a914a
-  result: outputs/p1r_spatial/locata_wav_header_v1/finalize_v1.json
+  result: outputs/p1r_spatial/locata_audio_materialization_v1/
   parent_result: outputs/p1r_spatial/locata_geometry_recovery_v1/finalize_v1.json
   observed: WAV_header_declares_float64_15ch48k_120byteframes_and2867119frames;65566HTTPbytes_received_only65460compressedpayloadB;no_samples_decoded_fullCRC613d42c5_unverified. Nominal pose geometry/clock qualification retained,not measurement precision.
-  next_probe: Implement streaming selected-member cache and incrementally bounded CRC/decode; exact missing archive span3229358125..3557425140 is328067016B. No new GET/training until acquisition limits and reader are checked.
+  next_probe: At most12serialGETs_each<=2MiB_newbytes<=24MiB into externaldatasetroot/locata selectedfile;carrypriorcache_size_SHA_beforeeachresume. Stopfirstunacceptedfailure;acceptedtimeoutpartialmayadvanceonlyfromnewmissingfrontier,notrepeatreceivedbytes.
   criterion: Frozen native task defines0/1/2instantaneous activity,200ms causal history,20ms stride,250ms common warmup,whole-recording fit/selection/decision boundaries andmatched static/direct costs; no speaker-disjoint/P7/wireless claim.
-  maximum_cost: Reader implementation/offline tests only now; future acquisition must have fixed batch bounds,one worker/thread25s/1GiB/nice19idleIO. Defer for PSIavg10>0.1percent/RAM<3GiB; no full archive,training,eval or hardware.
+  maximum_cost: Oneworker/thread/nice19idleIO,<=25s/1GiB per process,curl18s/connect8s/subprocess23s,max12GETs/24MiB thispilot;defer PSIavg10>0.1percent/RAM<3GiB/diskgate. No full archive,features,training,eval or hardware.
 
 source_boundaries:
   locata: Recording1_fulltimestamp_and3poses_CRC_SHA_PASS;420duplicateposes7168covered_first1ms_prestart_globalclockfalse;one_densearray_nominalgeometry_not_measurementprecision;WAVheader_only_compressedprefix_received_no_samples_decoded_fullaudioCRC_unverified;otherrecording_outcomes_eval_closed_no_task_wireless_orphysicalsyncclaim_ETagabsent_fullMD5unverified.
@@ -111,6 +111,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-mini-paid-prefix-v1-20261020
 
 latest_validation:
+  source_reader: 7offline_fault_tests_PASS0point16s_and276relatedchecks_PASS4expensive_deselected6point42s;20MiB_highcompression_fixture_instrumented_output<=4KiB;source_chunking64KiB_resume_size_SHA_foreignfiles_range_TLS_partial_CRC_EOF_and_nopublish_onerror_checked;dryCLI_noGET_nowrites. No real audio CRC claim.
   audio_header: Independent_retained_ZIP_prefix_RIFF_fmt_data_walk1PASS0point33s43deselected;269relatedchecks_PASS4expensive_deselected5point84s;float64_15ch48k_declared2867119frames_matches_labels_not_fullaudioCRC_or_decoded_sample_validation.
   native_clock: Full retained-byte CRC/SHA, 48kHz grid and all7169 nearest/floor VAD mappings independently replayed; 354 related checks passed, 4 expensive checks deselected. Duplicates/startup unavailability and original failed check retained.
   geometry: 12recoveryGETs_plus_original_partialprefix_unchanged_finalizer_PASS;independent_retained_bytes3memberCRC_poseclocks_andtransforms_replay1PASS0point62s42deselected;268relatedchecks_PASS4expensive_deselected6point17s;all2066paths_sizes_and13newhashes_PASS_prior533rows_unchanged. Priorfailurepreserved;nominal_table_consistency_not_metrology.
@@ -147,7 +148,7 @@ independent_work_available:
   - Current consumed wordclip controls support diagnosis, not threshold retuning or another model sweep. Other closed evaluation boundaries remain closed.
 
 next_action: >-
-  Implement a streaming selected-member source reader using existing dataset-root conventions and reuse65460retained compressed payload bytes;
-  verify bounded chunk/partial/decode/CRC fixtures,then freeze a resource-capped acquisition batch before any further GET. No full328MB heap buffer or fullarchive download.
+  Execute the frozen12request<=24MiB source-materialization pilot serially with scripts/data/fetch_locata_audio.py;
+  reuse65460retained bytes and verify prior run size/SHA at each resume. Preserve rejected bodies and failures; accepted transport partial is not source admission.
   No model training until fullaudio integrity,recording-level splits,paid inputs and bounded training plan are qualified; duplicate poses never become independent examples or zero-dt velocities.
   Keep the full Goal ACTIVE; dense-array metadata is not wide-deployment, role, radio or energy evidence.

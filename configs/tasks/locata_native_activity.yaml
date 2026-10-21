@@ -60,10 +60,20 @@ next_probe:
   criterion: Exact selected member identity and ZIP sizes, valid RIFF/WAVE format/sample rate/channel/frame-size metadata; partial prefix cannot certify full member CRC or audio/label sample-count agreement.
   resources: Serial one-thread nice19idleIO, each process<=25s/1GiB,curl18s/connect8s; preserve partials,stop on failure,no retries/audio scores/training/other recordings/eval/full archive.
 source_materialization_next:
-  action: Implement a streaming selected-member cache/CRC reader before acquiring the remaining payload; reuse65460compressed bytes already received.
+  action: Run validated selected-member reader in one bounded pilot batch; reuse65460compressed bytes already received. No model or feature computation.
+  command: scripts/data/fetch_locata_audio.py
   cache: Use the existing external dataset-root convention, not a base64-in-memory full-wave buffer or committed raw file.
   remaining_archive_span: [3229358125, 3557425140]
   remaining_bytes: 328067016
   admission: Whole-member CRC613d42c5 and exact344054472expanded bytes plus PCM sample count,channel order andcausal frontend checks must precede model/effect claims.
   resource_design: Stream to disk with fixed-size buffers,one worker/thread/nice19idleIO,<=25s/1GiB per stage; check free disk/RAM/PSI and freeze acquisition batch limits before further GETs. No full6.2GB archive.
-references: [locata_final_release_native_activity_2020, wav_container_header_semantics, mariotte_channel_combination_vad_osd_2024, rahou_bredin_multilatency_segmentation_2024, stoeter_chakrabarty_edler_habets_countnet_2018]
+  initial_batch:
+    maximum_requests: 12
+    maximum_bytes_per_request: 2097152
+    maximum_new_bytes: 25165824
+    reports: outputs/p1r_spatial/locata_audio_materialization_v1/
+    resume_guard: Each invocation requires the prior ordinary run result's cache size and SHA; reject changed or unknown suffix before GET. No additional registry.
+    transport: Exact HTTP206 range/content length/archive total/identity encoding/TLS;curl18s_total8s_connect23s_subprocess,no redirects/retries. Accepted curl28 partial is explicitly not a complete range; next request starts after received bytes.
+    stop: Stop on first unaccepted response,resource deferral,foreign file,integrity error,or batch cap. Preserve failures and partials; never overwrite an existing WAV or source cache.
+    admission_gate: Whole compressed-size/deflate-eof/expanded-size/CRC613d42c5 before source admission; even full payload byte count or one complete HTTP range is insufficient.
+references: [locata_final_release_native_activity_2020, wav_container_header_semantics, python_stream_deflate_reference, mariotte_channel_combination_vad_osd_2024, rahou_bredin_multilatency_segmentation_2024, stoeter_chakrabarty_edler_habets_countnet_2018]
