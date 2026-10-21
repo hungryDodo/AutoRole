@@ -13,7 +13,7 @@ splits:
   fit: dev/task4/recording1/dicit
   selection: dev/task4/recording2/dicit
   decision: dev/task4/recording3/dicit
-  current_admission: Recording1 poses,VADs and sample clock admitted; WAV headers only, no sample values decoded or full audio CRC verified. Other recordings need their own clock/label qualification before use.
+  current_admission: Recording1 poses,VADs sample clock and wholeWAV_CRC_EOF_size_SHA_verified;native_samples_andfrontend_not_yet_qualified. Other recordings need their own clock/label qualification before use.
   identity_boundary: Recording-disjoint, not claimed speaker-disjoint; filenames share talker IDs and their identity scope is not independently verified.
   confirmation: Three short recordings are a feasibility pilot, not population-level or frozen P7 confirmation.
 target:
@@ -45,7 +45,7 @@ admission:
   proceed: First establish legal count signal beyond trivial controls and a non-negligible matched static/direct opportunity on selection data before CTDE or role learning.
   reject_or_rework: Diagnose source/label/clock/decoder issues or static saturation; do not tune repeated decision outcomes or force positive dynamics.
   held_boundary: Do not open decision recording outcomes until the chosen method, cost, metrics and parser are frozen and checked.
-  model_status: Architecture and training cost not yet selected; no training is authorized by the following header-only probe.
+  model_status: Architecture and training cost not yet selected; source/frontend qualification does not authorize model fitting or a task-gain claim.
 frontend_admission_next:
   scope: Deterministic waveform/frontend qualification_only_after_fullmember_CRC_EOF_size_SHA;no_model_fitting_or_other_recording_access.
   input: Native48kHz_float64_15channel_interleaved;one_mono9600sample_trailing_history_at_each_inclusive_cut,no_resampling_or_new_delay.

@@ -1,6 +1,12 @@
 import hashlib
+import importlib.util
+import io
 import json
 import struct
+import zipfile
+import base64
+import binascii
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,8 +19,8 @@ def _reader(path, report_path):
         path, report_path, expected_verification_sha256=hashlib.sha256(report_path.read_bytes()).hexdigest())
 
 
-def _fixture(tmp_path, monkeypatch, *, fmt=3, truncate=False, duplicate=False):
-    frames = locata.HISTORY + 3
+def _fixture(tmp_path, monkeypatch, *, fmt=3, truncate=False, duplicate=False, frames=None):
+    frames = frames or locata.HISTORY + 3
     channels = 2
     align = channels * 8
     samples = np.arange(frames * channels, dtype="<f8").reshape(frames, channels) / 10000
@@ -175,3 +181,155 @@ def test_report_pin_and_duplicate_keys(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="duplicate"):
         with _reader(path, report_path):
             pass
+
+
+def _qualifier():
+    path = Path(__file__).resolve().parents[1] / "scripts/data/check_locata_activity.py"
+    spec = importlib.util.spec_from_file_location("check_locata_activity", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_iter_blocks_bounded_and_identity(tmp_path, monkeypatch):
+    path, report, _, samples = _fixture(tmp_path, monkeypatch)
+    with _reader(path, report) as reader:
+        blocks = list(reader.iter_blocks(1000))
+        assert max(map(len, blocks)) <= 1000
+        np.testing.assert_array_equal(np.concatenate(blocks), samples)
+        with pytest.raises(ValueError):
+            list(reader.iter_blocks(4097))
+        with path.open("ab") as out:
+            out.write(b"x")
+        with pytest.raises(ValueError):
+            next(reader.iter_blocks())
+
+
+def test_iter_blocks_reject_nonfinite(tmp_path, monkeypatch):
+    path, report_path, report, samples = _fixture(tmp_path, monkeypatch)
+    samples[-1, 1] = np.inf
+    raw = bytearray(path.read_bytes())
+    raw[locata.DATA_OFFSET:] = samples.tobytes()
+    path.write_bytes(raw)
+    report["sha256"] = hashlib.sha256(raw).hexdigest()
+    report_path.write_text(json.dumps(report))
+    with _reader(path, report_path) as reader:
+        with pytest.raises(ValueError):
+            list(reader.iter_blocks())
+
+
+def test_vad_and_cached_archive_strictness():
+    qualifier = _qualifier()
+    np.testing.assert_array_equal(qualifier.parse_vad(b"VAD\n0 1\n1 0\n", 4), [0, 1, 1, 0])
+    for bad in (b"BAD\n0 1", b"VAD\n0 1.0", b"VAD\n0 2", b"VAD\n0"):
+        with pytest.raises(ValueError):
+            qualifier.parse_vad(bad, 2)
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("vad.txt", b"VAD\n0 1\n")
+    raw = stream.getvalue()
+    attempt = {"start": 0, "end": len(raw) - 1, "bytes": len(raw), "status": 206,
+               "body_base64": base64.b64encode(raw).decode(), "body_sha256": hashlib.sha256(raw).hexdigest(),
+               "headers": {"Content-Range": f"bytes 0-{len(raw)-1}/{len(raw)}"}}
+    directory = {"archive_bytes": len(raw), "attempts": [attempt]}
+    with qualifier.cached_archive(directory, []) as archive:
+        assert archive.read("vad.txt") == b"VAD\n0 1\n"
+    attempt["body_sha256"] = "0" * 64
+    with pytest.raises(ValueError):
+        qualifier.cached_archive(directory, [])
+
+
+def test_dry_run_and_qualification(tmp_path, monkeypatch, capsys):
+    qualifier = _qualifier()
+    monkeypatch.setattr(qualifier, "qualify", lambda *args: pytest.fail("dry run accessed source"))
+    assert qualifier.main([]) == 0
+    assert json.loads(capsys.readouterr().out)["mode"] == "dry_run"
+
+
+def test_retained_label_replay_checks_member_integrity(tmp_path, monkeypatch):
+    qualifier = _qualifier()
+    monkeypatch.setattr(locata, "FRAMES", 4)
+    bodies = [b"VAD\n0 1 1 0\n", b"VAD\n1 1 0 0\n"]
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, body in zip(qualifier.NAMES, bodies):
+            archive.writestr(name, body)
+    raw = stream.getvalue()
+    attempt = {"start": 0, "end": len(raw) - 1, "bytes": len(raw), "status": 206,
+               "body_base64": base64.b64encode(raw).decode(), "body_sha256": hashlib.sha256(raw).hexdigest(),
+               "headers": {"Content-Range": f"bytes 0-{len(raw)-1}/{len(raw)}"}}
+    directory_raw = json.dumps({"complete": True, "archive_bytes": len(raw), "attempts": [attempt]}).encode()
+    directory_path = tmp_path / "directory.json"
+    directory_path.write_bytes(directory_raw)
+    directory_sha = hashlib.sha256(directory_raw).hexdigest()
+    members = [{"name": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
+                "crc32": f"{binascii.crc32(body) & 0xffffffff:08x}", "crc_verified": True}
+               for name, body in zip(qualifier.NAMES, bodies)]
+    activity_path = tmp_path / "activity.json"
+    def pin_activity():
+        raw = json.dumps({"complete": True, "parent_sha256": directory_sha,
+                          "members": members, "new_attempts": []}).encode()
+        activity_path.write_bytes(raw)
+        monkeypatch.setattr(qualifier, "ACTIVITY_SHA", hashlib.sha256(raw).hexdigest())
+    monkeypatch.setattr(qualifier, "ACTIVITY", activity_path)
+    monkeypatch.setattr(qualifier, "DIRECTORY", directory_path)
+    monkeypatch.setattr(qualifier, "DIRECTORY_SHA", directory_sha)
+    pin_activity()
+    labels = qualifier.load_labels()
+    np.testing.assert_array_equal(labels[0], [0, 1, 1, 0])
+    members[0]["sha256"] = "0" * 64
+    pin_activity()
+    with pytest.raises(ValueError, match="member integrity"):
+        qualifier.load_labels()
+
+
+def test_synthetic_qualification(tmp_path, monkeypatch):
+    qualifier = _qualifier()
+    path, report, _, samples = _fixture(tmp_path, monkeypatch, frames=16000)
+    labels = [np.zeros(16000, dtype=np.uint8), np.ones(16000, dtype=np.uint8)]
+    monkeypatch.setattr(qualifier, "load_labels", lambda: labels)
+    pin = hashlib.sha256(report.read_bytes()).hexdigest()
+    arrays, result = qualifier.qualify(path, report, pin)
+    assert arrays["features"].shape == (5, 2, 724)
+    assert result["endpoint_count"] == 5
+    assert result["endpoint_target_counts"] == [0, 5, 0]
+    np.testing.assert_allclose(result["channel_rms"], np.sqrt(np.mean(samples ** 2, axis=0)))
+    assert result["channel_abs_gt_one_count"] == (np.abs(samples) > 1).sum(axis=0).tolist()
+
+
+def test_cli_failure_report_and_existing_output_guard(tmp_path, monkeypatch):
+    qualifier = _qualifier()
+    report = tmp_path / "result.json"
+    npz = tmp_path / "features.npz"
+    args = ["--actual", "--wave", "missing.wav", "--verification-report", "missing.json",
+            "--verification-sha256", "0" * 64, "--output-json", str(report), "--output-npz", str(npz)]
+    def fail(*args):
+        raise ValueError("synthetic source failure")
+    monkeypatch.setattr(qualifier, "qualify", fail)
+    assert qualifier.main(args) == 1
+    result = json.loads(report.read_text())
+    assert result["complete"] is False and "synthetic source failure" in result["terminal_error"]
+    assert "provenance" in result and "elapsed_seconds" in result and not npz.exists()
+    original = report.read_bytes()
+    monkeypatch.setattr(qualifier, "qualify", lambda *args: pytest.fail("existing output opened source"))
+    assert qualifier.main(args) == 1
+    assert report.read_bytes() == original and not npz.exists()
+
+
+def test_cli_synthetic_success_binds_npz(tmp_path, monkeypatch):
+    qualifier = _qualifier()
+    path, verification, _, _ = _fixture(tmp_path, monkeypatch, frames=16000)
+    monkeypatch.setattr(qualifier, "load_labels", lambda: [np.zeros(16000, dtype=np.uint8)] * 2)
+    report = tmp_path / "result.json"
+    npz = tmp_path / "features.npz"
+    args = ["--actual", "--wave", str(path), "--verification-report", str(verification),
+            "--verification-sha256", hashlib.sha256(verification.read_bytes()).hexdigest(),
+            "--output-json", str(report), "--output-npz", str(npz)]
+    assert qualifier.main(args) == 0
+    result = json.loads(report.read_text())
+    assert result["complete"] and result["pcm_samples_decoded"] and result["features_computed"]
+    assert not result["model_training"] and not result["eval_data_opened"]
+    assert result["npz_artifact"] == {"path": str(npz), "size_bytes": npz.stat().st_size,
+                                      "sha256": hashlib.sha256(npz.read_bytes()).hexdigest()}
+    with np.load(npz) as arrays:
+        assert arrays["features"].shape == (5, 2, 724)

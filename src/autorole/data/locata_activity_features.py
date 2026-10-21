@@ -142,6 +142,7 @@ class VerifiedLocataWave:
                 raise ValueError("WAV SHA-256 or identity mismatch")
             self._validate_header(fd)
             self._identity = before
+            self.wave_sha256 = expected_sha
             self._fd = fd
         except BaseException:
             os.close(fd)
@@ -202,6 +203,25 @@ class VerifiedLocataWave:
         if not np.isfinite(result).all():
             raise ValueError("nonfinite WAV samples")
         return result
+
+    def iter_blocks(self, block_frames=4096):
+        """Yield finite sequential interleaved blocks without caching the recording."""
+        if self._fd is None:
+            raise ValueError("reader is not open")
+        if (isinstance(block_frames, bool) or not isinstance(block_frames, int)
+                or not 1 <= block_frames <= 4096):
+            raise ValueError("block size must be between 1 and 4096 frames")
+        for start in range(0, FRAMES, block_frames):
+            if self._fd is None or _identity(self._fd) != self._identity:
+                raise ValueError("WAV changed after verification")
+            count = min(block_frames, FRAMES - start)
+            raw = os.pread(self._fd, count * BLOCK_ALIGN, DATA_OFFSET + start * BLOCK_ALIGN)
+            if len(raw) != count * BLOCK_ALIGN or _identity(self._fd) != self._identity:
+                raise ValueError("WAV changed or truncated")
+            block = np.frombuffer(raw, dtype="<f8").reshape(count, CHANNELS)
+            if not np.isfinite(block).all():
+                raise ValueError("nonfinite WAV samples")
+            yield block
 
     def __exit__(self, *args):
         if self._fd is not None:
