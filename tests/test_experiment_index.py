@@ -21,14 +21,9 @@ validate_index = MODULE.validate_index
 git_history_has_config = MODULE._git_history_has_config
 
 
-def test_locata_zip_directory_replays_without_audio_or_network() -> None:
-    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
-    row = next(r for r in records if r["id"] == "autorole-p1r-locata-zip-metadata-v1-20261020")
-    raw = (ROOT / row["raw_result"]).read_bytes()
-    assert len(raw) == row["artifacts"][0]["size_bytes"] and hashlib.sha256(raw).hexdigest() == row["raw_result_sha256"]
-    result = json.loads(raw)
+def _locata_cached_zip(result, extra_attempts=()):
     chunks = []
-    for attempt in result["attempts"]:
+    for attempt in [*result["attempts"], *extra_attempts]:
         body = base64.b64decode(attempt["body_base64"], validate=True)
         assert len(body) == attempt["bytes"] == attempt["end"] - attempt["start"] + 1
         assert hashlib.sha256(body).hexdigest() == attempt["body_sha256"] and attempt["status"] == 206
@@ -49,13 +44,59 @@ def test_locata_zip_directory_replays_without_audio_or_network() -> None:
                     return value
             raise AssertionError("directory requested an unretained archive range")
 
-    with zipfile.ZipFile(CachedOnly()) as archive:
+    return zipfile.ZipFile(CachedOnly())
+
+
+def test_locata_zip_directory_replays_without_audio_or_network() -> None:
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-locata-zip-metadata-v1-20261020")
+    raw = (ROOT / row["raw_result"]).read_bytes()
+    assert len(raw) == row["artifacts"][0]["size_bytes"] and hashlib.sha256(raw).hexdigest() == row["raw_result_sha256"]
+    result = json.loads(raw)
+    with _locata_cached_zip(result) as archive:
         assert len(archive.infolist()) == 921 == result["directory_entry_count"]
         for entry in result["entries"]:
             item = archive.getinfo(entry["name"])
             assert [item.file_size, item.compress_size, item.header_offset, f'{item.CRC:08x}'] == [entry[k] for k in ("size", "compressed_size", "local_header_offset", "crc32")]
     assert result["complete"] and len(result["entries"]) == 11 and result["received_body_bytes"] == 182765
     assert not any(row["boundaries"][k] for k in ("member_payloads_downloaded", "audio_downloaded", "eval_data_opened", "ETag_consistency_verified", "whole_archive_md5_verified", "VAD_targets_admitted", "native_audio_clock_admitted", "role_evidence"))
+
+
+def test_locata_activity_metadata_replays_only_three_retained_members() -> None:
+    import numpy as np
+
+    records = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]
+    row = next(r for r in records if r["id"] == "autorole-p1r-locata-activity-metadata-v1-20261020")
+    raw = (ROOT / row["raw_result"]).read_bytes()
+    assert len(raw) == row["artifacts"][0]["size_bytes"] == 66657
+    assert hashlib.sha256(raw).hexdigest() == row["raw_result_sha256"] == "fcd325820e4f2d47ba1a297d542416af04b95adeadc6299f751ece174cb37c3b"
+    result = json.loads(raw)
+    directory_raw = (ROOT / "outputs/p1r_spatial/locata_zip_metadata_v1.json").read_bytes()
+    directory = json.loads(directory_raw)
+    assert hashlib.sha256(directory_raw).hexdigest() == result["parent_sha256"] == "2446ce868d5df9a0c0bfc8947001a48c0eaf8476f163badb2509e375619880ff"
+    assert result["complete"] and not result["clock_admitted"] and result["new_received_bytes"] == 36897
+    names = ["VAD_dicit_talker1.txt", "VAD_dicit_talker2.txt", "required_time.txt"]
+    prefix = "dev/task4/recording1/dicit/"
+    assert [member["name"] for member in result["members"]] == [prefix + n for n in names]
+    with _locata_cached_zip(directory, result["new_attempts"]) as archive:
+        bodies = [archive.read(prefix + name) for name in names]
+    for member, body in zip(result["members"], bodies):
+        assert len(body) == member["bytes"] and hashlib.sha256(body).hexdigest() == member["sha256"]
+        assert f"{binascii.crc32(body) & 0xffffffff:08x}" == member["crc32"] and member["crc_verified"]
+    labels = []
+    for body in bodies[:2]:
+        header, payload = body.split(b"\n", 1)
+        assert header.strip() == b"VAD"
+        values = np.fromstring(payload.decode("ascii"), sep=" ", dtype=np.float64)
+        assert len(values) == 2867119 and np.all((values == 0) | (values == 1))
+        labels.append(values.astype(np.uint8))
+    assert np.bincount(labels[0] + labels[1], minlength=3).tolist() == [231171, 1157074, 1478874]
+    assert [int(np.count_nonzero(v[1:] != v[:-1])) for v in labels] == [45, 25]
+    lines = bodies[2].decode("ascii").splitlines()
+    assert lines[0].split() == ["year", "month", "day", "hour", "minute", "second", "valid_flag"]
+    assert len(lines) - 1 == result["required_time"]["row_count"] == 7169
+    assert all(len(fields) == 7 and fields[-1] == "1" for fields in (line.split() for line in lines[1:]))
+    assert not result["clock_admitted"] and "no audio" in result["scope"].lower()
 
 
 def test_locata_public_metadata_does_not_admit_unread_corpus() -> None:
@@ -742,12 +783,12 @@ def test_segment_reference_retains_author_blob_without_alignment_claim() -> None
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=526, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=527, require_local=True
     )
-    assert summary["unique_ids"] == 526
+    assert summary["unique_ids"] == 527
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2032
-    assert summary["verified_local_artifacts"] == 2032
+    assert summary["unique_artifacts"] == 2033
+    assert summary["verified_local_artifacts"] == 2033
     assert summary["missing_local_artifacts"] == 0
 
 

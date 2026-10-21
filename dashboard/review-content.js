@@ -36,9 +36,9 @@ window.AUTOROLE_REVIEW = {
     ['不同任务不能合成一个增益数字','AP、MSE、事件检出、字节、p99 与能耗分别对应不同目标。当前不能把北京的采样节省、LAB1 的时序收益和 Runtime 加速拼成一个 Pareto 结论。']
   ],
   directions: [
-    {id:'history',rank:1,title:'时间对齐的空间共享推理与资源责任',status:'源恢复完成；增强后探索性可行性通过',
+    {id:'history',rank:1,title:'时间对齐的空间共享推理与资源责任',status:'付费前缀负结果；原生联合活动准入中',
       story:'保留广泛/变密度部署、同构节点、共享 local int8、CTDE 与快慢状态目标；不能以格式检查或简单 VAD 替代联合资源角色。',
-      problem:'LibriWASN 连续标签仍未准入；新增 dEchorate 的标题与房间描述冲突，接收器字段也不遵从通用 SOFA 局部坐标解释。不能静默变换或猜测采集条件。',
+      problem:'LibriWASN 连续标签仍未准入。LOCATA 已取得两条真实 VAD 与时间参考，但音频样本时间戳及几何尚未准入；阵列通道不能冒称独立无线设备。dEchorate 的房间描述与坐标解释限制仍保留。',
       mechanism:'以原始实测滤波器与精确匹配的标注坐标构造显式反事实；先核验高斯驱动下的联合协方差和因果卷积，再评估丰富任务的强静态、直接控制与慢状态。物理、网络、实际信息流分开。',
       evidence:'固定 64 / 128 / 256 fit 的 cheap、spectral linear、MLP 在同一已消费 32 片段 / 10 speaker groups dev 上分别为 28.125 / 28.125 / 37.5%、31.25 / 34.375 / 37.5%、28.125 / 40.625 / 40.625%；256 shuffle 为 12.5%。MLP 256−64 为 +3.125 pp，探索性配对 speaker-group bootstrap 95% 区间 [−20.690, 29.277] pp；256 终点未达到 50% 门槛。dechorate 实测 20 对响应及 Gaussian 桥接仍是合成校准，不是原生任务或角色收益。',
       closest:'dEchorate 提示合成需原生验证；FI-RASS（Interspeech 2025）已联合选择节点与码率，不能把关闭节点本身当创新。SACC 与多延迟分段是共享语义融合的强先例；分批或分段数据不自动给出共同动态真值。',
@@ -76,6 +76,8 @@ window.AUTOROLE_REVIEW = {
     {step:'E5',title:'冻结确认与论文故事',state:'当前尚未达到',purpose:'得到可投稿的稳定贡献而非一条漂亮 demo。',design:'新年份/域、跨 N/密度/拓扑/故障，固定 seeds 和边界；置信区间、失败分层、强对照与复现脚本。',cost:'只有 pilot 有信号才扩展；未打开的 held 数据保持封闭。',decision:'在贡献机制、一般性和整系统指标都支持之后形成论文与真实 simulator 演示。'}
   ],
   papers: [
+    {id:'wei_gat_wireless_acoustic_fusion_2026',date:'2026',verifiedOn:'2026-10-20',title:'Flexible and Efficient Feature-Level Fusion With Wireless Acoustic Sensors Using Graph Attention Networks',status:'IEEE IoT Journal · 仅官方元数据与摘要核验',url:'https://imec-publications.be/entities/publication/fecfcd0e-acdd-4133-92bb-ade56be59f46/full',method:'摘要提出 GAT 特征融合、消息压缩与可变传感器拓扑。',result:'未取得全文、代码或结果表，不引用量化收益。',use:'图融合、消息压缩和节点增删鲁棒性本身已有先例；不能用另一个融合网络代替付费角色收益论证。',limit:'节点选择、局部信息切面、数据、消息维度、计算和能耗协议仍未核验。'},
+    {id:'locata_final_release_native_activity_2020',date:'2020 v1',verifiedOn:'2026-10-20',title:'LOCATA final-release data documentation',status:'官方最终版文档 · §2–6 与 DICIT 几何表核验',url:'https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf',method:'真实多声源活动、光学位姿和显式采样时间戳；DICIT 阵列有已知通道坐标。',result:'本项目实际恢复两条 VAD 和时间参考文件并通过 CRC；尚无模型或角色结果。',use:'先核验音频索引、活动标签及几何，再设计原生连续多源任务，避免人为构造慢状态收益。',limit:'单阵列同步通道不是广域独立无线节点；VAD 索引高度相关，尚未完成音频时钟映射。'},
     {id:'firass2025',date:'2025-08-17',title:'Joint Rate Allocation and Sensor Selection for Speech Enhancement in Wireless Acoustic Sensor Networks',status:'Interspeech 2025 · 全文已核验',url:'https://www.isca-archive.org/interspeech_2025/hu25g_interspeech.pdf',method:'集中 FC，联合码率分配与频率一致的节点组稀疏选择；重加权、凸松弛与整数舍入。',result:'作者仿真在其质量约束下报告更高能效；不是 AutoRole 复现或小板能耗。',use:'将联合节点选择、码率与 sleep 纳入强解析控制；共享模型和慢状态需回答它未检验的内容/责任问题。',limit:'依赖全局声学/噪声统计；模型含 TX 与激活 self-cost，但没有本项目 inference、监听、多跳或实测 nRF 能耗，不能直接搬用焦耳或新颖性结论。'},
     {id:'cord_landwehr_spatiospectral_diarization_2025',date:'2025 v2',verifiedOn:'2026-10-20',title:'Spatio-spectral diarization: TDOA segmentation + embedding clustering',status:'主来源：Interspeech 2025，§2–4 / 表1–3',url:'https://arxiv.org/html/2506.16228v2',method:'先用空间线索分段，再波束形成与 ResNet34 表征聚类；分布式四通道假设 STO/SRO 已校正。',result:'论文分布式平均 DER 为 3.79% / 3.92%，不是本项目复现；低通扬声器会被反射规则误删。',use:'增加源与设备频响、增益和同步成本控制；核对作者 activity_orig 与减2秒 onset 的时钟，不能盲抄标签。',limit:'集中式完整音频和段级全局聚类不是付费因果 MCU；半静态拼接不等于连续移动，也不证明角色必要性。'},
     {id:'mariotte_channel_combination_vad_osd_2024',date:'2024 v1',verifiedOn:'2026-10-20',title:'Channel-Combination Algorithms for Robust Distant VAD and OSD',status:'主来源：arXiv 2402.08312，II–V / IX',url:'https://arxiv.org/html/2402.08312',method:'逐帧 0/1/2+ 分类，SACC 动态通道加权与通道数量不变训练。',result:'任务、动态融合和通道遮蔽已有先例；不是 AutoRole 的新角色结果。',use:'加入计价且合法的动态幅度/后验融合，不只比较固定均值；保持采集、计算、消息和输入时点一致。',limit:'集中式阵列特征不是分布式 mono MCU；相位融合需要有效时钟，BLSTM 和归一化须另审因果性。'},
