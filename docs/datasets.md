@@ -216,6 +216,14 @@ The initial design range ended at 2023-05-01 and later outcomes remain sealed. H
 not admit a persistent station-mode route. The source can support masked environmental field
 diagnostics, but not measured radio, relay, retry, or energy claims.
 
+The frozen native-minimum source qualification
+(`autorole-p1r-freiburg-native-minimum-qualification-v2-20261025`) requires at least 168
+hours per month with all 41 temperatures observed and finite. Its independently rebuilt
+September--April counts are `0, 0, 155, 718, 571, 515, 204, 0` hours, so this protocol stops
+before policy scoring. The retained timestamp-conversion failure and corrected qualification
+do not change the station roster, mask or threshold. This limits full-network minimum truth;
+it does not reject other masked field tasks or measure any policy effect.
+
 SensorScope remains an unselected fallback. The official
 [record API](https://zenodo.org/api/records/2654726) declares open access and CC BY 4.0;
 the retained metadata snapshot is indexed as

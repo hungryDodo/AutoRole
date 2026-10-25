@@ -1828,6 +1828,12 @@ datasets:
       Climate article, DOI 10.1016/j.uclim.2025.102496. Initial AutoRole
       design work may decode only 2022-09-01 through 2023-04-30; May-August
       2023 outcomes remain sealed behind a separate terminal contract.
+    full_field_truth_boundary: >-
+      The indexed 2026-10-25 native-minimum source qualification requires 168
+      complete observed hours per month for all 41 temperatures and fails before
+      policy scoring. September-April counts are 0,0,155,718,571,515,204,0 hours;
+      see autorole-p1r-freiburg-native-minimum-qualification-v2-20261025.
+      Imputed finite source values cannot replace missing minimum truth.
     files:
       - name: hourly_temperature_humidity
         url: https://zenodo.org/api/records/12732565/files/Freiburg_AWS_20220901_20230831_gap_filled_data_ta_rh_Plein_et_al.csv/content
