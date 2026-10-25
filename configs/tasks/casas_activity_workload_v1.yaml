@@ -1,0 +1,38 @@
+schema: autorole.casas.activity-workload.v1
+status: frozen_fit_only_descriptive_cost_feasibility
+source:
+  result_path: outputs/p1r_activity/casas_activity_fit_prepare_v1/fit/result.json
+  result_sha256: a5815381e80bf6c77bffe2b78b91abc2ef73364dd2feb67a63cdb9411800fa50
+  arrays_path: outputs/p1r_activity/casas_activity_fit_prepare_v1/fit/fit.npz
+  arrays_sha256: 58303128c78844de0f16f740b768e4d32b746c8a6d144ca2eb4492649b5b0b13
+scope:
+  allowed: FIT_counts_and_private_scoring_mask_only_no_model_or_quality_scores
+  other_source_values_or_fine_labels: closed
+  purpose: quantify_raw_event_push_strong_control_before_local_NN_or_role_implementation
+analysis:
+  fixed_bin_seconds: 10
+  populations: all_fixed_ticks_and_private_scored_onset_ticks
+  report_caps_per_tick: [1, 2, 4]
+  distributions: exact_histogram_mean_nearest_rank_median_p95_p99_max
+  event_push: one_report_per_PIR_with_nonzero_record_count_in_current_fixed_interval
+  counters: ON_OFF_lossless_only_within_uint16_range_checked_not_saturated
+  illustrative_logical_payload_bytes:
+    node_id: 1
+    raw_ON_OFF_uint16_pair: 4
+    local_int8_scores_per_class: 1
+  privacy: scoring_mask_is_evaluator_only_never_controller_clock_or_action_input
+  costs: count_all31_local_counter_prechecks_every_tick_and_all84079_FIT_PIR_records
+interpretation:
+  transport: ideal_delivered_push_and_shared_fixed_clock_silence_semantics_explicit_not_measured_radio_or_reliability
+  exclusions: framing_security_control_heartbeats_retransmission_and_physical_energy_not_estimated
+  no_claim: task_quality_Pareto_dominance_physical_cost_or_independent_confirmation
+  next_decision: raw_push_must_be_a_control_if_further_models_proceed;do_not_invent_deadline_or_cost_weights_to_exclude_it
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

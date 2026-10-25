@@ -25,6 +25,7 @@ UNIT_TESTS := \
 	tests/test_casas_source_metadata.py \
 	tests/test_casas_clock.py \
 	tests/test_casas_activity.py \
+	tests/test_casas_workload.py \
 	tests/test_paid_coordination.py \
 	tests/test_locata_audio_source.py \
 	tests/test_locata_activity_features.py \
