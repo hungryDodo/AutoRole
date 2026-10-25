@@ -21,6 +21,7 @@ from autorole.data.sensorscope_cohort import SearchBudgetExceeded, best_cohort_f
 from autorole.utils.provenance import committed_bytes, repository_state, sha256_path, write_exclusive_json
 
 COHORT_CONFIG = Path("configs/tasks/sensorscope_stbernard_cohort.yaml")
+V2_CONFIG = Path("configs/tasks/sensorscope_stbernard_calendar_cohort_v2.yaml")
 CLOCK_CONFIG = Path("configs/tasks/sensorscope_stbernard_clock_boundary.yaml")
 BASE = ROOT / "outputs/p1r_spatial/sensorscope_stbernard_cohort_v1"
 CAP, ROW_CAP = 8 << 20, 16 << 20
@@ -64,6 +65,40 @@ def launch(clock_config: Path, command: list[str]) -> tuple[dict, dict, dict]:
     if collector_provenance["commit"] != head: raise CohortError("collector launch commit differs from cohort launch")
     modules = {name: digest(committed_bytes(ROOT / name, ROOT, head)) for name in SOURCES}
     return cohort, clock, {"commit": head, "git_status": dirty.splitlines(), "command": command, "cohort_config": str(COHORT_CONFIG), "cohort_config_sha256": digest(cohort_raw), "clock_config": str(clock_config), "clock_config_sha256": collector_provenance["config_sha256"], "module_sha256": modules, "collector_provenance": collector_provenance}
+
+
+def pinned_v2_inputs(cfg: dict) -> dict:
+    values = {}
+    for key, item in cfg["inputs"].items():
+        path = ROOT / item["path"]
+        if not path.is_file() or digest(path.read_bytes()) != item["sha256"]:
+            raise CohortError(f"v2 pinned input: {key}")
+        values[key] = strict_json(path)
+    return values
+
+
+def v2_launch(command: list[str]) -> tuple[dict, dict]:
+    head, dirty = repository_state(ROOT)
+    parent_raw, raw = committed_bytes(COHORT_CONFIG, ROOT, head), committed_bytes(V2_CONFIG, ROOT, head)
+    parent, cfg = yaml.safe_load(parent_raw), yaml.safe_load(raw)
+    if digest(parent_raw) != "3440825605847be1a829bb291e01f07d61fe9ecf514ea22eab5bd03d7318651b" or digest(raw) != "def240302bcd164eca0238f208a99aa91774ffc35d725435cfeaf4b1bd1fb6cc": raise CohortError("frozen v2/parent config SHA")
+    required = {"schema","status","parent_protocol","inputs","hypothesis","change","unchanged_requirements","falsifiers","access","resources","interpretation"}
+    if set(cfg) != required or cfg["parent_protocol"] != {"path": str(COHORT_CONFIG), "sha256": digest(parent_raw)}: raise CohortError("strict v2 config")
+    pinned_v2_inputs(cfg)
+    req = cfg["unchanged_requirements"]
+    if req["bin_seconds"] != parent["timebase"]["bin_seconds"] or req["predefined_bins_per_day"] != parent["timebase"]["predefined_bins_per_day"] or any(req[k] != parent["population"][k] for k in ("minimum_nodes","window_calendar_days","required_joint_occupied_bins_per_day","initialization_and_fit_days","development_evaluation_days")) or req["maximum_search_nodes_per_window"] != parent["selection"]["maximum_search_nodes_per_window"] or req["maximum_calendar_span_days"] != 93 or req["objective"] != parent["selection"]["objective"]: raise CohortError("v2 requirements loosen/change")
+    modules = {name: digest(committed_bytes(ROOT / name, ROOT, head)) for name in SOURCES}
+    return cfg, {"commit": head, "git_status": dirty.splitlines(), "command": command, "protocol": "calendar_v2", "cohort_config": str(V2_CONFIG), "cohort_config_sha256": digest(raw), "parent_config": str(COHORT_CONFIG), "parent_config_sha256": digest(parent_raw), "module_sha256": modules}
+
+
+def v2_coverage(cfg: dict, provenance: dict) -> dict:
+    inputs = pinned_v2_inputs(cfg)
+    prior, selection, replay, windows, audit = inputs["coverage"], inputs["prior_selection"], inputs["independent_clock_replay"], inputs["independent_v1_windows"], inputs["offset_audit"]
+    if selection.get("selected") is not None or windows.get("all_windows_no_qualifying_cohort") is not True or replay.get("coverage_sha256") != cfg["inputs"]["coverage"]["sha256"] or audit.get("v2_sha256") != cfg["inputs"]["independent_clock_replay"]["sha256"] or audit.get("calendar_bin_assignment_counterfactual_changed_rows") != 0: raise CohortError("v1 negative or independent audit fence")
+    old = prior["coverage"]; new_bad = audit["non_offset_ambiguity_by_station"]
+    if set(old["station_date_masks"]) != set(new_bad) or any(not set(new_bad[k]).issubset(old["ambiguous_station_dates"].get(k, [])) for k in new_bad): raise CohortError("v2 ambiguity subset")
+    coverage = dict(old); coverage["ambiguous_station_dates"] = new_bad
+    return {"complete": True, "mode": "coverage", "protocol": "calendar_v2", "provenance": provenance, "coverage": coverage, "candidate_starts": prior["candidate_starts"], "input_bindings": cfg["inputs"], "v1_negative_preserved": True, "weather_values_parsed": False, "source_opportunity": "undetermined"}
 
 
 def fixed_success(base: Path, stage: str) -> tuple[dict, Path]:
@@ -174,13 +209,18 @@ def select_report(provenance: dict) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(); parser.add_argument("mode", choices=("coverage", "window", "select")); parser.add_argument("--start"); parser.add_argument("--output", type=Path); parser.add_argument("--clock-config", type=Path, default=CLOCK_CONFIG)
+    global BASE
+    parser = argparse.ArgumentParser(); parser.add_argument("mode", choices=("coverage", "window", "select")); parser.add_argument("--protocol", choices=("v1", "calendar_v2"), default="v1"); parser.add_argument("--start"); parser.add_argument("--output", type=Path); parser.add_argument("--clock-config", type=Path, default=CLOCK_CONFIG)
     args = parser.parse_args()
     if (args.mode == "window") != bool(args.start): raise SystemExit("--start is required only for window mode")
-    output = output_path(args.mode, args.start, args.output); started = time.monotonic(); cohort, clock, provenance = launch(args.clock_config, sys.argv)
+    BASE = ROOT / f"outputs/p1r_spatial/sensorscope_stbernard_cohort_{'v2' if args.protocol == 'calendar_v2' else 'v1'}"
+    if args.protocol == "calendar_v2" and args.clock_config != CLOCK_CONFIG: raise SystemExit("calendar_v2 uses only its pinned metadata inputs")
+    output = output_path(args.mode, args.start, args.output); started = time.monotonic()
+    if args.protocol == "calendar_v2": cfg, provenance = v2_launch(sys.argv); cohort = clock = None
+    else: cohort, clock, provenance = launch(args.clock_config, sys.argv); cfg = None
     try:
         runtime = resources()
-        report = coverage_report(cohort, clock, provenance) if args.mode == "coverage" else window_report(args.start, provenance) if args.mode == "window" else select_report(provenance)
+        report = (v2_coverage(cfg, provenance) if args.protocol == "calendar_v2" else coverage_report(cohort, clock, provenance)) if args.mode == "coverage" else window_report(args.start, provenance) if args.mode == "window" else select_report(provenance)
         report["resources"] = runtime
     except Exception as error:
         report = {"complete": False, "mode": args.mode, "provenance": provenance, "terminal_error": f"{type(error).__name__}: {error}", "weather_values_parsed": False}

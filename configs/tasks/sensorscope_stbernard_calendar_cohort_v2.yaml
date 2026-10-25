@@ -1,0 +1,74 @@
+schema: autorole.sensorscope.stbernard-calendar-cohort.v2
+status: prospective_exploratory_measurement_model_revision
+parent_protocol:
+  path: configs/tasks/sensorscope_stbernard_cohort.yaml
+  sha256: 3440825605847be1a829bb291e01f07d61fe9ecf514ea22eab5bd03d7318651b
+inputs:
+  coverage:
+    path: outputs/p1r_spatial/sensorscope_stbernard_cohort_v1/coverage/result.json
+    sha256: a36552af6c0d10aafd0a3efdabad1194376a1cf4beb944f93e1434c91380deff
+  prior_selection:
+    path: outputs/p1r_spatial/sensorscope_stbernard_cohort_v1/selection/result.json
+    sha256: d48a8d036079882a7c9a4236baf46ea4d0d117164653275511014d6f4c3c16d2
+  independent_clock_replay:
+    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/independent_replay_v2/replay_result.json
+    sha256: 47c2b6e8a2c6b2b2a46a39880301919d0105bb2818ebe33b9b7c40f751d63ced
+  independent_v1_windows:
+    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/clock_offset_audit/exact_windows/result.json
+    sha256: 09c0df4c09fce6180b8cc4a5dd71f13ed0f9e2910b3f0275d9b333f14bf48f26
+  offset_audit:
+    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/clock_offset_audit/offsets/result.json
+    sha256: 8c41f340fb3a87c7079323e1395f0d6757e4b8a50af8693ac10eabe860f85f92
+hypothesis:
+  statement: >-
+    Within-day disagreement between redundant epoch and calendar labels can occur
+    without ambiguous calendar-bin assignment or simulated window-close release.
+    Constant epoch offset is not necessary for this declared calendar-label task.
+  evidence_before_v2: >-
+    All 588524 authorized clock records were independently replayed. All 206 offset
+    changes were audited with neighboring increments and bin/date labels; only two
+    overlap other chronology ambiguity dates. No calendar-bin assignment changes
+    under epoch-normalization counterfactual. No temperature value or v2 eligibility
+    result has been inspected. V1 failed under its correctly implemented exclusions.
+  cause_of_offset_variation: unverified_do_not_claim_rounding
+  physical_synchronization_and_availability: unverified
+change:
+  only_changed_exclusion: within_day_multiple_calendar_epoch_offsets_becomes_diagnostic_only
+  new_ambiguity_dates: offset_audit_non_offset_ambiguity_by_station
+  retained_exclusions: [invalid_metadata_rows, calendar_reversal, epoch_reversal, same_calendar_label_different_epoch]
+  retained_diagnostics: all_original_offset_values_repeats_reversals_and_conflicts
+  calendar_bin_masks_and_candidate_dates: byte_equivalent_values_to_v1_no_epoch_normalization
+unchanged_requirements:
+  bin_seconds: 600
+  predefined_bins_per_day: 144
+  minimum_nodes: 16
+  window_calendar_days: 14
+  required_joint_occupied_bins_per_day: 116
+  initialization_and_fit_days: 7
+  development_evaluation_days: 7
+  maximum_calendar_span_days: 93
+  maximum_search_nodes_per_window: 1000000
+  objective: maximum_qualifying_cohort_cardinality_then_earliest_window_then_lexicographically_smallest_sorted_IDs
+falsifiers:
+  - Calendar_bin_or_virtual_release_depends_on_hidden_epoch_normalization.
+  - Any_existing_reversal_or_conflicting_label_exclusion_is_removed.
+  - Unchanged_cohort_requirements_fail_close_this_opportunity_without_a_third_variant.
+access:
+  metadata_only: true
+  weather_values_parsed: false
+  weather_authorization: none_separate_frozen_processing_experiment_required
+  no_weather_driven_reselection: true
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+interpretation: >-
+  One explicitly versioned exploratory revision preserves the independently
+  reproduced v1 negative. A passing v2 establishes a conditional development
+  recording cohort, not source reliability, physical timing, confirmation, role
+  utility or novelty. Temperature remains closed until its own frozen protocol.

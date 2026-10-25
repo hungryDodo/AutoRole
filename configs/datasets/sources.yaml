@@ -1702,14 +1702,14 @@ datasets:
     clock_evidence_id: autorole-p1r-sensorscope-plaine-morte-clock-v1-20261025
     files: []
   sensorscope_stbernard:
-    title: SensorScope Grand St. Bernard value-blind clock candidate
+    title: SensorScope Grand St. Bernard recording-cohort candidate
     root_dir: sensorscope_stbernard
     access: deferred_selective
     source_page: https://zenodo.org/records/2654726
     rights_note: >-
       Same retained CC BY 4.0/open record metadata as Plaine Morte; whole archive
       MD5 remains provider-declared. No member-level override has been established.
-    boundary: configs/tasks/sensorscope_stbernard_clock_boundary.yaml
+    boundary: configs/tasks/sensorscope_stbernard_calendar_cohort_v2.yaml
     manual_instruction: >-
       Generic download is disabled. Reuse the SHA-verified retained root catalog;
       its Grand St. Bernard directory has 23 station files plus one definition,

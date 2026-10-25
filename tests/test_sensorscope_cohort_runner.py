@@ -95,3 +95,42 @@ def test_rows_count_boundary_rejects_nonempty_mismatch(tmp_path):
     report = {"clock_summary": {"valid_row_count": 2, "invalid_row_count": 0}, "artifacts": [{"path": str(path), "size_bytes": path.stat().st_size, "sha256": runner.sha256_path(path)}]}
     with pytest.raises(runner.CohortError, match="clock rows/count"):
         runner.rows_from_report(report, tmp_path)
+
+
+def test_calendar_v2_copies_masks_and_only_relaxes_offset_ambiguity(monkeypatch):
+    old = {"coverage": {"station_date_masks": {"2": {"2007-09-01": "0x1"}}, "ambiguous_station_dates": {"2": ["2007-09-01"]}, "diagnostics": {"2": {}}, "bin_seconds": 600}, "candidate_starts": ["2007-09-01"]}
+    values = [old, {"selected": None}, {"coverage_sha256": "cov"}, {"all_windows_no_qualifying_cohort": True}, {"v2_sha256": "clock", "calendar_bin_assignment_counterfactual_changed_rows": 0, "non_offset_ambiguity_by_station": {"2": []}}]
+    keys = ('coverage', 'prior_selection', 'independent_clock_replay', 'independent_v1_windows', 'offset_audit')
+    inputs = dict(zip(keys, values, strict=True))
+    monkeypatch.setattr(runner, "pinned_v2_inputs", lambda _: inputs)
+    cfg = {"inputs": {k: {"path": k, "sha256": v} for k, v in (("coverage","cov"),("prior_selection","s"),("independent_clock_replay","clock"),("independent_v1_windows","w"),("offset_audit","o"))}}
+    out = runner.v2_coverage(cfg, {"commit": "new"})
+    assert out["coverage"]["station_date_masks"] == old["coverage"]["station_date_masks"]
+    assert out["coverage"]["ambiguous_station_dates"] == {"2": []} and out["v1_negative_preserved"]
+    assert out['candidate_starts'] == old['candidate_starts'] and old['coverage']['ambiguous_station_dates']['2'] == ['2007-09-01']
+    inputs['offset_audit']['non_offset_ambiguity_by_station']['2'] = ['2007-09-02']
+    with pytest.raises(runner.CohortError, match='ambiguity subset'):
+        runner.v2_coverage(cfg, {})
+    inputs['offset_audit']['non_offset_ambiguity_by_station']['2'] = []
+    inputs['prior_selection']['selected'] = {'cohort_ids': [2]}
+    with pytest.raises(runner.CohortError, match='v1 negative'):
+        runner.v2_coverage(cfg, {})
+
+
+def test_v2_launch_never_loads_current_collector_and_preserves_frozen_requirements(monkeypatch):
+    parent = (ROOT / runner.COHORT_CONFIG).read_bytes()
+    raw = (ROOT / runner.V2_CONFIG).read_bytes()
+    monkeypatch.setattr(runner, 'repository_state', lambda _: ('new-head', ''))
+    monkeypatch.setattr(runner, 'committed_bytes', lambda path, *_: parent if Path(path).name == runner.COHORT_CONFIG.name else raw if Path(path).name == runner.V2_CONFIG.name else b'module')
+    monkeypatch.setattr(runner, 'pinned_v2_inputs', lambda _: {})
+    monkeypatch.setattr(runner.collector, 'load', lambda *_: pytest.fail('v2 opened the current collector'))
+    cfg, prov = runner.v2_launch(['coverage', '--protocol', 'calendar_v2'])
+    assert prov['commit'] == 'new-head' and cfg['unchanged_requirements']['minimum_nodes'] == 16
+    import yaml
+    changed = yaml.safe_load(raw); changed['unchanged_requirements']['minimum_nodes'] = 15
+    changed_raw = yaml.safe_dump(changed).encode()
+    actual_digest = runner.digest
+    monkeypatch.setattr(runner, 'digest', lambda value: actual_digest(raw) if value == changed_raw else actual_digest(value))
+    monkeypatch.setattr(runner, 'committed_bytes', lambda path, *_: parent if Path(path).name == runner.COHORT_CONFIG.name else changed_raw if Path(path).name == runner.V2_CONFIG.name else b'module')
+    with pytest.raises(runner.CohortError, match='requirements loosen/change'):
+        runner.v2_launch([])
