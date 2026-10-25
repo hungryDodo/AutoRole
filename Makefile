@@ -17,6 +17,8 @@ UNIT_TESTS := \
 	tests/test_locata_continuous_trace.py \
 	tests/test_locata_k1_oracle.py \
 	tests/test_locata_paid_k1.py \
+	tests/test_locata_k2_oracle.py \
+	tests/test_locata_paid_k2.py \
 	tests/test_locata_send_on_change.py \
 	tests/test_locata_reliability_forecast.py \
 	tests/test_locata_reliability_forecast_runner.py \
@@ -443,6 +445,7 @@ HARDWARE_TESTS := \
 CONFIRMATORY_TESTS := \
 	tests/test_active_research_state.py \
 	tests/test_experiment_index.py \
+	tests/test_locata_paid_k2_evidence.py \
 	tests/test_repository_hygiene.py
 
 LONG_TESTS := \
