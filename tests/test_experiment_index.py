@@ -2517,12 +2517,12 @@ def test_locata_nonlinear_convergence_independent_replay() -> None:
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=559, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=561, require_local=True
     )
-    assert summary["unique_ids"] == 559
+    assert summary["unique_ids"] == 561
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2472
-    assert summary["verified_local_artifacts"] == 2472
+    assert summary["unique_artifacts"] == 2476
+    assert summary["verified_local_artifacts"] == 2476
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -2832,3 +2832,206 @@ def test_retired_chirpbox_rework_preserves_shared_code_and_historical_evidence()
             item["size_bytes"] for item in row["artifacts"] if item["path"] == row["raw_result"]
         )
         assert MODULE._sha256(raw) == row["raw_result_sha256"]
+
+
+def test_locata_selector_stability_independent_replay() -> None:
+    """Replay selector rankings from pinned OOF/posterior artifacts without runner imports."""
+    import itertools
+    import numpy as np
+    import pytest
+    import subprocess
+
+    directory = ROOT / "outputs/p1r_spatial/locata_selector_stability_v1"
+    report_path = directory / "analysis.json"
+    csv_path = directory / "rankings.csv"
+    npz_path = directory / "winners.npz"
+    if not all(path.is_file() for path in (report_path, csv_path, npz_path)):
+        pytest.skip("selector-stability artifacts not retained yet")
+    def artifact_path(value):
+        path = Path(value)
+        return path if path.is_absolute() else ROOT / path
+
+    def pinned(path, sha256, size_bytes=None):
+        raw = artifact_path(path).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == sha256
+        if size_bytes is not None:
+            assert len(raw) == size_bytes
+        return raw
+
+    def verify_binding(binding):
+        """Verify each explicitly SHA-bound report/NPZ reference without runner helpers."""
+        assert isinstance(binding, dict)
+        pairs = (("path", "sha256"), ("fit_report", "fit_report_sha256"))
+        for path_key, sha_key in pairs:
+            if path_key in binding:
+                assert isinstance(binding.get(path_key), str) and isinstance(binding.get(sha_key), str)
+                pinned(binding[path_key], binding[sha_key], binding.get("size_bytes") if path_key == "path" else None)
+        if "report" in binding:
+            sha = binding.get("report_sha256", binding.get("sha256"))
+            assert isinstance(binding.get("report"), str) and isinstance(sha, str)
+            pinned(binding["report"], sha)
+        for value in binding.values():
+            if isinstance(value, dict):
+                verify_binding(value)
+
+    def historical_source(path, sha, provenance):
+        raw_path = ROOT / path
+        if raw_path.is_file() and hashlib.sha256(raw_path.read_bytes()).hexdigest() == sha:
+            return True
+        commit = provenance.get("head") if isinstance(provenance, dict) else None
+        if not isinstance(commit, str) or len(commit) != 40:
+            return False
+        try:
+            blob = subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=ROOT,
+                                           stderr=subprocess.DEVNULL, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return hashlib.sha256(blob).hexdigest() == sha
+
+    def metric(labels, prediction):
+        confusion = np.bincount(3 * labels.astype(np.int64) + prediction.astype(np.int64), minlength=9).reshape(3, 3)
+        denominator = confusion.sum(axis=0) + confusion.sum(axis=1)
+        f1 = np.divide(2 * np.diag(confusion), denominator, out=np.zeros(3, dtype=np.float64), where=denominator != 0)
+        return {"accuracy": float((labels == prediction).mean()), "macro_f1": float(f1.mean()),
+                "per_class_f1": f1.tolist(), "confusion": confusion.tolist()}
+
+    def probabilities(active, method, model):
+        value = active.astype(np.float64)
+        if method == "raw_mean":
+            return value.mean(axis=1, dtype=np.float64)
+        mean = value.mean(axis=1)
+        log_k = np.full((len(value), 1), np.log(value.shape[1]) / np.log(15), dtype=np.float64)
+        features = (np.concatenate((mean, value.max(axis=1), value.var(axis=1), log_k), axis=1)
+                    if method == "moment_mlp" else np.concatenate((mean, log_k), axis=1))
+        arrays = model
+        normalized = (features - arrays["mean"]) / arrays["std"]
+        logits = normalized @ arrays["parameter_0"] + arrays["parameter_1"]
+        if method != "linear":
+            logits = np.maximum(logits, 0) @ arrays["parameter_2"] + arrays["parameter_3"]
+        logits -= logits.max(axis=1, keepdims=True)
+        exp = np.exp(logits)
+        return exp / exp.sum(axis=1, keepdims=True)
+
+    report = json.loads(report_path.read_bytes())
+    assert report["complete"] and report["schema"] == "autorole.locata_selector_stability.v1"
+    assert report["source_pcm_opened"] is False and report["recording2_opened"] is False
+    assert report["recording3_opened"] is False and report["model_training"] is False
+    assert report["provenance_before"] == report["provenance_after"]
+    for name, relative in (("runner", "scripts/data/check_locata_selector_stability.py"),
+                           ("learned", "scripts/data/run_locata_learned_fusion.py"),
+                           ("convergence", "scripts/data/run_locata_linear_convergence.py"),
+                           ("fusion", "scripts/data/analyze_locata_fusion.py")):
+        before, after = report[f"{name}_sha256_before"], report[f"{name}_sha256_after"]
+        assert before == after and historical_source(relative, before, report["provenance_before"])
+    ledger = {row["id"]: row for row in (json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines())}
+    row = ledger["autorole-p1r-locata-selector-stability-v1-20261025"]
+    for artifact in row["artifacts"]:
+        path = ROOT / artifact["path"]
+        raw = path.read_bytes()
+        assert len(raw) == artifact["size_bytes"] and hashlib.sha256(raw).hexdigest() == artifact["sha256"]
+    assert row["raw_result"] == str(report_path.relative_to(ROOT))
+    assert row["raw_result_sha256"] == hashlib.sha256(report_path.read_bytes()).hexdigest()
+    verify_binding(report["input"])
+    for binding in report["fold_bindings"]:
+        verify_binding(binding)
+    for binding in report["model_bindings"].values():
+        assert binding["kind"] == "frozen_successor_head"
+        verify_binding(binding)
+
+    input_report = json.loads(pinned(report["input"]["report"], report["input"]["report_sha256"]))
+    verify_binding(input_report.get("npz_artifact", {}))
+    with np.load(__import__("io").BytesIO(pinned(**{k: report["input"][k] for k in ("path", "sha256", "size_bytes")})), allow_pickle=False) as source:
+        assert set(source.files) == {"features", "labels", "endpoint_indices", "cuts"}
+        labels, cuts = source["labels"], source["cuts"]
+    assert labels.shape == cuts.shape == (256,) and labels.dtype == np.uint8
+    assert input_report["npz_artifact"] == {k: report["input"][k] for k in ("path", "sha256", "size_bytes")}
+
+    oof = np.empty((256, 15, 3), dtype=np.float32)
+    covered = np.zeros(256, dtype=bool)
+    for fold, binding in enumerate(report["fold_bindings"]):
+        fold_report = json.loads(pinned(binding["report"], binding["sha256"]))
+        assert fold_report["complete"] and fold_report["fold"] == fold
+        assert fold_report["input"]["report_sha256"] == report["input"]["report_sha256"]
+        artifact = fold_report["npz_artifact"]
+        verify_binding(artifact)
+        with np.load(__import__("io").BytesIO(pinned(**artifact)), allow_pickle=False) as arrays:
+            held = arrays["held_indices"]
+            expected = np.arange(fold * 64, (fold + 1) * 64)
+            assert np.array_equal(held, expected) and not covered[held].any()
+            assert np.array_equal(arrays["held_labels"], labels[held]) and np.array_equal(arrays["held_cuts"], cuts[held])
+            posterior = arrays["held_posterior"]
+            assert posterior.shape == (64, 15, 3) and posterior.dtype == np.float32
+            assert np.isfinite(posterior).all() and np.allclose(posterior.sum(axis=2), 1, atol=1e-6, rtol=0)
+            oof[held] = posterior; covered[held] = True
+    assert covered.all()
+
+    shapes = {"linear": ((4, 3), (3,)), "mean_mlp": ((4, 28), (28,), (28, 3), (3,)),
+              "moment_mlp": ((10, 16), (16,), (16, 3), (3,))}
+    models = {}
+    for method, binding in report["model_bindings"].items():
+        fit = json.loads(pinned(binding["fit_report"], binding["fit_report_sha256"]))
+        assert fit["complete"] and fit["model_training"] is True and fit["fold_bindings"] == report["fold_bindings"]
+        artifact = fit["npz_artifact"]
+        assert artifact == binding["fit_model"]
+        with np.load(__import__("io").BytesIO(pinned(**artifact)), allow_pickle=False) as arrays:
+            expected_names = {"mean", "std", "gradient", "loss_trace"} | {f"parameter_{i}" for i in range(len(shapes[method]))}
+            assert set(arrays.files) == expected_names
+            model = {key: arrays[key] for key in arrays.files}
+        assert model["mean"].shape == model["std"].shape == (shapes[method][0][0],)
+        assert all(model[f"parameter_{i}"].shape == shape for i, shape in enumerate(shapes[method]))
+        assert all(value.dtype == np.float64 and np.isfinite(value).all() for value in model.values()) and np.all(model["std"] > 0)
+        models[method] = model
+    with np.load(npz_path, allow_pickle=False) as saved:
+        saved_arrays = {key: saved[key] for key in saved.files}
+    assert np.array_equal(saved_arrays.pop("labels"), labels) and np.array_equal(saved_arrays.pop("cuts"), cuts)
+    assert len(saved_arrays) == 60
+    with csv_path.open(newline="") as stream:
+        table = list(csv.DictReader(stream))
+    assert len(table) == report["csv_rows"] == 29700
+    assert set(report["methods"]) == {"raw_mean", "linear", "mean_mlp", "moment_mlp"}
+    assert tuple(report["ks"]) == (1, 2, 4)
+    subsets = {k: list(itertools.combinations(range(15), k)) for k in report["ks"]}
+    by_group = {}
+    for method in report["methods"]:
+        for scope in ["full", "omit_block_0", "omit_block_1", "omit_block_2", "omit_block_3"]:
+            for k in report["ks"]:
+                rows = [item for item in table if item["method"] == method and item["scope"] == scope and int(item["k"]) == k]
+                assert len(rows) == len(subsets[k])
+                assert [int(item["rank"]) for item in rows] == list(range(1, len(rows) + 1))
+                assert all(len(item["subset"].split("|")) == k for item in rows)
+                assert all(sum(int(item[f"class_{c}"]) for c in range(3)) == int(item["support"]) for item in rows)
+                by_group[method, scope, k] = rows
+    for method, summary in report["summaries"].items():
+        for k, detail in summary.items():
+            k = int(k); full_ranking = []
+            for scope_id, scope in enumerate(("full", "omit_block_0", "omit_block_1", "omit_block_2", "omit_block_3")):
+                indices = np.arange(256) if scope_id == 0 else np.concatenate((np.arange(0, (scope_id - 1) * 64), np.arange(scope_id * 64, 256)))
+                ranked = []
+                for subset in subsets[k]:
+                    prediction = probabilities(oof[indices][:, subset, :], method, models.get(method)).argmax(axis=1).astype(np.uint8)
+                    ranked.append((subset, metric(labels[indices], prediction), prediction))
+                ranked.sort(key=lambda entry: (-entry[1]["macro_f1"], -entry[1]["accuracy"], entry[0]))
+                rows = by_group[method, scope, k]
+                assert [tuple(map(int, item["subset"].split("|"))) for item in rows] == [entry[0] for entry in ranked]
+                for item, (_, values, _) in zip(rows, ranked):
+                    assert int(item["support"]) == len(indices)
+                    assert [int(item[f"class_{c}"]) for c in range(3)] == np.bincount(labels[indices], minlength=3).tolist()
+                    assert json.loads(item["confusion"]) == values["confusion"]
+                    np.testing.assert_allclose([float(item[x]) for x in ("accuracy", "macro_f1", "f1_0", "f1_1", "f1_2")], [values["accuracy"], values["macro_f1"], *values["per_class_f1"]], atol=1e-14, rtol=0)
+                key = f"{method}_{scope}_k{k}"
+                assert key in saved_arrays and saved_arrays[key].shape == (len(indices),)
+                np.testing.assert_array_equal(saved_arrays[key], ranked[0][2])
+                if scope_id == 0:
+                    full_ranking = ranked
+                    assert detail["full_winner"] == list(ranked[0][0])
+                    np.testing.assert_allclose(detail["full_best_minus_second_macro_f1"], ranked[0][1]["macro_f1"] - ranked[1][1]["macro_f1"], atol=1e-14, rtol=0)
+                    assert detail["full_winner_metrics"] == ranked[0][1]
+                else:
+                    omission = detail["omissions"][scope_id - 1]
+                    winner = ranked[0][0]; full = full_ranking[0][0]
+                    assert omission["block"] == scope_id - 1 and omission["omitted_start"] == (scope_id - 1) * 64 and omission["omitted_stop_exclusive"] == scope_id * 64
+                    assert omission["complement_class_counts"] == np.bincount(labels[indices], minlength=3).tolist()
+                    assert omission["winner"] == list(winner)
+                    np.testing.assert_allclose(omission["overlap_fraction"], len(set(full) & set(winner)) / k, atol=1e-14, rtol=0)
+                    np.testing.assert_allclose(omission["full_score_regret_macro_f1"], full_ranking[0][1]["macro_f1"] - next(x[1]["macro_f1"] for x in full_ranking if x[0] == winner), atol=1e-14, rtol=0)
+                    assert omission["full_winner_rank_on_complement"] == next(i for i, value in enumerate(ranked, 1) if value[0] == full)
