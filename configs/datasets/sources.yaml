@@ -874,12 +874,22 @@ research_sources:
   maity_baras_switching_cost_scheduling_2015:
     title: Dynamic, Optimal Sensor Scheduling and Value of Information
     url: https://c4i.gmu.edu/~pcosta/F15/data/fileserver/file/472293/filename/Paper_1570113871.pdf
-    verified: "2026-09-21"
-    source_status: Primary_FUSION2015_PDF_abstract_problem_formulation_equations3to5_and_finite_switching_argument_read.
+    verified: "2026-10-25"
+    source_status: Primary_FUSION2015_PDF_abstract_SectionII_equations3to5_andSectionIV_finite_switching_argument_rechecked;not_a_reproduction_or_sharedint8_result.
     supported_claim: Sensor_scheduling_can_jointly_price_estimation_error_running_cost_and_explicit_on_off_switching_cost;positive_switching_cost_yields_piecewise_constant_schedules_with_finitely_many_switches.
     limitation: Central_continuous_time_linear_Gaussian_model_and_known_covariance;not_paid_distributed_renewal_messages_local_receipt_histories_or_shared_int8_execution.
     consequence: A_fixed_duration_lease_is_only_a_switching_penalty_or_minimum_dwell_baseline_unless_legal_paid_renewal_state_changes_the_quality_coordination_frontier.
     search_scope: Fatal_flaw_check_for_persistent_service_commitments_and_required_switching_cost_comparator.
+  leong_dey_quevedo_variance_event_trigger_2017:
+    title: Sensor Scheduling in Variance Based Event Triggered Estimation With Packet Drops
+    url: https://mural.maynoothuniversity.ie/id/eprint/11464/
+    doi: 10.1109/TAC.2016.2602499
+    verified: "2026-10-25"
+    source_status: Primary_institutional_author_record_exactauthors_TAC62_4_1880to1895_andabstract_read;no_claim_fullproof_or_code_review.
+    supported_claim: Remote_estimator_decides_sensor_transmissions_using_errorcovariance_withfixed_pertransmission_energy_andpacketdrop_collision_models;abstract_reports_threshold_structural_results_under_its_assumptions.
+    limitation: Remote_covariance_information_andlinear_estimation_are_not_a_local_pastconfidence_microphone_activation_rule_or200ms_coldhistory_proof;no_native_AutoRole_energy_or_radio_guarantee.
+    consequence: Include_direct_threshold_dwell_andcompiled_periodic_controls_withsame_informationcut_andcosts;our_confidence_hysteresis_is_a_declared_heuristic_not_a_reproduction_or_new_roleprimitive.
+    search_scope: PaidK1_continuousR1_screen_before_rolelearning;2026microphone_pairselection_and2024IEEE_leads_inaccessible_to_root_not_adopted_as_verified_method_evidence.
   frank_romer_generic_role_assignment_2005:
     title: Algorithms for Generic Role Assignment in Wireless Sensor Networks
     url: https://vs.inf.ethz.ch/publ/papers/sensys05.roleassignment.pdf
