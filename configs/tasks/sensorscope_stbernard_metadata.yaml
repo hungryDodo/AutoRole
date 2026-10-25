@@ -1,0 +1,49 @@
+schema: autorole.sensorscope.stbernard-metadata.v1
+status: exploratory_catalog_only_successor
+source:
+  record_id: 2654726
+  api_snapshot: outputs/p1r_spatial/sensorscope_metadata_v1/api.json
+  api_sha256: 905bad55e58b0bc251ce25be0210eb1da415403157bc7da73804d803cb7f0836
+  catalog: outputs/p1r_spatial/sensorscope_plaine_morte_metadata_v2/catalog/result.json
+  catalog_sha256: 61d0e1620883e467b5cc3e681d40b494f6732b4edfb8971bb36fb2085302269b
+  nested_member: Sensorscope/stbernard-meteo.zip
+  expected_nested_bytes: 12721485
+access:
+  action: catalog_only
+  weather_values_parsed: false
+  weather_field_text_decoded: false
+  station_members_decompressed: false
+  station_local_headers_and_payloads: closed
+  other_deployment_payloads: closed
+  monitor_and_location_archives: closed
+  full_archive_download: forbidden
+selection:
+  rationale: >-
+    Plaine Morte reserved source-calendar March 12/13 has no all-13 overlap;
+    preserve that failed opportunity and its closed dates. TOSN 2010 Table III
+    documents Grand St. Bernard as 45 days and 17 stations. These are context,
+    not verified archive roster, observed overlap or physical clock accuracy.
+  alternatives: No_parallel_deployment_sweep;fishnet_and_genepi_remain_closed.
+  task_admission: >-
+    After exact catalog and explicitly selected schema metadata, freeze an early
+    value-blind overlap check against a stable roster and separate development
+    windows. If feasible, freeze a bounded native mechanism comparison before
+    weather access. No subset/date/coverage retuning to recover a failed task.
+resources:
+  maximum_fragment_bytes: 131072
+  maximum_total_body_bytes_per_stage: 262144
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+invariants:
+  - Validate_retained_root_catalog_SHA_HTTP_ranges_and_archive_identity_before_GET.
+  - Fetch_only_exact_outer_local_header_nested_EOCD_and_central_directory.
+  - No_weather_payload_decompression_or_assumed_17station_archive_mapping.
+  - Retain_failures_and_exact_ranges_without_overwrite_or_cap_sweep.
+  - Source_paper_timestamp_protocol_does_not_prove_export_field_lineage.
+  - Geometry_and_monitoring_documentation_are_not_measured_peer_radio_or_energy.

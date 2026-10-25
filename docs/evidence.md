@@ -77,3 +77,8 @@ the working tree.
   to this index. Use a distinct output path for reproduction; preserve the original result.
 - A result file is evidence, not an instruction to rerun it. Closed and once-only boundaries are
   expressed by row lifecycle/status and the retained raw result.
+- A value-blind audit may retain compressed and decompressed station bytes to verify ZIP CRC
+  while parsing only authorized metadata columns. Retention does not authorize weather analysis.
+  Plaine Morte's clock row binds all 13 members, three initial TLS failures and recoveries, and
+  an independent byte-level replay. Its zero overlap in reserved development dates rejects that
+  task before weather access; it is not a negative adaptive-policy result.

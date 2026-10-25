@@ -38,8 +38,8 @@ research_sources:
     verified: "2026-10-25"
     source_status: OfficialEPFL_primarypaper_TableII_TableIII_andsynchronization_sections_read_by_native_scout.
     supported_claim: Systemparameter_table_lists120ssampling_5shighsync_1hlowsync;TableIII_PlaineMorte4days13stations;timestamping_atnode_MAC_avoids_packetdelay_error.
-    limitation: General_systemparameters_do_not_verify_PlaineMorte_perstation_samples_clockoffsets_or_radio_edges;1300000_datapoints_is_paperaggregate_not_rows_currently_checked.
-    consequence: Keep_source_documentation_separate_from_actual_archive_validation;no_assumed120s_PlaineMorte_grid_or_radio_model_before_metadata_probe.
+    limitation: General_systemparameters_do_not_verify_exportfield8_lineage_perstation_sampling_clockerror_or_radio_edges;1300000_datapoints_is_paperaggregate_not_verified_rows. TableIII_GrandStBernard17stations45days_is_documented_context_not_archive_identity_oroverlap.
+    consequence: Keep_source_documentation_separate_from_actual_archive_validation. Sections3.2.2_and4.2_describe_retry_sequence_reuse_node_MAC_timestamping_andserver_offset_translation_but_do_not_directly_map_exportfield8;no_inferred_physicalsync_or120s_recordcadence.
   babcock_olston_distributed_topk_2003:
     title: Distributed Top-K Monitoring
     url: https://doi.org/10.1145/872757.872764
@@ -1678,7 +1678,7 @@ research_sources:
     consequence: Inform_one_normal_only_calibrated_temporal_successor_with_disjoint_null_calibration_and_explicit_window_memory;report_empirical_operating_characteristics_without_claiming_constant_FPR_outside_the_checked_null.
 datasets:
   sensorscope_plaine_morte:
-    title: SensorScope Plaine Morte clock-audit candidate
+    title: SensorScope Plaine Morte clock audit; reserved all-13 task infeasible
     root_dir: sensorscope_plaine_morte
     access: deferred_selective
     source_page: https://zenodo.org/records/2654726
@@ -1694,7 +1694,28 @@ datasets:
       Generic download is disabled. A source-specific bounded stage may retain and
       decompress only the 13 selected station members for CRC and columns 1-9 clock
       metadata. Weather columns 10-18 remain unparsed and unopened to task analysis;
-      other deployments remain closed. A separate frozen weather protocol is required.
+      remaining Plaine Morte weather remains closed. The clock audit independently
+      reproduced 74481 valid metadata rows, but reserved source-calendar March 12/13
+      has zero all-13 120-second published-epoch bins because station 20 begins March 14.
+      This rejects that reserved task before weather access, not every use of the source.
+      A separate frozen weather protocol is required; no roster/date relaxation follows.
+    clock_evidence_id: autorole-p1r-sensorscope-plaine-morte-clock-v1-20261025
+    files: []
+  sensorscope_stbernard:
+    title: SensorScope Grand St. Bernard metadata-only successor
+    root_dir: sensorscope_stbernard
+    access: deferred_selective
+    source_page: https://zenodo.org/records/2654726
+    rights_note: >-
+      Same retained CC BY 4.0/open record metadata as Plaine Morte; whole archive
+      MD5 remains provider-declared. No member-level override has been established.
+    boundary: configs/tasks/sensorscope_stbernard_metadata.yaml
+    manual_instruction: >-
+      Generic download is disabled. Reuse the SHA-verified retained root catalog;
+      fetch only the exact outer header, nested EOCD and central directory for
+      Sensorscope/stbernard-meteo.zip. Station weather, monitor and location payloads
+      remain closed. Paper Table III documents 45 days/17 stations; actual archive
+      roster and overlap must be checked before a separate development task.
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
