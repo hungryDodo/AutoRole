@@ -9,6 +9,18 @@ observations, resource state, and recurrent state differ.
 The repository contains reusable implementation mechanisms and historical evidence. It does not
 currently claim an admitted end-to-end autonomous-role result.
 
+## Code and evidence boundaries
+
+Reusable mechanisms live in `src/autorole/` and the corresponding host/firmware interfaces.
+Retained task-specific runners in `scripts/data/` and `src/autorole/train/` support bounded
+research or historical replay; their presence does not make a route current. The active LOCATA
+activity path is governed by `ACTIVE_RESEARCH_STATE.yaml`, uses
+`configs/tasks/locata_native_activity.yaml`, and separates fit from evaluation in
+`scripts/data/run_locata_linear_convergence.py` (including its `--head` selection). Evidence is
+registered once in `EXPERIMENT_INDEX.jsonl`; source identity and retention rules are in
+[`docs/datasets.md`](datasets.md) and [`docs/evidence.md`](evidence.md), while deterministic
+coverage is organized by [`tests/SUITES.md`](../tests/SUITES.md).
+
 ## Local model
 
 Each node owns a local state and executes the same cell:

@@ -44,6 +44,15 @@ EXPERIMENT_INDEX.jsonl      canonical positive and negative evidence ledger
 Retired planning/receipt trees and paper scaffolding are absent from the active tree; Git retains
 their history. Retained experiment CLIs and shared methods are not deleted just for being old.
 
+The reusable core is under `src/autorole/` (models, graph, simulator, tasks, training utilities,
+export and provenance). Dataset- and route-specific runners under `scripts/data/` and
+`src/autorole/train/` are retained research tools, not evidence that every route is active.
+The active LOCATA path is recorded in `ACTIVE_RESEARCH_STATE.yaml`: its task contract is
+`configs/tasks/locata_native_activity.yaml`, the convergence runner is
+`scripts/data/run_locata_linear_convergence.py --head ...`, and fitting and evaluation are
+separate stages. Results and provenance belong in the single `EXPERIMENT_INDEX.jsonl`; see
+[`docs/evidence.md`](docs/evidence.md) for lookup and validation boundaries.
+
 ## Local research review dashboard
 
 Generate the offline HTML from the single index and selected hash-checked result artifacts:

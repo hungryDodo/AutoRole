@@ -1,71 +1,56 @@
 # Repository cleanup checkpoint
 
-2026-10-21; branch `research/p1-data-semantics-20260901`; this pass starts at `6d565115`.
-This replaces the previous checkpoint's duplicated progress/handoff prose, not the experiment
-index. Scope: every-directory inventory, code/reference/duplicate review and all indexed raw
-bytes; not a claim to have reread every historical line or reproduced every experiment.
+2026-10-25; branch `research/p1-data-semantics-20260901`; starting HEAD `9e147e05`.
+This is the existing review handoff, not another evidence index. The current pass inventories
+the tracked tree, parses tracked source/configuration, reviews active-path duplication and
+clarifies navigation. It does not claim every historical line or experiment was reproduced.
 
-## Actual consolidation
+## Code organization
 
-- EPA AQS two-stage and qualifier-sensitivity adapters now reuse the existing opportunity
-  model-fitting helper, including its mapping validation and numeric coercions.
-- Two spatial-event configuration validators reuse the existing predictive configuration's
-  effective-cell parser, preserving malformed-input behavior and frozen configuration checks.
-- FlockLab adaptive-receiver and burst-feedback evaluators share their identical case-gain
-  calculation in the already-imported cross-month module. Partitioning, zero-denominator
-  rejection and floating-point operations are unchanged.
-- Seven production files: **16 lines added / 74 deleted; net 58 removed**. Six duplicate
-  function bodies are gone; no new utility file, dependency, CLI or experiment was introduced.
-- Three existing test files gain three focused regressions. Independent AST comparison confirms
-  all 18 pre-existing test functions/decorators in those files are unchanged. Shared helper
-  bodies/defaults also match their removed copies. Repository searches found no consumers of
-  the former local dependency imports; monkeypatches must now target the shared owner module.
-- The earlier fixture/provenance consolidations remain in Git (`f1f85d09`, `86810b38`). Their
-  chronological reports are no longer repeated here. The completed LOCATA-plan compaction is
-  retained; this maintenance pass does not modify its current TaskSpec or active research state.
+| Area | Responsibility and entry |
+|---|---|
+| `src/autorole/` | Shared data/model/graph/simulator/training/export mechanisms; architecture in `docs/architecture.md` |
+| `scripts/data/`, task-specific `src/autorole/train/` | Current and retained research instruments; presence does not imply an active route |
+| `configs/` | Runtime/source/task definitions; active LOCATA contract in `configs/tasks/locata_native_activity.yaml` |
+| `firmware/nrf52840/`, `scripts/hardware/` | Shared int8 deployment and host tools; physical work needs its own hardware envelope |
+| `tests/`, `Makefile` | Deterministic suite ownership and entrypoints described by `tests/SUITES.md` |
+| `dashboard/`, `scripts/evidence/` | Derived review views, validation and packaging; the dashboard currently lags the index |
+| Five ignored raw stores | Retained evidence, not disposable build output; lookup and rights in `docs/evidence.md` and `docs/datasets.md` |
 
-## Coverage and retention
+README and architecture now distinguish reusable mechanisms from retained task runners and
+connect the active state, LOCATA config, convergence runner's head selection, separate fit/evaluate
+stages, source boundaries, tests and the single `EXPERIMENT_INDEX.jsonl`.
 
-| Measure | Before this pass | After this pass |
-|---|---:|---:|
-| Regular files | 4,250 | 4,250 |
-| Directories, including root | 515 | 515 |
-| Logical disk size | ~3.267 GB | ~3.267 GB |
-| Tracked test files | 436 | 436 |
-| Tracked test-function definitions | 3,143 | 3,146 |
-| Mandatory guide + active state | 251 lines | 251 lines |
+The earlier verified helper consolidation remains in commit `3e3b87fd`: six duplicate bodies,
+net 58 production lines removed with existing regression coverage retained. Its historical
+before/after inventory is available in Git. The present 596-file LOCATA/core AST scan found no
+duplicate whole files and no justified active-path extraction. Repeated tiny adapter helpers
+alone do not justify changing historical import/provenance boundaries. No whole file was deleted.
 
-Counts exclude `.git`, virtual environments, node_modules and symlink targets. Source, scripts,
-tests, configs, firmware, docs, dashboard, root controls, metadata and all five raw stores were
-inventoried. AST duplicate review covered 1,312 tracked Python files; no byte-identical tracked
-whole-file pair of at least 128 bytes was found. No disposable cache/build/temp tree was found,
-so no whole file was deleted merely to reduce the count or because its experiment was negative.
+## Retention and validation
 
-- **553 index rows / 2,770 references / 2,439 unique artifacts / 3,087,703,338 unique bytes**.
-  Fresh streaming verification of every raw path, size, SHA and result binding passed in
-  **2.073s**, with zero missing files, conflicting identities or mismatches. Repeated references
-  are not duplicate physical copies. The index and raw bytes are unchanged by this pass.
-- Firmware's 67 files, all 21 hardware artifacts, licenses, third-party provenance, ResearchOps,
-  hooks/Skills, external native-source cache and six historical delivery ZIPs remain intact.
-- Of 88 unindexed raw-store files, 86 are historical P1 support/restoration material already in
-  the review queue; two are ResearchOps behavior configuration/log files, not disposable output.
-- Existing `HUMAN_REVIEW_QUEUE.csv` retains three concrete categories: four untracked weekly
-  package files; the P1 support material; historical ZIP delivery identities. Keep these in place,
-  not in a new archive. The pre-existing two-line Makefile edit and four untracked files are
-  unchanged and excluded from this cleanup's commit.
-- One worktree, two retained local branches and no stash; no expendable stage branch was found.
+- All 1,315 tracked Python files and all tracked YAML/TOML files parse. README/architecture
+  relative links and `git diff --check` pass. These checks do not establish scientific efficacy.
+- Before evaluation, 264 activity-pilot, repository-hygiene and provenance checks passed in
+  11.25s. Four current/historical independent artifact replay tests passed in 3.70s afterward.
+- The single index has 559 rows and 2,472 unique artifacts totaling 3,092,100,289 bytes.
+  Fresh path/size/SHA/raw-result binding checks, plus production validation of the three new
+  rows and 11 new artifacts, passed in 4.594s. All prior 556 index lines are byte-preserved.
+  This is not a full historical-config validator run or optimizer reproduction.
+- The pre-existing Makefile change and four weekly-package scripts/tests remain in place and
+  outside this checkpoint's commit. Their pending ownership is recorded in
+  `HUMAN_REVIEW_QUEUE.csv`. Hardware records, licenses, historical ZIPs, support material and
+  negative results remain intact.
 
-## Fresh checks and handoff
+## Research handoff
 
-- **306 distinct related checks passed**: core/provenance/hygiene/FlockLab 263 in 3.04s; EPA 28
-  in 10.08s; spatial-event 15 in 17.80s. They include offline CLI/default-no-write checks and
-  synthetic tests, not new scientific runs. The three consolidation regressions failed before
-  aliasing and passed afterward; no unique regression was removed.
-- **1,316 Python files compile without bytecode; 303 YAML and five TOML files parse**.
-  `git diff --check` passes. No full training, hardware or confirmatory suite was run. Raw-byte
-  verification does not claim full historical-config replay or scientific reproduction.
-- Checks used one numerical worker/thread, nice19/idle I/O and at most 25s/1GiB per stage.
-  No research protocol, split, source data, metric, model or result was changed.
+Recovered the prior AutoRole session and found two completed, unregistered nonlinear fits.
+Their frozen candidates were evaluated without repeating training. One initial mean evaluation
+stopped at the memory-pressure gate before loading inputs; its report is retained, and recovery
+uses a distinct report path. Both candidates remain nonstationary at the frozen iteration cap.
+Independent replay covers 5,944 subset rows, saved objectives/gradients, choices and costs.
 
-The repository is leaner and ready for the existing next action. Research Goal/state remain
-unchanged; use `ACTIVE_RESEARCH_STATE.yaml` for that action, not another duplicated plan here.
+Current interpretation and exact source fields live in `ACTIVE_RESEARCH_STATE.yaml`; results,
+commands and hashes live in the single index. The next bounded question is R1-only contiguous
+block selector sensitivity, with no refit or R2 retuning. The full research objective stays ACTIVE;
+R3 and physical-device boundaries remain closed.
