@@ -1,0 +1,56 @@
+schema: autorole.sensorscope_plaine_morte_clock_boundary.v1
+status: metadata_qualified_candidate_clock_audit_only
+source:
+  record_id: 2654726
+  api_snapshot: outputs/p1r_spatial/sensorscope_metadata_v1/api.json
+  api_sha256: 905bad55e58b0bc251ce25be0210eb1da415403157bc7da73804d803cb7f0836
+  catalog: outputs/p1r_spatial/sensorscope_plaine_morte_metadata_v2/catalog/result.json
+  catalog_sha256: 61d0e1620883e467b5cc3e681d40b494f6732b4edfb8971bb36fb2085302269b
+  nested_member: Sensorscope/plaine_morte-meteo.zip
+  station_ids: [2, 6, 20, 38, 58, 74, 78, 83, 90, 91, 101, 102, 110]
+  coordinate_extra_id: 1
+  coordinate_extra_is_sink: unverified_do_not_infer
+  geometry: native_swiss_XY_only_datum_units_and_altitude_interpretation_not_resolved
+access:
+  selected_station_members: plaine_morte-meteo-ID.txt_for_exact_station_ids_only
+  allowed_parsed_columns_1based: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  allowed_semantics: [station_id, year, month, day, hour, minute, second, epoch_seconds, sequence_number]
+  weather_columns_1based: [10, 11, 12, 13, 14, 15, 16, 17, 18]
+  weather_values_parsed: false
+  weather_field_text_decoded: false
+  station_member_decompression: allowed_only_for_CRC_and_first_nine_field_clock_audit
+  raw_compressed_and_decompressed_bytes: retained_ignored_evidence_never_used_as_unpaid_controller_inputs
+  other_deployment_members: closed
+  temperature_or_policy_scores: forbidden
+  model_fitting: forbidden
+  generic_downloader: disabled
+future_weather_boundary:
+  current_authorization: none
+  candidate_fit_calendar_dates: ["2007-03-12", "2007-03-13"]
+  remaining_PlaineMorte_weather: closed
+  activation: separate_frozen_protocol_after_clock_qualification_no_automatic_value_access
+clock_audit:
+  published_dates_context: "2007-03-12 through 2007-03-16; actual timestamps not yet checked"
+  period_120_seconds: documented_system_parameter_not_assumed_for_selected_records
+  timezone_and_epoch_origin: unresolved_verify_epoch_calendar_relationship_before_causal_grid
+  diagnostics: [row_identity, field_count, finite_epoch_seconds, sequence_duplicates, time_order, clock_jumps, per_station_delta_histogram, calendar_epoch_offsets, cross_station_time_coverage]
+  missingness: preserve_gaps_and_out_of_order_records_no_sorting_or_interpolation_hidden_from_audit
+  invalid_rows: retain_and_report_never_silently_drop_or_replace
+  source_admission: none_until_clock_mapping_and_observed_field_task_protocol_are_supported
+resources:
+  maximum_fragment_bytes: 131072
+  maximum_total_body_bytes_per_stage: 262144
+  maximum_station_uncompressed_bytes: 1048576
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+invariants:
+  - Verify_selected_member_CRC_size_and_catalog_identity_before_accepting_clock_output.
+  - No_source_weather_value_inspection_training_or_test_tuning_from_clock_audit.
+  - Calendar_epoch_consistency_does_not_measure_physical_synchronization_error.
+  - Geometry_is_not_peer_radio_topology_and_byte_counts_are_not_measured_energy.

@@ -1677,6 +1677,25 @@ research_sources:
     limitation: The_calibration_assumptions_and_simulated_reference_distribution_do_not_transfer_to_AutoRole_as_a_constant_FPR_claim;it_is_not_an_e_process_construction_and_does_not_validate_policy_induced_missingness_or_nodewise_p_scores.
     consequence: Inform_one_normal_only_calibrated_temporal_successor_with_disjoint_null_calibration_and_explicit_window_memory;report_empirical_operating_characteristics_without_claiming_constant_FPR_outside_the_checked_null.
 datasets:
+  sensorscope_plaine_morte:
+    title: SensorScope Plaine Morte clock-audit candidate
+    root_dir: sensorscope_plaine_morte
+    access: deferred_selective
+    source_page: https://zenodo.org/records/2654726
+    rights_note: >-
+      Official record API snapshot declares CC BY 4.0 and open access; its SHA-256 is
+      905bad55e58b0bc251ce25be0210eb1da415403157bc7da73804d803cb7f0836.
+      The selected nested catalog and coordinate/definition metadata were CRC-checked;
+      no member-level license override appears in that catalog. Whole archive MD5
+      remains a provider declaration, not a local verification. Cite the SensorScope
+      dataset and original project papers when using admitted data.
+    boundary: configs/tasks/sensorscope_plaine_morte_clock_boundary.yaml
+    manual_instruction: >-
+      Generic download is disabled. A source-specific bounded stage may retain and
+      decompress only the 13 selected station members for CRC and columns 1-9 clock
+      metadata. Weather columns 10-18 remain unparsed and unopened to task analysis;
+      other deployments remain closed. A separate frozen weather protocol is required.
+    files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
     root_dir: intel_lab_data

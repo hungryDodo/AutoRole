@@ -242,6 +242,17 @@ and the coordinate member CRC were independently replayed. The 355-byte field-de
 member is the only nested prose selected for the next stage; station weather values remain
 unopened and source admission still requires a frozen development boundary.
 
+The selected definition member was subsequently verified in
+`autorole-p1r-sensorscope-plaine-morte-definition-v3-20261025`: it has 18 fields, including
+station ID, calendar fields, epoch seconds, sequence number, and ambient temperature in column 10.
+Its CRC and all three new byte ranges were independently replayed. Epoch origin, timezone,
+cadence and physical synchronization still need actual-record checks; 120-second sampling is
+not inferred from the general system description. The candidate is now source-bound to
+[`sensorscope_plaine_morte_clock_boundary.yaml`](../configs/tasks/sensorscope_plaine_morte_clock_boundary.yaml).
+That boundary permits bounded station-member decompression for CRC and columns 1--9 clock
+metadata only. Weather columns 10--18 and other deployments remain closed. Even the reserved
+March 12--13 fit dates require a separate frozen weather protocol before value access.
+
 ### Örebro 3D Sensor Network candidate
 
 The author release [Orebro3DSEN](https://github.com/jburgues/Orebro3DSEN) is pinned at commit

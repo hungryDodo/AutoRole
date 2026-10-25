@@ -224,22 +224,26 @@ datasets:
   - id: sensorscope
     tier: T1
     family: environment
-    title: SensorScope Environmental Deployment Archive
-    source_id: null
+    title: SensorScope Plaine Morte metadata-qualified candidate
+    source_id: sensorscope_plaine_morte
     source_page: https://zenodo.org/records/2654726
     version: zenodo_2654726
     doi_or_record: 10.5281/zenodo.2654726
-    rights: {status: unclear, note: Official record API metadata declares CC BY 4.0 and open access as of 2026-10-25; this unbound dataset remains unclear pending deployment and member-level rights admission.}
-    native_units: {node_meaning: deployment-specific environmental station, channels: [], channel_units: {}}
-    clock: {timestamp_semantics: deployment-specific, sampling_rate_hz: null, synchronization: not yet selected, gap_policy: NaN is unavailable}
+    rights: {status: verified, note: Retained official record metadata declares open CC BY 4.0; selected nested catalog has no license override; clock and task admission still pending.}
+    native_units: {node_meaning: independent Plaine Morte weather station, channels: [ambient_temperature], channel_units: {ambient_temperature: deg_C}}
+    clock: {timestamp_semantics: published calendar columns and epoch seconds field; actual mapping unresolved, sampling_rate_hz: null, synchronization: node-side network timestamping documented; per-record offsets unverified, gap_policy: preserve native gaps and duplicates; no imputed truth}
     missingness: {raw_policy: source uses NaN for unavailable data, imputation_policy: none until deployment audit}
     labels: {targets: [], decision_time_availability: no assumed labels}
-    structure: {g_sense: null, g_radio: null, g_interact: null, coordinates: null}
-    split: {raw_unit: one selected deployment and contiguous block, policy: undefined until selection, sealed_boundary: Plaine Morte catalogs and coordinates inspected; station weather values remain unopened pending a frozen development boundary}
+    structure:
+      g_sense: {type: native_coordinate_context_only, provenance: CRC-verified Plaine Morte coordinate member}
+      g_radio: null
+      g_interact: null
+      coordinates: {type: native_swiss_XY, datum_and_units: unresolved, altitude: ambiguous_header_not_used}
+    split: {raw_unit: one deployment and contiguous block before windows, policy: clock columns only under source-specific boundary; weather protocol not activated, sealed_boundary: weather columns and other deployments remain closed; first two published dates reserved for possible future fitting}
     normalization: {fit_on: train_only, grouping: deployment-specific}
     tasks: {allowed: [field_reconstruction], forbidden_claims: [admitted_source, radio_topology, cross_deployment_sync]}
     implementation: {adapter: null, profile_artifact: null}
-    admission: {status: fallback, reasons: [only select one documented deployment if Freiburg fails]}
+    admission: {status: fallback, reasons: [13 station file IDs match coordinate metadata, record license and field definitions verified, clock-only audit boundary prepared; native task not admitted]}
 
   - id: opportunity
     tier: T2
