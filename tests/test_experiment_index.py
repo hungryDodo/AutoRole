@@ -3570,3 +3570,83 @@ def test_locata_send_on_class_change_independent_replay() -> None:
             assert summary[head, node] == {"head": head, "node": node, "policy": "fixed_send_on_class_change", "family": "send_on_change", **detail}
             for key in ("accuracy", "macro_f1", "per_class_f1", "confusion", "errors", "class_counts"):
                 assert detail[key] == parent_static[head, node][key]
+
+
+def test_locata_causal_mean5_independent_replay() -> None:
+    """Replay the float64 chronological five-posterior decoder without producer imports."""
+    import ast
+    import io
+    import numpy as np
+    import pytest
+    directory = ROOT / "outputs/p1r_spatial/locata_causal_mean5_v1"
+    result, archive, table = directory / "analysis.json", directory / "trajectories.npz", directory / "summary.csv"
+    if not all(path.is_file() for path in (result, archive, table)): pytest.skip("causal mean5 artifacts not retained yet")
+    def load(item):
+        path = Path(item["path"]); path = path if path.is_absolute() else ROOT / path; raw = path.read_bytes()
+        assert len(raw) == item["size_bytes"] and hashlib.sha256(raw).hexdigest() == item["sha256"]; return raw
+    def historic(relative, sha):
+        path=ROOT/relative
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==sha: return True
+        import subprocess
+        try: raw=subprocess.check_output(["git","show",f"{report['provenance_before']['head']}:{relative}"],cwd=ROOT,stderr=subprocess.DEVNULL,timeout=5)
+        except (OSError,KeyError,subprocess.SubprocessError): return False
+        return hashlib.sha256(raw).hexdigest()==sha
+    def quality(y, p):
+        conf=np.bincount(3*y.astype(np.int64)+p.astype(np.int64),minlength=9).reshape(3,3); den=conf.sum(0)+conf.sum(1); f=np.divide(2*np.diag(conf),den,out=np.zeros(3),where=den!=0)
+        return {"accuracy":float((y==p).mean()),"macro_f1":float(f.mean()),"per_class_f1":f.tolist(),"confusion":conf.tolist(),"errors":int(np.count_nonzero(y!=p)),"class_counts":np.bincount(y,minlength=3).tolist()}
+    report=json.loads(result.read_bytes()); assert report["complete"] and report["schema"]=="autorole.locata_causal_temporal.v1" and report["decoder"]=="causal_mean5"
+    assert report["source_pcm_opened"] is False and report["recording2_opened"] is False and report["recording3_opened"] is False and report["model_training"] is False and report["provenance_before"]==report["provenance_after"]
+    ledger={row["id"]:row for row in (json.loads(line) for line in (ROOT/"EXPERIMENT_INDEX.jsonl").read_text().splitlines())}; entry=ledger["autorole-p1r-locata-causal-mean5-v1-20261025"]
+    for item in entry["artifacts"]: load(item)
+    assert entry["raw_result"]==str(result.relative_to(ROOT)) and entry["raw_result_sha256"]==hashlib.sha256(result.read_bytes()).hexdigest()
+    assert report["npz_artifact"]=={"path":str(archive.absolute()),"sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),"size_bytes":archive.stat().st_size}
+    assert report["csv_artifact"]=={"path":str(table.absolute()),"sha256":hashlib.sha256(table.read_bytes()).hexdigest(),"size_bytes":table.stat().st_size}
+    modules={"runner":"scripts/data/run_locata_send_on_change.py","paid_runner":"scripts/data/run_locata_paid_k1.py","paid_pilot":"scripts/data/run_locata_activity_pilot.py","paid_fusion":"scripts/data/analyze_locata_fusion.py","paid_source":"src/autorole/data/locata_audio_source.py","paid_oracle":"scripts/data/locata_k1_oracle.py"}
+    for name,path in modules.items(): assert report["module_sha256_before"][name]==report["module_sha256_after"][name] and historic(path,report["module_sha256_before"][name])
+    assert report["baseline_report"]["sha256"] == "b747b450a3291b20ea2d3cc3fda68dee926e7d7d3d5ece16014201cd17f8a085"
+    assert report["parent_report"]["sha256"] == "6d7203962e12b0f6daadf8ecdfb39d495a225ace0c92438c52b2d2d48d781787"
+    baseline=json.loads(load(report["baseline_report"])); parent=json.loads(load(report["parent_report"]))
+    assert baseline["complete"] and parent["complete"] and report["input"]["sha256"]=="05e46fb3e1bfea9f6b8b1835fa50925ba55720a39acd1bcdb3e8375191093803"
+    manifest=json.loads(load({"path":report["input"]["manifest"],"sha256":report["input"]["sha256"],"size_bytes":Path(report["input"]["manifest"]).stat().st_size})); assert manifest["complete"] and report["input"]["chunks"]==manifest["chunks"]
+    labels=[]; posts={"energy":[],"mlp":[]}
+    for chunk in report["input"]["chunks"]:
+        with np.load(io.BytesIO(load(chunk["npz_artifact"])),allow_pickle=False) as z:
+            labels.append(z["labels"])
+            for head in posts: posts[head].append(z[f"{head}_posterior"])
+    labels=np.concatenate(labels); posts={h:np.concatenate(v) for h,v in posts.items()}; assert len(labels)==2975
+    with np.load(archive,allow_pickle=False) as z: saved={k:z[k] for k in z.files}
+    assert np.array_equal(saved.pop("labels"),labels) and np.array_equal(saved.pop("cuts"),12000+960*np.arange(2975)); assert len(saved)==180
+    with table.open(newline="") as f: csvrows=list(csv.DictReader(f))
+    with table.open(newline="") as f: header=next(csv.reader(f))
+    summaries={(r["head"],int(r["node"])):r for r in report["summaries"]}; assert len(summaries)==len(csvrows)==30 and all(r["policy"]=="fixed_causal_mean5_send_on_change" and r["family"]=="causal_temporal_mean5" for r in report["summaries"])
+    rawrows={(r["head"],int(r["node"])):r for r in baseline["summaries"]}
+    parentstatic={(r["head"],int(r["policy"].rsplit("n",1)[1])):r for r in parent["summaries"] if r["policy"].startswith("static_everyready_n")}
+    for head,post in posts.items():
+        for node in range(15):
+            decoded=np.empty((len(labels),3),np.float32)
+            for t in range(len(labels)): decoded[t]=(post[max(0,t-4):t+1,node].astype(np.float64).sum(axis=0)/min(5,t+1)).astype(np.float32)
+            pred=decoded.argmax(1).astype(np.uint8); send=np.r_[True,pred[1:]!=pred[:-1]]; gap=np.empty(len(labels),np.int16); n=0
+            for t,flag in enumerate(send): n=0 if flag else n+1; gap[t]=n
+            prefix=f"{head}__n{node}__"
+            for suffix,value in (("decoded_posterior",decoded),("prediction",pred),("send",send),("steps_since_payload",gap),("infer",np.ones(len(labels),bool)),("active",np.full(len(labels),node,np.uint8))): np.testing.assert_array_equal(saved[prefix+suffix],value)
+            cost={"sample_values":2867040,"frontend_calls":2975,"classifier_calls":2975,"classifier_macs":2975*(12 if head=="energy" else 23264),"payload_bytes":int(12*send.sum()+4),"send_count":int(send.sum()),"static_descriptor_bytes":4,"switches":0,"comparisons":2974,"local_class_cache_bytes":1,"scalar_adds":35670,"divisions":8925,"buffer_writes":8925,"persistent_decoder_state_bytes":66,"temporary_decoder_scratch_bytes":36,"reporting_gap_is_not_delay_or_current_confidence":True}
+            row=summaries[head,node]; assert {k:row[k] for k in quality(labels,pred)|cost}==quality(labels,pred)|cost
+            assert row["raw_macro_f1"]==rawrows[head,node]["macro_f1"] and row["raw_payload_bytes"]==rawrows[head,node]["payload_bytes"] and row["payload_delta_bytes"]==cost["payload_bytes"]-row["raw_payload_bytes"]
+            assert row["raw_accuracy"]==rawrows[head,node]["accuracy"] and row["raw_class1_f1"]==rawrows[head,node]["per_class_f1"][1]
+            np.testing.assert_allclose([row["delta_macro_f1"],row["delta_accuracy"],row["delta_class1_f1"]],[row["macro_f1"]-row["raw_macro_f1"],row["accuracy"]-row["raw_accuracy"],row["per_class_f1"][1]-row["raw_class1_f1"]],atol=1e-14,rtol=0)
+            for key in ("accuracy","macro_f1","per_class_f1","confusion","errors","class_counts"): assert parentstatic[head,node][key] == rawrows[head,node][key]
+    for line in csvrows:
+        row=summaries[line["head"],int(line["node"])]
+        for key,value in row.items():
+            if key in {"head","policy","family"}: assert line[key]==value
+            elif key in {"per_class_f1","confusion","class_counts"}: assert ast.literal_eval(line[key])==value
+            elif isinstance(value,bool): assert (line[key]=="True")==value
+            elif isinstance(value,float): np.testing.assert_allclose(float(line[key]),value,atol=1e-14,rtol=0)
+            else: assert int(line[key])==value
+    assert len(set(header))==len(header)
+    expected_gate={"any_row":False,"per_head":{},"f1_only_descriptive":True}
+    for head in ("energy","mlp"):
+        choices=[(parentstatic[head,n],n) for n in range(15)]; best,node=max(choices,key=lambda item:(item[0]["macro_f1"],item[0]["accuracy"],-item[1]))
+        eligible=[f"n{r['node']}" for r in report["summaries"] if r["head"]==head and r["macro_f1"]>best["macro_f1"]+.01 and r["accuracy"]>=best["accuracy"] and r["per_class_f1"][1]>=best["per_class_f1"][1] and r["payload_bytes"]<=r["raw_payload_bytes"]]
+        expected_gate["per_head"][head]={"best_static_node":node,"best_static_macro_f1":best["macro_f1"],"eligible_rows":eligible}; expected_gate["any_row"]|=bool(eligible)
+    assert report["global_gate"]==expected_gate
