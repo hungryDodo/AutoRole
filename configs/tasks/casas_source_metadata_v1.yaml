@@ -1,0 +1,38 @@
+schema: autorole.casas.source-metadata.v1
+status: frozen_metadata_only
+purpose: qualify_one_new_native_inference_source_before_observations_or_activity_labels
+source:
+  labeled_record:
+    id: 17180309
+    api_path: outputs/p1r_activity/casas_metadata_v1/record_17180309/api.json
+    api_sha256: d7df89cb6c485eaf5e785396f72cdb952590b2e100bad94d4a056cf10845c708
+  companion_record:
+    id: 15708568
+    api_path: outputs/p1r_activity/casas_metadata_v1/record_15708568/api.json
+    api_sha256: 62c40fef1a71f33bd5736da24ee625bee47dfc0c0bdc2c9f4b8b448f93900e44
+  archive_key: new_labeled_data.zip
+  archive_url: https://zenodo.org/api/records/17180309/files/new_labeled_data.zip/content
+  archive_size_bytes: 33021523
+  provider_md5_declared_only: 86954063e1d2099d288f59227b19a749
+  rights_required: cc-by-4.0_open_on_both_pinned_provider_records
+access:
+  allowed: final22byte_EOCD_then_exact_central_directory_only
+  maximum_requests: 2
+  maximum_central_directory_bytes: 32768
+  local_headers_member_bodies_sensor_values_and_activity_labels: closed
+  other_archives: closed
+  output: filenames_sizes_CRC_offsets_and_source_identity_only
+interpretation:
+  success: catalog_and_rights_only_not_hardware_clock_labels_task_or_mechanism_admission
+  proposed_trial: one_home_Aruba_PIR_only_subject_to_provider_metadata_verification
+  annotation: external_annotator_documented_reference_procedure_unresolved
+  failure: retain_failure_no_full_archive_fallback_or_cap_sweep
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

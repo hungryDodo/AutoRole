@@ -1,4 +1,22 @@
 research_sources:
+  yang_dynamic_sensor_selection_har_2020:
+    title: Instance-Wise Dynamic Sensor Selection for Human Activity Recognition
+    url: https://ojs.aaai.org/index.php/AAAI/article/view/5461
+    doi: 10.1609/aaai.v34i01.5461
+    verified: "2026-10-25"
+    source_status: Official_AAAI_primaryabstract_title_authors_year_verified_root;scoutread_officialPDF_objective_state_andMDP_methods_not_reproduction.
+    supported_claim: Dynamic_sparse_sensor_subset_selection_tradesclassificationloss_withsensorcount_using_MDP_imitationlearning_andMutualDAgger.
+    limitation: Doesnot_establish_AutoRole_paid_eventhistory_warmstate_transfer_sharedint8_homogeneousPIR_orphysicalresource_costs;exactcompiler_muststilltie_role_controller.
+    consequence: Dynamicselection_classifierorMDP_alone_notnovel;test_specific_paid_information_state_orlearning_delta_underhistory_capacity_update_andcost_controls.
+  najeh_smart_home_sensor_mi_2023:
+    title: Considering the mutual information criterion for sensor configuration selection in human activity recognition in smart homes
+    url: https://publications.ibpsa.org/conference/paper/?id=bs2023_1194
+    doi: 10.26868/25222708.2023.1194
+    verified: "2026-10-25"
+    source_status: Official_IBPSA_primaryabstract_title_authors_year_verified_root;scoutreadPDF_configuration_setup_not_reproduction.
+    supported_claim: Mutualinformation_sensor_type_configuration_selection_onCASASAruba_supports_realtime_activity_classification_andprocessingtime_comparison.
+    limitation: Fixed_configuration_reduction_not_paid_dynamic_statehandover_orAutoRoledeployment;sourceactivitylabels_referenceprocedure_stillrequiresqualification.
+    consequence: Include_strongtrainselectedstatic_andtimeonly_directcontrols_beforeclaiming_role_orneuralallocation_utility.
   vazquez_olguin_distributed_ufir_2021:
     title: Distributed UFIR Filtering with Applications to Environmental Monitoring
     url: https://www.naun.org/main/NAUN/circuitssystemssignal/2021/a762005-038(2021).pdf
@@ -1796,6 +1814,25 @@ datasets:
       exact sensor geometry. Do not align same-hour clips, open labels/audio, or
       treat this metadata review as a collaboration-task admission.
     source_quality_evidence_id: autorole-p1r-sensorscope-processing-diagnosis-v1-20261025
+    files: []
+  casas_longitudinal_pir:
+    title: CASAS longitudinal activity records - PIR-only candidate
+    root_dir: casas_longitudinal_pir
+    access: deferred_selective
+    source_page: https://zenodo.org/records/17180309
+    companion_page: https://zenodo.org/records/15708568
+    rights_note: >-
+      Both retained official API snapshots declare CC BY 4.0/open, SHA d7df89cb6c485eaf5e785396f72cdb952590b2e100bad94d4a056cf10845c708
+      and 62c40fef1a71f33bd5736da24ee625bee47dfc0c0bdc2c9f4b8b448f93900e44.
+      Metadata describe external activity annotation; the annotation reference procedure
+      and exact homogeneous PIR hardware/common-clock semantics remain unqualified.
+    boundary: configs/tasks/casas_source_metadata_v1.yaml
+    manual_instruction: >-
+      Generic download is disabled. Only the final 22-byte EOCD and exact bounded
+      central directory of new_labeled_data.zip may be requested under the current
+      frozen protocol. No local header, member body, PIR value, activity label or other
+      archive may be opened. Select an exact home/schema protocol only after this
+      catalog and primary source review; do not call metadata qualification a task result.
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
