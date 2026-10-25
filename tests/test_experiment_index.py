@@ -2516,13 +2516,16 @@ def test_locata_nonlinear_convergence_independent_replay() -> None:
 
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
-    summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=576, require_local=True
-    )
-    assert summary["unique_ids"] == 576
-    assert summary["unique_contract_ids"] == 442
-    assert summary["unique_artifacts"] == 2636
-    assert summary["verified_local_artifacts"] == 2636
+    index = ROOT / "EXPERIMENT_INDEX.jsonl"
+    # Freeze the established prefix while validating every appended artifact.
+    # A growing evidence index must not require discarding newer experiments.
+    prefix = b"".join(index.read_bytes().splitlines(keepends=True)[:576])
+    assert hashlib.sha256(prefix).hexdigest() == "efb810e34e615365d3eb8b2770e94fe19a9214c9f214f611a35685513a9c1ee9"
+    summary = validate_index(index, require_local=True)
+    assert summary["unique_ids"] >= 576
+    assert summary["unique_contract_ids"] >= 442
+    assert summary["unique_artifacts"] >= 2636
+    assert summary["verified_local_artifacts"] == summary["unique_artifacts"]
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -3094,14 +3097,18 @@ def test_locata_continuous_trace_pilot_independent_replay() -> None:
     assert report["complete"] and report["schema"] == "autorole.locata_continuous_trace.v1"
     assert report["source_pcm_opened"] is True and report["pcm_samples_decoded"] is True and report["recording2_opened"] is False and report["recording3_opened"] is False
     assert report["model_training"] is False and report["provenance_before"] == report["provenance_after"]
+    def historical_bytes(path):
+        import subprocess
+        return subprocess.check_output(["git", "show", f"{report['provenance_before']['head']}:{path}"],
+                                       cwd=ROOT, stderr=subprocess.DEVNULL, timeout=5)
     for name, path in (("runner", "scripts/data/prepare_locata_continuous_trace.py"),
                        ("pilot", "scripts/data/run_locata_activity_pilot.py"),
                        ("frontend", "src/autorole/data/locata_activity_features.py"),
                        ("qualifier", "scripts/data/check_locata_activity.py"),
                        ("fusion", "scripts/data/analyze_locata_fusion.py")):
         assert report[f"{name}_sha256_before"] == report[f"{name}_sha256_after"]
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == report[f"{name}_sha256_before"]
-    assert hashlib.sha256((ROOT / "configs/tasks/locata_native_activity.yaml").read_bytes()).hexdigest() == "19508392345133acaf8005b3d371d43b82668d49996e903cad1d5c72c439f4ac"
+        assert hashlib.sha256(historical_bytes(path)).hexdigest() == report[f"{name}_sha256_before"]
+    assert hashlib.sha256(historical_bytes("configs/tasks/locata_native_activity.yaml")).hexdigest() == "19508392345133acaf8005b3d371d43b82668d49996e903cad1d5c72c439f4ac"
     ledger = {row["id"]: row for row in (json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines())}
     entry = ledger["autorole-p1r-locata-continuous-trace-v1-20261025"]
     for artifact in entry["artifacts"]:

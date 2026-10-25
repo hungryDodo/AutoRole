@@ -1709,29 +1709,34 @@ datasets:
     rights_note: >-
       Same retained CC BY 4.0/open record metadata as Plaine Morte; whole archive
       MD5 remains provider-declared. No member-level override has been established.
-    boundary: configs/tasks/sensorscope_stbernard_calendar_cohort_v2.yaml
+    boundary: configs/tasks/sensorscope_processing_opportunity_v1.yaml
     manual_instruction: >-
       Generic download is disabled. Reuse the SHA-verified retained root catalog;
       its Grand St. Bernard directory has 23 station files plus one definition,
       independently reproduced from 4 exact HTTP ranges (2050 bytes). The current
       335-byte definition was independently CRC-checked: 17 fields, no sequence
       column, ambient temperature at column 9. The clock stage verified all selected
-      members for CRC and columns 1-8 only. Current cohort recovery reads pinned
-      metadata artifacts, preserving v1 rejection and all non-offset exclusions;
-      weather 9-17 remains unparsed pending a separate task protocol. Monitor/location and other
+      members for CRC and columns 1-8 only. Calendar v2 independently selects 21
+      nodes on September 29-October 12 before Ta access, preserving v1 rejection
+      and all non-offset exclusions. Only column 9 for those exact nodes/dates may
+      be parsed after the processing protocol and implementation are frozen in Git.
+      Other weather 10-17, nodes 2/11, remaining dates, monitor/location and other
       deployments remain closed. Paper 45 days/17 stations is context, not archive
       roster, concurrent installation, overlap or physical synchronization evidence.
     catalog_evidence_id: autorole-p1r-sensorscope-stbernard-catalog-v1-20261025
     definition_evidence_id: autorole-p1r-sensorscope-stbernard-definition-v1-20261025
     clock_cohort_evidence_id: autorole-p1r-sensorscope-stbernard-clock-cohort-v1-20261025
     audit_correction_evidence_id: autorole-p1r-sensorscope-stbernard-offset-audit-correction-v1-20261025
+    calendar_cohort_evidence_id: autorole-p1r-sensorscope-stbernard-calendar-cohort-v2-20261025
     qualification: >-
       All 23 members and 588524 clock rows/coverage independently replayed; no Ta
       values parsed. All 30 frozen calendar-cohort v1 windows fail the 16-node,
       14-day, 116-of-144 joint-bin rule including constant-offset exclusion.
-      Preserve that result. A separately frozen exploratory v2 may test whether
-      offset variation need exclude a day in a calendar-label replay; all other
-      exclusions and thresholds remain fixed, with no rounding or physical-time claim.
+      Preserve that result. The separately frozen exploratory calendar v2 changes
+      only offset variation to a diagnostic: 11 of 30 windows qualify, maximum 21
+      nodes and earliest September 29, independently reproduced. This conditions
+      development on recording completeness; native temperature quality, provider
+      sentinel semantics and physical timing remain unqualified before F0.
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

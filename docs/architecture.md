@@ -18,8 +18,13 @@ research or historical replay; their presence does not make a route current.
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
 retained evidence. Plaine Morte's clock-only audit found no all-13 overlap in its reserved
 development dates, before opening weather values. Grand St. Bernard's clock audit and rejected
-v1 cohort are retained; the single prospective calendar-model revision uses
-`configs/tasks/sensorscope_stbernard_calendar_cohort_v2.yaml`. The finite coordination validity
+v1 cohort are retained; the single prospective calendar-model revision independently
+qualified a 21-node, 14-day conditional development population. The bounded native Ta
+processing screen uses `configs/tasks/sensorscope_processing_opportunity_v1.yaml`,
+`scripts/data/prepare_sensorscope_processing.py` and
+`scripts/data/evaluate_sensorscope_processing.py`: source authentication precedes scoped
+column-9 parsing; quality admission precedes causal policy scoring; all executed bins
+are charged. This screen alone does not admit role learning. The finite coordination validity
 instrument uses `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
 registered once in `EXPERIMENT_INDEX.jsonl`; source identity and retention rules are in

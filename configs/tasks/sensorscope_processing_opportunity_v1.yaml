@@ -1,0 +1,105 @@
+schema: autorole.sensorscope.processing-opportunity.v1
+status: frozen_development_screen
+purpose: legal_paid_history_allocation_screen_not_role_or_neural_admission
+source:
+  record_id: 2654726
+  cohort_selection:
+    path: outputs/p1r_spatial/sensorscope_stbernard_cohort_v2/selection/result.json
+    sha256: 763bd2daf2f1339e586ea1683aa87da0090ba225cdb00899ee131e4b75239b7f
+  independent_cohort_proof:
+    path: outputs/p1r_spatial/sensorscope_stbernard_cohort_v2/independent_replay/result.json
+    sha256: 0eebc80f9d0c05f4b3594f026677f27431d4a21d1b38e9c1473b9d97c5ae8166
+  clock_cache: outputs/p1r_spatial/sensorscope_stbernard_clock_v1
+  independent_clock_replay:
+    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/independent_replay_v2/replay_result.json
+    sha256: 47c2b6e8a2c6b2b2a46a39880301919d0105bb2818ebe33b9b7c40f751d63ced
+  station_ids: [3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 17, 18, 19, 20, 25, 28, 29, 31, 32]
+  fit_dates: ["2007-09-29", "2007-09-30", "2007-10-01", "2007-10-02", "2007-10-03", "2007-10-04", "2007-10-05"]
+  development_dates: ["2007-10-06", "2007-10-07", "2007-10-08", "2007-10-09", "2007-10-10", "2007-10-11", "2007-10-12"]
+access:
+  current_authorization: temperature9_exact_cohort_dates_under_this_frozen_protocol
+  metadata_columns_1based: [1, 2, 3, 4, 5, 6, 7, 8]
+  allowed_weather_columns_1based: [9]
+  temperature_access: only_exact_cohort_and_source_calendar_dates_after_member_SHA_size_CRC
+  remaining_dates_nodes_weather_columns10to17_otherdeployments: closed
+  fitting: only_shared_scalar_volatility_and_fit_static_choices_no_neural_or_actor_training
+quality:
+  raw_value_rule: finite_and_within_documented_SensorScope_measurement_range_inclusive
+  temperature_range_celsius: [-20, 60]
+  source: TOSN2010_TableI_SHT75_documented_SensorScope_range_not_manufacturer_operating_range
+  source_url: https://gsfr.github.io/pdf/tosn2010.pdf
+  sentinel_semantics: unresolved_no_provider_NA_marker_invented
+  invalid_records: retain_counts_charge_if_selected_exclude_from_admissible_station_mean
+  bin_seconds: 600
+  bins_per_calendar_day: 144
+  minimum_joint_bins_per_day: 116
+  target: minimum_across_fixed21_current_bin_admissible_record_means
+  target_scope: recorded_window_statistic_not_instantaneous_physical_truth
+  missingness: no_sort_repair_interpolation_or_stale_values_in_current_readout
+  admission: all21_station_means_present_in_atleast116of144bins_on_EACH_of14dates
+  admission_failure: retain_consumed_development_negative_no_policy_scores_or_cohort_date_range_reselection
+information:
+  choose: before_each_virtual_bin_using_only_common_fit_and_past_paid_selected_reports
+  release: selected_current_bin_means_only_at_virtual_bin_close
+  global_scoring_mask: evaluator_only_never_controls_actions_updates_or_charges
+  all_bins: execute_pay_and_update_through_all1008development_bins_including_unscored
+  initialization: last_admissible_pernode_fit_bin_and_its_age_common_allnode_fit_preparation_paid_separately
+  offline_fit: all21_fit_records_charged_common_to_all_methods_and_disclosed_in_total_costs
+candidates:
+  - greedy_cache_min2
+  - retain_colder_cyclic_probe
+  - optimistic_age_min2
+candidate_definitions:
+  greedy_cache_min2: two_lowest_last_paid_values_ties_numeric_stationID
+  retain_colder_cyclic_probe: retain_colder_of_last_paid_pair_plus_next_numeric_ID_cyclic_probe_skip_owner_keep_owner_if_both_missing
+  optimistic_age_min2: two_lowest_cache_minus_shared_sigma_times_sqrt_age_in_bins_ties_ID
+  shared_sigma: sqrt_mean_squared_consecutive_valid_fit_node_mean_differences_pooled_allnodes_no_tuning
+controls:
+  static_pairs: all210
+  static_singletons: all21
+  train_selected_static: min_fit_mean_missed_min_then_fitP95_then_fit_record_events_then_lexIDs
+  hindsight_static: min_dev_mean_missed_min_then_devP95_then_dev_record_events_then_lexIDs_label_hindsight_not_deployable
+  cyclic_pair: deterministic_successive_adjacent_pairs_over_numeric_ID_order
+  selector_value_cut: replace_paid_dev_value_in_SELECTOR_CACHE_only_with_fit_node_mean_keep_actual_current_readout_validity_and_all_charges
+  exact_compilation: retain_colder_rule_generic_tuple_state_same_actions_observations_and_costs_required_equal
+metrics:
+  primary: mean_missed_minimum_celsius_on_shared_all21_admissible_mask_lower_better
+  per_bin_loss: min_selected_current_station_means_minus_min_all21_current_station_means
+  tail: P95_linear_quantile_missed_minimum_celsius_lower_better
+  daily: all7_paired_day_changes_descriptive_not_independent_population_replicates
+  uncertainty: no_IID_window_pvalues_or_confirmatory_claim_from_this_consumed_development_week
+costs:
+  online_query_budget: exactly2nodes_per_candidate_or_pair_per_executed_bin
+  raw_record_processing_events: all_selected_raw_records_including_invalid_values_and_unscored_bins
+  report_events: one_per_selected_node_per_bin_including_missing_reports
+  membership_changes: symmetric_difference_from_previous_selected_set_include_initial_assignment
+  fit_preparation_events: common_allnode_fit_record_and_report_counts_separate_plus_combined_totals
+  lower_is_cheaper: [raw_record_processing_events, report_events, membership_changes]
+  scope: logical_record_query_processing_and_reporting_counts_not_sensing_reduction_radio_packets_energy_or_device_latency
+  switching_and_wire_prices: unresolved_report_counts_no_fabricated_physical_conversion
+gate:
+  mode: exploratory_screen_ANY_of3_prespecified_rules_no_hyperparameter_sweep
+  comparator: hindsight_best_development_static_pair_strong_upper_bound_control
+  mean_improvement_fraction_atleast: 0.10
+  mean_improvement_must_be_strict: true
+  zero_static_loss: no_headroom_gate_false
+  P95_must_not_increase: true
+  candidate_raw_record_events_must_not_exceed_comparator: true
+  selector_cut: strict_mean_gain_and_no_more_raw_record_events_than_own_value_cut
+  compiled_parity: exact_required_or_instrument_invalid
+  reject_Pareto_dominated_by_any_value_blind_control: true
+  value_blind_control_family: all_static_pairs_singletons_cyclic_pair_and_all_three_selector_value_cuts
+  dominance_axes: [mean_missed_minimum_celsius, p95_missed_minimum_celsius, raw_record_processing_events, query_events, report_events, membership_changes]
+  numeric_tolerance_celsius: 1.0e-12
+  positive_interpretation: paid_history_record_allocation_opportunity_only_no_role_neural_int8_or_costed_handover_admission
+  negative: reject_these_rules_at_this_gate_no_horizon_sigma_weight_threshold_or_date_retry
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+retention: raw_inputs_immutable_new_outputs_only_register_all_positive_negative_and_failed_results_in_EXPERIMENT_INDEX
