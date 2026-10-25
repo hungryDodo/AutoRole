@@ -232,6 +232,16 @@ because a case-sensitive HTTP-header lookup lost `Content-Range`; this instrumen
 does not reject the source. No station values or archive members were decompressed, and
 deployment clocks, coordinates and task boundaries remain unqualified.
 
+The versioned recovery
+`autorole-p1r-sensorscope-plaine-morte-metadata-v2-20261025` validates only catalogs and
+coordinates: 13 meteorological file IDs match 14 coordinate rows, with extra ID 1 retained.
+The coordinate header names both `AltGPS` and `AltMap` while each data row has four columns,
+so the altitude meaning remains unresolved. The horizontal columns say “swiss”; neither a
+surveyed datum nor radio connectivity is inferred. Eleven exact HTTP ranges, catalog bounds
+and the coordinate member CRC were independently replayed. The 355-byte field-definition
+member is the only nested prose selected for the next stage; station weather values remain
+unopened and source admission still requires a frozen development boundary.
+
 ### Örebro 3D Sensor Network candidate
 
 The author release [Orebro3DSEN](https://github.com/jburgues/Orebro3DSEN) is pinned at commit

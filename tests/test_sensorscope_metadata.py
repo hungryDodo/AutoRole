@@ -28,6 +28,7 @@ def fixture_zip() -> bytes:
     nested = io.BytesIO()
     with zipfile.ZipFile(nested, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("catalog.txt", b"columns only\n")
+        z.writestr("plaine_morte-meteo-def.txt", b"definition\n" * 20)
         z.writestr("station_values.txt", b"must never be requested\n")
     root = io.BytesIO()
     with zipfile.ZipFile(root, "w") as z:
@@ -175,4 +176,35 @@ def test_coordinate_crc_failure_and_explicit_allowlist(tmp_path, monkeypatch):
     assert not (tmp_path / "badcrc/coordinate.decoded").exists()
     assert not audit.allowed_metadata_member("Sensorscope/weather_values.txt")
     assert not audit.allowed_metadata_member("README.txt")
+
+
+def test_prose_uses_verified_cached_catalog_and_only_three_member_ranges(tmp_path, monkeypatch):
+    blob = fixture_zip()
+    monkeypatch.setattr(audit, "resource_gate", lambda: {"ok": True})
+    monkeypatch.setattr(audit, "establish_resources", lambda: None)
+    cache = tmp_path / "catalog"
+    catalog = audit.audit("catalog", cache, len(blob), range_opener(blob))
+    monkeypatch.setattr(audit, "CATALOG_COMMIT", catalog["commit"])
+    monkeypatch.setattr(audit, "CATALOG_CODE_SHA256", catalog["code_sha256"])
+    monkeypatch.setattr(audit, "CATALOG_CONFIG_SHA256", catalog["config_sha256"])
+    monkeypatch.setattr(audit, "ARCHIVE_BYTES", len(blob))
+    nested = next(row for row in catalog["nested_catalog"] if row["name"] == "plaine_morte-meteo-def.txt")
+    cfg = {"schema": "autorole.sensorscope_metadata.v3", "catalog_snapshot": {"path": str(cache.relative_to(audit.ROOT)) if cache.is_relative_to(audit.ROOT) else str(cache),
+           "sha256": audit.sha256((cache / "result.json").read_bytes())}, "selection": {"nested_metadata_members": [{"name": nested["name"],
+           "expected_bytes": nested["uncompressed_size"], "compressed_bytes": nested["compressed_size"], "crc32": nested["crc32"]}]}}
+    # The helper resolves repository-relative paths in production; tests intentionally use a temp absolute path.
+    monkeypatch.setattr(audit, "ROOT", tmp_path)
+    cfg["catalog_snapshot"]["path"] = "catalog/result.json"
+    asked = []
+    def tracked(request, timeout):
+        asked.append(request.get_header("Range"))
+        return range_opener(blob)(request, timeout)
+    out = tmp_path / "prose"
+    result = audit.audit("prose", out, len(blob), tracked, config={**cfg})
+    assert result["complete"] and len(asked) == 3 and (out / "prose.decoded").is_file()
+    assert all("station_values" not in str(item) for item in result["requests"])
+    # Tampered cache terminates before the opener is invoked.
+    (cache / "01_root_eocd.bin").write_bytes(b"bad")
+    failed = audit.audit("prose", tmp_path / "prose-tampered", len(blob), tracked, config=cfg)
+    assert not failed["complete"] and len(asked) == 3
 

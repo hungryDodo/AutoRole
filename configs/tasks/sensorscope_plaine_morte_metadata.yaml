@@ -1,6 +1,9 @@
-schema: autorole.sensorscope_metadata.v2
+schema: autorole.sensorscope_metadata.v3
 scope: exploratory_metadata_only_source_qualification
 parent_failure: outputs/p1r_spatial/sensorscope_metadata_v1/analysis.json
+catalog_snapshot:
+  path: outputs/p1r_spatial/sensorscope_plaine_morte_metadata_v2/catalog/result.json
+  sha256: 61d0e1620883e467b5cc3e681d40b494f6732b4edfb8971bb36fb2085302269b
 source:
   record_id: 2654726
   api_snapshot: outputs/p1r_spatial/sensorscope_metadata_v1/api.json
@@ -16,7 +19,11 @@ selection:
   root_metadata_members:
     - name: Sensorscope/Plain_Morte_locations.txt
       expected_bytes: 564
-  nested_metadata_members: []
+  nested_metadata_members:
+    - name: plaine_morte-meteo-def.txt
+      expected_bytes: 355
+      compressed_bytes: 253
+      crc32: 761709121
 actions:
   catalog: root_and_selected_nested_zip_directory_only
   coordinate: explicitly_whitelisted_root_coordinate_member_only

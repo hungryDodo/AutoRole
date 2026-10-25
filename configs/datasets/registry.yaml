@@ -235,7 +235,7 @@ datasets:
     missingness: {raw_policy: source uses NaN for unavailable data, imputation_policy: none until deployment audit}
     labels: {targets: [], decision_time_availability: no assumed labels}
     structure: {g_sense: null, g_radio: null, g_interact: null, coordinates: null}
-    split: {raw_unit: one selected deployment and contiguous block, policy: undefined until selection, sealed_boundary: source unopened in P1 preferred path}
+    split: {raw_unit: one selected deployment and contiguous block, policy: undefined until selection, sealed_boundary: Plaine Morte catalogs and coordinates inspected; station weather values remain unopened pending a frozen development boundary}
     normalization: {fit_on: train_only, grouping: deployment-specific}
     tasks: {allowed: [field_reconstruction], forbidden_claims: [admitted_source, radio_topology, cross_deployment_sync]}
     implementation: {adapter: null, profile_artifact: null}

@@ -32,6 +32,9 @@ FRAGMENT_CAP = 128 * 1024
 TOTAL_CAP = 256 * 1024
 METADATA_CAP = 64 * 1024
 ROOT = Path(__file__).resolve().parents[2]
+CATALOG_COMMIT = "17c98473d9902faf0f77b41191c660581c3a8482"
+CATALOG_CODE_SHA256 = "ebf573a70817845031adb8d270ed3b29161a945419dd2ba97060fea06b27033d"
+CATALOG_CONFIG_SHA256 = "29020daeb2e73a6e78e48cbed880422997c703a3d73c8d06a3edeae94d3beb5b"
 
 
 class AuditError(RuntimeError):
@@ -190,7 +193,7 @@ def bound_config(path: Path) -> tuple[dict, bytes]:
     try:
         source, selection, limits = cfg["source"], cfg["selection"], cfg["limits"]
         coordinate = selection["root_metadata_members"]
-        assert cfg["schema"] == "autorole.sensorscope_metadata.v2"
+        assert cfg["schema"] in ("autorole.sensorscope_metadata.v2", "autorole.sensorscope_metadata.v3")
         assert source["record_id"] == 2654726 and source["archive_url"] == ARCHIVE_URL
         assert source["archive_size_bytes"] == ARCHIVE_BYTES and source["api_sha256"] == API_SHA256
         assert source["provider_md5_declared_only"] == "4bbed2bbd48e535bc2877cad339fbbd6"
@@ -200,6 +203,12 @@ def bound_config(path: Path) -> tuple[dict, bytes]:
         assert limits["maximum_fragment_bytes"] == FRAGMENT_CAP and limits["maximum_total_body_bytes"] == TOTAL_CAP
         assert limits["maximum_metadata_uncompressed_bytes"] == METADATA_CAP and limits["maximum_output_bytes"] == 8 * 1024 * 1024
         assert limits["virtual_memory_mib"] == 1024 and limits["numeric_threads"] == 1 and limits["nice"] == 19
+        if cfg["schema"].endswith("v3"):
+            snapshot = cfg["catalog_snapshot"]
+            prose = selection["nested_metadata_members"]
+            assert len(prose) == 1 and prose[0] == {"name": "plaine_morte-meteo-def.txt", "expected_bytes": 355,
+                                                     "compressed_bytes": 253, "crc32": 761709121}
+            assert len(snapshot["sha256"]) == 64
     except (AssertionError, KeyError, TypeError) as error:
         raise AuditError("frozen config does not match this bounded implementation") from error
     api_path = ROOT / source["api_snapshot"]
@@ -270,16 +279,82 @@ def git_commit() -> str | None:
         return None
 
 
+def cached_catalog(cfg: dict) -> tuple[list[dict], list[dict], int, dict]:
+    """Validate the six retained catalog range artifacts before any prose request."""
+    snap = cfg["catalog_snapshot"]
+    result_path = ROOT / snap["path"]
+    directory = result_path.parent
+    raw = result_path.read_bytes()
+    if sha256(raw) != snap["sha256"]:
+        raise AuditError("catalog result snapshot SHA-256 mismatch")
+    report = json.loads(raw)
+    if not report.get("complete") or report.get("action") != "catalog":
+        raise AuditError("catalog snapshot is not a completed catalog audit")
+    if report.get("archive_url") != ARCHIVE_URL or report.get("archive_size_bytes") != ARCHIVE_BYTES:
+        raise AuditError("catalog snapshot source identity mismatch")
+    if (report.get("commit"), report.get("code_sha256"), report.get("config_sha256")) != (
+            CATALOG_COMMIT, CATALOG_CODE_SHA256, CATALOG_CONFIG_SHA256):
+        raise AuditError("catalog snapshot code/config/commit identity mismatch")
+    requests = {item["label"]: item for item in report.get("requests", [])}
+    need = ("root_eocd", "root_central", "target_local_fixed", "target_local_name", "nested_eocd", "nested_central")
+    if set(requests) != set(need): raise AuditError("catalog snapshot request set is not exactly the six catalog ranges")
+    bodies = {}
+    for index, label in enumerate(need, 1):
+        info = requests[label]
+        meta_path = directory / f"{index:02d}_{label}.http.json"
+        body_path = directory / f"{index:02d}_{label}.bin"
+        body = body_path.read_bytes()
+        if json.loads(meta_path.read_text()) != {key: value for key, value in info.items() if key != "label"}:
+            raise AuditError(f"catalog HTTP metadata cache mismatch: {label}")
+        try:
+            start, end = (int(value) for value in info["range"].split("=", 1)[1].split("-"))
+            exact_range = info.get("content_range") == f"bytes {start}-{end}/{ARCHIVE_BYTES}"
+        except (KeyError, ValueError, IndexError):
+            exact_range = False
+        if (info.get("status") != 206 or not exact_range or end - start + 1 != info.get("expected_bytes")
+                or len(body) != info.get("expected_bytes") or sha256(body) != info.get("sha256")):
+            raise AuditError(f"catalog body cache identity mismatch: {label}")
+        bodies[label] = body
+    root_eocd = parse_eocd(bodies["root_eocd"], ARCHIVE_BYTES)
+    root = parse_central(bodies["root_central"], root_eocd)
+    if root != report.get("root_catalog"): raise AuditError("catalog root directory differs from retained report")
+    outer = selected(root, NESTED_CATALOG)
+    if outer["method"] != zipfile.ZIP_STORED or outer["compressed_size"] != outer["uncompressed_size"]:
+        raise AuditError("cached selected nested archive is not STORED")
+    if local_identity(bodies["target_local_name"], outer) != len(bodies["target_local_name"]):
+        raise AuditError("cached outer local header length mismatch")
+    # Fixed header cache must be the exact prefix, preventing substitution of a later name/header range.
+    if bodies["target_local_fixed"] != bodies["target_local_name"][:30]:
+        raise AuditError("cached outer fixed local header mismatch")
+    outer_base = outer["local_offset"] + len(bodies["target_local_name"])
+    if outer_base + outer["compressed_size"] > root_eocd["offset"]:
+        raise AuditError("cached outer member exceeds root parent-data span")
+    nested_eocd = parse_eocd(bodies["nested_eocd"], outer["compressed_size"])
+    nested = parse_central(bodies["nested_central"], nested_eocd)
+    if nested != report.get("nested_catalog"): raise AuditError("catalog nested directory differs from retained report")
+    return root, nested, outer_base, {"outer": outer, "nested_eocd": nested_eocd, "report": report}
+
+
+def finish(output: Path, report: dict, started: float) -> dict:
+    report["elapsed_seconds"] = time.monotonic() - started
+    report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    payload = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+    if len(payload) + sum(p.stat().st_size for p in output.iterdir() if p.is_file()) > 8 * 1024 * 1024:
+        raise AuditError("metadata output cap exceeded")
+    exclusive(output / "result.json", payload)
+    return report
+
+
 def audit(action: str, output: Path, archive_size: int = ARCHIVE_BYTES, opener=urllib.request.urlopen,
-          config_bytes: bytes | None = None, metadata_member: str = ROOT_COORDINATE) -> dict:
-    if action not in ("catalog", "coordinate"):
-        raise AuditError("action must be catalog or coordinate")
+          config_bytes: bytes | None = None, metadata_member: str = ROOT_COORDINATE, config: dict | None = None) -> dict:
+    if action not in ("catalog", "coordinate", "prose"):
+        raise AuditError("action must be catalog, coordinate, or prose")
     if output.exists():
         raise AuditError("output path already exists; refusing overwrite or retry")
     output.mkdir(parents=True)
     started = time.monotonic()
     deadline = started + 25
-    report = {"schema": "autorole.sensorscope_metadata.v2", "complete": False, "action": action,
+    report = {"schema": config["schema"] if config else "autorole.sensorscope_metadata.v2", "complete": False, "action": action,
               "argv": sys.argv, "code_sha256": sha256(Path(__file__).read_bytes()),
               "config_sha256": sha256(config_bytes) if config_bytes is not None else None,
               "commit": git_commit(), "api_json_sha256_retained": API_SHA256, "archive_url": ARCHIVE_URL,
@@ -287,6 +362,47 @@ def audit(action: str, output: Path, archive_size: int = ARCHIVE_BYTES, opener=u
     try:
         establish_resources()
         report["resources"] = resource_gate()
+        if action == "prose":
+            if config is None or not config.get("schema", "").endswith("v3"):
+                raise AuditError("prose requires frozen schema v3 config")
+            _, nested, outer_base, cached = cached_catalog(config)
+            spec = config["selection"]["nested_metadata_members"][0]
+            if spec["name"] != "plaine_morte-meteo-def.txt":
+                raise AuditError("nested prose selection is not the exact allowlisted definition member")
+            target = selected(nested, spec["name"])
+            if (target["uncompressed_size"], target["compressed_size"], target["crc32"]) != (spec["expected_bytes"], spec["compressed_bytes"], spec["crc32"]):
+                raise AuditError("cached prose member differs from frozen config")
+            if target["flags"] & (0x1 | 0x8) or target["compressed_size"] > FRAGMENT_CAP:
+                raise AuditError("encrypted, descriptor, or oversized prose member is unsupported")
+            absolute = outer_base + target["local_offset"]
+            outer_end = outer_base + cached["outer"]["compressed_size"]
+            if absolute < outer_base or absolute + 30 > outer_end:
+                raise AuditError("nested prose local header lies outside STORED parent data")
+            first = fetch(output, report, 1, "prose_local_fixed", opener, absolute, absolute + 29, archive_size, deadline)
+            nlen, xlen = struct.unpack_from("<2H", first, 26)
+            header_end = absolute + 30 + nlen + xlen - 1
+            if header_end >= outer_end: raise AuditError("nested prose local header exceeds STORED parent data")
+            local_raw = fetch(output, report, 2, "prose_local_name", opener, absolute, header_end, archive_size, deadline)
+            data_start = absolute + local_identity(local_raw, target)
+            if data_start + target["compressed_size"] > outer_base + cached["nested_eocd"]["offset"]:
+                raise AuditError("nested prose payload exceeds nested parent-data span")
+            packed = fetch(output, report, 3, "prose_payload", opener, data_start,
+                           data_start + target["compressed_size"] - 1, archive_size, deadline)
+            if target["method"] == zipfile.ZIP_STORED: body = packed
+            elif target["method"] == zipfile.ZIP_DEFLATED:
+                decoder = zlib.decompressobj(-zlib.MAX_WBITS); body = decoder.decompress(packed, METADATA_CAP + 1)
+                if decoder.unconsumed_tail or decoder.unused_data or not decoder.eof:
+                    raise AuditError("prose decompression cap exceeded or stream incomplete")
+            else: raise AuditError("prose compression method is unsupported")
+            if len(body) > METADATA_CAP or len(body) != target["uncompressed_size"]:
+                raise AuditError("prose decompression size identity failure")
+            if zlib.crc32(body) & 0xffffffff != target["crc32"]:
+                raise AuditError("prose CRC identity failure")
+            exclusive(output / "prose.decoded", body)
+            report["metadata_member"] = {"name": target["name"], "bytes": len(body), "crc32_verified": f"{target['crc32']:08x}",
+                                         "catalog_snapshot_sha256": config["catalog_snapshot"]["sha256"]}
+            report["complete"] = True
+            return finish(output, report, started)
         eocd_raw = fetch(output, report, 1, "root_eocd", opener, archive_size - 22, archive_size - 1, archive_size, deadline)
         eocd = parse_eocd(eocd_raw, archive_size)
         central_raw = fetch(output, report, 2, "root_central", opener, eocd["offset"], eocd["offset"] + eocd["size"] - 1, archive_size, deadline)
@@ -341,18 +457,12 @@ def audit(action: str, output: Path, archive_size: int = ARCHIVE_BYTES, opener=u
         report["complete"] = True
     except Exception as error:
         report["terminal_error"] = f"{type(error).__name__}: {error}"
-    report["elapsed_seconds"] = time.monotonic() - started
-    report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    payload = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
-    if len(payload) + sum(p.stat().st_size for p in output.iterdir() if p.is_file()) > 8 * 1024 * 1024:
-        raise AuditError("metadata output cap exceeded")
-    exclusive(output / "result.json", payload)
-    return report
+    return finish(output, report, started)
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("catalog", "coordinate"))
+    parser.add_argument("action", choices=("catalog", "coordinate", "prose"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--archive-size", type=int, default=ARCHIVE_BYTES)
     parser.add_argument("--config", type=Path, required=True, help="committed frozen config")
@@ -361,7 +471,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         cfg, raw = bound_config(args.config)
-        if args.archive_size != cfg["source"]["archive_size_bytes"] or args.metadata_member != ROOT_COORDINATE:
+        if args.archive_size != cfg["source"]["archive_size_bytes"] or (args.action != "prose" and args.metadata_member != ROOT_COORDINATE):
             raise AuditError("CLI source/member differs from frozen config")
         output = args.output.absolute()
         if output.exists() or output.is_symlink() or not output.resolve().is_relative_to(ROOT / "outputs"):
@@ -371,7 +481,7 @@ def main(argv=None) -> int:
         ).returncode:
             raise AuditError("output is not safely ignored")
         result = audit(args.action, args.output, args.archive_size, config_bytes=raw,
-                       metadata_member=args.metadata_member)
+                       metadata_member=args.metadata_member, config=cfg)
     except AuditError as error:
         print(f"audit refused: {error}", file=sys.stderr)
         return 2
