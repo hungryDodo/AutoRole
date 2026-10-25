@@ -102,3 +102,69 @@ def test_unfrozen_input_identity_rejected_before_io(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         runner.main(args)
     assert not (tmp_path/'trace.json').exists()
+
+
+def test_final_chunk_sizes_and_continuation_accounting(monkeypatch):
+    cuts = runner.endpoints(2944, 31)
+    assert len(cuts) == 31 and cuts[-1] == 2867040
+    cost = runner.accounting(cuts, 2944)
+    assert all(value.shape == (31,) for value in cost.values())
+    assert np.all(cost['history_unique_samples_per_node'] == 960)
+    assert np.all(cost['continuous_charged_samples_per_node'] == 960)
+    for start, count in ((-1, 1), (0, 65), (2974, 2), (2975, 1)):
+        with pytest.raises(ValueError, match='cohort'):
+            runner.endpoints(start, count)
+    class Reader:
+        def history(self, cut, channels):
+            return np.broadcast_to(np.arange(cut-9599, cut+1, dtype=np.float64)[:, None], (9600, 15)).copy()
+    monkeypatch.setattr(runner.front, 'activity_features', lambda x: np.full(724, x[-1], np.float32))
+    monkeypatch.setattr(runner.fusion, 'posterior', lambda x, m, n: np.broadcast_to(np.array([.8, .1, .1], np.float32), (len(x), 15, 3)).copy())
+    sparse = {'cuts': np.array([cuts[-1]]), 'features': np.full((1, 15, 724), cuts[-1], np.float32), 'labels': np.zeros(1, np.uint8)}
+    arrays, meta = runner.build_trace(Reader(), [np.zeros(2867119, np.uint8)] * 2,
+                                      {'energy': {}, 'mlp': {}}, sparse, start=2944, count=31)
+    assert arrays['features'].shape == (31, 15, 724)
+    assert arrays['cold_after_commit_ready_mask'].shape == (31, 15)
+    assert meta['sparse_intersections'][0]['dense_index'] == 2974
+    assert meta['accounting']['warmup_only_prefix_samples'] == 0
+
+
+def test_predecessor_boundary_hash_and_overlap_guards():
+    import hashlib
+    class Reader:
+        def history(self, cut, channels):
+            return np.broadcast_to(np.arange(cut-9599, cut+1, dtype=np.float64)[:, None], (9600, 15)).copy()
+    reader = Reader(); old = reader.history(72480, range(15))
+    previous = {'trace': {'window_sha256_little_endian_interleaved': [hashlib.sha256(old.tobytes()).hexdigest()]}}
+    assert runner._previous_boundary(reader, previous, 73440, lambda: None)['exact']
+    previous['trace']['window_sha256_little_endian_interleaved'][-1] = '0'*64
+    with pytest.raises(ValueError, match='last window'):
+        runner._previous_boundary(reader, previous, 73440, lambda: None)
+
+
+def test_predecessor_pins_and_identity_are_checked(tmp_path):
+    import hashlib
+    from types import SimpleNamespace
+    npz = tmp_path/'previous.npz'; np.savez(npz, cuts=runner.endpoints())
+    raw = npz.read_bytes(); hashes = runner._module_hashes()
+    previous = {
+        'schema': runner.SCHEMA, 'complete': True, 'model_training': False,
+        'recording2_opened': False, 'recording3_opened': False, 'source_pcm_opened': True,
+        'provenance_before': {'head': 'a'*40}, 'provenance_after': {'head': 'a'*40},
+        'wave_sha256': 'c6524f99af3d3a17244e3eb15d975d88ca8cc2a7dc9405e6a82a93e1beead167',
+        'semantic_bindings': {'fixture': True}, 'model_bindings': {'fixture': True},
+        'input': {'report_sha256': runner.pilot.PREPARE_SHA},
+        'npz_artifact': {'path': str(npz), 'sha256': hashlib.sha256(raw).hexdigest(), 'size_bytes': len(raw)},
+        **{name+'_sha256_'+stage: sha for name, sha in hashes.items() for stage in ('before', 'after')},
+    }
+    path = tmp_path/'previous.json'
+    def args():
+        path.write_text(json.dumps(previous)); value = path.read_bytes()
+        return SimpleNamespace(previous_report=str(path), previous_sha256=hashlib.sha256(value).hexdigest(), start_index=64)
+    assert runner._previous_trace(args(), {'fixture': True}, {'fixture': True})['complete']
+    previous['npz_artifact']['sha256'] = '0'*64
+    with pytest.raises(ValueError):
+        runner._previous_trace(args(), {'fixture': True}, {'fixture': True})
+    previous['npz_artifact']['sha256'] = hashlib.sha256(raw).hexdigest()
+    previous['recording2_opened'] = True
+    with pytest.raises(ValueError, match='identity'):
+        runner._previous_trace(args(), {'fixture': True}, {'fixture': True})

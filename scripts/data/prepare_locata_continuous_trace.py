@@ -1,11 +1,14 @@
 """Materialize a bounded R1 continuous causal trace; not a policy or efficacy run."""
 import argparse
 import hashlib
+import io
 import json
 import os
 import resource
+import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 import numpy as np
 
@@ -16,11 +19,13 @@ import analyze_locata_fusion as fusion
 from autorole.data import locata_activity_features as front
 from autorole.data import locata_audio_source as source
 
-SCHEMA = 'autorole.locata_continuous_trace.v1'; COUNT = 64; FIRST = 12000; STRIDE = 960
+SCHEMA = 'autorole.locata_continuous_trace.v1'; COUNT = 64; TOTAL = 2975; FIRST = 12000; STRIDE = 960
 SPARSE_DENSE = (0, 11, 23, 34, 46, 58)
 
 
-def endpoints(): return FIRST + STRIDE * np.arange(COUNT, dtype=np.int64)
+def endpoints(start=0, count=COUNT):
+    if not 0 <= start < TOTAL or not 1 <= count <= COUNT or start + count > TOTAL: raise ValueError('invalid chunk cohort')
+    return FIRST + STRIDE * np.arange(start, start + count, dtype=np.int64)
 
 
 def readiness(cuts, wake_after):
@@ -29,21 +34,21 @@ def readiness(cuts, wake_after):
     return (cuts[:, None] - wake >= front.HISTORY)
 
 
-def accounting(cuts):
-    starts = cuts - front.HISTORY + 1; unique = np.full(COUNT, STRIDE, np.int32); unique[0] = front.HISTORY
-    charged = np.full(COUNT, STRIDE, np.int32); charged[0] = FIRST
+def accounting(cuts, start=0):
+    starts = cuts - front.HISTORY + 1; unique = np.full(len(cuts), STRIDE, np.int32); charged = np.full(len(cuts), STRIDE, np.int32)
+    if start == 0: unique[0] = front.HISTORY; charged[0] = FIRST
     return {'history_unique_samples_per_node': unique, 'continuous_charged_samples_per_node': charged,
-            'frontend_calls': np.full(COUNT, 15, np.int16), 'energy_classifier_calls': np.full(COUNT, 15, np.int16),
-            'mlp_classifier_calls': np.full(COUNT, 15, np.int16), 'energy_payload_bytes': np.full(COUNT, 180, np.int16),
-            'mlp_payload_bytes': np.full(COUNT, 180, np.int16), 'history_starts': starts}
+            'frontend_calls': np.full(len(cuts), 15, np.int16), 'energy_classifier_calls': np.full(len(cuts), 15, np.int16),
+            'mlp_classifier_calls': np.full(len(cuts), 15, np.int16), 'energy_payload_bytes': np.full(len(cuts), 180, np.int16),
+            'mlp_payload_bytes': np.full(len(cuts), 180, np.int16), 'history_starts': starts}
 
 
 def model_posterior(features, models):
     return {name: fusion.posterior(features, model, name) for name, model in models.items()}
 
 
-def build_trace(reader, labels, models, sparse, on_decode=None):
-    cuts = endpoints(); histories = []; features = np.empty((COUNT, 15, 724), np.float32); windows = []
+def build_trace(reader, labels, models, sparse, on_decode=None, start=0, count=COUNT):
+    cuts = endpoints(start, count); histories = []; features = np.empty((count, 15, 724), np.float32); windows = []
     for row, cut in enumerate(cuts):
         history = reader.history(int(cut), range(15))
         if on_decode is not None:
@@ -56,12 +61,13 @@ def build_trace(reader, labels, models, sparse, on_decode=None):
     posteriors = model_posterior(features, models); predictions = {name: p.argmax(axis=-1).astype(np.uint8) for name, p in posteriors.items()}
     starts = cuts - front.HISTORY + 1
     if not np.all(starts[1:] - starts[:-1] == STRIDE): raise ValueError('endpoint stride')
-    if any(not np.array_equal(histories[i][STRIDE:], histories[i+1][:-STRIDE]) for i in range(COUNT-1)): raise ValueError('adjacent history overlap')
+    if any(not np.array_equal(histories[i][STRIDE:], histories[i+1][:-STRIDE]) for i in range(count-1)): raise ValueError('adjacent history overlap')
     sparse_rows = []
-    for dense in SPARSE_DENSE:
-        matches = np.flatnonzero(sparse['cuts'] == cuts[dense])
-        if len(matches) != 1: raise ValueError('missing sparse parity cut')
-        old = int(matches[0]); detail = {'dense_index': dense, 'sparse_index': old, 'cut': int(cuts[dense]),
+    for dense, cut in enumerate(cuts):
+        matches = np.flatnonzero(sparse['cuts'] == cut)
+        if len(matches) == 0: continue
+        if len(matches) != 1: raise ValueError('duplicate sparse parity cut')
+        old = int(matches[0]); detail = {'dense_index': start + dense, 'sparse_index': old, 'cut': int(cuts[dense]),
                   'feature_exact': bool(np.array_equal(features[dense], sparse['features'][old])),
                   'label_exact': bool(target[dense] == sparse['labels'][old])}
         if not detail['feature_exact'] or not detail['label_exact']: raise ValueError('sparse feature or label parity')
@@ -70,8 +76,8 @@ def build_trace(reader, labels, models, sparse, on_decode=None):
             if not np.allclose(posteriors[name][dense], expected, atol=1e-7, rtol=0) or not np.array_equal(predictions[name][dense], expected.argmax(axis=-1)):
                 raise ValueError('sparse posterior parity')
         sparse_rows.append(detail)
-    costs = accounting(cuts); reference_wake = np.zeros((COUNT, 15), np.int64)
-    commit = cuts - STRIDE; cold_wake = np.broadcast_to(commit[:, None], (COUNT, 15)).copy()
+    costs = accounting(cuts, start); reference_wake = np.zeros((count, 15), np.int64)
+    commit = cuts - STRIDE; cold_wake = np.broadcast_to(commit[:, None], (count, 15)).copy()
     arrays = {'cuts': cuts, 'history_starts': costs.pop('history_starts'), 'commit_samples': commit,
               'labels': target, 'features': features, 'reference_ready_mask': readiness(cuts, reference_wake),
               'cold_after_commit_ready_mask': readiness(cuts, cold_wake), **costs,
@@ -82,7 +88,7 @@ def build_trace(reader, labels, models, sparse, on_decode=None):
                            'continuous_charged_samples_per_node': int(costs['continuous_charged_samples_per_node'].sum()),
                            'history_union_sample_values_all15': int(costs['history_unique_samples_per_node'].sum()*15),
                            'continuous_charged_sample_values_all15': int(costs['continuous_charged_samples_per_node'].sum()*15),
-                           'sample0_consumed': False, 'warmup_only_prefix_samples': 2400, 'per_cut_arrays_are_increments': True,
+                           'sample0_consumed': False, 'warmup_only_prefix_samples': 2400 if start == 0 else 0, 'per_cut_arrays_are_increments': True,
                            'energy_classifier_macs_per_call': 12, 'mlp_classifier_macs_per_call': 23264, 'payload_assumption': '12 bytes/node/cut/arm, payload only'},
             'timing': {'observation_available_after_inclusive_cut': True, 'compute_transport_delay_measured': False,
                        'reference_wake_after_sample': 0, 'cold_wake_after_sample': 'per-step commit_samples'}}
@@ -121,9 +127,64 @@ def _frozen_model(path, sha, method):
     return model, binding
 
 
+def _previous_trace(args, semantics, models):
+    previous = json.loads(pilot._read_pinned(args.previous_report, args.previous_sha256, 256 * 1024))
+    cohort = previous.get('cohort', {'start_index': 0, 'count': COUNT, 'total': TOTAL})
+    if (previous.get('schema') != SCHEMA or not previous.get('complete')
+            or previous.get('model_training') is not False
+            or previous.get('recording2_opened') is not False or previous.get('recording3_opened') is not False
+            or previous.get('source_pcm_opened') is not True
+            or previous.get('provenance_before') != previous.get('provenance_after')
+            or cohort.get('total') != TOTAL or cohort['start_index'] + cohort['count'] != args.start_index
+            or previous.get('wave_sha256') != 'c6524f99af3d3a17244e3eb15d975d88ca8cc2a7dc9405e6a82a93e1beead167'
+            or previous.get('semantic_bindings') != semantics or previous.get('model_bindings') != models
+            or previous.get('input', {}).get('report_sha256') != pilot.PREPARE_SHA):
+        raise ValueError('predecessor identity or continuity mismatch')
+    for name, current in _module_hashes().items():
+        expected = previous.get(name + '_sha256_before')
+        if expected != previous.get(name + '_sha256_after'):
+            raise ValueError('predecessor instrument changed')
+        if name != 'runner' and expected != current:
+            raise ValueError('predecessor dependency changed')
+        if name == 'runner' and expected != current:
+            commit = previous['provenance_before'].get('head', '')
+            if len(commit) != 40 or any(c not in '0123456789abcdef' for c in commit):
+                raise ValueError('invalid predecessor source commit')
+            subprocess.run(['git', 'merge-base', '--is-ancestor', commit, 'HEAD'], cwd=ROOT,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=5)
+            blob = subprocess.check_output(['git', 'show', f'{commit}:scripts/data/prepare_locata_continuous_trace.py'],
+                                           cwd=ROOT, stderr=subprocess.DEVNULL, timeout=5)
+            if pilot.sha(blob) != expected:
+                raise ValueError('predecessor historical runner mismatch')
+    artifact = previous['npz_artifact']
+    raw = pilot._read_pinned(artifact['path'], artifact['sha256'], 8 * 1024 * 1024)
+    if len(raw) != artifact['size_bytes']:
+        raise ValueError('predecessor NPZ size mismatch')
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        if sum(info.file_size for info in archive.infolist()) > 8 * 1024 * 1024:
+            raise ValueError('predecessor expanded NPZ cap')
+    with np.load(io.BytesIO(raw), allow_pickle=False) as arrays:
+        if not np.array_equal(arrays['cuts'], endpoints(cohort['start_index'], cohort['count'])):
+            raise ValueError('predecessor cuts mismatch')
+    return previous
+
+
+def _previous_boundary(reader, previous, cut, on_decode):
+    old_cut = cut - STRIDE
+    old = reader.history(int(old_cut), range(15)); on_decode()
+    new = reader.history(int(cut), range(15)); on_decode()
+    digest = hashlib.sha256(np.ascontiguousarray(old.astype('<f8', copy=False)).tobytes()).hexdigest()
+    if digest != previous['trace']['window_sha256_little_endian_interleaved'][-1]:
+        raise ValueError('predecessor last window mismatch')
+    if not np.array_equal(old[STRIDE:], new[:-STRIDE]):
+        raise ValueError('predecessor boundary overlap mismatch')
+    return {'previous_cut': int(old_cut), 'current_cut': int(cut),
+            'overlap_samples_per_channel': front.HISTORY - STRIDE, 'exact': True}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--actual', action='store_true')
+    parser.add_argument('--actual', action='store_true'); parser.add_argument('--start-index', type=int, default=0); parser.add_argument('--count', type=int, default=COUNT); parser.add_argument('--previous-report'); parser.add_argument('--previous-sha256')
     required = ('wave', 'verification-report', 'verification-sha256',
                 'prepare-report', 'prepare-report-sha256', 'energy-report',
                 'energy-report-sha256', 'mlp-report', 'mlp-report-sha256',
@@ -136,6 +197,9 @@ def main(argv=None):
         print(json.dumps({'mode': 'dry_run', 'source_pcm_opened': False,
                           'writes_output': False, 'cuts': COUNT}))
         return 0
+    if not 0 <= args.start_index < TOTAL or not 1 <= args.count <= COUNT or args.start_index + args.count > TOTAL: parser.error('invalid bounded cohort')
+    if args.start_index == 0 and (args.previous_report or args.previous_sha256): parser.error('start zero forbids predecessor')
+    if args.start_index > 0 and not (args.previous_report and args.previous_sha256): parser.error('continuation requires predecessor')
     if not all(getattr(args, name.replace('-', '_')) for name in required):
         parser.error('actual requires all pins and outputs')
     if (args.verification_sha256 != 'be5edfc1229478cd169a283e3a37111d706269b4fd82b8edbd5fa317da6082ee'
@@ -167,6 +231,7 @@ def main(argv=None):
         if not np.array_equal(energy['mean'], mlp['mean']) or not np.array_equal(energy['std'], mlp['std']):
             raise ValueError('frozen normalizers differ')
         semantics = _semantic_bindings()
+        previous = _previous_trace(args, semantics, {'energy': energy_binding, 'mlp': mlp_binding}) if args.start_index else None
         labels = pilot.qualifier.load_labels()
         result.update(input=binding, model_bindings={'energy': energy_binding, 'mlp': mlp_binding},
                       semantic_bindings=semantics)
@@ -185,11 +250,14 @@ def main(argv=None):
                 'sha256': args.verification_sha256, 'wave_sha256': reader.wave_sha256,
                 'wave_path': str(Path(args.wave).absolute()), 'wave_size_bytes': front.EXPANDED,
             }
-            arrays, meta = build_trace(reader, labels, {'energy': energy, 'mlp': mlp}, sparse,
-                                       on_decode=mark_decoded)
+            kwargs = {'on_decode': mark_decoded}
+            boundary = _previous_boundary(reader, previous, int(endpoints(args.start_index, args.count)[0]), mark_decoded) if previous else None
+            if args.start_index or args.count != COUNT: kwargs.update(start=args.start_index, count=args.count)
+            arrays, meta = build_trace(reader, labels, {'energy': energy, 'mlp': mlp}, sparse, **kwargs)
+            meta['previous_boundary'] = boundary
         with os.fdopen(fusion.exclusive(paths[1]), 'wb') as stream:
             np.savez_compressed(stream, **arrays)
-        result.update(trace=meta, npz_artifact={
+        result.update(cohort={'start_index':args.start_index,'count':args.count,'total':TOTAL}, previous_binding=None if previous is None else {'report':str(Path(args.previous_report).absolute()),'sha256':args.previous_sha256,'npz_artifact':previous.get('npz_artifact')}, trace=meta, npz_artifact={
             'path': str(paths[1]), 'sha256': pilot.sha(paths[1].read_bytes()),
             'size_bytes': paths[1].stat().st_size,
         })
