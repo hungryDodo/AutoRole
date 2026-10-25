@@ -1,0 +1,65 @@
+schema: autorole.casas.activity-fit-prepare.v1
+status: frozen_fit_only_no_development_values_or_labels
+purpose: prepare_provided_annotation_onset_classification_from_paid_PIR_observations_not_physical_activity_truth
+source:
+  clock:
+    path: outputs/p1r_activity/casas_aruba_clock_v1/clock/result.json
+    sha256: 96f73c38247ad0fdb3c5b3c923b1d3c751df4e45c7a4e14058045ec91b95f508
+  independent_clock:
+    path: outputs/p1r_activity/casas_aruba_clock_v1/independent_replay_v2/result.json
+    sha256: 79216943af828733fe6537aed94f0485568dc2da3367017d4b2b38d4da31d55c
+  exposure_note:
+    path: outputs/p1r_activity/casas_aruba_clock_v1/pseudo_event_exposure_v1.json
+    sha256: d529529b0fe37c3a3872290bdd3c947030a1d5472867e56d61d5f9f6e3a90545
+  parent_clock_commit: bdb75e2952d5c429ca5a198926a881bfe9a7da87
+  parent_clock_config_sha256: 308ea871f5de473c6899fe351107b15447fee17ea8a62286db6243ad5365a0e1
+  raw_member_sha256: 32518ee833381ac9ba56b24695852bf5f547dc3ab08b19e1a480478b8f8903c4
+  fit_dates: ["2010-11-05", "2010-11-06", "2010-11-07", "2010-11-08", "2010-11-09", "2010-11-10", "2010-11-11", "2010-11-12", "2010-11-13", "2010-11-14", "2010-11-15", "2010-11-16", "2010-11-17", "2010-11-18"]
+  PIR_ids: M001_through_M031_exact
+access:
+  authentication: retained_exact_member_HTTP_parts_DEFLATE_size_CRC_SHA_before_text
+  gate: source_date_before_any_message_or_annotation_interpretation
+  actor: exact31PIR_ON_OFF_record_counts_only
+  evaluator: provided_BEGIN_END_annotation_suffixes_only_on_exact_fit_dates
+  all_development_and_other_date_values_annotation_suffixes: closed
+  first_source_date: excluded_no_initialization_from_preview
+  pseudo_events: never_actor_clock_features_counts_reset_history_or_availability
+  no_GET_or_new_source_fields: true
+task:
+  bin_seconds: 10
+  bins_per_day: 8640
+  ticks: fixed_source_calendar10second_grid_independent_of_source_events_annotations_or_scoring_mask
+  prediction_time: interval_close_after_whole_current10seconds_are_observed
+  future_sensor_selection: before_current_interval_start_using_only_paid_past_information
+  observation_wait: zero_to10_source_calendar_seconds_relative_to_BEGIN_separate_from_inference_compute_latency
+  preexecution_revision: uncommitted60second_draft_changed_to10seconds_for_fast_decision_latency_before_any_fit_values_or_labels
+  target: class_of_provided_BEGIN_annotations_in_current_interval_if_exactly_one_distinct_class
+  target_scope: onset_classification_at_annotated_intervals_not_onset_detection_continuous_activity_or_physical_ground_truth
+  non_onset_or_ambiguous_intervals: evaluator_unknown_unscored_all_future_policies_must_execute_pay_update_on_all_ticks
+  END_markers: syntax_and_counts_only_never_future_closure_for_target_or_features
+  annotation_grammar: one_message_plus_optional_activity_BEGIN_END_or_pseudo_event_activity_BEGIN_END
+  class_token: ASCII_letter_then_letters_digits_underscore_hyphen_max64bytes_case_preserved
+  vocabulary: fit_scored_onset_names_only_no_prior_old_ontology_equivalence_assumed
+  duplicate_sameclass_begins: same_interval_same_target_count_duplicates_descriptively
+  maximum_classes: 32
+  workload_gate: at_least2_fit_classes100_scored_fit_onset_intervals_zero_unsupported_PIR_messages_or_annotation_suffixes
+observations:
+  ON: recorded_PIR_trigger_count_not_continuous_motion_or_person_count
+  OFF: recorded_timeout_reset_count_not_an_independent_negative_motion_measurement
+  zero: no_recorded_PIR_event_in_queried_interval_not_proof_of_physical_absence_or_network_reliability
+  unobserved: future_controller_must_keep_separate_from_queried_zero_count
+  costs: all_selected_PIR_records_ON_OFF_invalid_charged_report_and_query_per_selected_node_per_fixed_tick
+  offline_fit: common_all31_fit_record_preparation_disclosed_no_free_online_true_labels
+output:
+  arrays: ON_OFF_raw_counts_and_private_onset_targets_mask_vocabulary
+  no_actor_target_or_annotation_marker_inputs: true
+  model_training_or_policy_scores: not_authorized_by_this_preparation_stage
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

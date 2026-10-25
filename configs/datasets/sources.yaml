@@ -1826,18 +1826,21 @@ datasets:
       and 62c40fef1a71f33bd5736da24ee625bee47dfc0c0bdc2c9f4b8b448f93900e44.
       Metadata describe external activity annotation; the annotation reference procedure
       and exact homogeneous PIR hardware/common-clock semantics remain unqualified.
-    boundary: configs/tasks/casas_aruba_clock_v1.yaml
+    boundary: configs/tasks/casas_activity_fit_prepare_v1.yaml
     manual_instruction: >-
-      Generic download is disabled. The 419-byte two-range directory is qualified.
-      Under the separate committed clock protocol, acquire only aruba.txt's exact
-      header/compressed span in bounded stages, verify full raw size/CRC/SHA, and
-      inspect date/time/sensor IDs plus at most eight full lines on the first date.
-      Date-gate before suffix decoding and stop permanently at the first different
-      date; the preview date is excluded from fit/evaluation. Other messages/activity
-      labels, homes and archives remain closed. PIR OFF is a timeout/reset rather
-      than a fresh independent observation of no movement. Human annotations have
-      unresolved per-interval reference provenance; no physical-ground-truth claim.
+      Generic download is disabled. The 419-byte directory and complete Aruba
+      member size/CRC/SHA and clock were verified. Nov 4's eight full preview rows
+      are consumed and that date stays excluded. ENTERHOME/LEAVEHOME pseudo IDs,
+      timestamps and daily counts were processed across Aruba; date eligibility
+      included them. Do not call remaining Aruba fully blind or reselect dates.
+      The new fit-only protocol opens Nov 5-18 PIR ON/OFF and annotation suffixes
+      for fixed-minute provided-onset classification. Filter all non-PIR rows
+      before actor ticks/counts/availability/resets/history; targets stay separate.
+      Nov 19-25 values/fine suffixes, other dates beyond preview, homes and archives
+      remain closed. OFF is reset/timeout, silence is not physical absence, and
+      provided human labels are not independently instrumented physical truth.
     metadata_evidence_id: autorole-p1r-casas-source-metadata-v1-20261025
+    clock_evidence_id: autorole-p1r-casas-aruba-clock-v1-20261025
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
