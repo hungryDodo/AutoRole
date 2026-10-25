@@ -2517,12 +2517,12 @@ def test_locata_nonlinear_convergence_independent_replay() -> None:
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=570, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=571, require_local=True
     )
-    assert summary["unique_ids"] == 570
-    assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2588
-    assert summary["verified_local_artifacts"] == 2588
+    assert summary["unique_ids"] == 571
+    assert summary["unique_contract_ids"] == 439
+    assert summary["unique_artifacts"] == 2591
+    assert summary["verified_local_artifacts"] == 2591
     assert summary["missing_local_artifacts"] == 0
 
 

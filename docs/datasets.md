@@ -204,7 +204,8 @@ Coordinates, LCZ and installation metadata describe sensing sites, not a peer-ra
 The publisher data header has four quoted cells while each data row has five columns; the adapter
 locks this exact source defect rather than using a permissive DictReader. It also excludes seven
 temperature-only hours beyond the common interval. Most importantly, `data_type=imputed` values are
-never exposed as measurements or truth: they become `NaN` plus `mask=false`.
+retained in the source-bound array but marked `mask=false`. Consumers must apply that mask
+before constructing measurements or truth; an unmasked minimum would include imputed values.
 
 ```bash
 uv run python scripts/data/download_datasets.py --dataset freiburg_weather
@@ -214,6 +215,14 @@ uv run python scripts/data/download_datasets.py --dataset freiburg_weather --ver
 The initial design range ended at 2023-05-01 and later outcomes remain sealed. Historical work did
 not admit a persistent station-mode route. The source can support masked environmental field
 diagnostics, but not measured radio, relay, retry, or energy claims.
+
+SensorScope remains an unselected fallback. The official
+[record API](https://zenodo.org/api/records/2654726) declares open access and CC BY 4.0;
+the retained metadata snapshot is indexed as
+`autorole-p1r-sensorscope-metadata-v1-20261025`. Its bounded directory-audit script stopped
+because a case-sensitive HTTP-header lookup lost `Content-Range`; this instrument failure
+does not reject the source. No station values or archive members were decompressed, and
+deployment clocks, coordinates and task boundaries remain unqualified.
 
 ### Örebro 3D Sensor Network candidate
 

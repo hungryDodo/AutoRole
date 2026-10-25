@@ -1,0 +1,74 @@
+schema: autorole.freiburg_native_minimum.v1
+scope: consumed_development_paid_information_admission_only
+source:
+  adapter: autorole.data.freiburg_weather.load_freiburg_weather_dataset
+  data_sha256: 75041f47a24327a6742fbbfa4d117d8b17fad6447d63cb997f18c7380da60c78
+  metadata_sha256: 57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2
+  channel: Ta_deg_C
+  fixed_station_count: 41
+  fit: ["2022-09", "2022-10", "2022-11", "2022-12"]
+  selection: ["2023-01", "2023-02", "2023-03", "2023-04"]
+  sealed_from: "2023-05-01T00:00:00Z"
+qualification:
+  scored_hour: all_41_temperature_cells_observed_and_finite
+  minimum_scored_hours_per_month: 168
+  failure: stop_source_qualification_without_policy_scores_or_roster_mask_threshold_changes
+  imputed_truth: forbidden_even_when_source_array_value_is_finite
+  controller_receives_global_scoring_eligibility: false
+task:
+  target: current_full_network_observed_temperature_minimum
+  prediction: minimum_of_two_current_paid_reports_on_common_scored_hours
+  primary: {name: mean_missed_minimum, units: deg_C, direction: lower}
+  secondary: [p95_missed_minimum_deg_C, exact_capture_fraction, per_month_mean_deg_C]
+  acquisition_attempts_per_hour: 2
+  run_every_hour_including_unscored: true
+  selection_reset_at: "2023-01-01T00:00:00Z"
+  initial_pair: train_complete_hour_minimum_mean_gap_then_lexicographic_station_ids
+  initial_anchor: lower_train_complete_hour_mean_temperature_in_initial_pair_then_station_id
+  cycle: fixed_metadata_station_order_cursor_initially_after_initial_scout_wrap_and_skip_previous_pair
+candidate:
+  name: retain_colder_paid_report_then_cyclic_scout
+  decision_cut: before_current_acquisition_using_only_previous_paid_two_reports
+  keep: colder_valid_report_then_lower_station_id
+  one_missing: retain_valid_station
+  both_missing: retain_previous_anchor
+  next_scout: first_cyclic_id_outside_previous_pair_advance_cursor_after_selection
+  extra_history: none
+controls:
+  fixed_pairs: all_820
+  fixed_singletons: all_41
+  compiled: fixed_train_anchor_and_same_cyclic_scout_with_same_initial_pair
+  selection_best_static: optimistic_reference_only_never_candidate_initialization
+  readout: same_current_temperature_minimum_no_model_or_refit
+accounting:
+  report: every_attempt_1B_validity_plus4B_temperature_missing_payload_zero_ignored
+  activation: initial4B_per_station_and4B_per_new_station
+  costs: [acquisition_attempts, report_bytes, activation_bytes, activation_events, comparisons, logical_state_bytes]
+  physical_warmup_radio_energy_latency_model: absent_no_physical_claim
+gate:
+  comparator: strongest_selection_mean_gap_among_all_static_and_compiled_controls
+  comparator_ties: [p95_gap, acquisition_attempts, report_bytes, activation_bytes, policy_id]
+  mean_gap_relative_reduction_at_least: 0.10
+  mean_gap_strictly_lower: true
+  p95_gap_no_greater: true
+  improving_selection_months_at_least: 3
+  strict_quality_cost_pareto_dominated: false
+  pareto_quality_lower: [mean_gap_deg_C, p95_gap_deg_C]
+  pareto_quality_higher: [exact_capture_fraction]
+  pareto_cost_lower: [acquisition_attempts, report_bytes, activation_bytes, activation_events, comparisons, logical_state_bytes]
+  zero_reference_gap: no_admission_space
+  negative: close_this_native_minimum_hypothesis_no_K_cycle_window_target_or_threshold_retry
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  outputs_maximum_mib: 8
+  source_get_model_training_hardware: forbidden
+limits:
+  - Native_hourly_extrema_not_frost_labels_instantaneous_temperature_or_fast_physical_detection.
+  - Passing_admits_paid_information_only_not_role_novelty_shared_int8_or_fresh_confirmation.
+  - Exact_denominators_and_remaining_comparison_count_state_accounting_require_code_review_before_policy_execution.

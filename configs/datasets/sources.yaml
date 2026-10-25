@@ -1,4 +1,32 @@
 research_sources:
+  babcock_olston_distributed_topk_2003:
+    title: Distributed Top-K Monitoring
+    url: https://doi.org/10.1145/872757.872764
+    verified: "2026-10-25"
+    source_status: Primary_publisher_abstract_checked_by_independent_route_reviewer;fulltext_access_attempt_failed_no_fullmethod_reproduction_claim.
+    supported_claim: Distributed_sources_maintain_arithmetic_constraints_andcommunicate_onviolations_for_continuous_topK_monitoring.
+    limitation: Continuously_checked_local_values_are_not_free_under_a_presensing_K2_acquisition_budget;no_transfer_of_their_guarantees.
+    consequence: Distributed_extrema_andreduced_reporting_are_not_novelty;Freiburg_native_minimum_probe_is_only_paidinformation_admission_against_static_direct_compiled_controls.
+  andersson_pereira_tovar_prioritized_extrema_2007:
+    title: Exploiting a Prioritized MAC Protocol to Efficiently Compute Min and Max in Multihop Networks
+    url: https://cister-labs.pt/docs/exploiting_a_prioritized_mac_protocol_to_efficiently_compute_min_and_max_in_multihop_networks/344/
+    doi: 10.1109/WISES.2007.4408491
+    verified: "2026-10-25"
+    source_status: Primary_author_institution_abstract_checked_by_independent_route_reviewer;fulltext_not_verified.
+    supported_claim: Prioritized_MAC_can_compute_minimum_maximum_of_existing_sensor_readings_in_multihop_networks.
+    limitation: Existing_readings_andradio_protocol_assumptions_do_not_prove_acquisition_savings_orapply_to_coordinate_only_Freiburg.
+    consequence: No_distributed_extrema_MAC_or_energy_novelty_claim;freeze_observedonly_native_task_andpaidinformation_boundary_before_implementation.
+  sensorscope_zenodo_metadata_2019:
+    title: SensorScope Data record 2654726 metadata
+    url: https://zenodo.org/records/2654726
+    metadata_url: https://zenodo.org/api/records/2654726
+    verified: "2026-10-25"
+    source_status: Official3750B_API_snapshot_SHA905bad55e58b0bc251ce25be0210eb1da415403157bc7da73804d803cb7f0836_retained;metadata.license.id_cc-by-4.0_metadata.access_right_open.
+    evidence_id: autorole-p1r-sensorscope-metadata-v1-20261025
+    raw: outputs/p1r_spatial/sensorscope_metadata_v1/analysis.json
+    supported_claim: Record_metadata_declares_open_CC_BY_4point0_environmental_station_archive;files0.size1046895659B_andMD5_4bbed2bbd48e535bc2877cad339fbbd6_are_provider_declarations_not_wholefile_verification.
+    limitation: Retained_directory_audit_stopped_after_206_22B_EOCD_due_case_sensitive_header_capture;fragment_not_retained_andcentral_directory_not_requested_inthat_stage. No_stationvalues_memberdecompression_orwholearchive_verification.
+    consequence: License_uncertainty_resolved_atrecordmetadata_level_only;fallback_remains_unadmitted_until_deployment_clock_coordinates_memberrights_andtask_boundary_are_qualified. No_retry_needed_for_current_Freiburg_probe.
   scipy_lbfgsb_stationarity_1_16_2:
     title: SciPy 1.16.2 minimize L-BFGS-B options and stopping criteria
     url: https://docs.scipy.org/doc/scipy-1.16.2/reference/optimize.minimize-lbfgsb.html

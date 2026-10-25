@@ -229,7 +229,7 @@ datasets:
     source_page: https://zenodo.org/records/2654726
     version: zenodo_2654726
     doi_or_record: 10.5281/zenodo.2654726
-    rights: {status: unclear, note: Per-record file license must be reverified before use.}
+    rights: {status: unclear, note: Official record API metadata declares CC BY 4.0 and open access as of 2026-10-25; this unbound dataset remains unclear pending deployment and member-level rights admission.}
     native_units: {node_meaning: deployment-specific environmental station, channels: [], channel_units: {}}
     clock: {timestamp_semantics: deployment-specific, sampling_rate_hz: null, synchronization: not yet selected, gap_policy: NaN is unavailable}
     missingness: {raw_policy: source uses NaN for unavailable data, imputation_policy: none until deployment audit}
