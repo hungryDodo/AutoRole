@@ -1709,13 +1709,16 @@ datasets:
     rights_note: >-
       Same retained CC BY 4.0/open record metadata as Plaine Morte; whole archive
       MD5 remains provider-declared. No member-level override has been established.
-    boundary: configs/tasks/sensorscope_stbernard_metadata.yaml
+    boundary: configs/tasks/sensorscope_stbernard_definition.yaml
     manual_instruction: >-
       Generic download is disabled. Reuse the SHA-verified retained root catalog;
-      fetch only the exact outer header, nested EOCD and central directory for
-      Sensorscope/stbernard-meteo.zip. Station weather, monitor and location payloads
-      remain closed. Paper Table III documents 45 days/17 stations; actual archive
-      roster and overlap must be checked before a separate development task.
+      its Grand St. Bernard directory has 23 station files plus one definition,
+      independently reproduced from 4 exact HTTP ranges (2050 bytes). The current
+      boundary permits only the explicitly selected 335-byte definition, with CRC,
+      before clock-parser transfer. Station weather, monitor and location payloads
+      remain closed. Paper Table III's 45 days/17 stations is context, not this
+      archive roster or demonstrated concurrent installation/overlap.
+    catalog_evidence_id: autorole-p1r-sensorscope-stbernard-catalog-v1-20261025
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

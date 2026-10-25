@@ -1,0 +1,45 @@
+schema: autorole.sensorscope.stbernard-definition.v1
+status: exploratory_definition_only_successor
+source:
+  record_id: 2654726
+  api_snapshot: outputs/p1r_spatial/sensorscope_metadata_v1/api.json
+  api_sha256: 905bad55e58b0bc251ce25be0210eb1da415403157bc7da73804d803cb7f0836
+  catalog: outputs/p1r_spatial/sensorscope_plaine_morte_metadata_v2/catalog/result.json
+  catalog_sha256: 61d0e1620883e467b5cc3e681d40b494f6732b4edfb8971bb36fb2085302269b
+  nested_member: Sensorscope/stbernard-meteo.zip
+  expected_nested_bytes: 12721485
+catalog_snapshot:
+  path: outputs/p1r_spatial/sensorscope_stbernard_metadata_v1/catalog/result.json
+  sha256: 0dd9bbe589a10fd2539bd7abae66b33da9af72ca863fde055baf7d1dc8c935d9
+selection:
+  member: stbernard-meteo-def.txt
+  expected_bytes: 335
+  compressed_bytes: 240
+  crc32: 421050376
+access:
+  action: definition_only
+  weather_values_parsed: false
+  weather_field_text_decoded: false
+  station_members_decompressed: false
+  station_local_headers_and_payloads: closed
+  other_deployment_payloads: closed
+  monitor_and_location_archives: closed
+  full_archive_download: forbidden
+resources:
+  maximum_fragment_bytes: 131072
+  maximum_total_body_bytes_per_stage: 262144
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+invariants:
+  - Reparse_SHA_pinned_catalog_HTTP_bodies_and_exact_parent_header_before_GET.
+  - Only_exact_definition_LFH_name_extra_and_compressed_payload_ranges.
+  - Verify_definition_size335_CRC_before_decoding_column_schema.
+  - All23_station_weather_and_other_deployment_values_remain_closed.
+  - Paper17station_context_does_not_replace_actual23member_archive_roster.
+  - Source_column_schema_is_not_physical_sync_taskquality_or_role_evidence.

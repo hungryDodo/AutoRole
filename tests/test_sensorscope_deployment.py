@@ -95,3 +95,38 @@ def test_relative_config_path_is_normalized_in_provenance(monkeypatch):
     monkeypatch.setattr(deployment, "committed_bytes", lambda path, _root, _head: path.read_bytes())
     _, provenance = deployment.load_boundary(Path("configs/tasks/sensorscope_stbernard_metadata.yaml"))
     assert provenance["config"] == "configs/tasks/sensorscope_stbernard_metadata.yaml"
+
+
+def test_definition_action_requests_only_its_local_header_and_deflate_payload(tmp_path, monkeypatch):
+    nested = io.BytesIO()
+    with zipfile.ZipFile(nested, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(deployment.DEFINITION, b"definition only\n" * 23 + b"x" * 13)
+        z.writestr("stbernard-meteo-1.txt", b"weather remains closed")
+    root = io.BytesIO()
+    with zipfile.ZipFile(root, "w") as z: z.writestr(deployment.NESTED_MEMBER, nested.getvalue(), compress_type=zipfile.ZIP_STORED)
+    blob, inner = root.getvalue(), nested.getvalue()
+    with zipfile.ZipFile(io.BytesIO(inner)) as z: definition = z.getinfo(deployment.DEFINITION)
+    eocd = deployment.archive.parse_eocd(inner[-22:], len(inner)); entries = deployment.archive.parse_central(inner[eocd["offset"]:eocd["offset"] + eocd["size"]], eocd)
+    with zipfile.ZipFile(io.BytesIO(blob)) as z: outer = z.getinfo(deployment.NESTED_MEMBER)
+    base = outer.header_offset + 30 + len(outer.filename.encode())
+    monkeypatch.setattr(deployment.archive, "establish_resources", lambda: None); monkeypatch.setattr(deployment.archive, "resource_gate", lambda: {})
+    monkeypatch.setattr(deployment, "cached_definition_catalog", lambda *_: (entries, base, eocd, {}))
+    asked = []
+    def opener(request, timeout):
+        start, end = map(int, request.get_header("Range").split("=", 1)[1].split("-")); asked.append((start, end))
+        r = Response(blob[start:end + 1], len(blob)); r.headers["Content-Range"] = f"bytes {start}-{end}/{len(blob)}"; return r
+    cfg = {"schema": "autorole.sensorscope.stbernard-definition.v1", "selection": {"member": deployment.DEFINITION, "expected_bytes": 335, "compressed_bytes": 240, "crc32": 421050376}, "catalog_snapshot": {}}
+    # Keep this fixture structural: the selected central entry governs exact sizes and CRC.
+    cfg["selection"].update(expected_bytes=definition.file_size, compressed_bytes=definition.compress_size, crc32=definition.CRC)
+    monkeypatch.setattr(deployment, "DEFINITION_BYTES", definition.file_size); monkeypatch.setattr(deployment, "DEFINITION_COMPRESSED", definition.compress_size); monkeypatch.setattr(deployment, "DEFINITION_CRC32", definition.CRC)
+    result = deployment.definition_audit(tmp_path / "definition", cfg, {}, opener=opener, archive_size=len(blob))
+    assert result["complete"] and len(asked) == 3 and (tmp_path / "definition/definition.decoded").is_file()
+    assert all("station" not in item["label"] and "weather" not in item["label"] for item in result["requests"])
+    payload_start = base + definition.header_offset + 30 + len(definition.filename.encode())
+    def corrupt(request, timeout):
+        start, end = map(int, request.get_header("Range").split("=", 1)[1].split("-")); body = blob[start:end + 1]
+        if start == payload_start: body = b"\xff" * len(body)
+        r = Response(body, len(blob)); r.headers["Content-Range"] = f"bytes {start}-{end}/{len(blob)}"; return r
+    failed = deployment.definition_audit(tmp_path / "corrupt", cfg, {}, opener=corrupt, archive_size=len(blob))
+    assert not failed["complete"] and (tmp_path / "corrupt/03_definition_payload.bin").is_file()
+    assert not (tmp_path / "corrupt/definition.decoded").exists()
