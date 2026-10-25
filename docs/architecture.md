@@ -28,6 +28,9 @@ are charged. A separate implementation reproduces F0's source transformation,
 policy trajectories and costs on the same retained data; all three admission gates
 are negative. Its post-hoc identity/freshness attribution uses
 `configs/tasks/sensorscope_processing_diagnosis_v1.yaml` and preserves those results.
+The follow-up found frequent recorded minima of -1 C and primary documentation of
+erroneous -1 C readings in the deployment. The physical-temperature target remains
+unadmitted; no replacement missing-value rule or filtered rerun is used.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is

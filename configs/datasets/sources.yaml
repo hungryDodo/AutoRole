@@ -1,4 +1,37 @@
 research_sources:
+  vazquez_olguin_distributed_ufir_2021:
+    title: Distributed UFIR Filtering with Applications to Environmental Monitoring
+    url: https://www.naun.org/main/NAUN/circuitssystemssignal/2021/a762005-038(2021).pdf
+    doi: 10.46300/9106.2021.15.38
+    verified: "2026-10-25"
+    source_status: Primary_Fig1_SectionIII_andreference40_read;2486422B_PDF_SHA86896c02133768cf392b1305f25646cb4a2e9681508ff7ef76610ae0aba1c71b_andpdftotext_retained_under_sensorscope_processing_diagnosis_v1.
+    supported_claim: GrandStBernard_station9_and2_include_erroneous_minus1C_readings_distinct_from_missing_data;paper_uses_distributed_robust_estimation_on_this_source.
+    limitation: Not_perrecord_validity_labels_for_our_exact_subset_andnot_a_rule_that_every_minus1C_value_is_missing;paper_range_links_are_simulated_not_measured_peer_radio.
+    consequence: OurDEV_globalrecordedminimum_minus1C906of981bins_cannot_be_admitted_as_reliable_physicaltemperaturetruth_from_rangechecks_alone. Preserve_F0_no_minus1exclusion_orrescue_rerun.
+  biermeier_distributed_topk_2017:
+    title: A Communication-Efficient Distributed Data Structure for Top-k and k-Select Queries
+    url: https://arxiv.org/abs/1709.07259
+    verified: "2026-10-25"
+    source_status: Primary_author_abstract_andmodel_scope_verified_not_fullproof_reproduction.
+    supported_claim: Distributed_sensor_streams_current_lowest_values_andpersistent_rank_tracking_data_structure_with_unitcost_server_broadcast_are_priorart.
+    limitation: Unitbroadcast_message_analysis_doesnot_measure_AutoRole_radio_localprechecks_sharedint8_orfaultsafe_handover.
+    consequence: Genericpersistent_lowestowner_orlocalchallenger_notifications_are_not_a_novelty_claim;name_specific_information_cost_orlearning_delta_beforeimplementation.
+  olston_jiang_widom_adaptive_filters_2003:
+    title: Adaptive Filters for Continuous Queries over Distributed Data Streams
+    url: https://sigmod.org/publications/discs/2004/out/p_adaptivefilterschjij50.htm
+    verified: "2026-10-25"
+    source_status: Official_SIGMOD_primary_abstract_bibliography_read_not_fullprotocol_reproduction.
+    supported_claim: Remoteadaptive_filters_reduce_updates_while_preserving_declared_queryprecision;precision_communication_tradeoff_is_priorart.
+    limitation: Doesnot_supply_our_allnode_localread_compute_wire_orrolelearning_evidence.
+    consequence: Priceevery_local_certificate_precheck_andcompare_strong_eventfilter_controls_before_claiming_paid_role_coordination.
+  chen_nonstationary_combinatorial_semibandit_2021:
+    title: Combinatorial semi-bandit in the non-stationary environment
+    url: https://proceedings.mlr.press/v161/chen21a.html
+    verified: "2026-10-25"
+    source_status: Primary_PMLR_abstract_andproblem_introduction_read_not_proof_reproduction.
+    supported_claim: Nonstationary_subset_selection_with_selectedarm_feedback_andnonlinear_rewards_is_an_established_problemfamily.
+    limitation: Formal_mean_smoothness_triggering_oracle_andvariation_assumptions_needchecking_before_applying_bounds_to_correlated_temperature_minima.
+    consequence: Changedcoldidentity_orinfrequentcommitment_alone_is_not_a_research_contribution.
   wang_rode_2021:
     title: "RODE: Learning Roles to Decompose Multi-Agent Tasks"
     url: https://openreview.net/pdf?id=TTUVg6vkNjK
@@ -1742,8 +1775,27 @@ datasets:
       range are counted and excluded from means. All 14 daily quality masks pass
       116 joint bins. All three fixed policies fail their utility gates; source,
       all controls and costs were reproduced by separate code on the same data.
-      Provider sentinel semantics and physical timing remain unresolved; the
-      range screen is not physical sensor validation or independent confirmation.
+      The provider documents NaN as unavailable (already excluded by F0). In-range
+      invalidity remains unresolved: 906 of 981 scored development minima equal
+      -1 C, and the primary 2021 UFIR paper documents erroneous -1 C station-9
+      readings in this deployment. Do not turn this into a global missing-value
+      rule. Physical minimum-temperature and role-learning admission is rejected;
+      F0 recorded-statistic results remain unchanged, with no filter/date/node retry.
+    source_quality_evidence_id: autorole-p1r-sensorscope-processing-diagnosis-v1-20261025
+    files: []
+  sonyc_ust_v2_3:
+    title: SONYC Urban Sound Tagging v2.3
+    root_dir: sonyc_ust_v2_3
+    access: deferred_selective
+    source_page: https://zenodo.org/records/3966543
+    rights_note: Official_record_CC_BY4;only_documentation_reviewed_no_annotation_CSV_or_audio_acquired.
+    manual_instruction: >-
+      Generic download is disabled. Identical microphones/gain and sound tags are
+      documented, but public time is quantized to an hour and location to a city
+      block. This does not establish jointly aligned fast multi-node streams or
+      exact sensor geometry. Do not align same-hour clips, open labels/audio, or
+      treat this metadata review as a collaboration-task admission.
+    source_quality_evidence_id: autorole-p1r-sensorscope-processing-diagnosis-v1-20261025
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
