@@ -21,6 +21,7 @@ UNIT_TESTS := \
 	tests/test_sensorscope_processing.py \
 	tests/test_sensorscope_processing_prepare.py \
 	tests/test_sensorscope_processing_evaluate.py \
+	tests/test_sensorscope_processing_diagnosis.py \
 	tests/test_paid_coordination.py \
 	tests/test_locata_audio_source.py \
 	tests/test_locata_activity_features.py \

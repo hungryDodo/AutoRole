@@ -1719,7 +1719,8 @@ datasets:
       members for CRC and columns 1-8 only. Calendar v2 independently selects 21
       nodes on September 29-October 12 before Ta access, preserving v1 rejection
       and all non-offset exclusions. Only column 9 for those exact nodes/dates may
-      be parsed after the processing protocol and implementation are frozen in Git.
+      was parsed under processing freeze 51faec6a; this exact development subset
+      is now consumed. Post-hoc attribution reuses only the opened matrices/traces.
       Other weather 10-17, nodes 2/11, remaining dates, monitor/location and other
       deployments remain closed. Paper 45 days/17 stations is context, not archive
       roster, concurrent installation, overlap or physical synchronization evidence.
@@ -1728,15 +1729,21 @@ datasets:
     clock_cohort_evidence_id: autorole-p1r-sensorscope-stbernard-clock-cohort-v1-20261025
     audit_correction_evidence_id: autorole-p1r-sensorscope-stbernard-offset-audit-correction-v1-20261025
     calendar_cohort_evidence_id: autorole-p1r-sensorscope-stbernard-calendar-cohort-v2-20261025
+    processing_evidence_id: autorole-p1r-sensorscope-processing-opportunity-v1-20261025
     qualification: >-
-      All 23 members and 588524 clock rows/coverage independently replayed; no Ta
-      values parsed. All 30 frozen calendar-cohort v1 windows fail the 16-node,
+      All 23 members and 588524 clock rows/coverage independently replayed in the
+      clock-only stage. All 30 frozen calendar-cohort v1 windows fail the 16-node,
       14-day, 116-of-144 joint-bin rule including constant-offset exclusion.
       Preserve that result. The separately frozen exploratory calendar v2 changes
       only offset variation to a diagnostic: 11 of 30 windows qualify, maximum 21
       nodes and earliest September 29, independently reproduced. This conditions
-      development on recording completeness; native temperature quality, provider
-      sentinel semantics and physical timing remain unqualified before F0.
+      development on recording completeness. Frozen F0 parses 210046 scoped Ta9
+      records: 186 nonfinite/nonnumeric and 67 outside the conservative [-20,60] C
+      range are counted and excluded from means. All 14 daily quality masks pass
+      116 joint bins. All three fixed policies fail their utility gates; source,
+      all controls and costs were reproduced by separate code on the same data.
+      Provider sentinel semantics and physical timing remain unresolved; the
+      range screen is not physical sensor validation or independent confirmation.
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

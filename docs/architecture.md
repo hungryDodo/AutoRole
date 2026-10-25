@@ -24,8 +24,12 @@ processing screen uses `configs/tasks/sensorscope_processing_opportunity_v1.yaml
 `scripts/data/prepare_sensorscope_processing.py` and
 `scripts/data/evaluate_sensorscope_processing.py`: source authentication precedes scoped
 column-9 parsing; quality admission precedes causal policy scoring; all executed bins
-are charged. This screen alone does not admit role learning. The finite coordination validity
-instrument uses `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
+are charged. A separate implementation reproduces F0's source transformation,
+policy trajectories and costs on the same retained data; all three admission gates
+are negative. Its post-hoc identity/freshness attribution uses
+`configs/tasks/sensorscope_processing_diagnosis_v1.yaml` and preserves those results.
+The finite coordination validity instrument uses
+`configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
 registered once in `EXPERIMENT_INDEX.jsonl`; source identity and retention rules are in
 [`docs/datasets.md`](datasets.md) and [`docs/evidence.md`](evidence.md), while deterministic

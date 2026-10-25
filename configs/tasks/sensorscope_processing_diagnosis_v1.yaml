@@ -1,0 +1,35 @@
+schema: autorole.sensorscope.processing-diagnosis.v1
+status: frozen_posthoc_consumed_development_analysis
+purpose: distinguish_identity_rediscovery_from_recurring_paid_information_demand_not_policy_admission
+inputs:
+  evaluation:
+    path: outputs/p1r_spatial/sensorscope_processing_opportunity_v1/evaluation/result.json
+    sha256: 4ace3a96c568aea1e205d408e89aae0a23dfa00c3e190b5db2911fd3dea436fc
+  prepared:
+    path: outputs/p1r_spatial/sensorscope_processing_opportunity_v1/prepared/result.json
+    sha256: 05464d5a2467e8a7fb8dd0b9ce7e6dd88a8026f36fb07b580f2ccc5d64ffb6e3
+  independent_proof:
+    path: outputs/p1r_spatial/sensorscope_processing_opportunity_v1/independent_replay_v2/result.json
+    sha256: 1cfa6d8f327f549cf49f7f209714499768c4ce2f6c3853ef3343d117a39084c4
+analysis:
+  subject: retain_colder_cyclic_probe_only
+  primary_mask: original_all21_admissible_development_bins
+  tolerance_celsius: 1.0e-12
+  loss_partition: positive_loss_with_no_current_minimizer_requeried_since_fit_vs_atleastone_requeried_in_development
+  discovery_rule: most_recent_paid_time_among_all_current_minimizers_before_current_action
+  identities: canonical_lowest_numeric_ID_among_temperature_ties_within_tolerance
+  transitions: count_only_adjacent_admissible_bins_never_bridge_missing_bins
+  probe_displacement: one_step_same_paid_cache_lowest_nonowner_alternative_actual_current_value_evaluator_only_not_policy_replay
+  missingness: separately_count_selected_missing_reports_on_unscored_bins_cannot_attribute_primary_loss_there
+  interpretation: descriptive_counts_and_degreeC_bin_loss_sums_no_IID_tests_causal_physical_cause_or_fresh_confirmation
+  unchanged: original_F0_quality_range_roster_dates_scores_costs_gates_and_all_three_rule_rejections
+access: only_already_opened_prepared_means_counts_and_paid_traces_no_raw_source_or_new_weather_access
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
