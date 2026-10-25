@@ -1823,6 +1823,10 @@ datasets:
       DOI 10.1016/j.snb.2019.127309. The later full paper specifies a
       10-minute baseline and 90-minute release; the earlier conference paper's
       15-minute baseline statement is retained only as a documented conflict.
+      All ten experiments are consumed development evidence. Original test
+      experiments 4 and 10 were opened in the indexed 2026-09-03 spatial-contention
+      confirmation; the default adapter exclusion is an access guard, not a
+      remaining fresh-evaluation boundary.
     files:
       - name: author_repository_commit_zip
         url: https://github.com/jburgues/Orebro3DSEN/archive/d5a55a0fc5e77b95456fbb7be62bc8154508dbee.zip

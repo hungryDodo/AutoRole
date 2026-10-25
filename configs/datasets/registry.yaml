@@ -119,7 +119,7 @@ datasets:
     split:
       raw_unit: whole experiment before feature windows
       policy: train 1,2,3,6,8,9; validation 5,7; test 4,10
-      sealed_boundary: test logs remain unopened by the default adapter path
+      sealed_boundary: default adapter excludes 4,10; their outcomes were consumed by indexed 2026-09-03 confirmation and later diagnostics; no fresh experiments remain
     normalization: {fit_on: train_only, grouping: per calibrated concentration channel by train experiment}
     tasks:
       allowed: [native_release_detection, nominal_source_cell, source_proximity, budgeted_reporting]

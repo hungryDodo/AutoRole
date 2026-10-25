@@ -246,6 +246,22 @@ calibrated to ethanol ppm; this supports a common concentration task, not a homo
 hardware claim. All outcomes were structurally profiled before admission, so there is no fresh-
 source claim.
 
+The original test outcomes, experiments 4 and 10, were subsequently opened once in
+`autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903`
+([retained result](../outputs/p1r_orebro/orebro_release_spatial_contention_test_confirmation_v1.json)).
+The later
+`autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903`
+([retained result](../outputs/p1r_orebro/orebro_release_contention_root_cause_completion_v1.json))
+explicitly records that all source outcomes were already consumed. Thus all ten experiments
+are available only as development or diagnostic evidence. The original split and default-loader
+exclusion remain access guards; they do not restore fresh confirmation. Fixed nominal-grid
+coloring was closed as a primary route after condition-transfer failure. Reusing this source
+requires a different falsifiable hypothesis and cannot establish homogeneous hardware or a
+measured radio/energy benefit. The pinned author
+[README](https://github.com/jburgues/Orebro3DSEN/blob/d5a55a0fc5e77b95456fbb7be62bc8154508dbee/README.md)
+confirms individually calibrated concentration channels and shared acquisition groups, without
+providing a measured peer graph.
+
 The full paper compares mean concentration, population variance and positive EWMA-derivative bout
 frequency, primarily over five-minute maps. Its reported bout threshold is optimized separately by
 experiment, which is not legal for a held-condition controller. The AutoRole development pilot
