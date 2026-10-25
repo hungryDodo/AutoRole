@@ -1,0 +1,57 @@
+schema: autorole.casas.aruba-clock.v1
+status: frozen_clock_and_prefix_schema_only
+purpose: authenticate_exact_Aruba_member_and_record_calendar_before_task_values_or_labels
+source:
+  catalog:
+    path: outputs/p1r_activity/casas_metadata_v1/catalog/result.json
+    sha256: 9d78626504f1c5b61ab47ca702c2144d2bb63cb2bd479c169fb79819a7471425
+  independent_catalog:
+    path: outputs/p1r_activity/casas_metadata_v1/independent_catalog_replay/result_v2.json
+    sha256: 9c00cab1d43e24043381e050f5bda1ceb4a262db63c192e514c3cc8e1ccdff10
+  metadata_config: configs/tasks/casas_source_metadata_v1.yaml
+  metadata_config_sha256: 5aac5323ce768bff5166f4dc4d3de59f041a32a5a0a177ee7d090ca5f2792cea
+  member_end_exclusive: 13665606
+  member:
+    name: aruba.txt
+    flags: 0
+    method: 8
+    crc32: 3366747349
+    compressed_size: 13665539
+    uncompressed_size: 61119935
+    local_offset: 0
+access:
+  header: exactly30fixed_bytes_then_declared_filename_and_extra_no_member_body
+  collect: exact_member_data_only_1048576byte_parts_two_parts_per_stage
+  parse_after: complete_compressed_span_rawDEFLATE_EOF_size_CRC_and_SHA_before_any_text_fields
+  clock_fields: date_time_sensorID_only_remaining_message_and_activity_bytes_opaque
+  schema_preview: atmost_first8_data_lines_on_first_source_date_after_authentication_metadata_date_gate_before_suffix_decode_stop_at_first_different_date
+  preview_exclusion: entire_first_source_calendar_date_ineligible_for_fit_or_evaluation
+  other_homes_archives_messages_and_activity_labels: closed_except_declared_first8line_preview
+  raw_retention: exact_compressed_parts_immutable_full_raw_member_ephemeral_no61MB_output
+clock:
+  timebase: source_calendar_wall_clock_and_file_order_timezone_and_physical_sync_unverified
+  expected_PIR_ids: M001_through_M031_exact_no_roster_reselection
+  duplicates: repeated_timestamp_same_sensor_marks_that_calendar_date_ambiguous_other_sensor_ties_allowed_fileorder_retained
+  backsteps: mark_both_adjacent_calendar_dates_ambiguous_no_sort_or_timestamp_repair
+  selection: earliest21_consecutive_source_dates_after_first_source_date_with_any_global_records_and_no_ambiguity
+  fit_days: 14
+  development_days: 7
+  node_activity_requirement: none_silence_not_dropout_or_physical_absence_proof
+  label_information: never_used_for_date_or_roster_selection
+  success: metadata_candidate_dates_only_not_task_label_quality_nativeavailability_orphysicaltime_admission
+limits:
+  maximum_raw_bytes: 67108864
+  maximum_line_bytes: 8192
+  request_timeout_seconds: 8
+  maximum_parts_per_batch: 2
+  header_requests: 2
+  recovery: atmost_one_new_output_recovery1_for_failed_stage_same_protocol_no_overwrite
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

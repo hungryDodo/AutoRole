@@ -1826,13 +1826,18 @@ datasets:
       and 62c40fef1a71f33bd5736da24ee625bee47dfc0c0bdc2c9f4b8b448f93900e44.
       Metadata describe external activity annotation; the annotation reference procedure
       and exact homogeneous PIR hardware/common-clock semantics remain unqualified.
-    boundary: configs/tasks/casas_source_metadata_v1.yaml
+    boundary: configs/tasks/casas_aruba_clock_v1.yaml
     manual_instruction: >-
-      Generic download is disabled. Only the final 22-byte EOCD and exact bounded
-      central directory of new_labeled_data.zip may be requested under the current
-      frozen protocol. No local header, member body, PIR value, activity label or other
-      archive may be opened. Select an exact home/schema protocol only after this
-      catalog and primary source review; do not call metadata qualification a task result.
+      Generic download is disabled. The 419-byte two-range directory is qualified.
+      Under the separate committed clock protocol, acquire only aruba.txt's exact
+      header/compressed span in bounded stages, verify full raw size/CRC/SHA, and
+      inspect date/time/sensor IDs plus at most eight full lines on the first date.
+      Date-gate before suffix decoding and stop permanently at the first different
+      date; the preview date is excluded from fit/evaluation. Other messages/activity
+      labels, homes and archives remain closed. PIR OFF is a timeout/reset rather
+      than a fresh independent observation of no movement. Human annotations have
+      unresolved per-interval reference provenance; no physical-ground-truth claim.
+    metadata_evidence_id: autorole-p1r-casas-source-metadata-v1-20261025
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

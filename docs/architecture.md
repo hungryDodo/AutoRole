@@ -31,6 +31,10 @@ are negative. Its post-hoc identity/freshness attribution uses
 The follow-up found frequent recorded minima of -1 C and primary documentation of
 erroneous -1 C readings in the deployment. The physical-temperature target remains
 unadmitted; no replacement missing-value rule or filtered rerun is used.
+CASAS source qualification uses `scripts/data/inspect_casas_source.py` and
+`scripts/data/collect_casas_clock.py`: an exact member is authenticated before clock
+fields or a first-date schema prefix are decoded. This establishes source readiness,
+not activity-label validity, measured node synchronization or a role result.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
