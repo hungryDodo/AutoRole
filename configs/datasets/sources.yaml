@@ -1715,15 +1715,16 @@ datasets:
       its Grand St. Bernard directory has 23 station files plus one definition,
       independently reproduced from 4 exact HTTP ranges (2050 bytes). The current
       335-byte definition was independently CRC-checked: 17 fields, no sequence
-      column, ambient temperature at column 9. The current boundary permits selected
-      station retrieval/decompression solely for full CRC and columns 1-8 clock
-      metadata; weather 9-17 remains unparsed. Freeze the recording-cohort rule before
-      clock inspection and a separate task before weather. Monitor/location and other
+      column, ambient temperature at column 9. The clock stage verified all selected
+      members for CRC and columns 1-8 only. Current cohort recovery reads pinned
+      metadata artifacts, preserving v1 rejection and all non-offset exclusions;
+      weather 9-17 remains unparsed pending a separate task protocol. Monitor/location and other
       deployments remain closed. Paper 45 days/17 stations is context, not archive
       roster, concurrent installation, overlap or physical synchronization evidence.
     catalog_evidence_id: autorole-p1r-sensorscope-stbernard-catalog-v1-20261025
     definition_evidence_id: autorole-p1r-sensorscope-stbernard-definition-v1-20261025
     clock_cohort_evidence_id: autorole-p1r-sensorscope-stbernard-clock-cohort-v1-20261025
+    audit_correction_evidence_id: autorole-p1r-sensorscope-stbernard-offset-audit-correction-v1-20261025
     qualification: >-
       All 23 members and 588524 clock rows/coverage independently replayed; no Ta
       values parsed. All 30 frozen calendar-cohort v1 windows fail the 16-node,

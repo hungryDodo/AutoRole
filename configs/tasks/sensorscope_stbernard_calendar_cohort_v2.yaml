@@ -17,8 +17,11 @@ inputs:
     path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/clock_offset_audit/exact_windows/result.json
     sha256: 09c0df4c09fce6180b8cc4a5dd71f13ed0f9e2910b3f0275d9b333f14bf48f26
   offset_audit:
-    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/clock_offset_audit/offsets/result.json
-    sha256: 8c41f340fb3a87c7079323e1395f0d6757e4b8a50af8693ac10eabe860f85f92
+    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/clock_offset_audit_v2/result.json
+    sha256: 13e6a06f5acf330c8393b0872a4194b00cd10f756c9aec803804569427702fd7
+  counterfactual_audit:
+    path: outputs/p1r_spatial/sensorscope_stbernard_clock_v1/clock_offset_audit_v3/result_recovery1.json
+    sha256: a6dd0981e45f6f45e133ba3a2c036b3c836a3915af549e97265dfe3e5c90c127
 hypothesis:
   statement: >-
     Within-day disagreement between redundant epoch and calendar labels can occur
@@ -26,10 +29,13 @@ hypothesis:
     Constant epoch offset is not necessary for this declared calendar-label task.
   evidence_before_v2: >-
     All 588524 authorized clock records were independently replayed. All 206 offset
-    changes were audited with neighboring increments and bin/date labels; only two
-    overlap other chronology ambiguity dates. No calendar-bin assignment changes
-    under epoch-normalization counterfactual. No temperature value or v2 eligibility
-    result has been inspected. V1 failed under its correctly implemented exclusions.
+    changes were audited with neighboring increments and numeric second ordering;
+    none overlap actual chronology ambiguity. An executed counterfactual cloned
+    588524 metadata rows, normalized 103 epoch values and changed zero calendar
+    date/bin labels. The original audit's string-ordering and unexecuted-test
+    claims are explicitly retracted; its artifacts and the v2 pre-search guard
+    failure remain retained. This repairs diagnostic inputs to the same v2 model.
+    No temperature value or v2 eligibility result has been inspected.
   cause_of_offset_variation: unverified_do_not_claim_rounding
   physical_synchronization_and_availability: unverified
 change:

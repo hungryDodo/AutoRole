@@ -99,11 +99,11 @@ def test_rows_count_boundary_rejects_nonempty_mismatch(tmp_path):
 
 def test_calendar_v2_copies_masks_and_only_relaxes_offset_ambiguity(monkeypatch):
     old = {"coverage": {"station_date_masks": {"2": {"2007-09-01": "0x1"}}, "ambiguous_station_dates": {"2": ["2007-09-01"]}, "diagnostics": {"2": {}}, "bin_seconds": 600}, "candidate_starts": ["2007-09-01"]}
-    values = [old, {"selected": None}, {"coverage_sha256": "cov"}, {"all_windows_no_qualifying_cohort": True}, {"v2_sha256": "clock", "calendar_bin_assignment_counterfactual_changed_rows": 0, "non_offset_ambiguity_by_station": {"2": []}}]
-    keys = ('coverage', 'prior_selection', 'independent_clock_replay', 'independent_v1_windows', 'offset_audit')
+    values = [old, {"selected": None}, {"coverage_sha256": "cov", "stations": {"2": {"summary": {"valid_row_count": 1}}}}, {"all_windows_no_qualifying_cohort": True}, {"v2_replay_sha256": "clock", "metadata_rows_tested": 1, "non_offset_ambiguity_by_station": {"2": []}}, {"v2_replay_sha256": "clock", "metadata_rows_tested": 1, "actual_epoch_changed_rows": 1, "calendar_label_changed_rows": 0}]
+    keys = ('coverage', 'prior_selection', 'independent_clock_replay', 'independent_v1_windows', 'offset_audit', 'counterfactual_audit')
     inputs = dict(zip(keys, values, strict=True))
     monkeypatch.setattr(runner, "pinned_v2_inputs", lambda _: inputs)
-    cfg = {"inputs": {k: {"path": k, "sha256": v} for k, v in (("coverage","cov"),("prior_selection","s"),("independent_clock_replay","clock"),("independent_v1_windows","w"),("offset_audit","o"))}}
+    cfg = {"inputs": {k: {"path": k, "sha256": v} for k, v in (("coverage","cov"),("prior_selection","s"),("independent_clock_replay","clock"),("independent_v1_windows","w"),("offset_audit","o"),("counterfactual_audit","c"))}}
     out = runner.v2_coverage(cfg, {"commit": "new"})
     assert out["coverage"]["station_date_masks"] == old["coverage"]["station_date_masks"]
     assert out["coverage"]["ambiguous_station_dates"] == {"2": []} and out["v1_negative_preserved"]
@@ -114,6 +114,10 @@ def test_calendar_v2_copies_masks_and_only_relaxes_offset_ambiguity(monkeypatch)
     inputs['offset_audit']['non_offset_ambiguity_by_station']['2'] = []
     inputs['prior_selection']['selected'] = {'cohort_ids': [2]}
     with pytest.raises(runner.CohortError, match='v1 negative'):
+        runner.v2_coverage(cfg, {})
+    inputs['prior_selection']['selected'] = None
+    inputs['counterfactual_audit']['actual_epoch_changed_rows'] = 0
+    with pytest.raises(runner.CohortError, match='executed counterfactual'):
         runner.v2_coverage(cfg, {})
 
 

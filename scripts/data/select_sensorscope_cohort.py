@@ -81,7 +81,7 @@ def v2_launch(command: list[str]) -> tuple[dict, dict]:
     head, dirty = repository_state(ROOT)
     parent_raw, raw = committed_bytes(COHORT_CONFIG, ROOT, head), committed_bytes(V2_CONFIG, ROOT, head)
     parent, cfg = yaml.safe_load(parent_raw), yaml.safe_load(raw)
-    if digest(parent_raw) != "3440825605847be1a829bb291e01f07d61fe9ecf514ea22eab5bd03d7318651b" or digest(raw) != "def240302bcd164eca0238f208a99aa91774ffc35d725435cfeaf4b1bd1fb6cc": raise CohortError("frozen v2/parent config SHA")
+    if digest(parent_raw) != "3440825605847be1a829bb291e01f07d61fe9ecf514ea22eab5bd03d7318651b" or digest(raw) != "8dd75e5e2d366a78999b6a432a2c19eb13d7776315d70490e03bdd25f62d86bd": raise CohortError("frozen v2/parent config SHA")
     required = {"schema","status","parent_protocol","inputs","hypothesis","change","unchanged_requirements","falsifiers","access","resources","interpretation"}
     if set(cfg) != required or cfg["parent_protocol"] != {"path": str(COHORT_CONFIG), "sha256": digest(parent_raw)}: raise CohortError("strict v2 config")
     pinned_v2_inputs(cfg)
@@ -94,7 +94,12 @@ def v2_launch(command: list[str]) -> tuple[dict, dict]:
 def v2_coverage(cfg: dict, provenance: dict) -> dict:
     inputs = pinned_v2_inputs(cfg)
     prior, selection, replay, windows, audit = inputs["coverage"], inputs["prior_selection"], inputs["independent_clock_replay"], inputs["independent_v1_windows"], inputs["offset_audit"]
-    if selection.get("selected") is not None or windows.get("all_windows_no_qualifying_cohort") is not True or replay.get("coverage_sha256") != cfg["inputs"]["coverage"]["sha256"] or audit.get("v2_sha256") != cfg["inputs"]["independent_clock_replay"]["sha256"] or audit.get("calendar_bin_assignment_counterfactual_changed_rows") != 0: raise CohortError("v1 negative or independent audit fence")
+    counterfactual = inputs["counterfactual_audit"]
+    replay_sha = cfg["inputs"]["independent_clock_replay"]["sha256"]
+    row_count = sum(item["summary"]["valid_row_count"] for item in replay["stations"].values())
+    if selection.get("selected") is not None or windows.get("all_windows_no_qualifying_cohort") is not True or replay.get("coverage_sha256") != cfg["inputs"]["coverage"]["sha256"] or audit.get("v2_replay_sha256") != replay_sha or counterfactual.get("v2_replay_sha256") != replay_sha: raise CohortError("v1 negative or independent audit fence")
+    if audit.get("metadata_rows_tested") != row_count or counterfactual.get("metadata_rows_tested") != row_count or counterfactual.get("actual_epoch_changed_rows", 0) <= 0 or counterfactual.get("calendar_label_changed_rows") != 0:
+        raise CohortError("executed counterfactual audit fence")
     old = prior["coverage"]; new_bad = audit["non_offset_ambiguity_by_station"]
     if set(old["station_date_masks"]) != set(new_bad) or any(not set(new_bad[k]).issubset(old["ambiguous_station_dates"].get(k, [])) for k in new_bad): raise CohortError("v2 ambiguity subset")
     coverage = dict(old); coverage["ambiguous_station_dates"] = new_bad
