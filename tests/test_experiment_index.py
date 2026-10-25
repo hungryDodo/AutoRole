@@ -2517,12 +2517,12 @@ def test_locata_nonlinear_convergence_independent_replay() -> None:
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=561, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=565, require_local=True
     )
-    assert summary["unique_ids"] == 561
+    assert summary["unique_ids"] == 565
     assert summary["unique_contract_ids"] == 438
-    assert summary["unique_artifacts"] == 2476
-    assert summary["verified_local_artifacts"] == 2476
+    assert summary["unique_artifacts"] == 2573
+    assert summary["verified_local_artifacts"] == 2573
     assert summary["missing_local_artifacts"] == 0
 
 
@@ -3035,3 +3035,295 @@ def test_locata_selector_stability_independent_replay() -> None:
                     np.testing.assert_allclose(omission["overlap_fraction"], len(set(full) & set(winner)) / k, atol=1e-14, rtol=0)
                     np.testing.assert_allclose(omission["full_score_regret_macro_f1"], full_ranking[0][1]["macro_f1"] - next(x[1]["macro_f1"] for x in full_ranking if x[0] == winner), atol=1e-14, rtol=0)
                     assert omission["full_winner_rank_on_complement"] == next(i for i, value in enumerate(ranked, 1) if value[0] == full)
+
+
+def test_locata_continuous_trace_pilot_independent_replay() -> None:
+    """Independent retained-artifact replay of the 64-cut native R1 admission trace."""
+    import os
+    import struct
+    import numpy as np
+    import pytest
+
+    directory = ROOT / "outputs/p1r_spatial/locata_continuous_trace_v1"
+    result_path, trace_path = directory / "trace.json", directory / "trace.npz"
+    if not (result_path.is_file() and trace_path.is_file()):
+        pytest.skip("continuous trace pilot artifacts not retained yet")
+
+    def raw(path, sha, size=None):
+        value = Path(path)
+        value = value if value.is_absolute() else ROOT / value
+        body = value.read_bytes()
+        assert hashlib.sha256(body).hexdigest() == sha
+        if size is not None: assert len(body) == size
+        return body
+
+    def load_npz(binding):
+        import io
+        with np.load(io.BytesIO(raw(binding["path"], binding["sha256"], binding["size_bytes"])), allow_pickle=False) as archive:
+            return {key: archive[key] for key in archive.files}
+
+    def frontend(history):
+        """The frozen four-control/18x40-mel contract, reproduced without frontend imports."""
+        x = np.asarray(history, dtype=np.float64)
+        assert x.shape == (9600,) and np.isfinite(x).all()
+        hz_to_mel = lambda hz: 2595.0 * np.log10(1.0 + hz / 700.0)
+        mel_to_hz = lambda mel: 700.0 * (10.0 ** (mel / 2595.0) - 1.0)
+        edges = mel_to_hz(np.linspace(hz_to_mel(125.0), hz_to_mel(7500.0), 42))
+        frequency = np.fft.rfftfreq(2048, 1 / 48000.0)
+        weights = np.maximum(0.0, np.minimum(
+            (frequency[None, :] - edges[:-2, None]) / (edges[1:-1, None] - edges[:-2, None]),
+            (edges[2:, None] - frequency[None, :]) / (edges[2:, None] - edges[1:-1, None]),
+        )); weights /= weights.sum(axis=1, keepdims=True)
+        log_rms = lambda value: np.log(max(np.sqrt(np.mean(value * value)), 1e-12))
+        controls = (log_rms(x), np.log(max(np.max(np.abs(x)), 1e-12)),
+                    np.mean((x[:-1] < 0) != (x[1:] < 0)), log_rms(x[4800:]) - log_rms(x[:4800]))
+        frames = np.stack([x[start:start + 1200] for start in range(240, 8401, 480)])
+        power = np.abs(np.fft.rfft(frames * np.hanning(1200), n=2048, axis=1)) ** 2 / 2048.0
+        result = np.concatenate((controls, np.log(np.maximum(power @ weights.T, 1e-12)).ravel())).astype(np.float32)
+        assert result.shape == (724,) and np.isfinite(result).all()
+        return result
+
+    def posterior(features, model, method):
+        x = (features.astype(np.float64) - model["mean"]) / model["std"]
+        logits = (x[..., :4] if method == "energy" else x) @ model["parameter_0"] + model["parameter_1"]
+        if method == "mlp": logits = np.maximum(logits, 0) @ model["parameter_2"] + model["parameter_3"]
+        logits -= logits.max(axis=-1, keepdims=True)
+        value = np.exp(logits); return (value / value.sum(axis=-1, keepdims=True)).astype(np.float32)
+
+    report = json.loads(result_path.read_bytes())
+    assert report["complete"] and report["schema"] == "autorole.locata_continuous_trace.v1"
+    assert report["source_pcm_opened"] is True and report["pcm_samples_decoded"] is True and report["recording2_opened"] is False and report["recording3_opened"] is False
+    assert report["model_training"] is False and report["provenance_before"] == report["provenance_after"]
+    for name, path in (("runner", "scripts/data/prepare_locata_continuous_trace.py"),
+                       ("pilot", "scripts/data/run_locata_activity_pilot.py"),
+                       ("frontend", "src/autorole/data/locata_activity_features.py"),
+                       ("qualifier", "scripts/data/check_locata_activity.py"),
+                       ("fusion", "scripts/data/analyze_locata_fusion.py")):
+        assert report[f"{name}_sha256_before"] == report[f"{name}_sha256_after"]
+        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == report[f"{name}_sha256_before"]
+    assert hashlib.sha256((ROOT / "configs/tasks/locata_native_activity.yaml").read_bytes()).hexdigest() == "19508392345133acaf8005b3d371d43b82668d49996e903cad1d5c72c439f4ac"
+    ledger = {row["id"]: row for row in (json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines())}
+    entry = ledger["autorole-p1r-locata-continuous-trace-v1-20261025"]
+    for artifact in entry["artifacts"]:
+        assert raw(artifact["path"], artifact["sha256"], artifact["size_bytes"])
+    assert entry["raw_result"] == str(result_path.relative_to(ROOT))
+    assert entry["raw_result_sha256"] == hashlib.sha256(result_path.read_bytes()).hexdigest()
+    assert report["npz_artifact"] == {"path": str(trace_path.absolute()), "sha256": hashlib.sha256(trace_path.read_bytes()).hexdigest(), "size_bytes": trace_path.stat().st_size}
+
+    trace = load_npz(report["npz_artifact"])
+    expected = {"cuts", "labels", "features", "history_starts", "commit_samples", "reference_ready_mask", "cold_after_commit_ready_mask",
+                "history_unique_samples_per_node", "continuous_charged_samples_per_node", "frontend_calls", "energy_classifier_calls", "mlp_classifier_calls",
+                "energy_payload_bytes", "mlp_payload_bytes", "energy_posterior", "energy_predictions", "mlp_posterior", "mlp_predictions"}
+    assert set(trace) == expected
+    cuts, labels, features = trace["cuts"], trace["labels"], trace["features"]
+    assert np.array_equal(cuts, 12000 + 960 * np.arange(64)) and labels.shape == (64,) and labels.dtype == np.uint8
+    assert features.shape == (64, 15, 724) and features.dtype == np.float32 and np.isfinite(features).all()
+    assert np.array_equal(trace["history_starts"], cuts - 9599) and np.array_equal(trace["commit_samples"], cuts - 960)
+    assert np.array_equal(trace["reference_ready_mask"], np.ones((64, 15), dtype=bool))
+    assert trace["cold_after_commit_ready_mask"].shape == (64, 15)
+    hashes = report["trace"]["window_sha256_little_endian_interleaved"]
+    assert len(hashes) == 64 and all(isinstance(value, str) and len(value) == 64 for value in hashes)
+
+    source = report["source_verification"]
+    verification = json.loads(raw(source["path"], source["sha256"]))
+    assert verification["complete"] and verification["whole_member_crc_verified"] and verification["sha256"] == source["wave_sha256"] == report["wave_sha256"]
+    wave = Path(source["wave_path"]); assert wave == Path(verification["wave_path"]) and wave.stat().st_size == source["wave_size_bytes"] and wave.is_file()
+    fd = os.open(wave, os.O_RDONLY)
+    try:
+        header = os.pread(fd, 192, 0)
+        assert header[:4] == b"RIFF" and header[8:12] == b"WAVE"
+        assert struct.unpack_from("<HHIIHH", header, 20) == (3, 15, 48000, 5760000, 120, 64)
+        histories = []
+        for i, cut in enumerate(cuts):
+            body = os.pread(fd, 9600 * 120, 192 + int(cut - 9599) * 120)
+            assert len(body) == 9600 * 120 and hashlib.sha256(body).hexdigest() == hashes[i]
+            histories.append(np.frombuffer(body, dtype="<f8").reshape(9600, 15).copy())
+        for left, right in zip(histories, histories[1:]): np.testing.assert_array_equal(left[960:], right[:-960])
+    finally:
+        os.close(fd)
+
+    # Retained VAD is re-read from the pinned ZIP evidence; this is independent of preparation code.
+    vad = json.loads(raw("outputs/p1r_spatial/locata_activity_metadata_v1.json", "fcd325820e4f2d47ba1a297d542416af04b95adeadc6299f751ece174cb37c3b"))
+    parent = json.loads(raw("outputs/p1r_spatial/locata_zip_metadata_v1.json", vad["parent_sha256"]))
+    with _locata_cached_zip(parent, vad["new_attempts"]) as archive:
+        names = ("dev/task4/recording1/dicit/VAD_dicit_talker1.txt", "dev/task4/recording1/dicit/VAD_dicit_talker2.txt")
+        streams = [np.fromstring(archive.read(name).split(b"\n", 1)[1].decode("ascii"), sep=" ", dtype=np.uint8) for name in names]
+    np.testing.assert_array_equal(labels, (streams[0][cuts] + streams[1][cuts]).astype(np.uint8))
+
+    assert np.array_equal(trace["history_unique_samples_per_node"], np.r_[9600, np.full(63, 960)])
+    assert np.array_equal(trace["continuous_charged_samples_per_node"], np.r_[12000, np.full(63, 960)])
+    assert trace["history_unique_samples_per_node"].sum() == 70080
+    assert trace["continuous_charged_samples_per_node"].sum() == 72480
+    assert all(np.array_equal(trace[key], np.full(64, 15, trace[key].dtype)) for key in ("frontend_calls", "energy_classifier_calls", "mlp_classifier_calls"))
+    assert all(np.array_equal(trace[key], np.full(64, 180, trace[key].dtype)) for key in ("energy_payload_bytes", "mlp_payload_bytes"))
+    assert not trace["cold_after_commit_ready_mask"].any()
+    assert report["trace"]["accounting"] == {"history_union_samples_per_node": 70080, "continuous_charged_samples_per_node": 72480,
+                                                  "history_union_sample_values_all15": 1051200, "continuous_charged_sample_values_all15": 1087200,
+                                                  "sample0_consumed": False, "warmup_only_prefix_samples": 2400,
+                                                  "per_cut_arrays_are_increments": True, "energy_classifier_macs_per_call": 12,
+                                                  "mlp_classifier_macs_per_call": 23264, "payload_assumption": "12 bytes/node/cut/arm, payload only"}
+
+    prepared = load_npz(report["input"])
+    sparse_ids = np.asarray((0, 11, 23, 34, 46, 58))
+    sparse = np.searchsorted(prepared["cuts"], cuts)
+    present = sparse < len(prepared["cuts"]); present[present] &= prepared["cuts"][sparse[present]] == cuts[present]
+    assert np.array_equal(np.flatnonzero(present), sparse_ids)
+    np.testing.assert_array_equal(features[present], prepared["features"][sparse[present]])
+    np.testing.assert_array_equal(labels[present], prepared["labels"][sparse[present]])
+    for index in sorted({0, 63, *sparse_ids.tolist()}):
+        for channel in range(15): np.testing.assert_array_equal(features[index, channel], frontend(histories[index][:, channel]))
+
+    for method in ("energy", "mlp"):
+        binding = report["model_bindings"][method]
+        assert hashlib.sha256(raw(binding["report_path"], binding["report_sha256"])).hexdigest() == binding["report_sha256"]
+        with np.load(__import__("io").BytesIO(raw(binding["npz_path"], binding["npz_sha256"])), allow_pickle=False) as archive:
+            model = {key: archive[key] for key in archive.files}
+        values = posterior(features, model, method)
+        np.testing.assert_allclose(values, trace[f"{method}_posterior"], atol=1e-7, rtol=0)
+        np.testing.assert_array_equal(values.argmax(axis=2).astype(np.uint8), trace[f"{method}_predictions"])
+
+
+def test_locata_continuous_trace_full_manifest_independent_replay() -> None:
+    """Stream-replay every R1 endpoint in the chained retained trace manifest."""
+    import io
+    import os
+    import subprocess
+    import numpy as np
+    import pytest
+
+    manifest_path = ROOT / "outputs/p1r_spatial/locata_continuous_trace_full_v1/manifest.json"
+    if not manifest_path.is_file():
+        pytest.skip("full continuous trace manifest not retained yet")
+
+    def pinned(binding):
+        path = Path(binding["path"]); path = path if path.is_absolute() else ROOT / path
+        body = path.read_bytes()
+        assert len(body) == binding["size_bytes"] and hashlib.sha256(body).hexdigest() == binding["sha256"]
+        return body
+
+    def historic(path, sha, provenance):
+        current = ROOT / path
+        if current.is_file() and hashlib.sha256(current.read_bytes()).hexdigest() == sha: return True
+        try:
+            blob = subprocess.check_output(["git", "show", f"{provenance['head']}:{path}"], cwd=ROOT, stderr=subprocess.DEVNULL, timeout=5)
+        except (OSError, KeyError, subprocess.SubprocessError):
+            return False
+        return hashlib.sha256(blob).hexdigest() == sha
+
+    def feature(history):
+        x = np.asarray(history, dtype=np.float64); assert x.shape == (9600,) and np.isfinite(x).all()
+        to_mel = lambda hz: 2595.0 * np.log10(1.0 + hz / 700.0)
+        to_hz = lambda mel: 700.0 * (10.0 ** (mel / 2595.0) - 1.0)
+        edge = to_hz(np.linspace(to_mel(125.), to_mel(7500.), 42)); hz = np.fft.rfftfreq(2048, 1 / 48000.)
+        weight = np.maximum(0., np.minimum((hz[None, :] - edge[:-2, None]) / (edge[1:-1, None] - edge[:-2, None]),
+                                            (edge[2:, None] - hz[None, :]) / (edge[2:, None] - edge[1:-1, None])))
+        weight /= weight.sum(axis=1, keepdims=True)
+        rms = lambda y: np.log(max(np.sqrt(np.mean(y * y)), 1e-12))
+        control = (rms(x), np.log(max(np.abs(x).max(), 1e-12)), np.mean((x[:-1] < 0) != (x[1:] < 0)), rms(x[4800:]) - rms(x[:4800]))
+        frames = np.stack([x[i:i + 1200] for i in range(240, 8401, 480)])
+        power = np.abs(np.fft.rfft(frames * np.hanning(1200), n=2048, axis=1)) ** 2 / 2048.
+        return np.concatenate((control, np.log(np.maximum(power @ weight.T, 1e-12)).ravel())).astype(np.float32)
+
+    def forward(features, model, kind):
+        x = (features.astype(np.float64) - model["mean"]) / model["std"]
+        logits = (x[..., :4] if kind == "energy" else x) @ model["parameter_0"] + model["parameter_1"]
+        if kind == "mlp": logits = np.maximum(logits, 0) @ model["parameter_2"] + model["parameter_3"]
+        logits -= logits.max(axis=-1, keepdims=True); value = np.exp(logits)
+        return (value / value.sum(axis=-1, keepdims=True)).astype(np.float32)
+
+    manifest = json.loads(manifest_path.read_bytes())
+    assert manifest["complete"] and manifest["schema"] == "autorole.locata_continuous_trace_full.v1"
+    assert manifest["source_pcm_opened"] is True and manifest["recording2_opened"] is False and manifest["recording3_opened"] is False and manifest["model_training"] is False
+    chunks = manifest["chunks"]
+    assert len(chunks) == 47 and [int(item["start_index"]) for item in chunks] == [0, *range(64, 2945, 64)]
+    assert [int(item["count"]) for item in chunks] == [64, *([64] * 45), 31]
+    ledger = {row["id"]: row for row in (json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines())}
+    entry = ledger["autorole-p1r-locata-continuous-trace-full-v1-20261025"]
+    for artifact in entry["artifacts"]: pinned(artifact)
+    assert entry["raw_result"] == str(manifest_path.relative_to(ROOT)) and entry["raw_result_sha256"] == hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    assert manifest["summary"] == {"total_dense_cuts": 2975, "sparse_intersections": 256, "within_chunk_overlap_checks": 2928,
+                                    "cross_chunk_boundaries": 46, "history_union_samples_per_node": 2864640,
+                                    "continuous_charged_samples_per_node": 2867040, "frontend_calls": 44625,
+                                    "energy_classifier_calls": 44625, "mlp_classifier_calls": 44625,
+                                    "energy_payload_bytes": 535500, "mlp_payload_bytes": 535500}
+    assert len(manifest["resource_deferrals"]) == 2
+    for binding in manifest["resource_deferrals"]:
+        failed = json.loads(pinned(binding))
+        assert failed["complete"] is False and failed["source_pcm_opened"] is False and failed["pcm_samples_decoded"] is False
+        assert failed["recording2_opened"] is False and failed["recording3_opened"] is False and failed["model_training"] is False
+
+    first_report = json.loads(pinned(chunks[0]["report"]))
+    source = first_report["source_verification"]
+    verification = json.loads(pinned({"path": source["path"], "sha256": source["sha256"], "size_bytes": Path(source["path"]).stat().st_size}))
+    assert verification["complete"] and verification["whole_member_crc_verified"] and verification["sha256"] == source["wave_sha256"]
+    fd = os.open(source["wave_path"], os.O_RDONLY)
+    try:
+        assert os.fstat(fd).st_size == source["wave_size_bytes"]
+        prepared_binding = first_report["input"]
+        with np.load(io.BytesIO(pinned(prepared_binding)), allow_pickle=False) as z: prepared = {key: z[key] for key in z.files}
+        models = {}
+        for kind, binding in first_report["model_bindings"].items():
+            assert hashlib.sha256(pinned({"path": binding["report_path"], "sha256": binding["report_sha256"], "size_bytes": Path(binding["report_path"]).stat().st_size})).hexdigest() == binding["report_sha256"]
+            with np.load(io.BytesIO(pinned(binding["npz_artifact"])), allow_pickle=False) as z: models[kind] = {key: z[key] for key in z.files}
+
+        semantic = first_report["semantic_bindings"]
+        activity = json.loads(pinned({"path": semantic["activity_path"], "sha256": semantic["activity_sha256"], "size_bytes": Path(semantic["activity_path"]).stat().st_size}))
+        parent = json.loads(pinned({"path": semantic["directory_path"], "sha256": semantic["directory_sha256"], "size_bytes": Path(semantic["directory_path"]).stat().st_size}))
+        assert json.loads(pinned({"path": semantic["clock_audit_path"], "sha256": semantic["clock_audit_sha256"], "size_bytes": Path(semantic["clock_audit_path"]).stat().st_size}))["complete"]
+        with _locata_cached_zip(parent, activity["new_attempts"]) as archive:
+            vad = [np.fromstring(archive.read(name).split(b"\n", 1)[1].decode("ascii"), sep=" ", dtype=np.uint8)
+                   for name in ("dev/task4/recording1/dicit/VAD_dicit_talker1.txt", "dev/task4/recording1/dicit/VAD_dicit_talker2.txt")]
+
+        previous = None; seen = []; sparse_seen = 0; sums = {key: 0 for key in ("history_unique_samples_per_node", "continuous_charged_samples_per_node", "frontend_calls", "energy_classifier_calls", "mlp_classifier_calls", "energy_payload_bytes", "mlp_payload_bytes")}
+        feature_rows = set(np.linspace(0, 2974, 16, dtype=int).tolist())
+        for chunk_no, item in enumerate(chunks):
+            report = json.loads(pinned(item["report"])); artifact = item["npz_artifact"]
+            assert report["complete"] and report["npz_artifact"] == artifact and report["source_pcm_opened"] is True
+            assert report["recording2_opened"] is False and report["recording3_opened"] is False and report["model_training"] is False
+            assert report["provenance_before"] == report["provenance_after"]
+            assert report["source_verification"] == source and report["input"] == prepared_binding and report["model_bindings"] == first_report["model_bindings"]
+            assert report["semantic_bindings"] == semantic
+            for name, path in (("pilot", "scripts/data/run_locata_activity_pilot.py"), ("frontend", "src/autorole/data/locata_activity_features.py"),
+                               ("qualifier", "scripts/data/check_locata_activity.py"), ("fusion", "scripts/data/analyze_locata_fusion.py")):
+                assert report[f"{name}_sha256_before"] == report[f"{name}_sha256_after"]
+                assert historic(path, report[f"{name}_sha256_before"], report["provenance_before"])
+            runner = "scripts/data/prepare_locata_continuous_trace.py"
+            assert report["runner_sha256_before"] == report["runner_sha256_after"] and historic(runner, report["runner_sha256_before"], report["provenance_before"])
+            if chunk_no:
+                assert report["cohort"] == {"start_index": int(item["start_index"]), "count": int(item["count"]), "total": 2975}
+                previous_item = chunks[chunk_no - 1]
+                prior_path = Path(previous_item["report"]["path"])
+                assert report["previous_binding"] == {"report": str((ROOT / prior_path).absolute()) if not prior_path.is_absolute() else str(prior_path),
+                                                      "sha256": previous_item["report"]["sha256"], "npz_artifact": previous_item["npz_artifact"]}
+            with np.load(io.BytesIO(pinned(artifact)), allow_pickle=False) as z: arrays = {key: z[key] for key in z.files}
+            count, start = int(item["count"]), int(item["start_index"])
+            assert arrays["features"].shape == (count, 15, 724) and arrays["features"].dtype == np.float32
+            cuts = arrays["cuts"]; assert np.array_equal(cuts, 12000 + 960 * np.arange(start, start + count))
+            assert np.array_equal(arrays["labels"], (vad[0][cuts] + vad[1][cuts]).astype(np.uint8))
+            assert arrays["reference_ready_mask"].all() and not arrays["cold_after_commit_ready_mask"].any()
+            for key in sums: sums[key] += int(arrays[key].sum())
+            for kind in ("energy", "mlp"):
+                value = forward(arrays["features"], models[kind], kind)
+                np.testing.assert_allclose(value, arrays[f"{kind}_posterior"], atol=1e-7, rtol=0)
+                np.testing.assert_array_equal(value.argmax(axis=2).astype(np.uint8), arrays[f"{kind}_predictions"])
+            sparse = np.searchsorted(prepared["cuts"], cuts); present = sparse < len(prepared["cuts"]); present[present] &= prepared["cuts"][sparse[present]] == cuts[present]
+            np.testing.assert_array_equal(arrays["features"][present], prepared["features"][sparse[present]])
+            sparse_seen += int(present.sum()); seen.extend(cuts.tolist())
+            for local, cut in enumerate(cuts):
+                body = os.pread(fd, 9600 * 120, 192 + (int(cut) - 9599) * 120)
+                assert len(body) == 9600 * 120 and hashlib.sha256(body).hexdigest() == report["trace"]["window_sha256_little_endian_interleaved"][local]
+                history = np.frombuffer(body, dtype="<f8").reshape(9600, 15).copy()
+                if previous is not None: np.testing.assert_array_equal(previous[960:], history[:-960])
+                if start + local in feature_rows:
+                    for channel in range(15): np.testing.assert_array_equal(arrays["features"][local, channel], feature(history[:, channel]))
+                previous = history
+            if chunk_no:
+                prior = report["trace"]["previous_boundary"]
+                assert prior == {"previous_cut": int(cuts[0] - 960), "current_cut": int(cuts[0]), "overlap_samples_per_channel": 8640, "exact": True}
+            else: assert "previous_boundary" not in report["trace"]
+    finally:
+        os.close(fd)
+    assert seen == (12000 + 960 * np.arange(2975)).tolist() and sparse_seen == 256
+    assert sums == {"history_unique_samples_per_node": 2864640, "continuous_charged_samples_per_node": 2867040,
+                    "frontend_calls": 44625, "energy_classifier_calls": 44625, "mlp_classifier_calls": 44625,
+                    "energy_payload_bytes": 535500, "mlp_payload_bytes": 535500}
