@@ -11,6 +11,8 @@ UNIT_TESTS := \
 	tests/test_data_scripts.py \
 	tests/test_data_types.py \
 	tests/test_sensorscope_metadata.py \
+	tests/test_sensorscope_clock.py \
+	tests/test_sensorscope_clock_runner.py \
 	tests/test_paid_coordination.py \
 	tests/test_locata_audio_source.py \
 	tests/test_locata_activity_features.py \

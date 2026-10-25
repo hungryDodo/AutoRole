@@ -30,6 +30,10 @@ future_weather_boundary:
   remaining_PlaineMorte_weather: closed
   activation: separate_frozen_protocol_after_clock_qualification_no_automatic_value_access
 clock_audit:
+  local_header_prefix_bytes: 1024
+  maximum_record_line_bytes: 4096
+  maximum_metadata_token_bytes: 128
+  diagnostic_decimal_precision: 128
   published_dates_context: "2007-03-12 through 2007-03-16; actual timestamps not yet checked"
   period_120_seconds: documented_system_parameter_not_assumed_for_selected_records
   timezone_and_epoch_origin: unresolved_verify_epoch_calendar_relationship_before_causal_grid
