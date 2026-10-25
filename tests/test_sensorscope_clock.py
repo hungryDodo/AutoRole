@@ -66,3 +66,41 @@ def test_equal_fractional_cadences_share_a_numeric_bin():
     result = audit_clock_bytes(raw, 2)
     assert result["summary"]["epoch_delta_histogram_signed"] == {"1": 2}
     assert result["summary"]["epoch_minus_calendar_interpreted_as_utc_offsets"] == ["0", "0", "0"]
+
+
+def stbernard(prefix=b"32 2007 3 12 1 2 3 1173661323", weather=b" a b c d e f g h i"):
+    return prefix + weather
+
+
+def test_stbernard_reads_only_eight_metadata_columns_with_weather_poison():
+    clean = stbernard()
+    poison = stbernard(weather=b" " + b" ".join(bytes([value]) for value in (255, 128, 254, 0, 255, 129, 130, 131, 132)))
+    clean_result = audit_clock_bytes(clean, 32, layout="stbernard")
+    poison_result = audit_clock_bytes(poison, 32, layout="stbernard")
+    assert clean_result["rows"] == poison_result["rows"]
+    assert clean_result["summary"] == poison_result["summary"]
+    assert "sequence_number" not in clean_result["rows"][0]
+    assert clean_result["summary"]["parsed_columns_1based"] == list(range(1, 9))
+    assert clean_result["summary"]["sequence_number_present"] is False
+
+
+def test_stbernard_validates_17_fields_and_metadata_without_weather_decode():
+    raw = b"\n".join((
+        stbernard(weather=b" a b c d e f g h i j"),
+        stbernard(prefix=b"31 2007 3 12 1 2 3 1", weather=b" a b c d e f g h i"),
+        stbernard(prefix=b"32 2007 2 30 1 2 3 1", weather=b" a b c d e f g h i"),
+        stbernard(prefix=b"32 2007 3 12 1 2 3 NaN", weather=b" a b c d e f g h i"),
+    ))
+    result = audit_clock_bytes(raw, 32, layout="stbernard")
+    assert [item["reason"] for item in result["invalid_rows"]] == ["field_count_not_17", "station_id_mismatch", "invalid_calendar", "nonfinite_epoch_seconds"]
+
+
+def test_stbernard_four_mib_cap_does_not_change_default_cap():
+    oversized_for_default = b"#" + b"x" * ((1 << 20) + 1)
+    try:
+        audit_clock_bytes(oversized_for_default, 2)
+    except ValueError as error:
+        assert str(error) == "source exceeds MAX_SOURCE_BYTES"
+    else: raise AssertionError("legacy cap accepted an oversized source")
+    # Comment-only synthetic content exercises the separate 4 MiB source gate without weather parsing.
+    assert audit_clock_bytes(b"#" + b"x" * ((1 << 20) + 1), 32, layout="stbernard")["summary"]["comment_line_count"] == 1

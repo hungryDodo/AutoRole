@@ -1702,23 +1702,27 @@ datasets:
     clock_evidence_id: autorole-p1r-sensorscope-plaine-morte-clock-v1-20261025
     files: []
   sensorscope_stbernard:
-    title: SensorScope Grand St. Bernard metadata-only successor
+    title: SensorScope Grand St. Bernard value-blind clock candidate
     root_dir: sensorscope_stbernard
     access: deferred_selective
     source_page: https://zenodo.org/records/2654726
     rights_note: >-
       Same retained CC BY 4.0/open record metadata as Plaine Morte; whole archive
       MD5 remains provider-declared. No member-level override has been established.
-    boundary: configs/tasks/sensorscope_stbernard_definition.yaml
+    boundary: configs/tasks/sensorscope_stbernard_clock_boundary.yaml
     manual_instruction: >-
       Generic download is disabled. Reuse the SHA-verified retained root catalog;
       its Grand St. Bernard directory has 23 station files plus one definition,
       independently reproduced from 4 exact HTTP ranges (2050 bytes). The current
-      boundary permits only the explicitly selected 335-byte definition, with CRC,
-      before clock-parser transfer. Station weather, monitor and location payloads
-      remain closed. Paper Table III's 45 days/17 stations is context, not this
-      archive roster or demonstrated concurrent installation/overlap.
+      335-byte definition was independently CRC-checked: 17 fields, no sequence
+      column, ambient temperature at column 9. The current boundary permits selected
+      station retrieval/decompression solely for full CRC and columns 1-8 clock
+      metadata; weather 9-17 remains unparsed. Freeze the recording-cohort rule before
+      clock inspection and a separate task before weather. Monitor/location and other
+      deployments remain closed. Paper 45 days/17 stations is context, not archive
+      roster, concurrent installation, overlap or physical synchronization evidence.
     catalog_evidence_id: autorole-p1r-sensorscope-stbernard-catalog-v1-20261025
+    definition_evidence_id: autorole-p1r-sensorscope-stbernard-definition-v1-20261025
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

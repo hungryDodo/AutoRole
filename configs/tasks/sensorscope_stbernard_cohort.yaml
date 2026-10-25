@@ -1,0 +1,67 @@
+schema: autorole.sensorscope.stbernard-cohort.v1
+status: prospective_value_blind_development_population
+source:
+  record_id: 2654726
+  deployment: stbernard_meteo
+  station_ids: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 25, 28, 29, 31, 32]
+  clock_metadata_columns_1based: [1, 2, 3, 4, 5, 6, 7, 8]
+  weather_columns_1based: [9, 10, 11, 12, 13, 14, 15, 16, 17]
+  weather_values_parsed: false
+timebase:
+  kind: source_calendar_fields_not_inferred_UTC_or_physical_availability
+  bin_seconds: 600
+  origin: source_calendar_00:00_each_date
+  predefined_bins_per_day: 144
+  boundary_bins: fixed_complete_calendar_bins_never_trim_to_observed_records
+  interval: half_open_start_inclusive_end_exclusive
+  motivation: >-
+    Ten-minute record-processing windows define a slow environmental workload,
+    accumulating available records without assuming a physical sampling period.
+    This is a new prospective source task; Plaine Morte's failed 120-second
+    all-13 reserved-date criterion is unchanged.
+population:
+  meaning: fixed_recording_cohort_not_verified_concurrent_installation
+  minimum_nodes: 16
+  window_calendar_days: 14
+  required_joint_occupied_bins_per_day: 116
+  required_fraction_context: 80percent_of144_rounded_up
+  initialization_and_fit_days: 7
+  development_evaluation_days: 7
+  rationale: >-
+    A fixed population competes for K2 processing/reporting capacity, at most
+    one eighth of a cohort of sixteen. Two week-long blocks define development
+    chronology, not statistical power or independent replication.
+clock_exclusions:
+  any_invalid_metadata_rows: reject_source_input_no_silent_drop
+  calendar_or_epoch_reversal: affected_station_dates_ineligible_preserve_raw_order_diagnostics
+  repeated_identical_calendar_and_epoch_labels: retain_count_once_for_bin_occupancy_no_dedup_of_future_record_costs
+  same_calendar_label_different_epoch: affected_station_date_ineligible
+  multiple_calendar_epoch_offsets_within_station_date: affected_station_date_ineligible
+  repair_sort_interpolate_or_timezone_correction: forbidden
+selection:
+  candidate_starts: every_calendar_date_from_global_first_record_through_global_last_record_minus13days
+  maximum_calendar_span_days: 93
+  objective: maximum_qualifying_cohort_cardinality_then_earliest_window_then_lexicographically_smallest_sorted_IDs
+  algorithm: exhaustive_monotone_branch_and_bound_with_no_partial_maximum_claim
+  maximum_search_nodes_per_window: 1000000
+  incomplete_search: retain_failure_do_not_call_source_ineligible_or_claim_maximum
+  no_qualifying_cohort: reject_this_development_opportunity_without_lowering_nodes_coverage_or_duration
+  after_weather_access: no_second_cohort_window_or_threshold_to_recover_performance
+future_task:
+  current_weather_authorization: none_separate_frozen_native_processing_protocol_required
+  target: minimum_across_cohort_observed_finite_current_bin_station_mean_ambient_temperature
+  target_scope: recorded_window_statistic_not_latent_instantaneous_physical_temperature
+  observed_finite_coverage_gate: same116of144_joint_bins_each_day_no_reselection_if_failed
+  information_release: select_before_window_reveal_only_paid_selected_records_at_virtual_window_close
+  evaluator_mask: private_never_affects_policy_actions_updates_or_charges
+  unscored_windows: execute_and_pay_all_predefined_bins_including_failed_selected_reads
+  costs: charge_records_reports_activations_commands_switches_and_initialization_separately_no_energy_claim
+  candidate_mechanisms: at_most_three_prespecified_legal_history_rules_no_neural_fit_before_opportunity
+  controls: all_fixed_pairs_singletons_training_selected_static_hindsight_static_cyclic_simple_history_and_exact_compilation
+  later_weather_and_other_deployments: closed
+interpretation: >-
+  Metadata-informed cohort selection conditions development on relatively complete
+  recording periods, including evaluation-period coverage. It establishes neither
+  reliability nor confirmation. A legal history advantage can motivate further
+  mechanism work; it cannot establish role necessity, novelty, int8 neural utility
+  or physical sensing/communication/latency savings.

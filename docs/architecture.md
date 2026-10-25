@@ -18,7 +18,8 @@ research or historical replay; their presence does not make a route current.
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
 retained evidence. Plaine Morte's clock-only audit found no all-13 overlap in its reserved
 development dates, before opening weather values. Current source qualification uses
-`configs/tasks/sensorscope_stbernard_metadata.yaml`; the finite coordination validity
+`configs/tasks/sensorscope_stbernard_clock_boundary.yaml`, with the prospective recording
+cohort rule in `configs/tasks/sensorscope_stbernard_cohort.yaml`; the finite coordination validity
 instrument uses `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
 registered once in `EXPERIMENT_INDEX.jsonl`; source identity and retention rules are in
