@@ -3650,3 +3650,246 @@ def test_locata_causal_mean5_independent_replay() -> None:
         eligible=[f"n{r['node']}" for r in report["summaries"] if r["head"]==head and r["macro_f1"]>best["macro_f1"]+.01 and r["accuracy"]>=best["accuracy"] and r["per_class_f1"][1]>=best["per_class_f1"][1] and r["payload_bytes"]<=r["raw_payload_bytes"]]
         expected_gate["per_head"][head]={"best_static_node":node,"best_static_macro_f1":best["macro_f1"],"eligible_rows":eligible}; expected_gate["any_row"]|=bool(eligible)
     assert report["global_gate"]==expected_gate
+
+
+def test_locata_reliability_forecast_independent_replay() -> None:
+    """Rebuild the purged OOF forecast screen without importing its producer/core."""
+    import ast
+    import io
+    import subprocess
+    import numpy as np
+    import pytest
+
+    directory = ROOT / "outputs/p1r_spatial/locata_reliability_forecast_v1"
+    report_path, npz_path, csv_path = directory / "analysis.json", directory / "predictions.npz", directory / "summary.csv"
+    if not all(path.is_file() for path in (report_path, npz_path, csv_path)):
+        pytest.skip("reliability-forecast artifacts not retained yet")
+
+    def bound(item):
+        path = Path(item["path"]); path = path if path.is_absolute() else ROOT / path
+        value = path.read_bytes()
+        assert len(value) == item["size_bytes"] and hashlib.sha256(value).hexdigest() == item["sha256"]
+        return value
+
+    def historic(relative, sha, provenance):
+        path = ROOT / relative
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha:
+            return True
+        try:
+            value = subprocess.check_output(["git", "show", f"{provenance['head']}:{relative}"], cwd=ROOT, stderr=subprocess.DEVNULL, timeout=5)
+        except (OSError, KeyError, subprocess.SubprocessError):
+            return False
+        return hashlib.sha256(value).hexdigest() == sha
+
+    def current_features(p, node, centers):
+        x = p[centers, node, :2].astype(np.float64); a, b = x[:, 0], x[:, 1]
+        aa, ab, bb = a*a, a*b, b*b
+        return np.column_stack((a, b, aa, ab, bb, aa*a, aa*b, ab*b, bb*b))
+
+    def history_features(p, node, centers):
+        value = np.empty((len(centers), 9), np.float64)
+        for row, t in enumerate(centers):
+            local = p[t-4:t+1, node, :2].astype(np.float64)
+            mean = local.mean(axis=0); centered = local - mean; variance = (centered*centered).mean(axis=0)
+            delta = local[-1] - local[0]
+            value[row] = (local[-1, 0], local[-1, 1], mean[0], mean[1], variance[0], variance[1],
+                          (centered[:, 0]*centered[:, 1]).mean(), delta[0], delta[1])
+        return value
+
+    def ridge(x, y):
+        """Independent normal-equation solve after the prescribed X-only df bisection."""
+        mu = x.mean(axis=0); scale = x.std(axis=0); scale[scale <= 1e-12] = 1.
+        z = (x-mu)/scale; intercept = float(y.mean()); yc = y-intercept
+        gram = z.T @ z / len(z); eigenvalues = np.linalg.eigvalsh(gram)
+        largest = float(eigenvalues[-1]); rank = int(np.count_nonzero(eigenvalues > 1e-12*largest))
+        low, high = 0., max(1., 9.*largest)
+        for _ in range(80):
+            middle = (low+high)/2
+            if float(np.sum(eigenvalues/(eigenvalues+middle))) > 4.:
+                low = middle
+            else:
+                high = middle
+        alpha = (low+high)/2
+        weights = np.linalg.solve(gram + alpha*np.eye(9), z.T @ yc / len(z))
+        slopes = float(np.sum(eigenvalues/(eigenvalues+alpha)))
+        gradient = z.T @ (z @ weights-yc)/len(z) + alpha*weights
+        raw = z @ weights + intercept
+        return {"mu": mu, "scale": scale, "weights": weights, "intercept": intercept,
+                "alpha": alpha, "eigenvalues": eigenvalues, "defined_rank": rank,
+                "effective_df": 1.+slopes, "slopes_df": slopes, "coeff_count": 10,
+                "objective": "mse_plus_alpha_l2_slopes",
+                "objective_value": float(np.mean((raw-y)**2)+alpha*(weights@weights)),
+                "normal_equation_residual_gradInf": float(np.abs(gradient).max())}
+
+    def forecast_metrics(y, raw, prediction):
+        bins = np.minimum((prediction.ravel()*10).astype(int), 9); y, raw, prediction = y.ravel(), raw.ravel(), prediction.ravel()
+        calibration = []
+        for index in range(10):
+            select = bins == index
+            calibration.append({"count": int(select.sum()),
+                                "mean_prediction": float(prediction[select].mean()) if select.any() else None,
+                                "mean_future_error": float(y[select].mean()) if select.any() else None})
+        return {"mse": float(np.mean((prediction-y)**2)), "mae": float(np.mean(np.abs(prediction-y))),
+                "mean_bias": float(np.mean(prediction-y)), "clipfraction": float(np.mean(raw != prediction)),
+                "calibration": calibration,
+                "weighted_abs_bin_bias": float(sum(row["count"]*abs(row["mean_prediction"]-row["mean_future_error"])
+                                                   for row in calibration if row["count"])/len(y))}
+
+    report = json.loads(report_path.read_bytes())
+    assert report["complete"] and report["schema"] == "autorole.locata_reliability_forecast.v1"
+    assert report["source_pcm_opened"] is False and report["recording2_opened"] is False and report["recording3_opened"] is False
+    assert report["forecast_training"] is True and report["frozen_base_training"] is False and report["actor_training"] is False
+    assert report["provenance_before"] == report["provenance_after"]
+    modules = {"runner": "scripts/data/run_locata_reliability_forecast.py", "forecast": "scripts/data/locata_reliability_forecast.py",
+               "paid_runner": "scripts/data/run_locata_paid_k1.py", "paid_pilot": "scripts/data/run_locata_activity_pilot.py",
+               "paid_fusion": "scripts/data/analyze_locata_fusion.py", "paid_source": "src/autorole/data/locata_audio_source.py",
+               "paid_oracle": "scripts/data/locata_k1_oracle.py"}
+    for name, path in modules.items():
+        assert report["module_sha256_before"][name] == report["module_sha256_after"][name]
+        assert historic(path, report["module_sha256_before"][name], report["provenance_before"])
+    ledger = {row["id"]: row for row in (json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines())}
+    entry = ledger["autorole-p1r-locata-reliability-forecast-v1-20261025"]
+    for artifact in entry["artifacts"]: bound(artifact)
+    assert entry["raw_result"] == str(report_path.relative_to(ROOT)) and entry["raw_result_sha256"] == hashlib.sha256(report_path.read_bytes()).hexdigest()
+    assert report["npz_artifact"] == {"path": str(npz_path.absolute()), "sha256": hashlib.sha256(npz_path.read_bytes()).hexdigest(), "size_bytes": npz_path.stat().st_size}
+    assert report["csv_artifact"] == {"path": str(csv_path.absolute()), "sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(), "size_bytes": csv_path.stat().st_size}
+
+    input_binding = report["input"]
+    manifest_path = Path(input_binding["manifest"]); manifest_path = manifest_path if manifest_path.is_absolute() else ROOT / manifest_path
+    manifest_raw = manifest_path.read_bytes()
+    assert input_binding["sha256"] == "05e46fb3e1bfea9f6b8b1835fa50925ba55720a39acd1bcdb3e8375191093803"
+    assert hashlib.sha256(manifest_raw).hexdigest() == input_binding["sha256"]
+    manifest = json.loads(manifest_raw); assert manifest["complete"] and input_binding["chunks"] == manifest["chunks"]
+    labels, cuts, posterior, predictions = [], [], {"energy": [], "mlp": []}, {"energy": [], "mlp": []}
+    first_trace = None
+    for chunk_index, chunk in enumerate(input_binding["chunks"]):
+        assert chunk["start_index"] == sum(len(value) for value in labels)
+        trace_report = json.loads(bound(chunk["report"]))
+        assert trace_report["complete"] and trace_report["npz_artifact"] == chunk["npz_artifact"]
+        assert trace_report["source_pcm_opened"] is True and trace_report["recording2_opened"] is False and trace_report["recording3_opened"] is False and trace_report["model_training"] is False
+        if first_trace is None:
+            first_trace = trace_report
+        else:
+            assert trace_report["input"] == first_trace["input"]
+            assert trace_report["source_verification"] == first_trace["source_verification"]
+            assert trace_report["model_bindings"] == first_trace["model_bindings"]
+            assert trace_report["semantic_bindings"] == first_trace["semantic_bindings"]
+            assert trace_report["previous_binding"]["sha256"] == input_binding["chunks"][chunk_index-1]["report"]["sha256"]
+            assert trace_report["previous_binding"]["npz_artifact"] == input_binding["chunks"][chunk_index-1]["npz_artifact"]
+        with np.load(io.BytesIO(bound(chunk["npz_artifact"])), allow_pickle=False) as source:
+            labels.append(source["labels"]); cuts.append(source["cuts"])
+            for head in posterior:
+                posterior[head].append(source[f"{head}_posterior"])
+                predictions[head].append(source[f"{head}_predictions"])
+    labels, cuts = np.concatenate(labels), np.concatenate(cuts)
+    posterior = {head: np.concatenate(value) for head, value in posterior.items()}
+    predictions = {head: np.concatenate(value) for head, value in predictions.items()}
+    assert input_binding["identity"] == {key: first_trace[key] for key in ("input", "source_verification", "model_bindings", "semantic_bindings")}
+    assert labels.shape == (2975,) and labels.dtype == np.uint8 and np.array_equal(cuts, 12000+960*np.arange(2975))
+    for head in posterior:
+        assert posterior[head].shape == (2975, 15, 3) and posterior[head].dtype == np.float32
+        assert predictions[head].shape == (2975, 15) and predictions[head].dtype == np.uint8
+        np.testing.assert_array_equal(predictions[head], posterior[head].argmax(axis=-1).astype(np.uint8))
+
+    centers = np.arange(4, 2965, dtype=np.int64); fold_parts = np.array_split(centers, 4)
+    held_masks = np.stack([np.isin(centers, part) for part in fold_parts])
+    train_masks, expected_folds = [], []
+    for held in fold_parts:
+        held_start, held_end = 12000+960*int(held[0])-13439, 12000+960*int(held[-1])+9600
+        starts, ends = 12000+960*centers-13439, 12000+960*centers+9600
+        allowed = (ends < held_start) | (starts > held_end)
+        assert np.all((ends[allowed] < held_start) | (starts[allowed] > held_end))
+        train_masks.append(allowed)
+        expected_folds.append({"index": len(expected_folds), "held_center_bounds": [int(held[0]), int(held[-1])],
+                               "held_support": [int(held_start), int(held_end)], "train_centers": int(allowed.sum()),
+                               "held_centers": int(len(held)), "purged_centers": int((~allowed & ~np.isin(centers, held)).sum())})
+    train_masks = np.stack(train_masks); fold_id = held_masks.argmax(axis=0).astype(np.int8)
+    assert np.all(held_masks.sum(axis=0) == 1) and np.all(train_masks.sum(axis=0) <= 3)
+    assert not np.any(train_masks & held_masks)
+    assert report["folds"] == expected_folds
+    with np.load(npz_path, allow_pickle=False) as archive: saved = {key: archive[key] for key in archive.files}
+    assert len(saved) == 24
+    for name, value, dtype in (("centers", centers, np.int64), ("cuts", cuts[centers], np.int64), ("labels", labels, np.uint8),
+                               ("fold_id", fold_id, np.int8), ("train_masks", train_masks, bool), ("held_masks", held_masks, bool)):
+        actual = saved.pop(name)
+        assert actual.shape == value.shape and actual.dtype == dtype
+        np.testing.assert_array_equal(actual, value)
+    expected_summaries, expected_gates = [], {}
+    for head in ("energy", "mlp"):
+        q, p = predictions[head], posterior[head]
+        target = np.empty((len(centers), 15), np.float64)
+        for index, center in enumerate(centers):
+            target[index] = (q[center+1:center+11] != labels[center+1:center+11, None]).mean(axis=0)
+        actual_target = saved.pop(f"{head}__target")
+        assert actual_target.shape == (2961, 15) and actual_target.dtype == np.float64
+        np.testing.assert_array_equal(actual_target, target)
+        features = {"current_poly": np.stack([current_features(p, node, centers) for node in range(15)], axis=1),
+                    "history": np.stack([history_features(p, node, centers) for node in range(15)], axis=1)}
+        raw_all = {arm: np.full(target.shape, np.nan) for arm in ("prior", "confidence", "current_poly", "history")}
+        pred_all = {arm: np.full(target.shape, np.nan) for arm in raw_all}
+        for fold in range(4):
+            train, held = train_masks[fold], held_masks[fold]
+            raw_all["prior"][held] = target[train].mean(); pred_all["prior"][held] = raw_all["prior"][held]
+            raw_all["confidence"][held] = 1.-p[centers[held]].astype(np.float64).max(axis=-1); pred_all["confidence"][held] = raw_all["confidence"][held]
+            for arm in ("current_poly", "history"):
+                model = ridge(features[arm][train].reshape(-1, 9), target[train].ravel())
+                stored = next(item for item in report["models"] if item["head"] == head and item["arm"] == arm and item["fold"] == fold)
+                assert stored["train_observations"] == int(target[train].size)
+                actual = stored["model"]
+                for key in ("mu", "scale", "weights", "eigenvalues"):
+                    np.testing.assert_allclose(np.asarray(actual[key]), model[key], atol=2e-10, rtol=2e-10)
+                for key in ("intercept", "alpha", "effective_df", "slopes_df", "objective_value", "normal_equation_residual_gradInf"):
+                    np.testing.assert_allclose(actual[key], model[key], atol=2e-10, rtol=2e-10)
+                for key in ("defined_rank", "coeff_count", "objective"): assert actual[key] == model[key]
+                values = ((features[arm][held].reshape(-1, 9)-model["mu"])/model["scale"]) @ model["weights"] + model["intercept"]
+                raw_all[arm][held] = values.reshape(-1, 15); pred_all[arm][held] = np.clip(raw_all[arm][held], 0, 1)
+            for arm in raw_all:
+                expected_summaries.append({"head": head, "arm": arm, "fold": fold, "observations": int(target[held].size), **forecast_metrics(target[held], raw_all[arm][held], pred_all[arm][held])})
+        for arm in raw_all:
+            actual_raw, actual_prediction = saved.pop(f"{head}__{arm}__raw"), saved.pop(f"{head}__{arm}__prediction")
+            assert actual_raw.shape == actual_prediction.shape == (2961, 15) and actual_raw.dtype == actual_prediction.dtype == np.float64
+            np.testing.assert_allclose(actual_raw, raw_all[arm], atol=2e-12, rtol=0)
+            np.testing.assert_allclose(actual_prediction, pred_all[arm], atol=2e-12, rtol=0)
+            expected_summaries.append({"head": head, "arm": arm, "fold": "pooled", "observations": int(target.size), **forecast_metrics(target, raw_all[arm], pred_all[arm])})
+        pooled = {row["arm"]: row for row in expected_summaries if row["head"] == head and row["fold"] == "pooled"}
+        fold_mse = lambda arm: [row["mse"] for row in expected_summaries if row["head"] == head and row["arm"] == arm and row["fold"] != "pooled"]
+        expected_gates[head] = bool(pooled["history"]["mse"] <= .95*min(pooled["prior"]["mse"], pooled["confidence"]["mse"], pooled["current_poly"]["mse"])
+                                    and pooled["history"]["mae"] <= pooled["current_poly"]["mae"]
+                                    and sum(a < b for a, b in zip(fold_mse("history"), fold_mse("current_poly"))) >= 3)
+    assert not saved
+    assert len(report["models"]) == 16 and len(report["summaries"]) == len(expected_summaries) == 40
+    for actual, expected in zip(report["summaries"], expected_summaries):
+        assert actual["head"] == expected["head"] and actual["arm"] == expected["arm"] and actual["fold"] == expected["fold"] and actual["observations"] == expected["observations"]
+        for key in ("mse", "mae", "mean_bias", "clipfraction", "weighted_abs_bin_bias"):
+            np.testing.assert_allclose(actual[key], expected[key], atol=2e-12, rtol=0)
+        for observed, replayed in zip(actual["calibration"], expected["calibration"]):
+            assert observed["count"] == replayed["count"]
+            for key in ("mean_prediction", "mean_future_error"):
+                if replayed[key] is None:
+                    assert observed[key] is None
+                else:
+                    np.testing.assert_allclose(observed[key], replayed[key], atol=2e-12, rtol=0)
+    assert report["gates"] == expected_gates and report["primary_mlp_gate"] is expected_gates["mlp"]
+    contract = report["forecast_contract"]
+    assert contract["past_steps"] == 5 and contract["future_steps"] == 10 and contract["preclip_smoother_df"] == 5 and contract["coeff_count"] == 10
+    assert contract["future_teacher_offline_only"] is True and contract["base_models_are_infit_R1_not_fully_outoffit"] is True
+    assert contract["blocked_not_rolling_origin"] is True and contract["no_inactive_quality_or_handover_benefit_inferred"] is True
+    assert contract["different_nonnested_feature_families"] is True and contract["capacity_match_does_not_identify_temporal_information_causally"] is True
+    assert contract["all_nodes_share_time_folds"] is True and contract["history_acoustic_support_ms"] == 280 and contract["target_horizon_ms"] == 200
+    assert report["accounting"] == {"sample_values_per_reference_node": 2867040, "frontend_and_classifier_calls_per_reference_node": 2975,
+        "forecast_calls_per_node": 2961, "classifier_macs_per_node": {"energy": 35700, "mlp": 69210400},
+        "current_feature_multiplications_per_forecast": 7, "history_feature_ops_per_forecast": {"additions": 20, "subtractions": 12, "multiplications": 15, "divisions": 5},
+        "ridge_ops_per_forecast": {"normalization_subtractions": 9, "normalization_divisions": 9, "dot_macs": 9, "clip_comparisons": 2},
+        "logical_model_parameter_bytes_float64": 224, "logical_history_ring_state_bytes": 45, "history_ring_float32_writes_per_reference_node": 5950,
+        "counts_are_component_proxies_not_python_rss_or_measured_mcu_cost": True, "all15_reference_inputs_not_free_actor_observations": True, "no_actor_or_new_transmission_tested": True}
+    with csv_path.open(newline="") as stream: rows = list(csv.DictReader(stream))
+    with csv_path.open(newline="") as stream: header = next(csv.reader(stream))
+    assert len(rows) == 40 and len(set(header)) == len(header)
+    lookup = {(row["head"], row["arm"], str(row["fold"])): row for row in report["summaries"]}
+    for row in rows:
+        actual = lookup[row["head"], row["arm"], row["fold"]]
+        for key, value in actual.items():
+            if key in {"head", "arm", "fold"}: assert row[key] == str(value)
+            elif key == "calibration": assert json.loads(row[key]) == value
+            elif isinstance(value, int): assert int(row[key]) == value
+            else: np.testing.assert_allclose(float(row[key]), value, atol=2e-12, rtol=0)

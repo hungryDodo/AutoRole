@@ -18,6 +18,8 @@ UNIT_TESTS := \
 	tests/test_locata_k1_oracle.py \
 	tests/test_locata_paid_k1.py \
 	tests/test_locata_send_on_change.py \
+	tests/test_locata_reliability_forecast.py \
+	tests/test_locata_reliability_forecast_runner.py \
 	tests/test_beijing_pm25_opportunity.py \
 	tests/test_beijing_pm25_event_frontier.py \
 	tests/test_beijing_pm25_access.py \
