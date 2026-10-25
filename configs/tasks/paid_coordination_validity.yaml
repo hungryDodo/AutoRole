@@ -1,0 +1,48 @@
+schema: autorole.paid_coordination_validity.v1
+scope: exhaustive_finite_state_instrument_only_not_native_or_novelty_evidence
+nodes: 2
+epochs: 2
+fast_steps_per_epoch: 2
+context_bits_per_node: 1
+payload_bytes_per_message: 1
+initial_peer_bit: 0
+logical_state_bytes_per_node: 5
+target: offline_true_owner_is_xor_of_two_current_private_context_bits
+local_state: [own_bit, last_received_peer_bit, owner_belief, epoch_timer, encoded_role_byte]
+communication:
+  slots_per_epoch: ["0_to_1", "1_to_0"]
+  delivery_masks: all_16_across_two_epochs
+  sends_and_listens_paid_even_on_loss: true
+  acknowledgement: absent
+  silence_or_undelivered_payload_is_not_current_peer_information: true
+controllers:
+  named_role: local_xor_of_current_own_and_last_received_peer_bit
+  exact_compiled: copied_transition_graph_same_information_state_and_costs
+  co_permuted_role: relabel_role_byte_and_transform_decoder_consistently
+  no_information: causal_edge_cut_keep_same_paid_sends_listens_and_own_context
+  memoryless_baselines: all_16_pairs_of_local_boolean_maps_no_current_communication
+checks:
+  exact_compilation: action_message_state_and_cost_parity_required
+  role_copermutation: same_actions_messages_costs_and_decoded_state
+  all_delivered: correct_owner_and_exactly_one_active_at_every_fast_step
+  lost_delivery: retain_zero_or_two_active_violations_do_not_add_central_arbiter
+  independent_current_context: only_two_constant_leader_no_message_maps_legal_for_all_four_inputs
+costs:
+  fields: [context_attempts, tx_payload_bytes, rx_listen_slots, successful_receipts, fast_decision_calls, actual_activations, update_calls, fast_decision_comparisons, logical_state_bytes]
+  interpretation: logical_operation_and_payload_counts_not_physical_memory_energy_radio_or_latency
+  successful_receipt_count: physical_delivery_even_when_causal_edge_cut_hides_payload_from_controller
+  state_bytes: byte_encoded_logical_state_not_Python_object_RAM
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes: 8388608
+limits:
+  - The_relabeling_lemma_is_a_basic_equivalence_argument_not_claimed_as_new_theory.
+  - This_toy_does_not_establish_native_task_role_necessity_training_bias_CTDE_int8_MLP_or_fault_safe_handover.
+  - Losses_can_violate_the_single_activation_constraint_no_ACK_or_lease_safety_is_implied.
+  - Passing_is_required_for_measurement_validity_and_cannot_admit_a_paper_mechanism.

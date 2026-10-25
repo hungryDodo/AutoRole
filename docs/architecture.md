@@ -13,10 +13,13 @@ currently claim an admitted end-to-end autonomous-role result.
 
 Reusable mechanisms live in `src/autorole/` and the corresponding host/firmware interfaces.
 Retained task-specific runners in `scripts/data/` and `src/autorole/train/` support bounded
-research or historical replay; their presence does not make a route current. The active LOCATA
-activity path is governed by `ACTIVE_RESEARCH_STATE.yaml`, uses
-`configs/tasks/locata_native_activity.yaml`, and separates fit from evaluation in
-`scripts/data/run_locata_linear_convergence.py` (including its `--head` selection). Evidence is
+research or historical replay; their presence does not make a route current.
+`ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
+branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
+retained evidence. Current source qualification uses
+`configs/tasks/sensorscope_plaine_morte_metadata.yaml`; the finite coordination validity
+instrument uses `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
+policy. Evidence is
 registered once in `EXPERIMENT_INDEX.jsonl`; source identity and retention rules are in
 [`docs/datasets.md`](datasets.md) and [`docs/evidence.md`](evidence.md), while deterministic
 coverage is organized by [`tests/SUITES.md`](../tests/SUITES.md).
@@ -45,6 +48,26 @@ in `firmware/nrf52840/src/roles.cpp`.
 
 Continuous-role code interprets shared role-head outputs as resource gates. Legacy discrete roles
 remain a comparison path. Neither interface alone establishes a scientific benefit.
+
+For attribution, let a node's complete state be `(history, role, timers, caches)`. A generic
+controller can store the same bytes and execute the same transition, message and action functions.
+Starting from equal states and coupling any randomness, induction gives equal actions and
+messages, hence equal subsequent paid observations and execution costs, even for active sensing.
+Thus an exact compilation of a role controller must match it. This basic equivalence argument is
+a validity condition, not claimed as a new theorem. Capacity includes state bytes and realizable
+transitions as well as model parameters; the argument does not require a large lookup table.
+
+Consistently permuting role labels and their decoder must preserve behavior. Resetting role state
+can also delete history, and cannot alone establish a role-specific effect. A useful contribution
+must identify a concrete information, resource, protocol or learning mechanism against explicitly
+specified controls. A fixed compiled schedule and an exact compilation are different controls.
+[RODE](https://openreview.net/pdf?id=TTUVg6vkNjK) already uses slower role selection with faster
+primitive actions; [ROMA](https://proceedings.mlr.press/v119/wang20f.html) already learns dynamic
+role-conditioned policies. Neither temporal hierarchy nor renaming internal state establishes
+AutoRole's novelty. The [common-information approach](https://arxiv.org/abs/1209.1695) also
+already derives decentralized prescriptions from shared information. The small coordination
+instrument checks these attribution boundaries; it does not establish a native task, shared
+int8 neural inference, or safe operation under lost messages.
 
 ## Graph and timing boundaries
 

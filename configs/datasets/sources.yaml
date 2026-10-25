@@ -1,4 +1,45 @@
 research_sources:
+  wang_rode_2021:
+    title: "RODE: Learning Roles to Decompose Multi-Agent Tasks"
+    url: https://openreview.net/pdf?id=TTUVg6vkNjK
+    verified: "2026-10-25"
+    source_status: Official_OpenReview_primary_methods_Section2point2_read_by_native_scout;two_paper_methods_snapshot_not_exhaustive_current_literature.
+    supported_claim: Shared_localhistory_GRU_role_selector_assigns_roles_every_csteps_andprimitive_rolepolicies_act_eachstep_with_CTDE_QMIX_training.
+    limitation: Paperdoesnot_establish_AutoRole_homogeneous_environmental_sharedint8_deployment_orour_paid_sensing_message_state_cost_controls;absence_inthispaper_is_not_novelty_proof.
+    consequence: Slowrole_fastaction_structure_already_priorart;require_specific_budgeted_resource_protocol_orlearning_increment_andexact_compilation_parity_before_roleattribution.
+  wang_roma_2020:
+    title: "ROMA: Multi-Agent Reinforcement Learning with Emergent Roles"
+    url: https://proceedings.mlr.press/v119/wang20f.html
+    method: https://proceedings.mlr.press/v119/wang20f/wang20f.pdf
+    verified: "2026-10-25"
+    source_status: PMLR119_title_authors_year_verified_root;primary_methodsSections3_3point1_3point2_and4_read_by_native_scout.
+    supported_claim: Stochastic_localobservation_roleembedding_conditions_policy_parameters_via_shared_networks_historyidentifiability_regularization_andCTDE_training;no_separate_hard_slowrole_clock_defined.
+    limitation: StarCraft_results_do_not_supply_native_sensing_information_costs_int8_orfair_statecapacity_evidence_for_AutoRole.
+    consequence: Dynamic_shared_roleconditioning_andlocalhistory_are_priorart;compare_history_state_transition_capacity_training_budget_anddeployment_cost_not_just_parameter_count.
+  nayyar_mahajan_teneketzis_common_information_2012:
+    title: "Decentralized Stochastic Control with Partial History Sharing: A Common Information Approach"
+    url: https://arxiv.org/abs/1209.1695
+    verified: "2026-10-25"
+    source_status: PrimaryarXiv_v1_20120908_abstract_andAshutoshNayyar_AdityaMahajan_DemosthenisTeneketzis_authors_verified_root;not_full_dynamicprogram_reproduction.
+    supported_claim: Shared_partialhistory_defines_coordinator_prescriptions_mapping_eachcontrollers_localinformation_to_actions_andan_equivalent_coordinator_POMDP.
+    limitation: Generalstructural_result_doesnot_establish_finitebit_int8_sensing_protocol_orloss_safe_rolehandover;generic_publiccoordination_is_not_new.
+    consequence: Finite_toy_checks_paidcoordination_information_andlabelinvariance_only;exactcompiled_state_control_must_equal_candidate_andcannot_be_required_to_lose.
+  sensorscope_icassp_2008:
+    title: Assessing the challenges of environmental signal processing through the SensorScope project
+    url: https://infoscience.epfl.ch/bitstreams/39c75605-54fb-449d-9859-7ec7a1867ad6/download
+    verified: "2026-10-25"
+    source_status: OfficialEPFL_primarypaper_Table2_andtimestamp_sync_sections_read_by_native_scout.
+    supported_claim: Table2_PlaineMorte_20070312to16_13stations_alpineglacier;node_sensing_timestamps_required_because_network_queueing_invalidates_server_arrival_time_asmeasurement_time.
+    limitation: No_stationID_coordinate_roster_orperunit_clockerror_evidence_fromthistable;otherdeployment_sampling_parameters_cannot_be_silently_transferred.
+    consequence: Verify_archived_measurementclock_fields_roster_andgeometry_before_any_weather_values_or_sourceadmission;logicalnetwork_sync_is_not_perrecord_measuredphysical_sync.
+  sensorscope_tosn_2010:
+    title: "SensorScope: Application-Specific Sensor Network"
+    url: https://infoscience.epfl.ch/bitstreams/f9994bf7-7b4c-4316-aa7e-74cd14c37915/download
+    verified: "2026-10-25"
+    source_status: OfficialEPFL_primarypaper_TableII_TableIII_andsynchronization_sections_read_by_native_scout.
+    supported_claim: Systemparameter_table_lists120ssampling_5shighsync_1hlowsync;TableIII_PlaineMorte4days13stations;timestamping_atnode_MAC_avoids_packetdelay_error.
+    limitation: General_systemparameters_do_not_verify_PlaineMorte_perstation_samples_clockoffsets_or_radio_edges;1300000_datapoints_is_paperaggregate_not_rows_currently_checked.
+    consequence: Keep_source_documentation_separate_from_actual_archive_validation;no_assumed120s_PlaineMorte_grid_or_radio_model_before_metadata_probe.
   babcock_olston_distributed_topk_2003:
     title: Distributed Top-K Monitoring
     url: https://doi.org/10.1145/872757.872764

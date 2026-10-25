@@ -1,0 +1,52 @@
+schema: autorole.sensorscope_metadata.v2
+scope: exploratory_metadata_only_source_qualification
+parent_failure: outputs/p1r_spatial/sensorscope_metadata_v1/analysis.json
+source:
+  record_id: 2654726
+  api_snapshot: outputs/p1r_spatial/sensorscope_metadata_v1/api.json
+  api_sha256: 905bad55e58b0bc251ce25be0210eb1da415403157bc7da73804d803cb7f0836
+  archive_url: https://zenodo.org/records/2654726/files/Sensorscope.zip?download=1
+  archive_size_bytes: 1046895659
+  provider_md5_declared_only: 4bbed2bbd48e535bc2877cad339fbbd6
+  whole_archive_md5_verified: false
+selection:
+  deployment: Plaine_Morte
+  nested_member: Sensorscope/plaine_morte-meteo.zip
+  nested_member_expected_bytes: 1544921
+  root_metadata_members:
+    - name: Sensorscope/Plain_Morte_locations.txt
+      expected_bytes: 564
+  nested_metadata_members: []
+actions:
+  catalog: root_and_selected_nested_zip_directory_only
+  coordinate: explicitly_whitelisted_root_coordinate_member_only
+  prose: explicit_nested_whitelist_required_before_execution
+  station_weather_values: forbidden
+qualification:
+  station_identity: coordinate_roster_must_map_to_selected_deployment_members
+  clock: identify_measurement_timestamp_origin_units_and_sampling_semantics_before_outcomes
+  geometry: retain_native_units_datum_and_coordinate_uncertainty_no_radio_inference
+  rights: retained_record_metadata_cc_by_4_open_member_level_caveats_still_checked
+  decision: no_task_admission_until_roster_clock_geometry_and_new_development_boundary_are_supported
+  failure: retain_terminal_failure_no_retry_or_cap_sweep_within_stage
+limits:
+  request_timeout_seconds: 8
+  stage_seconds: 25
+  maximum_fragment_bytes: 131072
+  maximum_total_body_bytes: 262144
+  maximum_metadata_uncompressed_bytes: 65536
+  maximum_output_bytes: 8388608
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+invariants:
+  - Only_HTTP206_with_exact_ContentRange_and_identity_encoding_before_reading_body.
+  - Case_insensitive_header_lookup_and_immediate_exclusive_response_artifact_retention.
+  - Single_disk_nonZIP64_zero_comment_EOCD_and_validated_directory_bounds.
+  - Nested_archive_must_be_STORED_in_parent_and_all_reads_bounded_to_its_member_span.
+  - Decompress_only_explicit_coordinate_or_prose_whitelist_and_verify_its_CRC_and_size.
+  - No_member_selection_by_txt_extension_no_stationvalues_no_other_deployments_no_fullZIP.
+  - Source_geometry_documentation_is_not_measured_peer_radio_energy_or_latency.
