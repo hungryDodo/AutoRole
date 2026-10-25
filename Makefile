@@ -14,6 +14,7 @@ UNIT_TESTS := \
 	tests/test_locata_activity_features.py \
 	tests/test_locata_activity_pilot.py \
 	tests/test_locata_selector_stability.py \
+	tests/test_locata_continuous_trace.py \
 	tests/test_beijing_pm25_opportunity.py \
 	tests/test_beijing_pm25_event_frontier.py \
 	tests/test_beijing_pm25_access.py \
