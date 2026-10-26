@@ -1871,6 +1871,7 @@ datasets:
       speech truth. README counts differ from the paper. S09/S10 repeat speakers,
       as do held S06/S07; one room/geometry is not a topology population.
     metadata_evidence_id: autorole-p1r-dipco-source-metadata-v1-20261026
+    header_evidence_id: autorole-p1r-dipco-headers-v1-20261026
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
