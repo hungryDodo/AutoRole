@@ -33,6 +33,7 @@ UNIT_TESTS := \
 	tests/test_dipco_annotations.py \
 	tests/test_compact_activity.py \
 	tests/test_dipco_base_pilot.py \
+	tests/test_dipco_transfer_fit.py \
 	tests/test_paid_coordination.py \
 	tests/test_locata_audio_source.py \
 	tests/test_locata_activity_features.py \
