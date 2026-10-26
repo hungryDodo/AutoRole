@@ -49,6 +49,8 @@ heads and records a conditional objective-gap bound. The separately frozen
 `collect_dipco_convex_check.py` and `evaluate_dipco_convex_check.py` compare those
 specific pipelines on a new development recording. Earlier failed optimization
 gates remain failed; neither test accuracy nor this bound admits a role policy.
+`audit_dipco_errors.py` retains those whole-sample scores while describing
+interval changes, overlap coverage and feature support on consumed recordings.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is

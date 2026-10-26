@@ -95,7 +95,7 @@ def prepare_reference_intervals(
             "node_endpoint_rows": node_endpoint_rows,
             "max_abs_node_delta_half_microseconds": max(deltas, default=0),
             "max_abs_node_delta_seconds": max(deltas, default=0) / 2_000_000,
-            "whole_S02_fine_JSON_access": "opened_by_caller_required; no blind-access claim",
+            "whole_fine_JSON_access": "opened_by_caller_required; caller declares source session; no blind-access claim",
             "not_instantaneous_speech_truth": True, "actor_labels_or_history_used": False,
             "word_sex_language_noise_laugh_unintelligible_features_used": False,
             "all_provided_utterance_rows_included_regardless_of_tags": True,
