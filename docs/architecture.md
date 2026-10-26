@@ -39,6 +39,11 @@ not activity-label validity, measured node synchronization or a role result.
 provider BEGIN targets on a fixed 10-second clock. `audit_casas_workload.py`
 quantifies sparse raw forwarding and burst caps before any neural payload claim.
 Both have separately implemented replays; development values remain closed.
+DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
+`collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
+`run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
+compares small shared classifiers with inexpensive acoustic controls. The
+single-recording pilot does not establish sample synchronization or role value.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is

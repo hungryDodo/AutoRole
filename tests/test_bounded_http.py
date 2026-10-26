@@ -59,3 +59,11 @@ def test_unapproved_redirect_host_stops_before_next_request(tmp_path):
         raise urllib.error.HTTPError(request.full_url,302,'Found',{'Location':'https://unapproved.test/data'},Response())
     result=hf_range_to_file(opener,'https://huggingface.co/frozen.wav',44,47,100,tmp_path/'body.bin')
     assert not result['complete'] and len(calls)==1
+
+
+def test_whole_file200_is_only_allowed_explicitly_for_complete_range(tmp_path):
+    response=Response(b'abcd',{'Content-Length':'4'});response.status=200
+    result=hf_range_to_file(lambda request,timeout:response,'https://huggingface.co/source.json',0,3,4,tmp_path/'all.json',allow_whole_file_response=True)
+    assert result['complete'] and response.reads==[4]
+    with pytest.raises(ValueError,match='complete range'):
+        hf_range_to_file(None,'https://huggingface.co/source.json',1,3,4,tmp_path/'forbidden',allow_whole_file_response=True)

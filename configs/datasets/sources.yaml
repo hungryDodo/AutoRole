@@ -1855,15 +1855,18 @@ datasets:
       2d6f51b40d9b47e2b01e1503e8e16230b5745bc927ae9024f734e36fcee8e7f5;
       the immutable author mirror license is byte-identical. Retain provider
       credit, license and notices with any redistribution; mark changed data.
-    boundary: configs/tasks/dipco_headers_v1.yaml
+    boundary: configs/tasks/dipco_base_pilot_v1.yaml
     manual_instruction: >-
       Generic download is disabled. Primary paper/API/provider pages and the
       first 64KiB gzip prefix were accessed; only TAR headers and README/LICENSE
       bodies were interpreted. Compressed and byte-decompressed held JSON remains
       semantically opaque. Whole archive MD5/gzip CRC is not verified.
-      Header-only access opens exactly bytes0-43 of S02 U01/U02/U03 CH1 from
-      huckiyang/DiPCo commit e2b29d3d0d88692c744feb15e290f7316b68014e.
-      No PCM samples, fine JSON or other files are admitted by that stage.
+      The first180s of S02 U01/U02/U03 CH1 were subsequently acquired from
+      huckiyang/DiPCo commit e2b29d3d0d88692c744feb15e290f7316b68014e,
+      source-validated and independently replayed. The new base-pilot protocol
+      opens only whole S02 fine JSON, after exact size/Git-blob verification,
+      for evaluator-private provided-interval labels and a within-FIT pilot.
+      Other sessions, channels, later PCM and held annotations remain closed.
       The mirror has only three or two device arrays per DEV session. Provider
       synchronization is documented, not measured sample accuracy; file lengths
       differ elsewhere and generic CHiME documentation warns of sample offsets.
@@ -1872,6 +1875,7 @@ datasets:
       as do held S06/S07; one room/geometry is not a topology population.
     metadata_evidence_id: autorole-p1r-dipco-source-metadata-v1-20261026
     header_evidence_id: autorole-p1r-dipco-headers-v1-20261026
+    signal_evidence_id: autorole-p1r-dipco-signal-prefix-v1-20261026
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

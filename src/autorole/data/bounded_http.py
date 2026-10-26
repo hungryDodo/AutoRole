@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 
 
-def hf_range_to_file(opener,url:str,begin:int,end:int,total:int,path:Path)->dict:
+def hf_range_to_file(opener,url:str,begin:int,end:int,total:int,path:Path,*,allow_whole_file_response:bool=False)->dict:
     """No overflow probe, redirect body draining, retry, or full-GET fallback.
 
     The caller pins the repository revision, file identity and exact byte range.
@@ -17,6 +17,7 @@ def hf_range_to_file(opener,url:str,begin:int,end:int,total:int,path:Path)->dict
     """
     expected=end-begin+1
     if not (0<=begin<=end<total and expected<=8<<20):raise ValueError('range budget')
+    if allow_whole_file_response and (begin!=0 or end!=total-1):raise ValueError('whole-file permission requires complete range')
     if path.exists() or path.is_symlink():raise FileExistsError(path)
     started=time.monotonic();headers_deadline=started+15;body_deadline=started+16
     info={'url':url,'range':f'bytes={begin}-{end}','expected_bytes':expected,'hops':[],
@@ -48,7 +49,8 @@ def hf_range_to_file(opener,url:str,begin:int,end:int,total:int,path:Path)->dict
             fields={key.lower():value for key,value in response.headers.items()}
             info.update(content_range=fields.get('content-range'),content_length=fields.get('content-length'),
                         content_encoding=fields.get('content-encoding'))
-            if (info['status']!=206 or info['content_range']!=f'bytes {begin}-{end}/{total}'
+            status_ok=(info['status']==206 and info['content_range']==f'bytes {begin}-{end}/{total}') or (allow_whole_file_response and info['status']==200 and info['content_range'] is None)
+            if (not status_ok
                 or info['content_length']!=str(expected) or info['content_encoding'] not in (None,'','identity')):
                 raise ValueError('response identity rejected before body')
             read=getattr(response,'read1',response.read);digest=hashlib.sha256()
