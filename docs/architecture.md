@@ -44,6 +44,11 @@ DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
 compares small shared classifiers with inexpensive acoustic controls. The
 single-recording pilot does not establish sample synchronization or role value.
+`fit_dipco_convex.py` fits fixed training-only bases with fully regularized softmax
+heads and records a conditional objective-gap bound. The separately frozen
+`collect_dipco_convex_check.py` and `evaluate_dipco_convex_check.py` compare those
+specific pipelines on a new development recording. Earlier failed optimization
+gates remain failed; neither test accuracy nor this bound admits a role policy.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
