@@ -1,0 +1,62 @@
+schema: autorole.dipco.signal-prefix.v1
+status: frozen_fit_waveform_prefix_and_descriptive_timing_no_labels_or_models
+source:
+  parent_header_config: configs/tasks/dipco_headers_v1.yaml
+  parent_header_config_sha256: b2573cf7a8e7da28844d8c896e3288e1b05934eb319d472f12a9a08fa1617c63
+  parent_header_crosscheck: outputs/p1r_activity/dipco_headers_v1/header_crosscheck_v1.json
+  parent_header_crosscheck_sha256: 7d178040a30e72312ef88887034fcb82d179b491b7d1070230f479491ef14e02
+  parent_header_commit: 50bb133947dbf326214a96956523e33a956f80f6
+  session: S02
+  nodes: [U01, U02, U03]
+  channel: CH1
+  mirror_commit: e2b29d3d0d88692c744feb15e290f7316b68014e
+access:
+  allowed: first180seconds_three_fit_farfield_waveforms_only
+  sample_rate_hz: 16000
+  samples_per_node: 2880000
+  sample_bytes: 2
+  first_byte_inclusive: 44
+  last_byte_inclusive: 5760043
+  body_bytes_per_node: 5760000
+  maximum_HTTP_requests_per_node: 3
+  redirects: counted_HTTPS_HF_provider_hosts_no_redirect_or_error_body_reads
+  exact_206_Content_Range_Content_Length_identity_before_body: required
+  maximum_header_sequence_seconds: 15
+  last_body_read_start_seconds_from_sequence_start: 16
+  per_socket_timeout_seconds: 8
+  range_query: download=true_chosen_before_source_to_separate_prior_header_cache
+  partial_body: stream_to_exclusive_file_retain_on_failure_never_overwrite_retry_or_expand
+  closed: all_fine_JSON_all_headsets_otherS02arrays_channels_remainder_after180s_otherDEV_sessionsS04_S05_S09_S10_and_all_originalEVAL
+audit:
+  interpretation: source_gross_consistency_falsification_only_not_measured_clock_alignment_task_quality_or_role_admission
+  PCM: little_endian_signed16_no_resampling_alignment_gain_normalization_or_repair
+  amplitude: RMS_strictly_greater_than1_PCM_unit_each_and_rail_fraction_strictly_below0point01
+  duplicates: no_exact_duplicate_pair
+  envelope: log1p_10millisecond_RMS_pairs_Pearson_zero_and_best_lag_minus100_to100_bins
+  blocks_seconds: [[0, 60], [60, 120], [120, 180]]
+  informative: valid_Pearson_peak_at_least0point5
+  required_informative_blocks_per_pair: 2
+  maximum_absolute_informative_peak_lag_10ms_bins: 20
+  gate: every_pair_has_at_least2informative_blocks_and_all_informative_abs_lags_atmost200ms_with_amplitude_and_duplicate_checks
+  failure: preserve_negative_or_inconclusive_no_threshold_duration_window_or_resampling_rescue
+frontend:
+  purpose: shared_node_local_diagnostic_not_deployed_frontend_or_classifier
+  fixed_clock: 180_nonoverlap_one_second_windows_predict_at_close_observation_wait_zero_to1second_plus_compute
+  features: 32_fixed_linear_frequency_bands_80to7600Hz_log1p_mean_power_from_16000point_RFFT
+  scaler: none
+  inference_optimization_or_scores: none
+  costs: disclose_all3nodes180windows540FFT_transforms_andapproximate_algorithm_operations_not_MACs_or_energy
+next_task:
+  target_candidate: provided_utteranceinterval_occupancy_or_overlap_category_not_instantaneous_physical_speech_count
+  requirement: freeze_noise_laugh_unintelligible_tag_rules_andcausal_label_windows_before_fine_JSON
+  controls: shared_small_NN_static_array_subset_causal_energy_VAD_raw_andcompressed_features_all_prechecks_history_andfixed_windows_charged
+  partitions: S02_is_internalFIT_from_originalDev;internal_held_selectionS09S10_and_originalEval_values_and_all_fine_JSON_closed_until_separate_protocol;R3_closed
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

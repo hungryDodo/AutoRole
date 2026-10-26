@@ -27,6 +27,9 @@ UNIT_TESTS := \
 	tests/test_casas_activity.py \
 	tests/test_casas_workload.py \
 	tests/test_dipco_headers.py \
+	tests/test_bounded_http.py \
+	tests/test_dipco_signal.py \
+	tests/test_dipco_signal_runner.py \
 	tests/test_paid_coordination.py \
 	tests/test_locata_audio_source.py \
 	tests/test_locata_activity_features.py \
