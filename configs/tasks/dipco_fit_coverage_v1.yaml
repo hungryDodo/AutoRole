@@ -1,0 +1,46 @@
+schema: autorole.dipco.fit-coverage.v1
+status: frozen_label_only_coverage_screen_before_new_PCM
+reason:
+  hypothesis: one_fixed_contiguous_additional180seconds_of_S02_training_may_add_stable_overlap_examples_and_distinct_sampled_overlap_episodes
+  evidence: consumed_posthoc_audit_FITstable_class2_1_vsS04_22_withsubstantial_errors_in_constant_windows_not_proof_of_cause
+  scope: label_coverage_resource_admission_only_no_new_classifier_or_S04_rescoring
+source:
+  S02_JSON: outputs/p1r_activity/dipco_base_pilot_v1/reference/S02.json
+  S02_JSON_sha256: 595e77a50e8107738b85651229a8c1d4ccf2b8e4f1df00a03db61a210c3c3408
+  S02_JSON_size_bytes: 233422
+  S02_git_blob_SHA1: 38a7dd376aa6f5966e33902e13f8746f38a01051
+  original_reference: outputs/p1r_activity/dipco_base_pilot_v1/reference/reference.npz
+  original_reference_sha256: 70405c2c59ad541445e31db095dd81a9090cdc247279d5b0b129178d62cb3dc7
+  posthoc_audit: outputs/p1r_activity/dipco_error_audit_v1/audit/result.json
+  posthoc_audit_sha256: aed47ca9470461f9fda01881b3060da4881bedb09fbd039541171195591c2f70
+  exposure: wholefineS02JSON_already_consumed_derivedtail_targets_new_analysis_not_blind_labels_PCMafter180_still_closed
+coverage:
+  old_interval_seconds: [0, 180]
+  additional_interval_seconds: [180, 360]
+  combined_seconds: 360
+  target: same_alltags_provided_interval0_1_2plus_halfopen_closeminus1sample_complete6nodeendpoints_delta_le0point2seconds
+  stable: same_exact_constant_capped_occupancy_definition_as_posthoc_audit
+  new_episode: continuous_atleast2speaker_episode_start_ge180seconds_and_atleastone_sampled_close_tick_in_tail
+  minimum_new_stable_class2_ticks: 5
+  minimum_new_sampled_overlap_episodes: 3
+  resource_screen: both_minima_and_annotation_clock_must_pass_before_any_new_PCM_GET
+  interpretation: exploratory_resource_purchase_heuristic_frozen_before_tail_counts_not_a_changed_old_prediction_gate_or_causal_test
+  stop: if_false_retain_result_no_cherry_picked_later_interval_or_length_sweep
+future_if_eligible:
+  allowed_scope: prepare_exact_new3node_PCM_protocol_after_this_result_before_any_new_GET
+  source: sameimmutableS02_U01_U02_U03_CH1_fullsize57618044
+  prospective_range: bytes5760044through11520043_inclusive5760000bytes_pernode_180to360seconds
+  raw_acquisition_requires_separate_frozen_protocol_not_performed_here: true
+  modeling: any_following_model_protocol_must_be_new_version_all_old_scores_preserved_S04_is_consumedDEV_not_fresh_confirmation
+boundaries:
+  no_GET_training_or_S04_scores: true
+  closed: S05_S09_S10_originalEval_R3_all_new_PCM_andotherchannels
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
