@@ -35,6 +35,10 @@ CASAS source qualification uses `scripts/data/inspect_casas_source.py` and
 `scripts/data/collect_casas_clock.py`: an exact member is authenticated before clock
 fields or a first-date schema prefix are decoded. This establishes source readiness,
 not activity-label validity, measured node synchronization or a role result.
+`prepare_casas_activity.py` separates fit-only PIR count arrays from private
+provider BEGIN targets on a fixed 10-second clock. `audit_casas_workload.py`
+quantifies sparse raw forwarding and burst caps before any neural payload claim.
+Both have separately implemented replays; development values remain closed.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is

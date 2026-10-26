@@ -1834,13 +1834,43 @@ datasets:
       timestamps and daily counts were processed across Aruba; date eligibility
       included them. Do not call remaining Aruba fully blind or reselect dates.
       The new fit-only protocol opens Nov 5-18 PIR ON/OFF and annotation suffixes
-      for fixed-minute provided-onset classification. Filter all non-PIR rows
+      for fixed-10-second provided-onset classification. Filter all non-PIR rows
       before actor ticks/counts/availability/resets/history; targets stay separate.
       Nov 19-25 values/fine suffixes, other dates beyond preview, homes and archives
       remain closed. OFF is reset/timeout, silence is not physical absence, and
       provided human labels are not independently instrumented physical truth.
     metadata_evidence_id: autorole-p1r-casas-source-metadata-v1-20261025
     clock_evidence_id: autorole-p1r-casas-aruba-clock-v1-20261025
+    fit_evidence_id: autorole-p1r-casas-activity-fit-prepare-v1-20261026
+    workload_evidence_id: autorole-p1r-casas-activity-workload-v1-20261026
+    files: []
+  dipco_native_audio:
+    title: DiPCo Dinner Party Corpus - bounded header qualification
+    root_dir: dipco_native_audio
+    access: deferred_selective
+    source_page: https://zenodo.org/records/8122551
+    rights_note: >-
+      Official API declares open CDLA-Permissive-1.0. The actual 10461-byte
+      original LICENSE.txt from a bounded TAR prefix has SHA256
+      2d6f51b40d9b47e2b01e1503e8e16230b5745bc927ae9024f734e36fcee8e7f5;
+      the immutable author mirror license is byte-identical. Retain provider
+      credit, license and notices with any redistribution; mark changed data.
+    boundary: configs/tasks/dipco_headers_v1.yaml
+    manual_instruction: >-
+      Generic download is disabled. Primary paper/API/provider pages and the
+      first 64KiB gzip prefix were accessed; only TAR headers and README/LICENSE
+      bodies were interpreted. Compressed and byte-decompressed held JSON remains
+      semantically opaque. Whole archive MD5/gzip CRC is not verified.
+      Header-only access opens exactly bytes0-43 of S02 U01/U02/U03 CH1 from
+      huckiyang/DiPCo commit e2b29d3d0d88692c744feb15e290f7316b68014e.
+      No PCM samples, fine JSON or other files are admitted by that stage.
+      The mirror has only three or two device arrays per DEV session. Provider
+      synchronization is documented, not measured sample accuracy; file lengths
+      differ elsewhere and generic CHiME documentation warns of sample offsets.
+      Sentence annotations up to15s contain noise/laugh tags, not exact framewise
+      speech truth. README counts differ from the paper. S09/S10 repeat speakers,
+      as do held S06/S07; one room/geometry is not a topology population.
+    metadata_evidence_id: autorole-p1r-dipco-source-metadata-v1-20261026
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data

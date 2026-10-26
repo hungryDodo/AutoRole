@@ -1,0 +1,53 @@
+schema: autorole.dipco.headers.v1
+status: frozen_header_only_no_waveform_samples_or_fine_transcriptions
+prior_exposure:
+  source_documents_and_64KiB_archive_prefix: already_observed_before_this_freeze
+  decoded_archive_prefix: 501634_bytes_only_TAR_headers_and_whitelisted_README_LICENSE_interpreted
+  held_annotation_bodies: compressed_retained_and_byte_decompressed_but_never_semantically_interpreted
+  README: public_S02_example_and_all_session_rosters_music_times_counts_consumed
+source:
+  API_path: outputs/p1r_activity/dipco_metadata_v1/source/api.json
+  API_sha256: ab23913a4fe17ac9323116b1e3e0fd893108b02ac75ce3906eff9173d0843412
+  license_path: outputs/p1r_activity/dipco_metadata_v1/documents_v1/LICENSE.txt
+  license_sha256: 2d6f51b40d9b47e2b01e1503e8e16230b5745bc927ae9024f734e36fcee8e7f5
+  mirror_license_path: outputs/p1r_activity/dipco_metadata_v1/author_files_v1/LICENSE.txt
+  manifest_path: outputs/p1r_activity/dipco_metadata_v1/author_files_v1/dev.json
+  manifest_sha256: e0e048caf528979d02e3ecea67e924a20457ee0e1d9c93323cc1004a41bdb03a
+  repository: huckiyang/DiPCo
+  repository_commit: e2b29d3d0d88692c744feb15e290f7316b68014e
+  mirror_scope: partial_native_corpus_not_all_five_devices_available_in_any_DEV_session
+  files:
+    U01: {path: audio/dev/S02_U01.CH1.wav, size_bytes: 57618044, declared_full_file_sha256_not_verified: ba50a6772a195aba58afa651d840b137024e06f0f3d0c3e8cfdd74630d92725c}
+    U02: {path: audio/dev/S02_U02.CH1.wav, size_bytes: 57618044, declared_full_file_sha256_not_verified: ba48ed1bde92b420a78dc539d02b8518fbf8575a489466662d3db25aca90b375}
+    U03: {path: audio/dev/S02_U03.CH1.wav, size_bytes: 57618044, declared_full_file_sha256_not_verified: 6640b71db10d29b80e79547bbb9b8c3d87264a7b27e37ed297c0cae7e5d0ab25}
+access:
+  stage: one_node_final_header_range_0_through43_inclusive_with_explicit_counted_redirects
+  maximum_requests_per_stage: 3
+  redirects: HTTPS_provider_hosts_only_no_redirect_body_reads_no_automatic_redirect_handler
+  allowed_hosts: huggingface.co_or_subdomains_of_hf.co_or_huggingface.co
+  maximum_body_bytes: 44
+  require_HTTP206_and_exact_Content_Range_before_body: true
+  request_timeout_seconds: 8
+  maximum_request_sequence_header_wait_seconds: 15
+  uncommitted_preexecution_revision: redirect_budget_and_no_body_drain_made_explicit_before_any_header_GET
+  no_full_GET_fallback_or_header_cap_increase: true
+  waveform_sample_decoding_fine_transcriptions_other_files_and_full_archive: closed
+  node_failure: preserve_terminal_result_no_automatic_retry
+interpretation:
+  synchronization: provider_declared_time_synchronized_not_independently_measured_sample_exact_sync
+  timing_warning: generic_CHiME_audio_warning_not_sample_sync_plus_mirror_S05_S09_S10_U04_U05_lengths_differ;inspect_actual_clock_before_cooperative_task
+  annotations: human_close_mic_sentence_intervals_up_to15seconds_with_noise_laugh_tags_not_perfect_framewise_speech_count
+  counts: current_README_counts_differ_from_paper_do_not_import_counts_as_actual_annotation_inventory
+  geometry: one6point4_by4_by2point75_meter_room_5array_locations_and20speaker_array_distances_not_radio_or_variable_topology_population
+  hardware: common7mic_circular_geometry_documented_exact_capsule_part_number_unverified_CH1_same_index_not_proven_center_capsule
+  splits: officialDEV_S02_S04_S05_S09_S10_EVAL_S01_S03_S06_S07_S08;futureFITfirst3DEV_selectionS09S10_sameparticipantgroup_P29to32;EVALS06S07_samegroup_not_independent
+  admission: header_success_not_task_quality_NN_role_int8_radio_energy_or_paper_confirmation
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
