@@ -1869,9 +1869,10 @@ datasets:
       ticks at minimum5) and produced no model or check score. The separate
       transfer fit used all180 already-open S02 ticks and produced9models, but
       the cheap controls failed the fixed gradient screen. S04 remains unopened.
-      A common FIT-only optimizer polish now applies to all9 unchanged model
-      families from those saved weights. Only adequate frozen models permit
-      the separately specified S04 first180s/fine JSON development check.
+      The common FIT-only optimizer polish also finished with two cheap-model
+      gradient screens failing; all six ReLU solvers hit their iteration cap.
+      S04 remains closed. A new explicitly versioned convex-control design and
+      adequate frozen comparison models are required before any S04 values.
       S05, S09/S10, original Eval, R3, other channels,
       later PCM and other held annotations remain closed.
       The mirror has only three or two device arrays per DEV session. Provider
@@ -1885,6 +1886,7 @@ datasets:
     signal_evidence_id: autorole-p1r-dipco-signal-prefix-v1-20261026
     reference_evidence_id: autorole-p1r-dipco-provided-reference-v1-20261026
     fit_evidence_id: autorole-p1r-dipco-transfer-fit-v1-20261026
+    polish_evidence_id: autorole-p1r-dipco-optimizer-polish-v1-20261026
     files: []
   intel:
     title: Intel Berkeley Research Lab Sensor Data
