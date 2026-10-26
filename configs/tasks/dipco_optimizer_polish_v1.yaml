@@ -1,0 +1,42 @@
+schema: autorole.dipco.optimizer-polish.v1
+status: frozen_FIT_only_common_optimizer_diagnosis_before_S04
+reason:
+  observed: all9Adam400fits_completed_but3energy_MLP_gradientnorms0point0566to0point0624_exceed_unchanged0point05_gate
+  evidence: energy_objective_still_drops_overlast50steps_not_proof_of_weak_feature_information_or_NN_advantage
+  hypothesis: common_fullbatch_quasiNewton_polish_can_resolve_optimizer_inadequacy_before_fair_freshrecording_comparison
+  preserve: all_original9Adam400models_andfailed_adequacy_flags_immutable_no_S04outcomes_seen
+source:
+  transfer_config: configs/tasks/dipco_transfer_v1.yaml
+  transfer_config_sha256: e7349f4c8ce6a97e4ca254aded87c2f95bf4112e8f2885233f68092cfadcbb68
+  original_fit_result: outputs/p1r_activity/dipco_transfer_v1/fit/result.json
+  original_fit_result_sha256: ad81fb9bf41c471daea0d94bd353d5ae364fd9466292214ee2ebd47394f06b15
+  original_fit_commit: 90580679a06d6874e4a9e0feac406cedc317ea47
+optimization:
+  applies_to: ALL3profiles_ALL3seeds_from_their_exact_saved400step_weights
+  fixed: same180S02ticks540correlatedrows_samefeatures_labels_classweights_preprocessing_scalers_ReLU_architectures_L2weights1e-4
+  method: scipy1point16point2_minimize_L-BFGS-B_analytic_jacobian
+  implementation_reference: https://docs.scipy.org/doc/scipy-1.16.2/reference/optimize.minimize-lbfgsb.html
+  maxiter: 200
+  maxfun: 1000
+  maxcor: 10
+  maxls: 20
+  gtol: 1.0e-7
+  ftol: 1.0e-12
+  interpretation: exploratory_FIT_optimization_no_global_convergence_claim_for_nonsmooth_ReLU
+  count: record_all_actual_function_gradient_evaluations_iterations_andSciPytermination_not_equal_actualwork_claim
+  adequacy: finalobjective_no_higher_than_savedFITobjective_and_drop_atleast0point01fromoriginalinitial_and_gradientL2_le0point05_ALL9
+  failures: retain_all_nonconvergence_and_nonimprovement_no_threshold_or_source_mask_rescue
+future:
+  evaluation: inherit_frozen_S04_first180_development_effects_source_andcosts_ONLY_if_all9polishedmodels_meet_unchanged_adequacy
+  S04_values_opened: false
+  closed: allS04_S05_internalheldS09S10_originalEval_R3_andotherwaveformvalues
+  no_role_int8_generalization_or_physical_cost_claim: true
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
