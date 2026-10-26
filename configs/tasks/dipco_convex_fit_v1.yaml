@@ -1,0 +1,52 @@
+schema: autorole.dipco.convex-fit.v1
+status: frozen_FIT_only_convex_control_before_any_S04_values
+reason:
+  predecessor: nine_Adam400_and_nine_common_polished_models_retained_two_cheap_gradient_screens_failed_S04_unopened
+  hypothesis: fixed_FIT_only_nonlinear_RBF_features_allow_a_cheap_control_with_checkable_conditional_convex_optimization_accuracy
+  preservation: new_question_and_objective_not_a_pass_or_threshold_change_for_old_nine_model_protocol
+source:
+  transfer_config: configs/tasks/dipco_transfer_v1.yaml
+  transfer_config_sha256: e7349f4c8ce6a97e4ca254aded87c2f95bf4112e8f2885233f68092cfadcbb68
+  negative_polish_result: outputs/p1r_activity/dipco_optimizer_polish_v1/polish/result.json
+  negative_polish_result_sha256: 690f30ce981f828ee4391a44443d775596800c95fc3abd1594e2cc2eaf6af260
+fit:
+  recordings: S02_first180seconds_all180ticks540correlated_node_rows
+  target: unchanged_provided_intervals_0_1_2plus_alltags_close_minus_one_sample
+  minimum_unique_ticks_per_class: 5
+  scaler: FIT_mean_std_floor1e-6_clip_z_at_plusminus6_then_divide6
+  profiles: [band_linear, cheap_rbf]
+  class_weights: N_divided_by_3_times_classcount
+  ridge: 0.001
+  objective: mean_balanced_crossentropy_plus_ridge_over2_times_sum_ALL_coefficients_squared_including_bias
+  initialization: all_coefficients_zero_no_random_seed
+  rbf_centers: 190
+  center_rule: deterministic_FIT_only_farthest_point_first_min_squared_norm_then_max_min_squared_distance_earliest_row_ties
+  width_factor: 2.0
+  width_rule: factor_times_median_positive_nearest_center_Euclidean_distance_in_frozen_scaled_space
+  method: scipy1point16point2_L-BFGS-B_analytic_jacobian
+  maxiter: 1000
+  maxfun: 2000
+  gtol: 1.0e-8
+  ftol: 1.0e-14
+  gap_bound_max: 1.0e-6
+  adequacy: finite_finalobjective_drop_ge0point01_and_gradientL2squared_over2ridge_le1e-6_for_BOTH_profiles
+  certificate_scope: mathematical_lambda_strongconvex_coefficient_objective_conditional_on_frozen_basis_and_scaler_float64_gradient_estimate_not_interval_arithmetic_or_global_basis_optimum
+  solver_status: report_independently_from_accuracy_bound_all_actual_fun_gradient_calls_and_final_verification
+costs:
+  cheap_rbf: 573coefficients_380centercoordinates_4scaler_elements_1width_total958_float64elements7664B_not_only573coefficients
+  operations: 190exponentials_380coordinate_differences_and_squares_190distance_adds_190kernel_scales_570headMACs_plus3biasadds_and_softmax_pernode_second
+  band_linear: 99coefficients_64scaler_elements_total163_float64elements1304B_96headMACs_plus3biasadds_softmax_andFFT_frontend
+  boundaries: full_storage_and_basis_costs_different_representations_not_equal_hypothesis_classes_no_physical_energy_embedded_latency_or_radio_claim
+future:
+  S04_values_opened: false
+  rule: only_if_BOTH_accuracy_criteria_met_freeze_NEW_explicit_S04_development_comparison_with_model_hashes_before_any_S04_values
+  closed: S04_S05_internalheldS09S10_originalEval_R3_otherchannels_PCM_after180seconds
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

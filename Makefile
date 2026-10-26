@@ -32,6 +32,7 @@ UNIT_TESTS := \
 	tests/test_dipco_signal_runner.py \
 	tests/test_dipco_annotations.py \
 	tests/test_compact_activity.py \
+	tests/test_convex_activity.py \
 	tests/test_compact_optimization.py \
 	tests/test_dipco_base_pilot.py \
 	tests/test_dipco_transfer_fit.py \

@@ -1,7 +1,7 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-10-26"
 status: ACTIVE
-phase: P1R_DIPCO_COMMON_POLISH_COMPLETE_TWO_CHEAP_SCREENS_FALSE_CONVEX_CONTROL_NEXT
+phase: P1R_DIPCO_CONVEX_CONTROL_FROZEN_BEFORE_S04
 branch: research/p1-data-semantics-20260901
 head_at_state_update: c88722a7
 
@@ -34,7 +34,7 @@ operating_method:
   evidence: One EXPERIMENT_INDEX.jsonl and one source register; preserve all negative and frozen evidence.
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
-  current_priority: DiPCo594_commonFITpolish_complete_all6ReLUs_hit200iterationlimit_2energygradientsstillgt0.05_allgatefalse_S04unopened. Preserve18modelcheckpoints_failedscreens_andstatuses;noiterationcap_or0.05thresholdrescue. NextfreezeFIT-onlyconvexnonlinear_control_oncheap2features_withfixedRBFbasis_andexplicitoptimizationaccuracy_beforefreshS04comparison. FullGoalACTIVE.
+  current_priority: DiPCo594_oldgate_remainsfalse_S04unopened;newconvexFITprotocol_frozen_190FITonlyRBFcenters_fullridge0.001includingbias_andmatchingbandlinear_solver1000iterations2000eval_gapbound1e-6_bothrequired_beforeNEWfreshcomparison. Preserve18oldmodels_andfailedtestfixture;14focusedchecks_pass. FullGoalACTIVE.
   last_goal_turn: PROGRESS_nativePCM_andreference_reproduced_9fits_then9commonpolishes_executed_andallstatusesretained;cheapcontrolscreenfailures_changed_nextaction_to_convexnonlinear_control_beforefreshdata_not_status_or_unexecuted_plan.
 
 latest_decision:
@@ -134,13 +134,13 @@ ranked_hypotheses:
     falsifier: Ifadvantage_is_only_optimizer_budget_extra_history_capacity_orunmatched_quantization_reject_rolelearning_attribution;exactcompiled_inference_still_equal_not_a_generalization_claim.
 
 current_experiment:
-  id: dipco_optimizer_polish_v1
-  stage: COMMON_FIT_POLISH_TERMINAL_ADEQUACY_FALSE_NEW_CONVEX_CONTROL_DESIGN_REQUIRED
+  id: dipco_convex_fit_v1
+  stage: NEW_CONVEX_FIT_DESIGN_FROZEN_NO_ACTUAL_FIT_OR_S04_YET
   live_job: null
-  config: configs/tasks/dipco_optimizer_polish_v1.yaml
-  design_sha256: d7246c4f4d815a1285182986619615d4ab8359b8c471968e9f37040bf394d58b
-  frozen_design_commit: c88722a7
-  result: outputs/p1r_activity/dipco_optimizer_polish_v1/polish/result.json
+  config: configs/tasks/dipco_convex_fit_v1.yaml
+  design_sha256: record_from_committed_config_at_execution
+  frozen_design_commit: next_coherent_design_commit
+  result: null
   parent_result: outputs/p1r_activity/dipco_transfer_v1/fit/result.json
   observed: All9polishescomplete_allgatefalse_2cheapgradientfails_6nonlinear200iterationlimits_3linearconverged;all18checkpointfiles_andstatusestracesretained;noS04values_ortransfer_scores. Operationalgradientpass_isnot_solverconvergence.
   next_probe: Do_NOTrepeatAdam_orLBFGScaps_orrelax0.05. FreezeONE_FIT-onlyconvexnonlinear_control_ofcheap2features_withfixedtrainingonlyRBFbasis_andridge_multinomial_logistic_coefficients;explicitaccuracycriterion_solverbudget_andbasiscompute_memory_costs. Ifaccurateconvexcontrolavailable_newexplicitcomparisoncanopenS04_onfrozenmodels;oldfailedninegate_preserved_andnointrinsicinformation_orNNnecessityclaim.
