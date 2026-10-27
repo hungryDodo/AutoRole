@@ -91,7 +91,7 @@ static int choose(const node_state *state) {
     return -1;
 }
 int main(int argc, char **argv) {
-    uint32_t relative = 0, tick, next_tick = SOURCE_TICK_OFFSET;
+    uint32_t relative = 0, tick;
     uint8_t node;
     if (argc == 2 && strcmp(argv[1], "--layout") == 0) return layout() ? 0 : 6;
     if (argc != 1) return 2;
@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
             any = 1;
         }
         if (!any || (uint64_t)relative + (uint64_t)SOURCE_TICK_OFFSET >= (uint64_t)UINT32_MAX) return 5;
-        tick = SOURCE_TICK_OFFSET + relative; next_tick = tick + 1u; ++relative;
+        tick = SOURCE_TICK_OFFSET + relative; ++relative;
         for (node = 0; node < NODES; ++node) {
             node_state *state = &nodes[node]; uint8_t slot = state->index; uint32_t bit = 1u << slot;
             if (state->pending & bit) {
@@ -130,5 +130,5 @@ int main(int argc, char **argv) {
         for (node = 0; node < NODES; ++node) nodes[node].index = (uint8_t)((nodes[node].index + 1u) % WINDOW);
     }
 done:
-    return end_record(next_tick) ? 0 : 6;
+    return end_record(SOURCE_TICK_OFFSET + relative) ? 0 : 6;
 }
