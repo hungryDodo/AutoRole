@@ -44,6 +44,8 @@ UNIT_TESTS := \
 	tests/test_paid_timeline.py \
 	tests/test_timeline_wire.py \
 	tests/test_dipco_paid_timeline.py \
+	tests/test_paid_counterfactual.py \
+	tests/test_dipco_crossed_delivery.py \
 	tests/test_compact_optimization.py \
 	tests/test_dipco_base_pilot.py \
 	tests/test_dipco_transfer_fit.py \

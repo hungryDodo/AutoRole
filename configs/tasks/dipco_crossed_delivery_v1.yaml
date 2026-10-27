@@ -1,0 +1,56 @@
+schema: autorole.dipco.crossed-delivery.v1
+status: frozen_posthoc_fixed_action_diagnostic_not_policy_admission
+reason:
+  observed_failure: parent603_fixed_selector_robust_gate_false_K1only2of8_K2zeroof8_butK1gainovervaluecutpositiveall8
+  question: separate_delivery_readout_path_and_delay_conditioned_action_path_without_rerunning_or_tuning_selector
+  falsifier: a_claim_of_delivery_only_explanation_is_unsupported_if_action_path_or_interaction_changes_quality_directions;report_all_effects_without_selecting_an_additive_attribution
+  scope: posthoc_development_diagnostic_preserves603falsegate_notnewdeployablepolicy_or_role_result
+source:
+  reports:
+    prepared: {path: outputs/p1r_activity/dipco_paid_timeline_v1/prepare/result.json, sha256: 43c6a34962d96150134dc101f7ccb189af2e04ec11dfbce97b44157ca2078313}
+    K1: {path: outputs/p1r_activity/dipco_paid_timeline_v1/K1/result.json, sha256: 9b664eed16cbe574d1284ce65341d6e0ec51d1c8ddf805091ff688e9e7998fb1}
+    K2: {path: outputs/p1r_activity/dipco_paid_timeline_v1/K2/result.json, sha256: 06dcc5e322abb424a55e349ba8e0f23fc4e23c94f3ed0b5ac6682455665aabd3}
+    summary: {path: outputs/p1r_activity/dipco_paid_timeline_v1/summary/result.json, sha256: 6c91855b71442bd15feee9dc6edd71be62f4b05b9c4cbef1e69144d2ec614c56}
+    replay: {path: outputs/p1r_activity/dipco_paid_timeline_v1/independent_replay_v1/summary/result.json, sha256: d443cbb94220dbfb65f634f93abb43265efa04374469eb0214fbebcd94c49104}
+  selected_profile: band_int8
+  selected_channel: posterior_f32
+  selected_policy: history_confidence
+  workload: exact_same180consumedS04_nominal_ticks_and_S02FITprior_no_new_labels_features_model_values_or_recordings
+  assumptions: passive_exogenous_recorded_waveforms_and_stateless_frozen_local_heads_unchanged_by_processing_action;only_report_availability_and_receiver_selection_state_are_intervened
+design:
+  quotas: [1, 2]
+  delay_vectors: all_eight_0or1_vectors_three_nodes
+  action_vectors: existing_A0_and_each_existing_Ad_not_recomputed
+  cells_per_nonzero_delay: [F_A0_0, F_A0_d, F_Ad_0, F_Ad_d]
+  unique_replays: 44
+  four_cell_records: 14
+  reported_cell_references: 56
+  natural_reproduction: all16_original_candidates_predictions_exact_readout_atol1e-12_rtol1e-12_cacheepochs_exact_quality_and_resourcefacts_before_contrast_interpretation
+  event_order: release_at_source_tickplus1plus_delay_before_readout_epoch_tplus1_latestdelivered_cache_age_from_source_window_end_weight1over1plusage_same_FITprior
+analysis:
+  metrics: fixed_three_class_joint_macroF1_accuracy_confusion_class2recall
+  units: macroF1_difference_dimensionless_not_percent_relative_change
+  total: F_Ad_d_minus_F_A0_0
+  delivery_at_A0: F_A0_d_minus_F_A0_0
+  delivery_at_Ad: F_Ad_d_minus_F_Ad_0
+  action_at_zero_delivery: F_Ad_0_minus_F_A0_0
+  action_at_d_delivery: F_Ad_d_minus_F_A0_d
+  interaction: F_Ad_d_minus_F_Ad_0_minus_F_A0_d_plus_F_A0_0
+  uncertainty: all14paired_conditions_reported_no_CI_pvalues_or_correlated_tick_population_inference
+  decision: compare_directions_and_interactions_to_choose_next_method_question_not_threshold_or_selector_retry_no_new_admission_gate
+  resources: selected_windows_waveform_samples_processed_15Breport_TXandRX_fullterminalpending_membershipchanges;clamped_traces_have_no_deployable_controller_cost_or_efficiency_claim
+boundaries:
+  all_clamped_cross_cells_non_deployable_diagnostic: true
+  parent603_gate_remains_false: true
+  old599_physical_joint_gate_remains_false: true
+  no_selector_training_rerun_tuning_or_new_source_GET: true
+  closed: S05_S09_S10_originalEval_R3_S02_PCMafter360_S04_PCMafter180_otherchannels
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
