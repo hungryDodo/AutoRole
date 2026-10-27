@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/data"))
 spec = importlib.util.spec_from_file_location("fit_extension", ROOT / "scripts/data/collect_dipco_fit_extension.py")
 runner = importlib.util.module_from_spec(spec); spec.loader.exec_module(runner)
+import fit_dipco_extended as fitter
 
 
 def test_wrong_tail_range_identity_is_rejected(tmp_path, monkeypatch):
@@ -41,3 +42,16 @@ def test_last_cached_node_failure_precedes_pcm_decode(tmp_path,monkeypatch):
     monkeypatch.setattr(runner.np, "fromfile", lambda *args, **kwargs: pytest.fail("PCM decoded before complete authentication"))
     with pytest.raises(ValueError, match="stage artifact digest"):
         runner.audit({},prov,[],tmp_path/'audit',{"source_exposure": {}})
+
+
+def test_failed_tail_gate_prevents_fitting_before_any_array_read(tmp_path,monkeypatch):
+    source={k:'unused' for k in ('old_fit_result','old_fit_result_sha256','old_DEV_result','old_DEV_result_sha256','old_DEV_replay','old_DEV_replay_sha256')}
+    monkeypatch.setattr(fitter.collector,'load',lambda:({'source':source},{},{'commit':'frozen'},[]))
+    monkeypatch.setattr(fitter.history,'authenticate',lambda cfg:({},[]))
+    monkeypatch.setattr(fitter,'BASE',tmp_path)
+    (tmp_path/'audit').mkdir()
+    (tmp_path/'audit/result.json').write_text(json.dumps({'complete':True,'gate':{'coarse_source_consistency_eligible':False}}))
+    monkeypatch.setattr(fitter.np,'load',lambda *a,**kw:pytest.fail('array read after failed source gate'))
+    monkeypatch.setattr(fitter,'fit_convex',lambda *a,**kw:pytest.fail('fit executed after failed source gate'))
+    with pytest.raises(ValueError,match='eligible tail'):fitter.load()
+    assert not (tmp_path/'fit').exists()
