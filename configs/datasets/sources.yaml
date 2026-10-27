@@ -1,4 +1,44 @@
 research_sources:
+  lee_mei_yang_achour_kapetanovic_memento_2026:
+    title: "Memento: Communicating Sensor Observations Through Shared Memory"
+    authors: [Chae Young Lee, Lan Mei, Yifan Yang, Sara Achour, Zerina Kapetanovic]
+    url: https://arxiv.org/abs/2610.19227v1
+    method: https://arxiv.org/html/2610.19227v1
+    verified: "2026-10-27"
+    source_status: Primary13Oct2026v1_Sections2and3_read_root;preprint_not_asserted_peer_reviewed_or_reproduced.
+    supported_claim: Frozen_embeddings_index_synchronized_persistent_tables;send_reference_on_hit_fallback_payload_and_table_insertion_on_miss;IVF_search_and_compute_storage_transmission_break_even_models.
+    limitation: Sensor_reference_reuse_not_multi_node_role_ownership;their_MCU_SD_LoRa_measurements_do_not_supply_AutoRole_energy_latency_or_table_consistency_guarantees.
+    consequence: Generic_persistent_memory_reference_compression_is_prior_art;charge_lookup_misses_updates_and_receiver_state_and_compare_direct_compact_raw_before_proposing_a_specific_delta.
+  li_chang_mei_chen_temporal_semantic_control_2025:
+    title: Integrated Sensing, Computing, Communication, and Control for Time-Sequence-Based Semantic Communications
+    authors: [Qingliang Li, Bo Chang, Weidong Mei, Zhi Chen]
+    url: https://arxiv.org/abs/2505.03127v1
+    method: https://arxiv.org/html/2505.03127v1
+    verified: "2026-10-27"
+    source_status: Primary06May2025v1_SectionsIIA_IID_IIIoverview_read_root;no_algorithm_or_hardware_reproduction.
+    supported_claim: MINE_based_temporal_update_trigger_and_history_reconstruction_combine_with_hybrid_action_MARL_control_gain_for_a_single_sensor_robot_link.
+    limitation: Control_trajectory_objective_not_multi_node_onset_classification;scalar_MI_Markov_sufficiency_and_training_convergence_claims_are_not_imported.
+    consequence: Learned_local_temporal_transmission_and_receiver_prediction_are_prior_art;test_exact_paid_history_controls_and_charge_encoder_and_receiver_work.
+  shao_zhang_zhang_temporal_video_2024:
+    title: Task-Oriented Communication for Edge Video Analytics
+    authors: [Jiawei Shao, Xinjie Zhang, Jun Zhang]
+    url: https://arxiv.org/abs/2211.14049v3
+    method: https://arxiv.org/html/2211.14049v3
+    verified: "2026-10-27"
+    source_status: Primary01Apr2024v3_SectionsIIC_IIIB_IIIC_read_root;no_results_reproduced.
+    supported_claim: Per_frame_task_features_are_entropy_coded_using_prior_transmitted_features_and_fused_spatiotemporally_at_server;finite_order_temporal_model_and_joint_bit_budget.
+    limitation: Previous_transmitted_feature_side_information_differs_from_omitted_local_history_under_K_poll;large_video_features_not_fixed_small_count_packets_or_shared_INT8_execution.
+    consequence: Temporal_task_compression_and_server_history_fusion_are_prior_art;include_raw_push_reconstruction_and_same_byte_temporal_encoding_controls.
+  mitra_richards_bagchi_sundaram_sparse_inference_2021:
+    title: Distributed Inference with Sparse and Quantized Communication
+    authors: [Aritra Mitra, John A. Richards, Saurabh Bagchi, Shreyas Sundaram]
+    url: https://arxiv.org/abs/2004.01302v4
+    method: https://arxiv.org/html/2004.01302v4
+    verified: "2026-10-27"
+    source_status: Primary07Jun2021v4_SectionsII_III_andTheorem3_assumptions_read_root;not_proof_or_algorithm_reproduction.
+    supported_claim: Local_private_signals_drive_history_beliefs_neighbor_specific_innovation_broadcasts_and_adaptive_quantizers;finite_precision_learning_requires_static_truth_identifiability_and_connected_graph.
+    limitation: Static_hypothesis_asymptotics_not_changing_activity_labels_or_measured_CASAS_radio;one_bit_per_component_is_not_a_full_packet_cost.
+    consequence: Sparse_quantized_belief_history_is_prior_art;include_non_neural_event_and_history_controls_and_charge_headers_neighbors_and_state.
   zhang_sun_ji_multimodal_remote_inference_2026v4:
     title: Multimodal Remote Inference
     url: https://arxiv.org/abs/2508.07555v4

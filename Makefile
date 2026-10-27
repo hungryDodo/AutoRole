@@ -26,6 +26,8 @@ UNIT_TESTS := \
 	tests/test_casas_clock.py \
 	tests/test_casas_activity.py \
 	tests/test_casas_workload.py \
+	tests/test_casas_wire.py \
+	tests/test_casas_compact_wire.py \
 	tests/test_dipco_headers.py \
 	tests/test_bounded_http.py \
 	tests/test_dipco_signal.py \
