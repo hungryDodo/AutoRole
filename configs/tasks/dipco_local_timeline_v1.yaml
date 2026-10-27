@@ -1,0 +1,64 @@
+schema: autorole.dipco.local-timeline.v1
+status: frozen_posthoc_local_qualification_revision
+reason:
+  hypothesis: expanding_fixed_S02_training180to360_improves_the_shared_spectral_local_pipeline_on_consumedS04_more_than_same_expanded_cheap_control
+  revision: explicit_posthoc_source_qualification_revision_for_NODE_LOCAL_prediction_on_provider_defined_file_timelines_numerical_target_unchanged_if_ownnode_labels_match
+  rationale: cross_node_envelope_coherence_is_not_required_to_train_individual_file_timeline_predictors_and_acoustic_peaks_cannot_independently_identify_clock_offset_in_mixtures
+  independence: eligibility_does_not_depend_on_any_acoustic_proxy_outcome
+  preserve: old599_joint_gate_remains_false_original596_primary_remains_false_no_old_CLI_or_failed_protocol_execution
+  goal_boundary: prerequisite_local_model_feasibility_only_full_joint_CTDE_role_int8_cost_and_independent_confirmation_goal_unchanged_and_unmet
+source:
+  reports:
+    prefix_audit: {path: outputs/p1r_activity/dipco_signal_prefix_v1/audit/result.json, sha256: cf134e3fa09032d4c501acd132ff745225ee782ead4bf1d6c5b9587010888f95}
+    tail_audit: {path: outputs/p1r_activity/dipco_fit_extension_v1/audit/result.json, sha256: adfbfccd8ecd62d9462a898361a197ad1c73e30ba04a1eaffb42938ce9463ab8}
+    coverage: {path: outputs/p1r_activity/dipco_fit_coverage_v1/prepare/result.json, sha256: 1915dc69cf7d36a46f7bd5517c6a1ebfae57857fa23ae7c9c087f96a93229d74}
+    old_fit: {path: outputs/p1r_activity/dipco_convex_fit_v1/fit/result.json, sha256: 6c66be6b5ea8571c703c5de7d2d95441a8e13178664a95c58067848b594e17cd}
+    old_DEV: {path: outputs/p1r_activity/dipco_convex_check_v1/evaluation/result.json, sha256: 0b5d3a680d9ee439cd238d12d7cf0792d14ccf7ec258d45c23ee9c7f62e3d49c}
+    old_DEV_replay: {path: outputs/p1r_activity/dipco_convex_check_v1/independent_replay_v1/result.json, sha256: 5abd279e59d9e45c532f1a62c29c43c57dc87c6bf1c74c7e3275a63400bd1c5c}
+    error_audit: {path: outputs/p1r_activity/dipco_error_audit_v1/audit/result.json, sha256: aed47ca9470461f9fda01881b3060da4881bedb09fbd039541171195591c2f70}
+  annotations:
+    S02: {path: outputs/p1r_activity/dipco_base_pilot_v1/reference/S02.json, size_bytes: 233422, git_blob_SHA1: 38a7dd376aa6f5966e33902e13f8746f38a01051}
+    S04: {path: outputs/p1r_activity/dipco_convex_check_v1/reference/S04.json, size_bytes: 640121, git_blob_SHA1: e234d0713eee4350232a201b11efabf2c98bec4e}
+qualification:
+  local_only: true
+  original_joint_gate_satisfied: false
+  requires: complete_raw_HTTP_hash_format_identity_valid_amplitudes_and_distinct_channels_validownnode_annotations
+  labels: use_actual_U01_U02_U03_annotation_start_end_fields_for_each_individual_file_not_close_talk_as_clock_truth
+  equality: ownnode360S02_and180S04_reference_counts_andcappedtargets_exactmatch_existing_private_arrays_ALL3nodes_before_fitting_to_retain_old_comparator
+  failure: any_mismatch_or_missing_ownnode_timestamp_stops_comparison_no_relabeling_masking_or_newtarget_after_outcome
+  interpretation: equality_does_not_independently_validate_physical_alignment
+fit:
+  ridge: 0.001
+  n_centers: 190
+  width_factor: 2.0
+  maxiter: 1000
+  maxfun: 2000
+  gtol: 1.0e-8
+  ftol: 1.0e-14
+  gap_bound_max: 1.0e-6
+  definition: same_band32linear_and_cheap2input_RBF_shared_heads_fullridge_includingbias_balancedCE_zero_init_FITonly_scaler_clip_andcenters
+  data: first360S02_ticks1080correlated_node_rows_counts95_234_31_one_participant_group
+  environment: existing_SciPy1point16point2_no_install
+  attribution: expanded_training_pipeline_including_scaler_classweights_and_RBFcenters_not_isolated_stable_overlap_coverage_effect
+analysis:
+  source: S04_first180_already_consumed_development_one_group_same_room
+  primary: new_band_mean3node_fixed3class_macroF1_minus_saved_old_band_mean
+  minimum_gain: 0.03
+  development_progress_flag: newband_ge_oldband_plus0point03_ANDnewband_ge_newcheap_plus0point03_descriptive_not_joint_or_paper_admission
+  falsifier: either_gain_below0point03_rejects_material_local_pipeline_progress_for_this_fixed_expansion_not_all_training_data_benefit
+  report: all_pernode_confusions_accuracy_macroF1_class2recall_both_profiles_old_comparator_differences_float32localposteriors
+  no_fusion_or_joint_policy: true
+  no_CI_population_inference_or_fresh_confirmation: true
+boundaries:
+  no_new_GET_new_PCM_held_values_or_retraining_after_this_evaluation: true
+  closed: S05_S09_S10_originalEval_R3_S02_PCMafter360_S04_PCMafter180_otherchannels
+  no_clock_groundtruth_physical_instantaneous_occupancy_reaction_latency_role_int8_or_energy_claim: true
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

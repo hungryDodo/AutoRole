@@ -1,0 +1,71 @@
+schema: autorole.dipco.acoustic-proxy.v1
+status: frozen_proxy_characterization_not_clock_admission
+reason:
+  hypothesis: fixed_GCC_peak_heuristics_distinguish_corresponding_native_segments_from_temporally_mismatched_segments_in_each_pair_and_prefix
+  falsifier: native_reliable_fraction_minus_mismatched_fraction_below0point10_in_any_pair_prefix_rejects_this_uniform_proxy_discrimination_prediction_not_the_source_clock
+  baseline_failure: prior599_envelope_gate_false_U03pairs0informativeblocks_does_not_prove_clock_misalignment
+  scope: proxy_characterization_only_no_result_passes_old_gate_or_admits_synchronized_fusion_roles_or_physical_latency
+primary_sources:
+  formulation: {url: 'https://link.springer.com/article/10.1007/s00034-019-01239-2', location: 'equations4and5_introduction_andsection3', checked_UTC: '2026-10-27', support: 'GCC cross-spectrum with PHAT magnitude normalization; multisource reverberant mixtures can have ambiguous peaks.'}
+  limitation: {url: 'https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/iet-spr.2019.0613', location: 'introduction_andsections2point1_2point2', checked_UTC: '2026-10-27', support: 'Peak magnitude and ratio do not establish source association in multispeaker reverberant mixtures.'}
+  inference: neither_inbound_nor_outbound_strong_peak_identifies_clock_error_without_same_source_direct_arrival_assumptions
+source:
+  reports:
+    prefix_audit: {path: outputs/p1r_activity/dipco_signal_prefix_v1/audit/result.json, sha256: cf134e3fa09032d4c501acd132ff745225ee782ead4bf1d6c5b9587010888f95}
+    tail_audit: {path: outputs/p1r_activity/dipco_fit_extension_v1/audit/result.json, sha256: adfbfccd8ecd62d9462a898361a197ad1c73e30ba04a1eaffb42938ce9463ab8}
+    prefix_replay: {path: outputs/p1r_activity/dipco_signal_prefix_v1/independent_replay_v2/result.json, sha256: c0ec12c4d3adaba66ed61f7add06630010e471f5a6ff057c8918030a90a7eba4}
+    tail_replay: {path: outputs/p1r_activity/dipco_fit_extension_v1/independent_audit_v1/result.json, sha256: 3ccf38db022d7b9fb28038f1fbc25b3629536063d8742d8c53942f5de8b9bbb7}
+  consumed_only: S02_U01_U02_U03_CH1_seconds0through360_cached_PCM_no_GET_no_S04_or_held_values
+  graph_scope: previously_consumed_parent_artifacts_including_S04_may_be_hashed_for_provenance_only_no_S04_signal_or_label_computation_here
+estimator:
+  sample_rate: 16000
+  window_samples: 16000
+  nfft: 32768
+  lo_hz: 300.0
+  hi_hz: 3400.0
+  max_delay_ms: 250.0
+  guard_ms: 1.0
+  floor_relative: 1.0e-12
+  mad_floor: 1.0e-12
+  psr_min: 8.0
+  peak_ratio_min: 1.5
+  preprocessing: independent_window_mean_removal_then_numpy_hanning_no_retiming
+  sign: conj_Xleft_times_Xright_inverse_peak_positive_right_arrives_later
+  denominator: max_cross_magnitude_relative_floor_with_float64_machine_tiny_safeguard_outbandzero
+  peak: max_absolute_integer_correlation_ties_min_absolute_delay_then_negative_delay
+  sidelobes: absolute_values_outside_guard_median_MAD_PSR_peakminusmedian_over1point4826MAD_plus_madfloor
+  ambiguous: zero_or_nonfinite_crosspower_invalid_zero_or_tinyMAD_or_missing_secondary_never_reliable_allcases_retained
+  interpretation: PSR_and_ratio_are_frozen_heuristics_not_calibrated_probabilities_or_source_identity
+controls:
+  seeds: [73011, 73012, 73013]
+  gains_by_seed: [0.25, 1.0, -2.0]
+  delays_samples: [0, 80, -80, 800, -800, 3200, -3200]
+  snr_db: [null, 0.0]
+  source: generate_length48000_Gaussian_source_then_left_crop16000through31999_right_crop_shifted_BEFORE_windowing_no_circular_roll
+  positive_tolerance_samples_noiseless: 1
+  positive_tolerance_samples_noisy: 2
+  positive_requires_all_valid_and_heuristic_reliable: true
+  independent_synthetic_nulls: 42_matching_seed_delay_gain_condition_cells_independent_left_right_Gaussian_draws
+  maximum_reliable_synthetic_nulls: 2
+  native_only_if_controls_pass: true
+native:
+  windows: all360_fixed_nonoverlapping1second_windows_all3pairs_1080_corresponding_and1080_temporally_mismatched_results
+  temporal_mismatch: right_channel_window_index_plus60_modulo180_within_each_prefix_not_known_independent_background_can_persist
+  reference_room_dimensions_m: [6.4, 4.0, 2.75]
+  reference_speed_lower_assumption_m_per_s: 300.0
+  reference_delay: room_diagonal_divided_by_assumed_speed_plus1sample_direct_path_reference_only_not_bound_for_reflections_or_cross_source_peaks
+  native_discrimination_minimum_fraction_difference: 0.10
+  analysis: perpair_prefix_allwindow_denominators_reliable_counts_andpaired_native_vs_mismatch_fraction_difference_delays_among_reliable_retain_ambiguous_everywhere
+  uncertainty: one_recording_correlated_windows_no_population_CI_pvalues_or_clock_ground_truth
+boundaries:
+  no_retiming_labels_training_window_selection_or_old_gate_relabel: true
+  closed: S05_S09_S10_originalEval_R3_S02_PCMafter360_S04_PCMafter180_otherchannels
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
