@@ -1,0 +1,60 @@
+schema: autorole.dipco.int8-head.v1
+status: frozen_host_classifier_head_feasibility_not_end_to_end_INT8
+reason:
+  baseline: frozen_local_models_have_float64_affine_heads_and_no_established_compiled_INT8_integer_execution
+  hypothesis: one_fixed_symmetric_INT8_affine_head_encoding_preserves_conditional_local_development_quality_and_compiled_C_matches_all_reference_integer_accumulators
+  falsifier: any_C_integer_mismatch_or_mean3node_macroF1_loss_gt0point01_in_EITHER_profile_fails_this_fixed_feasibility_screen_no_scale_bits_or_model_sweep
+  scope: shared_classifier_CORE_only_float_frontend_scaler_RBF_and_host_scoring_remain_float_not_end_to_end_int8_or_embedded_deployment
+  goal_boundary: addresses_one_executable_INT8_component_full_joint_CTDE_role_causal_cost_confirmation_goal_remains_unmet
+source:
+  reports:
+    local_prepare: {path: outputs/p1r_activity/dipco_local_timeline_v1/prepare/result.json, sha256: 04a2a8c2a8c7699584b46790bef2a0d69dd904eba46b98d5d60e569e7ec15ac5}
+    local_fit: {path: outputs/p1r_activity/dipco_local_timeline_v1/fit/result.json, sha256: 8b1b6f1222c1d85c7bb5c43f2255a433288f42ccbbe813b0becdb836087bc73f}
+    local_evaluation: {path: outputs/p1r_activity/dipco_local_timeline_v1/evaluate/result.json, sha256: a2c8139903042fd12e8fb79e1ff35f04f4a25973551b9a2765de52154eed89dd}
+    local_replay: {path: outputs/p1r_activity/dipco_local_timeline_v1/independent_replay_v1/result.json, sha256: 86ca05d638bc1b0607446a1967381ad304f5500f9a577cedbb527b34f4d21428}
+  qualification: retain_explicit_posthoc_node_local_provider_timeline_revision_old599_gate_false_ownlabel_equality_not_physical_alignment
+quantization:
+  profiles: [band_linear, cheap_rbf]
+  dimensions: {band_linear: 32, cheap_rbf: 190}
+  parameters: split_theta_lastrow_bias_remainingW_fittedonlyonS02
+  input_scale: 0.007874015748031496
+  input: fixed_symmetric_rint_ties_even_clip_minus127through127_existing_head_features_no_DEV_calibration
+  weight_scale: maxabs_frozenFITweights_divide127_perTENSOR_allzero_fallback1over127_no_perchannel_tuning
+  weights: rint_ties_even_clip_minus127through127_signedint8
+  bias: rint_floatbias_dividedby_inputscale_times_weightscale_checked_signedint32
+  accumulator: int32_dot_plus_int32bias_promote_BEFORE_multiplication
+  proof_bound: absbias_plus127_sum_abs_quantizedweights_perclass_le_INT32_MAX_bothPython_and_C_check_before_arithmetic
+  forbidden_value: minus128_for_weights_or_inputs_reject_not_reinterpret_unsigned
+  predictions: argmax_integer_accumulators_shared_positive_scale_ties_first_class
+  reuse: exact_same_encoded_model_and_C_binary_for_all3nodes_within_each_profile
+compiler:
+  executable: cc
+  expected_existing_host_family: GCC15point2point0_observed_not_installed_here_record_actual_version
+  flags: [-std=c11, -O2, -Wall, -Wextra, -Werror]
+  source: src/autorole/models/int8_head.c
+  interface: raw_int8_rows_input_headerless_exactDbytes_perrow_manual_littleendian3int32_output_exclusive_file_creation
+  nature: host_reference_executable_no_firmware_flash_board_or_physical_device_operation
+analysis:
+  FIT_rows: 1080
+  consumedDEV_rows: 540
+  total_rows_per_profile: 1620
+  C_parity: every_integer_accumulator_andprediction_exact_vs_numpy_promoted_int32_reference
+  float_reference: confirm_existing_float32_FIT_and_DEV_posteriors_exact_before_quantized_quality_comparison
+  quality: fixed3class_pernode_macroF1_accuracy_confusions_class2recall_on_same_consumedS04_no_retraining
+  maximum_mean_macroF1_loss: 0.01
+  gate: C_exact_both_profiles_AND_float_reference_exact_ANDmean3nodeF1_loss_le0point01_both_profiles
+  report: disagreement_counts_FIT_andDEV_allnodes_costbookkeeping_parameter_array_bytes_andunchanged_float_preprocessing
+  uncertainty: one_consumedDEVgroup_correlatednodes_andwindows_no_CI_pvalues_or_fresh_confirmation
+boundaries:
+  no_new_GET_labels_PCM_or_held_values: true
+  no_clock_groundtruth_joint_policy_role_energy_embedded_latency_or_end_to_end_INT8_claim: true
+  closed: S05_S09_S10_originalEval_R3_S02_PCMafter360_S04_PCMafter180_otherchannels
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608

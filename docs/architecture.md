@@ -54,6 +54,10 @@ interval changes, overlap coverage and feature support on consumed recordings.
 `prepare_dipco_fit_coverage.py` screens one fixed training interval before
 `collect_dipco_fit_extension.py` acquires its waveforms. The separate extended
 fitter refuses array reads and training when that source gate fails.
+The acoustic-proxy audit characterizes delay estimates without validating a
+clock. A separately versioned local-timeline study records its posthoc source
+qualification revision and preserves the failed joint gate. `int8_linear.py`
+and the host C reference cover the affine classifier core; preprocessing stays float.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
