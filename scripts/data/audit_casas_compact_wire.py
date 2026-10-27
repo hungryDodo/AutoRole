@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FIT-only current-count and own-history wire feasibility; no target labels."""
 from __future__ import annotations
-import hashlib,json,resource,sys,time
+import hashlib,json,resource,subprocess,sys,time
 from pathlib import Path
 import numpy as np
 import yaml
@@ -129,12 +129,52 @@ def _verify_npz(cfg):
     req(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(ROOT) and hashlib.sha256(path.read_bytes()).hexdigest()==item['sha256'],'FIT NPZ binding')
     return path
 
+def authenticate_legacy_reports(inputs):
+    """Validate old flat and grouped CASAS edges without changing retained reports."""
+    bound={};seen=set();reports={}
+    def leaves(value):
+        if isinstance(value,list):
+            for item in value:yield from leaves(item)
+        elif isinstance(value,dict):
+            if 'path' in value and 'sha256' in value:yield value
+            else:
+                req(bool(value) and set(value)<={'report','artifacts'},'legacy binding group schema')
+                for child in value.values():yield from leaves(child)
+        else:raise ValueError('legacy binding schema')
+    def bind(item):
+        original=Path(item['path']);original=original if original.is_absolute() else ROOT/original
+        path=original.resolve();req(path.is_file() and not original.is_symlink() and path.is_relative_to(ROOT),'safe cached evidence')
+        size=path.stat().st_size;digest=hashlib.sha256(path.read_bytes()).hexdigest()
+        req(digest==item['sha256'] and ('size_bytes' not in item or size==item['size_bytes']),'cached evidence SHA and stated size')
+        if str(path) in bound:req(bound[str(path)]['sha256']==digest,'consistent source identity')
+        else:bound[str(path)]=file_evidence(path,purpose='authenticated legacy CASAS edge')
+        return path
+    def walk(path):
+        if path in seen:return
+        seen.add(path);report=json.loads(path.read_text())
+        for edge in leaves(report.get('input_bindings',[])+report.get('artifacts',[])):
+            child=bind(edge)
+            if child.name=='result.json' and ROOT/'outputs' in child.parents:walk(child)
+    for name,item in inputs.items():
+        path=bind(item);report=json.loads(path.read_text());req(report.get('complete') is True,'complete parent')
+        walk(path);provenance=report.get('provenance',{})
+        if 'module_sha256' in provenance:
+            commit=provenance['commit'];req(len(commit)==40,'full parent commit')
+            if 'config' in provenance:
+                payload=subprocess.check_output(['git','show',f"{commit}:{provenance['config']}"],cwd=ROOT)
+                req(hashlib.sha256(payload).hexdigest()==provenance['config_sha256'],'parent config pin')
+            for module,digest in provenance['module_sha256'].items():
+                payload=subprocess.check_output(['git','show',f'{commit}:{module}'],cwd=ROOT)
+                req(hashlib.sha256(payload).hexdigest()==digest,'parent module pin')
+        reports[name]=report
+    return reports,list(bound.values())
+
 def load():
     head,dirty=repository_state(ROOT);raw=committed_bytes(CONFIG,ROOT,head);cfg=yaml.safe_load(raw)
     req(cfg['schema']=='autorole.casas.compact-wire.v1' and cfg['status']=='frozen_fit_only_compact_raw_and_local_history_feasibility','frozen scope')
     req(cfg['source']['expected_shape']==[120960,31] and cfg['source']['classes']==11 and cfg['history']['window_ticks']==30 and cfg['analysis']['report_caps_per_tick']==[1,2,4] and cfg['analysis']['wire_budgets_bytes_per_tick']==[6,12,24],'frozen design')
     req(cfg['costs']['history_scalar_proxy_per_node_tick']==20 and cfg['costs']['total31node_history_array_payload_bytes']==4185,'declared proxy and payload')
-    parents,bindings=sources.authenticate_reports(cfg['source']['reports']);path=_verify_npz(cfg);bindings.append(file_evidence(path,purpose='FIT counters and evaluator mask'))
+    parents,bindings=authenticate_legacy_reports(cfg['source']['reports']);path=_verify_npz(cfg);bindings.append(file_evidence(path,purpose='FIT counters and evaluator mask'))
     req(parents['fit']['workload']['workload_eligible'] and parents['workload_replay']['production_workload_comparison']['all_fields_match'],'eligible reproduced source')
     prov={'commit':head,'git_status':dirty.splitlines(),'config':str(CONFIG.relative_to(ROOT)),'config_sha256':hashlib.sha256(raw).hexdigest(),'argv':sys.argv,'python':sys.version,'numpy':np.__version__,'pyyaml':yaml.__version__,
           'module_sha256':{p:hashlib.sha256(committed_bytes(ROOT/p,ROOT,head)).hexdigest() for p in MODULES}}

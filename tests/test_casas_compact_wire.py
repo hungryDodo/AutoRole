@@ -1,5 +1,6 @@
 from __future__ import annotations
 import hashlib
+import json
 from pathlib import Path
 import sys
 import numpy as np
@@ -64,3 +65,20 @@ def test_conditional_witness_and_exact_nearest_rank():
  assert result['paid_K2_raw_equal'] and result['full_raw_push_different'] and result['local_rolling_on']==[1,0]
  q=runner.metric([0,1,2,3],(1,2,4),'reports_per_tick')
  assert q['median']==1 and q['p95']==3 and q['caps']['2']['overflow_ticks']==1
+
+def test_legacy_nested_and_sha_only_edges_are_authenticated(monkeypatch,tmp_path):
+ monkeypatch.setattr(runner,'ROOT',tmp_path)
+ artifact=tmp_path/'raw.bin';artifact.write_bytes(b'opaque legacy bytes')
+ edge={'path':str(artifact),'sha256':hashlib.sha256(artifact.read_bytes()).hexdigest()}
+ report=tmp_path/'source.json';report.write_text(json.dumps({'complete':True,'input_bindings':[{'report':edge,'artifacts':[dict(edge,size_bytes=artifact.stat().st_size)]}]}))
+ item={'path':str(report),'sha256':hashlib.sha256(report.read_bytes()).hexdigest()}
+ found,bindings=runner.authenticate_legacy_reports({'source':item})
+ assert found['source']['complete'] and len(bindings)==2
+ artifact.write_bytes(b'changed legacy bytes')
+ with pytest.raises(ValueError,match='cached evidence SHA'):runner.authenticate_legacy_reports({'source':item})
+
+def test_legacy_stated_size_mismatch_is_not_inferred_away(monkeypatch,tmp_path):
+ monkeypatch.setattr(runner,'ROOT',tmp_path)
+ report=tmp_path/'source.json';report.write_text(json.dumps({'complete':True}))
+ item={'path':str(report),'sha256':hashlib.sha256(report.read_bytes()).hexdigest(),'size_bytes':report.stat().st_size+1}
+ with pytest.raises(ValueError,match='stated size'):runner.authenticate_legacy_reports({'source':item})
