@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
             if (read != 1 || get16(&off[node]) != 1) return 4;
             any = 1;
         }
-        if (!any || relative >= UINT32_MAX - SOURCE_TICK_OFFSET) return 5;
+        if (!any || (uint64_t)relative + (uint64_t)SOURCE_TICK_OFFSET >= (uint64_t)UINT32_MAX) return 5;
         tick = SOURCE_TICK_OFFSET + relative; next_tick = tick + 1u; ++relative;
         for (node = 0; node < NODES; ++node) {
             node_state *state = &nodes[node]; uint8_t slot = state->index; uint32_t bit = 1u << slot;
