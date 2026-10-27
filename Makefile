@@ -32,6 +32,7 @@ UNIT_TESTS := \
 	tests/test_casas_direct.py \
 	tests/test_casas_node.py \
 	tests/test_casas_local_protocol.py \
+	tests/test_casas_local_replay.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
 	tests/test_bounded_http.py \
