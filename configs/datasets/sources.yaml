@@ -1,4 +1,48 @@
 research_sources:
+  zhang_sun_ji_multimodal_remote_inference_2026v4:
+    title: Multimodal Remote Inference
+    url: https://arxiv.org/abs/2508.07555v4
+    method: https://arxiv.org/html/2508.07555v4
+    authors: [Keyuan Zhang, Yin Sun, Bo Ji]
+    verified: "2026-10-26"
+    source_status: Primary_v4_14Oct2026_HTML_SectionIII_A_B_Assumptions1and2_andabstract_algorithm_overview_read_root;preliminary_MASS2025_context_not_a_claim_of_final_journal_acceptance.
+    supported_claim: A_joint_AoI_vector_inference_loss_drives_SMDP_modality_scheduling;OPT_ST_and_RR_ST_RR_Thres_address_switching_and_offline_complexity. Assumptions1and2_require_stationarity_and_signal_age_process_independence_for_the_age_only_risk_reduction.
+    limitation: Signal_agnostic_schedule_fixed_modality_preprocessing_and_transmission_times_single_reliable_nonpreemptive_channel;not_a_content_adaptive_shared_int8_homogeneous_local_policy_or_measured_AutoRole_energy.
+    consequence: Age_conditioned_prediction_and_switching_schedules_are_priorart;content_adaptive_AutoRole_cannot_import_AoI_only_risk_or_optimality_without_checking_policy_induced_selection_bias. Add_age_only_and_content_history_controls_before_new_learning.
+    search_scope: Focused_adversarial_lookup_after603negative_and604crossed_pathways;not_an_exhaustive_novelty_survey.
+  cosandal_ulukus_akar_joint_markov_pull_2026:
+    title: When and Which Sensor to Observe? Timely Tracking of a Joint Markov Source
+    url: https://arxiv.org/abs/2606.30623v1
+    method: https://arxiv.org/html/2606.30623v1
+    authors: [Ismail Cosandal, Sennur Ulukus, Nail Akar]
+    verified: "2026-10-26"
+    source_status: Primary_v1_29Jun2026_HTML_SectionsIII_IV_V_andbelief_equations15to18_cost27_MPC28_read_root;preprint_not_asserted_peer_reviewed.
+    supported_claim: A_monitor_pulls_partial_joint_Markov_source_components_with_sampling_cost_and_one_slot_erasure_delay;paid_action_observation_history_updates_a_joint_state_AoII_belief;MPC_WTC_and_RL_MPC_choose_pulls.
+    limitation: Known_Markov_dynamics_and_partial_state_values_differ_from_noisy_correlated_audio_classifier_reports;AoII_objective_is_not_joint_macroF1_and_does_not_supply_int8_or_finite_bit_distributed_role_costs.
+    consequence: Received_history_belief_and_delayed_query_MPC_are_existing_mechanisms;do_not_claim_belief_state_or_generic_role_persistence_as_novel. A_noisy_report_baseline_must_be_calibrated_on_FIT_and_use_only_paid_packets.
+    search_scope: Current2026_primary_collision_check_for_next_mechanism_after_crossed_delivery_diagnostic.
+  chakraborty_sun_receiver_memory_2025:
+    title: Timely Remote Estimation with Memory at the Receiver
+    url: https://arxiv.org/abs/2501.02099v1
+    method: https://arxiv.org/html/2501.02099v1
+    authors: [Sirin Chakraborty, Yin Sun]
+    verified: "2026-10-26"
+    source_status: Primary_v1_03Jan2025_HTML_SectionsIII_IV_andMGF_equations15to17_read_root;not_a_reproduction_or_final_venue_claim.
+    supported_claim: Per_sensor_receiver_buffers_form_AoI_vector_predictor_inputs;multi_source_scheduling_is_RMAB_relaxed_with_Q_difference_Maximum_Gain_First_selection_under_a_channel_cap.
+    limitation: Individual_source_losses_and_iid_packet_success_one_slot_delivery_errorfree_ACK_differ_from_shared_global_occupancy_and_our_paid_control_plane. Non_Markovian_AR_simulations_do_not_establish_native_audio_generalization.
+    consequence: Buffer_memory_and_age_vector_scheduling_are_strong_priorart_controls;match_history_capacity_and_charge_cache_report_and_feedback_costs_before_persistent_role_attribution.
+    search_scope: Receiver_memory_baseline_lookup_after603paid_history_benefit_and_delay_robustness_failure.
+  tran_mahmood_gidlund_delayaware_scheduling_2026:
+    title: Learning-Based Sensor Scheduling for Delay-Aware and Stable Remote State Estimation
+    url: https://arxiv.org/abs/2601.21482v1
+    method: https://arxiv.org/html/2601.21482v1
+    authors: [Nho-Duc Tran, Aamir Mahmood, Mikael Gidlund]
+    verified: "2026-10-26"
+    source_status: Primary_v1_29Jan2026_HTML_SectionII_A_B_andabstract_method_overview_read_root;preprint_not_asserted_peer_reviewed_or_reproduced.
+    supported_claim: Heterogeneous_LTI_Gaussian_sensor_measurements_feed_delayed_posterior_fusion_and_PPO_scheduling_with_estimation_freshness_energy_rewards_and_uncertainty_delay_history_state.
+    limitation: Model_based_covariance_LTI_stability_and_simulated_link_energy_do_not_transfer_to_noisy_audio_macroF1_or_homogeneous_shared_int8_execution. No_measured_energy_or_stability_guarantee_imported.
+    consequence: Delay_aware_fusion_and_RL_scheduling_alone_are_not_novel;first_establish_a_matched_age_aligned_noisy_report_baseline_and_specific_increment_before_actor_training.
+    search_scope: Current_learning_scheduling_collision_check_for_costed_native_opportunity_continuation.
   yang_dynamic_sensor_selection_har_2020:
     title: Instance-Wise Dynamic Sensor Selection for Human Activity Recognition
     url: https://ojs.aaai.org/index.php/AAAI/article/view/5461
