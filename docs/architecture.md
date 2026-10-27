@@ -58,6 +58,11 @@ The acoustic-proxy audit characterizes delay estimates without validating a
 clock. A separately versioned local-timeline study records its posthoc source
 qualification revision and preserves the failed joint gate. `int8_linear.py`
 and the host C reference cover the affine classifier core; preprocessing stays float.
+`evaluate_dipco_paid_timeline.py` defines a separate conditional benchmark on provider
+nominal timelines. Its causal environment releases only paid reports; explicit packet
+codecs and hypothetical delivery delays support static, history-value-cut and cheap
+centralization controls. This mathematical benchmark preserves the failed physical
+joint qualification gate and does not establish synchronization or a role contribution.
 The finite coordination validity instrument uses
 `configs/tasks/paid_coordination_validity.yaml`. Neither admits a trained role
 policy. Evidence is
