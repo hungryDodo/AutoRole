@@ -1,0 +1,64 @@
+schema: autorole.dipco.fit-extension.v1
+status: frozen_one_contiguous_FIT_extension_no_fresh_evaluation
+reason:
+  hypothesis: fixed_extra180seconds_of_training_can_improve_the_two_pipelines_with_scarce_stable_overlap_support
+  coverage: tail8newstableclass2ticks_16newsampledepisodes_passed_frozen5_and3_resource_minima_before_new_PCM
+  identification: data_expansion_changes_training_distribution_scaler_classweights_and_RBFcenters_not_an_isolated_causal_overlap_coverage_test
+  preserve: original596negative_primary_andalloldmodels_remain_unchanged_S04_already_consumed_development
+source:
+  coverage_result: outputs/p1r_activity/dipco_fit_coverage_v1/prepare/result.json
+  coverage_result_sha256: 1915dc69cf7d36a46f7bd5517c6a1ebfae57857fa23ae7c9c087f96a93229d74
+  coverage_replay: outputs/p1r_activity/dipco_fit_coverage_v1/independent_replay_v1/result.json
+  coverage_replay_sha256: 3537ecdb1f32032560e33fc5229a29364e4e31ace6303ebc50d509074a094e44
+  parent_signal_config: configs/tasks/dipco_signal_prefix_v1.yaml
+  parent_signal_config_sha256: 838fbcec90a42e5151397ed3b17271c220626b773629ac2f36d686423c6980c8
+  old_fit_result: outputs/p1r_activity/dipco_convex_fit_v1/fit/result.json
+  old_fit_result_sha256: 6c66be6b5ea8571c703c5de7d2d95441a8e13178664a95c58067848b594e17cd
+  old_DEV_result: outputs/p1r_activity/dipco_convex_check_v1/evaluation/result.json
+  old_DEV_result_sha256: 0b5d3a680d9ee439cd238d12d7cf0792d14ccf7ec258d45c23ee9c7f62e3d49c
+  old_DEV_replay: outputs/p1r_activity/dipco_convex_check_v1/independent_replay_v1/result.json
+  old_DEV_replay_sha256: 5abd279e59d9e45c532f1a62c29c43c57dc87c6bf1c74c7e3275a63400bd1c5c
+  posthoc_audit: outputs/p1r_activity/dipco_error_audit_v1/audit/result.json
+  posthoc_audit_sha256: aed47ca9470461f9fda01881b3060da4881bedb09fbd039541171195591c2f70
+access:
+  session: S02
+  nodes: [U01, U02, U03]
+  source: same_frozen_mirror_and_CH1_header_rights_parent
+  range: bytes5760044through11520043_inclusive5760000_PCMbytes_each_fullsize57618044
+  interval_seconds: [180, 360]
+  audit: all3cached_stages_HTTP_hash_module_config_identity_beforeanyPCM_sameunchanged180second_gross_screen
+  no_retry: retain_any_failure_no_range_window_node_or_timing_threshold_rescue
+fit:
+  target: fixed_first360S02_seconds_same_provided_interval0_1_2plus_alltags_no_masks
+  profiles: [band_linear, cheap_rbf]
+  ridge: 0.001
+  n_centers: 190
+  width_factor: 2.0
+  maxiter: 1000
+  maxfun: 2000
+  gtol: 1.0e-8
+  ftol: 1.0e-14
+  gap_bound_max: 1.0e-6
+  initialization: zeros_same_fully_ridged_balanced_softmax_objective_including_bias
+  basis: same_FIT_only_meanstd_floor1e-6_clip6divide6_FPS_firstminnorm_190centers_width2mediannearest
+  accuracy: both_finalobjective_drop_ge0point01_andconditional_gap_bound_le1e-6_finite_before_consumedDEV_rescore
+  costs: same_model_dimensions_full_centers_scalers_width_storage_andkernelops_report_actualsolvercalls_moretrainingrows_not_equal_actualwork_claim
+consumedDEV:
+  source: exact_already_consumedS04_first180_threeCH1nodes_same_labels_predictions_andfixedclassmetrics
+  score: report_eachnode_mean3nodeF1_class2recall_andfixed_all3paidfusion_anddifferences_vs_saved_old_results
+  interpretation: development_feedback_learning_progress_not_new_fresh_check_or_paper_confirmation
+  no_new_gate_or_old_gate_relabeling: true
+  no_retraining_or_tuning_after_this_new_score: true
+  no_NNnecessity_or_isolated_coverage_causal_claim: true
+boundaries:
+  closed: S05_S09_S10_originalEval_R3_S04_PCMafter180_S02_PCMafter360_otherchannels
+  no_hardware_GPU_paid_service_or_fullarchive: true
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
