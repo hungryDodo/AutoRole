@@ -4,13 +4,20 @@
 #include <limits.h>
 #include "model.h"
 
+#ifndef MODEL_CLASSES
+#define MODEL_CLASSES 3
+#endif
+
 #if MODEL_DIM < 1 || MODEL_DIM > 512
 #error "MODEL_DIM must be in [1, 512]"
+#endif
+#if MODEL_CLASSES < 2 || MODEL_CLASSES > 32
+#error "MODEL_CLASSES must be in [2, 32]"
 #endif
 
 static int valid_model(void) {
     int c, d;
-    for (c = 0; c < 3; ++c) {
+    for (c = 0; c < MODEL_CLASSES; ++c) {
         int64_t bound = llabs((long long)MODEL_BIAS[c]);
         for (d = 0; d < MODEL_DIM; ++d) {
             if (MODEL_WEIGHTS[c][d] == INT8_MIN) return 0;
@@ -41,7 +48,7 @@ int main(int argc, char **argv) {
         if (got == 0) { if (ferror(in)) { fclose(in); fclose(out); return 4; } break; }
         if (got != MODEL_DIM) { fclose(in); fclose(out); return 5; }
         for (d = 0; d < MODEL_DIM; ++d) if (x[d] == INT8_MIN) { fclose(in); fclose(out); return 6; }
-        for (c = 0; c < 3; ++c) {
+        for (c = 0; c < MODEL_CLASSES; ++c) {
             int32_t acc = MODEL_BIAS[c];
             for (d = 0; d < MODEL_DIM; ++d) acc += (int32_t)MODEL_WEIGHTS[c][d] * (int32_t)x[d];
             if (!write_i32_le(out, acc)) { fclose(in); fclose(out); return 7; }

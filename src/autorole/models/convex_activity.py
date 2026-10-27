@@ -7,15 +7,22 @@ import numpy as np
 _CLASSES = 3
 
 
-def _training_arrays(X, y):
+def _class_count(n_classes):
+    if not isinstance(n_classes, (int, np.integer)) or isinstance(n_classes, (bool, np.bool_)) or not 2 <= n_classes <= 32:
+        raise ValueError("n_classes must be an integer in [2, 32]")
+    return int(n_classes)
+
+
+def _training_arrays(X, y, n_classes=_CLASSES):
+    n_classes = _class_count(n_classes)
     x = np.asarray(X, dtype=np.float64)
     y = np.asarray(y)
     if (x.ndim != 2 or not len(x) or not np.isfinite(x).all() or y.shape != (len(x),)
-            or y.dtype.kind not in "iu" or np.any((y < 0) | (y >= _CLASSES))):
-        raise ValueError("X must be finite [N, D] and y must contain labels 0 through 2")
-    counts = np.bincount(y, minlength=_CLASSES)
+            or y.dtype.kind not in "iu" or np.any((y < 0) | (y >= n_classes))):
+        raise ValueError("X must be finite [N, D] and valid labels")
+    counts = np.bincount(y, minlength=n_classes)
     if np.any(counts == 0):
-        raise ValueError("all classes 0, 1, and 2 must be present")
+        raise ValueError("all classes in the configured vocabulary must be present")
     return x, y.astype(np.int64, copy=False), counts
 
 
@@ -66,14 +73,15 @@ def _design(prepared, basis, centers=None, width=None):
     return np.column_stack((features, np.ones(len(prepared), dtype=np.float64)))
 
 
-def loss_gradient(theta, design, y, class_weights, ridge):
+def loss_gradient(theta, design, y, class_weights, ridge, *, n_classes=_CLASSES):
     """Balanced cross-entropy plus ridge on every coefficient, including bias."""
     design = np.asarray(design, dtype=np.float64)
     theta = np.asarray(theta, dtype=np.float64)
     y = np.asarray(y)
     weights = np.asarray(class_weights, dtype=np.float64)
-    if (design.ndim != 2 or theta.shape != (design.shape[1], _CLASSES) or y.shape != (len(design),)
-            or weights.shape != (_CLASSES,) or ridge <= 0 or not np.isfinite(design).all()
+    n_classes = _class_count(n_classes)
+    if (design.ndim != 2 or theta.shape != (design.shape[1], n_classes) or y.shape != (len(design),)
+            or weights.shape != (n_classes,) or ridge <= 0 or y.dtype.kind not in "iu" or np.any((y < 0) | (y >= n_classes)) or not np.isfinite(design).all()
             or not np.isfinite(theta).all() or not np.isfinite(weights).all() or np.any(weights <= 0)):
         raise ValueError("invalid objective arrays or ridge")
     logits = design @ theta
@@ -88,11 +96,12 @@ def loss_gradient(theta, design, y, class_weights, ridge):
 
 
 def fit_convex(X, y, *, basis="linear", n_centers=190, width_factor=2., ridge=1e-3,
-               maxiter=1000, maxfun=2000, gtol=1e-8, ftol=1e-14):
-    """Fit a strongly convex three-class softmax head with an objective-gap bound."""
+               maxiter=1000, maxfun=2000, gtol=1e-8, ftol=1e-14, n_classes=_CLASSES):
+    """Fit a strongly convex configurable-class softmax head with a gap bound."""
     from scipy.optimize import minimize
 
-    x, y, counts = _training_arrays(X, y)
+    n_classes = _class_count(n_classes)
+    x, y, counts = _training_arrays(X, y, n_classes)
     if (basis not in {"linear", "rbf"} or not np.isfinite(ridge) or ridge <= 0
             or not np.isfinite(width_factor) or width_factor <= 0):
         raise ValueError("invalid basis, ridge, or width_factor")
@@ -109,12 +118,12 @@ def fit_convex(X, y, *, basis="linear", n_centers=190, width_factor=2., ridge=1e
         if not np.isfinite(width) or width <= 0:
             raise ValueError("rbf width must be finite and positive")
     design = _design(prepared, basis, centers, width)
-    weights = len(y) / (_CLASSES * counts.astype(np.float64))
-    initial = np.zeros((design.shape[1], _CLASSES), dtype=np.float64)
+    weights = len(y) / (n_classes * counts.astype(np.float64))
+    initial = np.zeros((design.shape[1], n_classes), dtype=np.float64)
     trace = []
 
     def objective(flat):
-        loss, gradient = loss_gradient(flat.reshape(initial.shape), design, y, weights, ridge)
+        loss, gradient = loss_gradient(flat.reshape(initial.shape), design, y, weights, ridge, n_classes=n_classes)
         trace.append({"loss": loss, "gradient_norm": float(np.linalg.norm(gradient))})
         return loss, gradient.ravel()
 
@@ -129,7 +138,7 @@ def fit_convex(X, y, *, basis="linear", n_centers=190, width_factor=2., ridge=1e
         "coordinate_squares": n_centers * 2, "distance_adds": n_centers, "kernel_scales": n_centers,
     }
     return {
-        "basis": basis, "theta": theta, "mean": mean, "std": std,
+        "basis": basis, "theta": theta, "mean": mean, "std": std, "n_classes": n_classes,
         "scaler": {"mean": mean, "std": std, "std_floor": 1e-6}, "centers": centers, "width": width,
         "class_weights": weights, "ridge": ridge, "width_factor": width_factor,
         "initial_objective": trace[0]["loss"], "final_objective": final_loss,
@@ -139,7 +148,7 @@ def fit_convex(X, y, *, basis="linear", n_centers=190, width_factor=2., ridge=1e
         "nit": int(result.nit), "nfev": int(result.nfev), "njev": int(result.njev),
         "trace": trace, "total_calls_including_final": len(trace),
         "cost": {"storage_elements": int(storage_elements), "storage_bytes_float64": int(storage_elements * 8),
-                 "classifier_macs_excluding_bias": int(feature_count * 3), "bias_adds": 3,
+                 "classifier_macs_excluding_bias": int(feature_count * n_classes), "bias_adds": n_classes,
                  "rbf_feature_operations": rbf_ops,
                  "excludes": "physical memory, energy, and hardware claims"},
     }
@@ -151,8 +160,9 @@ def predict_proba(model, X):
         raise ValueError("model must be returned by fit_convex")
     mean, std = np.asarray(model["mean"], dtype=np.float64), np.asarray(model["std"], dtype=np.float64)
     design = _design(_prepare(X, mean, std), model["basis"], model.get("centers"), model.get("width"))
+    n_classes = _class_count(model.get("n_classes", _CLASSES))
     theta = np.asarray(model["theta"], dtype=np.float64)
-    if theta.shape != (design.shape[1], _CLASSES):
+    if theta.shape != (design.shape[1], n_classes):
         raise ValueError("model theta shape does not match frozen features")
     logits = design @ theta
     shifted = logits - logits.max(axis=1, keepdims=True)
