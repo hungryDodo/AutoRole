@@ -47,10 +47,12 @@ their history. Retained experiment CLIs and shared methods are not deleted just 
 The reusable core is under `src/autorole/` (models, graph, simulator, tasks, training utilities,
 export and provenance). Dataset- and route-specific runners under `scripts/data/` and
 `src/autorole/train/` are retained research tools, not evidence that every route is active.
-The active LOCATA path is recorded in `ACTIVE_RESEARCH_STATE.yaml`: its task contract is
-`configs/tasks/locata_native_activity.yaml`, the convergence runner is
-`scripts/data/run_locata_linear_convergence.py --head ...`, and fitting and evaluation are
-separate stages. Results and provenance belong in the single `EXPERIMENT_INDEX.jsonl`; see
+Use `ACTIVE_RESEARCH_STATE.yaml` to select the current route; retained LOCATA and DiPCo
+runners include closed negative experiments. CASAS task instruments are grouped under
+`src/autorole/data/casas_*.py`; the bounded local-history pilot is configured in
+`configs/tasks/casas_local_history_v1.yaml` and separates encoder fitting, receiver fitting,
+integer C parity, assessment and independent replay into explicit stages. Results and
+provenance belong in the single `EXPERIMENT_INDEX.jsonl`; see
 [`docs/evidence.md`](docs/evidence.md) for lookup and validation boundaries.
 
 ## Local research review dashboard

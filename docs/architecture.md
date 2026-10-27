@@ -45,6 +45,22 @@ every event-push and cyclic K2 packet, charges all-node counter/history work,
 and preserves every budget overflow. Full reliable raw event push reconstructs
 the history exactly; omitted K2 reports create a separate information boundary.
 Neither larger history packets nor that representation gap establishes task value.
+`run_casas_local_history.py` is a separate day-blocked FIT instrument. Shared
+11-class local encoders use own H30 state and integer normalization lookup tables;
+`models/casas_node.c` joins ring updates, lookup, int8 inference and context encoding
+in a host reference. The receiver remains a host float model. `casas_context.py`
+owns context packets and knownness/freshness features; `casas_direct.py` owns raw
+FIFO/LIFO queues, reliable-silence semantics and exact-history controls. Independent
+model and source-time packet replays check retained artifacts without rerunning
+optimization. All-node sensing/history and every eligible inference remain paid.
+The fixed pilot gates reject the learned representation despite improved F1 over
+its current-input cut: a direct LIFO raw control performs better with fewer bytes.
+This is an exploratory single-home result, with no role or fresh confirmation claim.
+The original timestamped FIFO/LIFO queue and mandatory own-history arrays exceed
+the declared total state allowance when counted together. Their comparison qualifies
+the communication budget only; an appended qualification preserves that limitation.
+A subsequent ring-and-bitmap implementation must demonstrate its complete storage
+and exact source-time packet/expiry behavior before it becomes a memory-qualified control.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
