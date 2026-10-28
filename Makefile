@@ -53,6 +53,7 @@ UNIT_TESTS := \
 	tests/test_casas_paid_lease_replay.py \
 	tests/test_casas_lease_audit_math.py \
 	tests/test_casas_lease_audit_runner.py \
+	tests/test_casas_lease_audit_replay.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
