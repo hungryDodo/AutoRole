@@ -1,4 +1,34 @@
 research_sources:
+  shao_mao_zhang_distributed_task_coding_2023v3:
+    title: Task-Oriented Communication for Multi-Device Cooperative Edge Inference
+    authors: [Jiawei Shao, Yuyi Mao, Jun Zhang]
+    url: https://arxiv.org/abs/2109.00172v3
+    method: https://arxiv.org/html/2109.00172v3
+    verified: "2026-10-27"
+    source_status: Primary12Sep2023v3_SectionsIIB_IIC_IV_AV_andAlgorithms1and2_read_root;not_reproduced.
+    supported_claim: Local_IB_feature_extraction_then_distributed_deterministic_coding;Eq14_and15_include_fused_task_NLL_local_NLL_and_explicit_code_bits;uniform_quantization_STE_and_joint_codec_decoder_updates;SectionV_adds_server_attention_selective_retransmission_and_confidence_stopping.
+    limitation: Conditional_independence_needed_for_rate_relevance_theorem_not_assumed_for_CASAS;device_specific_highdimensional_views_and_strong_server_not_shared_C11_int8_or_paid_persistent_role_handover.
+    consequence: Global_decoder_supervised_distributed_coding_and_adaptive_retransmission_are_priorart;610local_hardclass_failure_is_not_a_test_of_all_global_task_coding. New_utility_distillation_is_only_a_bounded_baseline_feasibility_probe_not_novelty.
+  zheng_deng_lin_fang_directed_information_2026v1:
+    title: "More Interactions Make Communications More Efficient: A Directed Information Bottleneck Approach to Task-Oriented Communication"
+    authors: [Zhirun Zheng, Yiqin Deng, Phone Lin, Yuguang Fang]
+    url: https://arxiv.org/abs/2610.16328v1
+    method: https://arxiv.org/html/2610.16328v1
+    verified: "2026-10-27"
+    source_status: Primary12Oct2026v1_SectionsIII_IV_V_Eqs3_4_6_27_28_read_scout_metadata_checked_root;submitted_preprint_not_peerreview_claim.
+    supported_claim: Streaming_encoder_and_receiver_retain_history;directed_information_variational_objective_combines_causal_task_NLL_and_KL_to_autoregressive_prior;ViT_Mamba_incremental_JSCC_over_AWGN.
+    limitation: Single_transmitter_receiver_stream_not_multi_node_paid_resourceownership;latent_history_or_AWGN_simulation_does_not_supply_shared_int8_execution_or_AutoRole_radio_measurements.
+    consequence: Generic_persistent_temporal_semantic_incremental_coding_is_priorart;need_specific_paid_protocol_and_matched_history_capacity_costs_before_novelty_claim.
+  zhou_et_al_task_aware_distributed_IB_2025v3:
+    title: Distributed Information Bottleneck Theory for Multi-Modal Task-Aware Semantic Communication
+    authors: [Yujie Zhou, Cheng Peng, Rulong Wang, Yong Xiao, Yingyu Li, Guangming Shi, Ping Zhang]
+    url: https://arxiv.org/abs/2510.04000v3
+    method: https://arxiv.org/html/2510.04000v3
+    verified: "2026-10-27"
+    source_status: Primary31Dec2025v3_SectionsVI_VIII_objective_andinference_read_scout;versioned_v2_metadata_checked_root_v3_title_andauthors_not_conflated_withv2.
+    supported_claim: Joint_task_modality_selection_and_codec_optimization_under_transmitter_receiver_link_limits;probabilistic_selectors_common_randomness_scorefunction_updates;fused_andlocal_decoder_losses_plus_rate_MI_terms_on_IID_labeled_samples.
+    limitation: No_persistent_temporal_resource_state_in_method;shared_common_randomness_and_information_about_selections_must_be_available_andcosted_in_any_AutoRole_analogue. Their_hardconstraint_optimality_claim_not_imported_or_proved_here.
+    consequence: Distributed_selection_global_task_coding_commonrandomness_and_hardlink_limits_are_priorart;homogeneous_shared_int8_or_persistent_role_labels_alone_do_not_establish_a_contribution.
   lee_mei_yang_achour_kapetanovic_memento_2026:
     title: "Memento: Communicating Sensor Observations Through Shared Memory"
     authors: [Chae Young Lee, Lan Mei, Yifan Yang, Sara Achour, Zerina Kapetanovic]

@@ -59,8 +59,16 @@ This is an exploratory single-home result, with no role or fresh confirmation cl
 The original timestamped FIFO/LIFO queue and mandatory own-history arrays exceed
 the declared total state allowance when counted together. Their comparison qualifies
 the communication budget only; an appended qualification preserves that limitation.
-A subsequent ring-and-bitmap implementation must demonstrate its complete storage
-and exact source-time packet/expiry behavior before it becomes a memory-qualified control.
+The subsequent `run_casas_queue_ring.py` implementation shares H30 count rings with
+a pending bitmap. Four complete C streams match every packet, expiry and retained
+state against a separate Python oracle and the old wire references. Its private
+persistent payload is 143 B per node including the charged clock; host storage with
+padding is 144 B. This qualifies the new implementation against the 247 B allowance,
+without assigning that storage retrospectively to the old queue or measuring MCU RAM.
+`run_casas_common_receiver.py` then fits one scaler and head on the two raw policies.
+The LIFO advantage persists under that common head; independent model, feature,
+probability, cost and metric replays agree. This controls head adaptation, while
+leaving source age, missingness and received-content pathways intertwined.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
