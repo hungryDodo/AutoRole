@@ -60,6 +60,9 @@ UNIT_TESTS := \
 	tests/test_casas_query_authority.py \
 	tests/test_casas_query_authority_runner.py \
 	tests/test_casas_query_authority_replay.py \
+	tests/test_casas_authority_driver.py \
+	tests/test_casas_context_clock.py \
+	tests/test_casas_context_clock_replay.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
