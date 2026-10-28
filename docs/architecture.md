@@ -106,6 +106,16 @@ targets and boundary snapshots. Its separately implemented arithmetic replay
 confirms a train/held loss-order reversal and sensitivity to the policy's own
 history. These diagnostics motivate a size-matched teacher-data-inclusion test;
 they do not identify label-reuse causality or held conditional regret.
+`run_casas_teacher_exposure.py` tests that question with paired teachers using the
+same three-day base and equal numbers of hash-selected target-day or donor-day
+onsets. It retains the fixed action pair, deployment head, lease calendar and
+utility fit. Target-day exclusion lowers closed-loop NLL in both outer folds and
+uses fewer TX/RX bytes, while macro-F1 falls. Independent roster, objective-gap,
+target, ridge, source-time trajectory, metric and cost replays confirm this
+conditional protocol effect. Temporal composition, class support, normalization
+and feature coverage still differ; this is neither a pure label-reuse effect nor
+a role contribution. The separately versioned summary adapter corrects only a
+component-name parser and preserves the original failed summary and verifier.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and

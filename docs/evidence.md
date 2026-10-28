@@ -77,6 +77,9 @@ the working tree.
   to this index. Use a distinct output path for reproduction; preserve the original result.
 - A result file is evidence, not an instruction to rerun it. Closed and once-only boundaries are
   expressed by row lifecycle/status and the retained raw result.
+- When a final aggregator fails after component proofs succeed, preserve its failed output
+  and source. A separately versioned adapter may correct authentication or parsing while
+  retaining the component bindings and frozen arithmetic; record that scope explicitly.
 - A value-blind audit may retain compressed and decompressed station bytes to verify ZIP CRC
   while parsing only authorized metadata columns. Retention does not authorize weather analysis.
   Plaine Morte's clock row binds all 13 members, three initial TLS failures and recoveries, and
