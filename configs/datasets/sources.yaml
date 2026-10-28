@@ -25,11 +25,12 @@ research_sources:
     authors: [Jiawei Shao, Yuyi Mao, Jun Zhang]
     url: https://arxiv.org/abs/2109.00172v3
     method: https://arxiv.org/html/2109.00172v3
-    verified: "2026-10-27"
+    verified: "2026-10-28"
     source_status: Primary12Sep2023v3_SectionsIIB_IIC_IV_A_B_andV_andAlgorithms1and2_read_root;not_reproduced.
     supported_claim: Local_IB_feature_extraction_then_distributed_deterministic_coding;Eq14_and15_include_fused_task_NLL_local_NLL_and_explicit_code_bits;uniform_quantization_STE_and_joint_codec_decoder_updates;SectionV_adds_server_attention_selective_retransmission_and_confidence_stopping.
     limitation: Conditional_independence_needed_for_rate_relevance_theorem_not_assumed_for_CASAS;device_specific_highdimensional_views_and_strong_server_not_shared_C11_int8_or_paid_persistent_role_handover.
     consequence: Global_decoder_supervised_distributed_coding_and_adaptive_retransmission_are_priorart;610local_hardclass_failure_is_not_a_test_of_all_global_task_coding. New_utility_distillation_is_only_a_bounded_baseline_feasibility_probe_not_novelty.
+    latest_bounded_review: SectionIV_joint_task_coding_rechecked_for_local_commonstate_route;generic_endtoendtask_loss_andcoding_are_not_the_delta_no_reproduction.
   zheng_deng_lin_fang_directed_information_2026v1:
     title: "More Interactions Make Communications More Efficient: A Directed Information Bottleneck Approach to Task-Oriented Communication"
     authors: [Zhirun Zheng, Yiqin Deng, Phone Lin, Yuguang Fang]
@@ -55,11 +56,12 @@ research_sources:
     authors: [Chae Young Lee, Lan Mei, Yifan Yang, Sara Achour, Zerina Kapetanovic]
     url: https://arxiv.org/abs/2610.19227v1
     method: https://arxiv.org/html/2610.19227v1
-    verified: "2026-10-27"
+    verified: "2026-10-28"
     source_status: Primary13Oct2026v1_Sections2and3_read_root;preprint_not_asserted_peer_reviewed_or_reproduced.
     supported_claim: Frozen_embeddings_index_synchronized_persistent_tables;send_reference_on_hit_fallback_payload_and_table_insertion_on_miss;IVF_search_and_compute_storage_transmission_break_even_models.
     limitation: Sensor_reference_reuse_not_multi_node_role_ownership;their_MCU_SD_LoRa_measurements_do_not_supply_AutoRole_energy_latency_or_table_consistency_guarantees.
     consequence: Generic_persistent_memory_reference_compression_is_prior_art;charge_lookup_misses_updates_and_receiver_state_and_compare_direct_compact_raw_before_proposing_a_specific_delta.
+    latest_bounded_review: Sections2_3_synchronized_reference_tables_andfallback_rechecked;AutoRole_inference_code_history_or_reconstruction_does_not_imply_exact_underlying_rawrecord_knownness_no_AutoRole_RAM_orcost_qualification_imported.
   li_chang_mei_chen_temporal_semantic_control_2025:
     title: Integrated Sensing, Computing, Communication, and Control for Time-Sequence-Based Semantic Communications
     authors: [Qingliang Li, Bo Chang, Weidong Mei, Zhi Chen]
@@ -75,11 +77,12 @@ research_sources:
     authors: [Jiawei Shao, Xinjie Zhang, Jun Zhang]
     url: https://arxiv.org/abs/2211.14049v3
     method: https://arxiv.org/html/2211.14049v3
-    verified: "2026-10-27"
+    verified: "2026-10-28"
     source_status: Primary01Apr2024v3_SectionsIIC_IIIB_IIIC_read_root;no_results_reproduced.
     supported_claim: Per_frame_task_features_are_entropy_coded_using_prior_transmitted_features_and_fused_spatiotemporally_at_server;finite_order_temporal_model_and_joint_bit_budget.
     limitation: Previous_transmitted_feature_side_information_differs_from_omitted_local_history_under_K_poll;large_video_features_not_fixed_small_count_packets_or_shared_INT8_execution.
     consequence: Temporal_task_compression_and_server_history_fusion_are_prior_art;include_raw_push_reconstruction_and_same_byte_temporal_encoding_controls.
+    latest_bounded_review: SectionIIIB_previouslytransmitted_feature_sideinformation_rechecked;ordinary_transcript_conditioned_temporal_encoder_is_required_matchedcontrol_not_an_ownobservation_only_information_cut.
   mitra_richards_bagchi_sundaram_sparse_inference_2021:
     title: Distributed Inference with Sparse and Quantized Communication
     authors: [Aritra Mitra, John A. Richards, Saurabh Bagchi, Shreyas Sundaram]

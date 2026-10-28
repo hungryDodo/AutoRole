@@ -123,7 +123,15 @@ per-query grants for the fixed contextual policy under the original aggregate
 12-byte RX limit, while cyclic grants alone become worse. Full scalar-token and
 source-time replays confirm the trajectories, costs and quality tradeoffs. This
 qualifies a known persistent-interest protocol; the benefit of conditional
-allocation over a training-only public mixture remains unresolved.
+allocation over a training-only public mixture is tested separately.
+`run_casas_context_clock.py` freezes a public mixture from each outer training
+block's contextual choices before any new held clock run. The contextual policy
+has a small first-fold gain and exactly ties the all-static clock in the second;
+its strict two-fold gate is false. All 23 producer stages and 23 independent
+replays pass. This closes actor investment on that fixed action set. A new codec
+must distinguish exact raw-record knowledge from lossy code history, account for
+its retained reconstruction state, and include a generic encoder with the same
+local grant/transmission transcript before any role or int8 contribution claim.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
