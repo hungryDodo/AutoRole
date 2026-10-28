@@ -72,3 +72,16 @@ def test_int8_feature_reconstruction_matches_actual_integer_history_luts():
         expected = accumulate(quantize_head(model['theta'], n_classes=11),
                               lut_inputs(history, coords, compile_luts(model), use_history)).argmax(1)
         assert np.array_equal(runner.from_feature_int8(model, X), expected)
+
+
+def test_private_interval_stops_before_numeric_later_fit_rows(tmp_path):
+    import zipfile
+    # A valid header, the permitted numeric prefix, and an invalid numeric tail.
+    # A whole-member np.load would fail; this reader must materialize only FIT10.
+    prefix = np.arange(86400, dtype='<i2')
+    header = repr({'descr': '<i2', 'fortran_order': False, 'shape': (120960,)}).encode()+b'\n'
+    payload = b'\x93NUMPY\x01\x00'+len(header).to_bytes(2, 'little')+header+prefix.tobytes()+b'closed tail'
+    path = tmp_path/'private.npz'
+    with zipfile.ZipFile(path, 'w') as archive:
+        archive.writestr('target_ids.npy', payload)
+    assert np.array_equal(runner.interval(path, 'target_ids', ()), prefix)
