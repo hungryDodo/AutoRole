@@ -76,6 +76,14 @@ and separate literal-counterfactual/integer replays guard the comparison. The fi
 one-round surrogate worsens joint training NLL relative to the original codes, so it
 closes before any new assessment. This rejects that surrogate and preserves the
 broader question of globally trained coding and paid resource state.
+`run_casas_pendingrecord.py` compares two fixed ON/OFF record priorities with LIFO.
+Its versioned C sender retains the qualified rings and emits scratch inspection counts;
+`data/casas_pendingrecord.py` reconstructs conservative receiver knowledge from public
+grants, packets and empty queues. All three policies share one readout, with original
+separate-head LIFO retained as a quality guardrail. Both fixed priorities lose macro-F1
+and require more wire bytes and inspections. Independent full-timeline receiver, model,
+probability, metric and cost replays retain that negative result. This does not settle
+other content policies or the untested choice of a static node allocation.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
