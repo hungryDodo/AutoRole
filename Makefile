@@ -41,6 +41,10 @@ UNIT_TESTS := \
 	tests/test_casas_pendingrecord.py \
 	tests/test_casas_pendingrecord_c.py \
 	tests/test_casas_pendingrecord_runner.py \
+	tests/test_casas_static_pair.py \
+	tests/test_casas_static_receiver.py \
+	tests/test_casas_static_runtime.py \
+	tests/test_casas_static_pair_runner.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
