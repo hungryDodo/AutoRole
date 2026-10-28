@@ -138,11 +138,14 @@ research_sources:
     title: Instance-Wise Dynamic Sensor Selection for Human Activity Recognition
     url: https://ojs.aaai.org/index.php/AAAI/article/view/5461
     doi: 10.1609/aaai.v34i01.5461
-    verified: "2026-10-25"
-    source_status: Official_AAAI_primaryabstract_title_authors_year_verified_root;scoutread_officialPDF_objective_state_andMDP_methods_not_reproduction.
+    verified: "2026-10-27"
+    pdf_url: https://ojs.aaai.org/index.php/AAAI/article/view/5461/5317
+    source_status: Official_AAAI_primaryabstract_andPDF_checked_by_scoped_scout;Eq6_10_12_14_andAlgorithm1_methods_read_not_reproduction.
     supported_claim: Dynamic_sparse_sensor_subset_selection_tradesclassificationloss_withsensorcount_using_MDP_imitationlearning_andMutualDAgger.
     limitation: Doesnot_establish_AutoRole_paid_eventhistory_warmstate_transfer_sharedint8_homogeneousPIR_orphysicalresource_costs;exactcompiler_muststilltie_role_controller.
     consequence: Dynamicselection_classifierorMDP_alone_notnovel;test_specific_paid_information_state_orlearning_delta_underhistory_capacity_update_andcost_controls.
+    target_construction: Eq6_loglabel_likelihood_minus_sensorcost_Eq12_greedy_Bellman_expert_withfixedclassifier_Eq14_sensorwise_binary_selector;Alg1_uses_same_training_sequence_source_to_alternate_classifier_andselector_data_augmentation.
+    distribution_boundary: MutualDAgger_explicitly_addresses_policyerror_state_distribution_shift;leaveonesubjectout_is_outerevaluation. No_teacher_crossfit_described_in_this_bounded_primary_read_notproof_ofabsence_or_AutoRole_cause.
   najeh_smart_home_sensor_mi_2023:
     title: Considering the mutual information criterion for sensor configuration selection in human activity recognition in smart homes
     url: https://publications.ibpsa.org/conference/paper/?id=bs2023_1194

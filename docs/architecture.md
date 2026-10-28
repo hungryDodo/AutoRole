@@ -93,6 +93,14 @@ The static pair lowers NLL and TX bytes but lowers macro-F1 by about 0.08 in bot
 readouts; both the primary-advantage and secondary empirical-tolerance gates are
 false. This is exploratory consumed-FIT development evidence, not confirmation or a
 role, int8-novelty, best-static, or population claim.
+`run_casas_paid_lease.py` adds a stateful paid sender/receiver clone and a fixed
+control-only lease calendar. Two outer five-day blocks select nested static pairs
+and freeze task and utility models using only their opposite training blocks; full
+source-time independent fork replays reconstruct each branch from the day reset.
+The learned lease policy loses to alternating leases on macro-F1, NLL, TX bytes and
+slot work, closing this fixed predictability baseline. Its control tick uses a new
+186 B aggregate-RX envelope, explicitly not the original 12 B cap. This is neither
+a role/int8/confirmation result nor evidence against all utility mechanisms.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
