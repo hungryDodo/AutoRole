@@ -101,6 +101,11 @@ The learned lease policy loses to alternating leases on macro-F1, NLL, TX bytes 
 slot work, closing this fixed predictability baseline. Its control tick uses a new
 186 B aggregate-RX envelope, explicitly not the original 12 B cap. This is neither
 a role/int8/confirmation result nor evidence against all utility mechanisms.
+`audit_casas_paid_lease.py` applies those frozen models to retained rows, lease
+targets and boundary snapshots. Its separately implemented arithmetic replay
+confirms a train/held loss-order reversal and sensitivity to the policy's own
+history. These diagnostics motivate a size-matched teacher-data-inclusion test;
+they do not identify label-reuse causality or held conditional regret.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
