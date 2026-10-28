@@ -1,4 +1,25 @@
 research_sources:
+  shisher_sun_hou_selection_from_buffer_2024v2:
+    title: Timely Communications for Remote Inference
+    authors: [Md Kamran Chowdhury Shisher, Yin Sun, I-Hong Hou]
+    url: https://arxiv.org/abs/2404.16281v2
+    method: https://arxiv.org/html/2404.16281v2
+    doi: 10.1109/TNET.2024.3408673
+    verified: "2026-10-27"
+    source_status: Primary19Jun2024v2_SecVA_VC_VIE2_read_scout_androot;metadata_exactversion_checked_root_not_algorithm_reproduced.
+    supported_claim: A_source_keeps_B_recent_features_and_can_select_older_features_or_silence;nonmonotonic_age_loss_drives_index_threshold_scheduling_and_multisource_Whittle_plus_duality_buffer_selection.
+    limitation: Pretrained_remote_predictor_age_based_risk_nonpreemptive_iid_service_ACK_and_initiallyfullbuffer_differ_from_sparse_pending_PIR_records_emptyreset_and_paid_content_priority. No_optimality_or_measured_costs_imported.
+    consequence: Selection_from_memory_and_nonmonotonic_age_taskloss_are_priorart;simple_ON_OFFpriority_probe_onlytests_a_native_baseline_opportunity_not_novelty_or_persistent_role_value.
+  singh_kamath_kumar_packet_value_2019v1:
+    title: Optimal Information Updating based on Value of Information
+    authors: [Rahul Singh, Gopal Krishna Kamath, P. R. Kumar]
+    url: https://arxiv.org/abs/1908.01119v1
+    method: https://arxiv.org/html/1908.01119v1
+    verified: "2026-10-27"
+    source_status: Primary03Aug2019v1_SecIV_V_VI_Eqs9to15_Assumption1_read_scout_root;not_proof_or_algorithm_reproduction.
+    supported_claim: Timestamped_noisy_observation_packets_include_source_precision;constantgain_GaussMarkov_remote_estimator_uses_age_and_precision_index_to_order_a_shared_queue;optimality_requires_stability_and_a_filter_gain_bound.
+    limitation: Known_noise_variance_scalar_linear_squared_error_and_dropping_channel_do_not_supply_a_legal_CASAS_quality_field_classifierF1_or_homogeneous_int8_resource_costs. Observing_packet_value_does_not_mean_the_index_adapts_to_realized_activity_content.
+    consequence: Packet_value_priority_and_age_quality_tradeoffs_are_priorart;charge_all_local_content_inspections_and_use_only_causally_available_fields_before_any_learned_scheduling_claim.
   shao_mao_zhang_distributed_task_coding_2023v3:
     title: Task-Oriented Communication for Multi-Device Cooperative Edge Inference
     authors: [Jiawei Shao, Yuyi Mao, Jun Zhang]

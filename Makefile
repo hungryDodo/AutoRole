@@ -38,6 +38,9 @@ UNIT_TESTS := \
 	tests/test_casas_queue_ring_runner.py \
 	tests/test_casas_common_receiver.py \
 	tests/test_casas_decoder_utility.py \
+	tests/test_casas_pendingrecord.py \
+	tests/test_casas_pendingrecord_c.py \
+	tests/test_casas_pendingrecord_runner.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
