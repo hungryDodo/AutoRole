@@ -116,6 +116,14 @@ conditional protocol effect. Temporal composition, class support, normalization
 and feature coverage still differ; this is neither a pure label-reuse effect nor
 a role contribution. The separately versioned summary adapter corrects only a
 component-name parser and preserves the original failed summary and verifier.
+`run_casas_query_authority.py` replaces global mode broadcasts with addressed,
+expiring six-byte grants. Nodes query only from a received token and their public
+clock; expiry pays for handover without free revocation. Persistent grants beat
+per-query grants for the fixed contextual policy under the original aggregate
+12-byte RX limit, while cyclic grants alone become worse. Full scalar-token and
+source-time replays confirm the trajectories, costs and quality tradeoffs. This
+qualifies a known persistent-interest protocol; the benefit of conditional
+allocation over a training-only public mixture remains unresolved.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
