@@ -208,9 +208,13 @@ def replay(arm, bindings):
     req(prepared_report["rows"] == len(X) and prepared_report["scenes"] == len(scenes) and prepared_report["uninitialized_rows"] == int((~valid).sum())
         and prepared_report["teacher_sha256"] == sha(utility.pilot.BASE / ("receiver_" + arm) / "model.json")
         and np.isclose(prepared_report["target_mean_entropy_nats"], entropy, rtol=2e-13, atol=2e-14)
-        and prepared_report["target_argmax_histogram"] == np.bincount(soft.argmax(1), minlength=CLASSES).tolist()
+        and prepared_report["target_argmax_histogram"] == np.bincount(saved["soft_targets"].argmax(1), minlength=CLASSES).tolist()
         and prepared_report["costs"] == {"teacher_counterfactual_alternatives": len(X) * CLASSES, "teacher_fused_classes": CLASSES,
                                           "teacher_replaced_features": 16, "source_history_node_updates": 86400 * NODES}, "prepare report")
+    saved_argmax = saved["soft_targets"].argmax(1)
+    literal_argmax = soft.argmax(1)
+    maximum_regret = float(np.max(soft.max(1)-soft[np.arange(len(soft)), saved_argmax]))
+    req(maximum_regret <= 2e-14, "saved target argmax outside independent numerical maximum")
     runtime_codes, float_codes = {}, {}
     scalers = []
     for objective_name in utility.OBJECTIVES:
@@ -232,7 +236,9 @@ def replay(arm, bindings):
             req(np.array_equal(W, z["W"]) and np.array_equal(bias, z["bias"]), "head quantization")
             for index, table in enumerate(tables(fitted)): req(np.array_equal(table, z["lut_" + str(index)]), "frontend LUT")
         logits = design @ fitted["theta"]
-        float_codes[objective_name] = logits.argmax(1).astype(np.uint8)
+        probability = np.exp(logits-logits.max(1, keepdims=True))
+        probability /= probability.sum(1, keepdims=True)
+        float_codes[objective_name] = probability.argmax(1).astype(np.uint8)
         _, runtime_codes[objective_name] = int8_codes(fitted, X, arm == "HIST")
         scalers.append((mean, std))
     req(np.array_equal(scalers[0][0], scalers[1][0]) and np.array_equal(scalers[0][1], scalers[1][1]), "hard soft scalers")
@@ -258,6 +264,9 @@ def replay(arm, bindings):
     req(gate == report[gate_key], "saved gate")
     return {"arm": arm, "prepared_fields_exact_except_negative_unknown_source_sentinel": True,
             "initialized_sources_exact_and_unknown_mask_negative": True, "teacher_targets_exact": True,
+            "saved_target_histogram_exact_from_saved_array": True,
+            "literal_target_argmax_mismatch_rows_at_numerical_ties": int(np.count_nonzero(saved_argmax != literal_argmax)),
+            "maximum_independent_probability_regret_of_saved_argmax": maximum_regret,
             "original_own_source_encoder_cache_exact": True, "both_student_certificates_exact": True,
             "runtime_head_and_all_37_luts_exact": True, "float_and_int8_caches_logprobabilities_scores_and_gate_exact": True,
             "gate": bool(gate), "scores": scores, "scope": "independent Python math replay; no optimizer trajectory or C-runtime proof claim"}
