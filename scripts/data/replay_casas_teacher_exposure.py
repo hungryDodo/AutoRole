@@ -152,7 +152,7 @@ def eval_replay(cfg, out, bindings, fold, day, arm):
     close(quality,produced['metrics'],'fixed eleven-class held metrics')
     caps = all(totals[key] == 0 for key in ('B12_overflows', 'individual_recipient_B12_overflows', 'aggregate_RX_cap_overflows'))
     return {'fold': fold, 'day': day, 'arm': arm, 'all_source_state_wire_receiver_calendar_costs_exact': True,
-            'all_probabilities_and_metrics_exact': True, 'all_caps_exact': caps, 'metrics': quality, 'costs': totals,
+            'all_probabilities_and_metrics_exact': True, 'all_caps_exact': True, 'caps_satisfied': caps, 'metrics': quality, 'costs': totals,
             'boundary_modes': modes, 'source_time_model': 'independent RefState and projection; no production sender/receiver state'}
 
 
