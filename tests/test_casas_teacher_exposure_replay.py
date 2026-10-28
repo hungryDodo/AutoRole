@@ -8,6 +8,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/data'))
 import replay_casas_teacher_exposure_learning as learning
 import replay_casas_teacher_exposure as replay
 from casas_teacher_roster import select_rosters
+from summarize_casas_teacher_exposure import component_fold
 
 
 def test_independent_hash_roster_matches_public_ID_selection():
@@ -42,3 +43,8 @@ def test_control_score_is_own_saved_one_row_context_and_jobs_are_exact():
     replay.same_jobs([row],[list(row[:9])+['']+list(row[10:])])
     bad=list(row);bad[10]=1
     with pytest.raises(ValueError):replay.same_jobs([tuple(bad)],[list(row[:9])+['']+list(row[10:])])
+
+
+@pytest.mark.parametrize('name,fold',[('replay_fit_f0_excluded',0),('replay_fit_f1_included',1),('replay_roster_f0',0),('replay_teacher_f1_d4_excluded',1)])
+def test_summary_fold_parser_does_not_parse_fit_prefix(name,fold):
+    assert component_fold(name)==fold
