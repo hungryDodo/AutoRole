@@ -69,6 +69,13 @@ without assigning that storage retrospectively to the old queue or measuring MCU
 The LIFO advantage persists under that common head; independent model, feature,
 probability, cost and metric replays agree. This controls head adaptation, while
 leaving source age, missingness and received-content pathways intertwined.
+`run_casas_decoder_utility.py` tests one train-only change in supervision: frozen
+fused-decoder counterfactual losses become local soft targets at the actual cached
+source clocks. Same-capacity hard-label and current-input cuts, full ridge certificates
+and separate literal-counterfactual/integer replays guard the comparison. The fixed
+one-round surrogate worsens joint training NLL relative to the original codes, so it
+closes before any new assessment. This rejects that surrogate and preserves the
+broader question of globally trained coding and paid resource state.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
