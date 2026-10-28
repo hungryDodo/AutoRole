@@ -56,6 +56,7 @@ UNIT_TESTS := \
 	tests/test_casas_lease_audit_replay.py \
 	tests/test_casas_teacher_roster.py \
 	tests/test_casas_teacher_exposure.py \
+	tests/test_casas_teacher_exposure_replay.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
