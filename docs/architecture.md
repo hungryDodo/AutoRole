@@ -84,6 +84,15 @@ separate-head LIFO retained as a quality guardrail. Both fixed priorities lose m
 and require more wire bytes and inspections. Independent full-timeline receiver, model,
 probability, metric and cost replays retain that negative result. This does not settle
 other content policies or the untested choice of a static node allocation.
+`run_casas_static_pair.py` then freezes a train-only selector over all 465 unordered
+node pairs with ten purged day folds, selecting pair [2,8] before assessment. Its
+generated C changes only the query declaration, charges the immutable two-byte pair
+descriptor (145 B logical, 146 B host), and retains the qualified raw/H30 machinery.
+Common and matched separate readouts were both certified and independently replayed.
+The static pair lowers NLL and TX bytes but lowers macro-F1 by about 0.08 in both
+readouts; both the primary-advantage and secondary empirical-tolerance gates are
+false. This is exploratory consumed-FIT development evidence, not confirmation or a
+role, int8-novelty, best-static, or population claim.
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
