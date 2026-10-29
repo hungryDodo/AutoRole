@@ -55,3 +55,12 @@ def test_frozen_model_loader_keeps_six_class_inference_contract(tmp_path):
     _,floating,_,_=parameters(cfg,'f12_cheap_raw')
     probabilities=predict_proba(floating,np.zeros((2,60)))
     assert probabilities.shape==(2,6) and np.array_equal(probabilities,np.full((2,6),1/6))
+
+
+def test_independent_scores_keep_six_classes_and_absolute_tolerance():
+    from replay_widar_endpoint_head import score,close
+    labels=np.asarray([0,1]);p=np.eye(6)[labels];trials=np.asarray(['g1_r1','g2_r1'])
+    metrics=score(labels,p,trials)
+    assert metrics['trial_NLL_nats']==0 and metrics['macroF1']==1/3
+    assert metrics['node_trials']==2 and len(metrics['confusion'])==6
+    with pytest.raises(ValueError):close(1000000.,1000000.+1e-8,'absolute tolerance')
