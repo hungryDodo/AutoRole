@@ -134,6 +134,14 @@ statistics and PCA, plus centered STFT support; forward filtering alone does not
 remove those dependencies. The next ordinary reference isolates coherent channel
 projection from incoherent power pooling under the existing causal windows.
 Operator correctness and complete cost accounting must precede any quality test.
+`data/widar_projection.py` implements the qualified local operators: incoherent
+power pooling, compiled uniform coherent combination, and a shared training-only
+rank-one complex projection. It retains the existing windows, masks, centering,
+frequency bins and int8 feature format. `qualify_widar_projection.py` binds each
+vector to its training repetition and accounts for projection, FFT and calibration
+work. Independent scalar packet math, direct DFT and SVD verify the retained
+inputs, covariances, features and costs. This qualification makes no quality or
+hardware-speed claim; the next pilot must train matched new heads for every arm.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
