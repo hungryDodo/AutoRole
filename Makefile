@@ -5,6 +5,8 @@ THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPEN
 
 UNIT_TESTS := \
 	tests/test_widar_frontend.py \
+	tests/test_widar_prefix.py \
+	tests/test_widar_endpoint.py \
 	tests/test_widar_perception.py \
 	tests/test_widar_reference.py \
 	tests/test_widar_csi.py \

@@ -26,12 +26,18 @@ class Stream:
     elapsed_us: np.ndarray
     offsets: np.ndarray
     canonical_i8: np.ndarray
+    coverage_cutoff_us: int | None = None
+    coverage_exact_endpoint: bool = False
+    coverage_first_later_header: bool = False
 
     def prefix_at(self, end_us: int) -> 'Stream':
         count = int(np.searchsorted(self.elapsed_us, end_us, side='right'))
+        cutoff = None if self.coverage_cutoff_us is None else min(self.coverage_cutoff_us, end_us)
         return replace(self, raw=self.raw[:int(self.offsets[count])], headers=self.headers[:count],
                        elapsed_us=self.elapsed_us[:count], offsets=self.offsets[:count + 1],
-                       canonical_i8=self.canonical_i8[:count])
+                       canonical_i8=self.canonical_i8[:count], coverage_cutoff_us=cutoff,
+                       coverage_exact_endpoint=bool(cutoff == end_us and np.any(self.elapsed_us[:count] == end_us)),
+                       coverage_first_later_header=False)
 
 
 def _member_cap(max_bytes: int) -> int:
@@ -55,11 +61,18 @@ def inflate_member(blob: bytes, entry: dict, expected_sha256: str, *, max_bytes:
     return raw
 
 
-def parse_stream(raw: bytes, *, max_bytes: int = 524288) -> Stream:
+def parse_stream(raw: bytes, *, max_bytes: int = 524288, cutoff_us: int | None = None) -> Stream:
+    """Parse headers through first coverage, decoding CSI only through cutoff.
+
+    Header-only first-pass coverage makes an insufficient cutoff fail without
+    touching any numeric CSI payload past (or before) the retained prefix.
+    """
     max_bytes = _member_cap(max_bytes)
     if not 0 < len(raw) <= max_bytes:
         raise ValueError('raw member cap')
-    headers, times, values, offsets = [], [], [], [0]
+    if cutoff_us is not None and (type(cutoff_us) is not int or cutoff_us <= 0):
+        raise ValueError('positive cutoff')
+    headers, times, frames, offsets = [], [], [], [0]
     pos = 0
     while pos < len(raw):
         if len(headers) >= 10000 or pos + 3 > len(raw):
@@ -80,13 +93,35 @@ def parse_stream(raw: bytes, *, max_bytes: int = 524288) -> Stream:
         if delta > 1000000:
             raise ValueError('local timestamp reset/order/gap qualification')
         times.append((times[-1] if times else 0) + delta)
-        decoded = decode_first_record(frame)
-        values.append(np.asarray(decoded['canonical_pairs'], np.int8).reshape(30, 3, 2).transpose(1, 0, 2))
         headers.append(row)
+        frames.append(frame)
         offsets.append(end)
+        if cutoff_us is not None and times[-1] > cutoff_us:
+            break
         pos = end
-    return Stream(raw, np.asarray(headers, np.int64), np.asarray(times, np.int64),
-                  np.asarray(offsets, np.int32), np.asarray(values, np.int8))
+    elapsed=np.asarray(times,np.int64);keep=len(headers)
+    exact=later=False
+    if cutoff_us is not None:
+        exact=bool(np.any(elapsed==cutoff_us));later=bool(np.any(elapsed>cutoff_us))
+        if not (exact or later):raise ValueError('insufficient cutoff coverage')
+        keep=int(np.searchsorted(elapsed,cutoff_us,side='right'))
+    values=[]
+    for frame in frames[:keep]:
+        decoded=decode_first_record(frame)
+        values.append(np.asarray(decoded['canonical_pairs'],np.int8).reshape(30,3,2).transpose(1,0,2))
+    prefix_raw=raw[:offsets[keep]]
+    return Stream(prefix_raw,np.asarray(headers[:keep],np.int64),elapsed[:keep],np.asarray(offsets[:keep+1],np.int32),
+                  np.asarray(values,np.int8),cutoff_us,exact,later)
+
+
+def windows_through(stream: Stream, deadline: int) -> np.ndarray:
+    """Explicit closed 100 ms endpoints, including a sparse final interval."""
+    if type(deadline) is not int or deadline <= 0 or deadline % 100000:
+        raise ValueError('deadline')
+    covered = stream.coverage_cutoff_us if stream.coverage_cutoff_us is not None else (int(stream.elapsed_us[-1]) if len(stream.elapsed_us) else 0)
+    if covered < deadline:
+        raise ValueError('deadline coverage')
+    return np.arange(1,deadline//100000+1,dtype=np.int64)*100000
 
 
 def round_even_ratio(numerator: int, denominator: int) -> int:
