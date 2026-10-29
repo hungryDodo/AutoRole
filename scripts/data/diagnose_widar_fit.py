@@ -15,9 +15,14 @@ def require(ok,message):
     if not ok:raise ValueError(message)
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def bind(p,purpose):return file_evidence(Path(p),purpose=purpose)
-def load_fit_inputs():
+def load_fit_inputs(*,load_models=True,source_keys=None):
     head,_=repository_state(ROOT);cfg=yaml.safe_load(committed_bytes(CONFIG,ROOT,head))
     require(cfg['schema']=='autorole.widar-fit-diagnosis.v1','frozen diagnosis config')
+    require(type(load_models) is bool,'explicit model-loading flag')
+    permitted=cfg['information']['FIT_NPZ_keys']
+    numeric_keys=permitted if source_keys is None else tuple(source_keys)
+    require(len(numeric_keys)==len(set(numeric_keys)) and set(numeric_keys)<=set(permitted)
+            and {'cheap_i32','heavy_i8','window_ends_us'}<=set(numeric_keys),'source key allowlist subset')
     parent=None
     with (ROOT/'EXPERIMENT_INDEX.jsonl').open('rb') as stream:
         for line in stream:
@@ -50,15 +55,16 @@ def load_fit_inputs():
     for m in selected:
         path=verified(m['arrays']['path'],'FIT member arrays')
         require(sha(path)==m['arrays']['sha256'],'manifest/index same FIT array')
-        with np.load(path,allow_pickle=False) as z:arrays={k:z[k].copy() for k in cfg['information']['FIT_NPZ_keys']}
+        with np.load(path,allow_pickle=False) as z:arrays={k:z[k].copy() for k in numeric_keys}
         require(arrays['cheap_i32'].shape==(m['windows'],13) and arrays['heavy_i8'].shape==(m['windows'],16) and m['windows']>=4,'FIT complete windows')
         units.append(dict(meta={k:m[k] for k in ('gesture','repetition','receiver','trial_id','records','windows')},arrays=arrays))
     models={}
-    for profile in ('cheap','full'):
-        models[profile]={}
-        for kind in ('float','quantized'):
-            path=verified(ROOT/cfg['parent']['model_base']/profile/(kind+'_model.npz'),'unchanged FIT model')
-            with np.load(path,allow_pickle=False) as z:models[profile][kind]={k:z[k].copy() for k in cfg['information'][kind+'_model_NPZ_keys']}
+    if load_models:
+        for profile in ('cheap','full'):
+            models[profile]={}
+            for kind in ('float','quantized'):
+                path=verified(ROOT/cfg['parent']['model_base']/profile/(kind+'_model.npz'),'unchanged FIT model')
+                with np.load(path,allow_pickle=False) as z:models[profile][kind]={k:z[k].copy() for k in cfg['information'][kind+'_model_NPZ_keys']}
     return dict(config=cfg,units=units,models=models,input_bindings=bindings)
 
 def diagnose_profile(profile,inputs,out):

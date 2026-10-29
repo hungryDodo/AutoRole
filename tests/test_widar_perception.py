@@ -158,6 +158,11 @@ def test_FIT_loader_never_opens_missing_DEV_archives(tmp_path,monkeypatch):
     assert len(loaded['units'])==24
     assert all(u['meta']['repetition']<=2 for u in loaded['units'])
     assert not (root/'MISSING_DEV.npz').exists()
+    source_keys=('cheap_i32','heavy_i8','window_ends_us')
+    restricted=diagnosis.load_fit_inputs(load_models=False,source_keys=source_keys)
+    assert restricted['models']=={}
+    assert all(set(u['arrays'])==set(source_keys) for u in restricted['units'])
+    assert sum(x['path'].endswith('.npz') for x in restricted['input_bindings'])==24
 
 
 def test_independent_diagnostic_grid_reasons_have_correct_shape_and_denominators():
