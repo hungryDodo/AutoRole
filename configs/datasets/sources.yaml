@@ -234,6 +234,7 @@ research_sources:
     supported_claim: Shared_localhistory_GRU_role_selector_assigns_roles_every_csteps_andprimitive_rolepolicies_act_eachstep_with_CTDE_QMIX_training.
     limitation: Paperdoesnot_establish_AutoRole_homogeneous_environmental_sharedint8_deployment_orour_paid_sensing_message_state_cost_controls;absence_inthispaper_is_not_novelty_proof.
     consequence: Slowrole_fastaction_structure_already_priorart;require_specific_budgeted_resource_protocol_orlearning_increment_andexact_compilation_parity_before_roleattribution.
+    latest_bounded_review: Root20261029_rechecked_primaryarXiv2010.01523v1_Sections2point1_2point2_actionspace_factorization_slow_roles_andlearning_transfer_motivation;generic_structured_learning_claim_without_specificmatchedcontrol_delta_is_not_admitted_no_reproduction.
   wang_roma_2020:
     title: "ROMA: Multi-Agent Reinforcement Learning with Emergent Roles"
     url: https://proceedings.mlr.press/v119/wang20f.html
@@ -246,11 +247,12 @@ research_sources:
   nayyar_mahajan_teneketzis_common_information_2012:
     title: "Decentralized Stochastic Control with Partial History Sharing: A Common Information Approach"
     url: https://arxiv.org/abs/1209.1695
-    verified: "2026-10-25"
-    source_status: PrimaryarXiv_v1_20120908_abstract_andAshutoshNayyar_AdityaMahajan_DemosthenisTeneketzis_authors_verified_root;not_full_dynamicprogram_reproduction.
+    verified: "2026-10-29"
+    source_status: PrimaryarXiv_v1_20120908_abstract_SectionsII_III_IVA_Theorem4_rechecked_root;not_dynamicprogram_reproduction.
     supported_claim: Shared_partialhistory_defines_coordinator_prescriptions_mapping_eachcontrollers_localinformation_to_actions_andan_equivalent_coordinator_POMDP.
     limitation: Generalstructural_result_doesnot_establish_finitebit_int8_sensing_protocol_orloss_safe_rolehandover;generic_publiccoordination_is_not_new.
     consequence: Finite_toy_checks_paidcoordination_information_andlabelinvariance_only;exactcompiled_state_control_must_equal_candidate_andcannot_be_required_to_lose.
+    latest_bounded_review: Theorem4_uses_conditional_distribution_of_state_andlocalmemories_given_commonhistory_as_sufficient_information_state;SectionIVB_requires_commoninformation_amongall_relevantcontrollers_pairwise_senderreceiver_history_not_automatically_global. No_finitebit_compression_orAutoRolecost_advantage_imported.
   sensorscope_icassp_2008:
     title: Assessing the challenges of environmental signal processing through the SensorScope project
     url: https://infoscience.epfl.ch/bitstreams/39c75605-54fb-449d-9859-7ec7a1867ad6/download

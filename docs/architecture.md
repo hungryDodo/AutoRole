@@ -132,6 +132,55 @@ replays pass. This closes actor investment on that fixed action set. A new codec
 must distinguish exact raw-record knowledge from lossy code history, account for
 its retained reconstruction state, and include a generic encoder with the same
 local grant/transmission transcript before any role or int8 contribution claim.
+`run_codec_state_semantics.py` checks that distinction in a finite source-free
+instrument. Literal sender and wire-only receiver states agree after grants,
+authorized silence, raw-ring overwrite and reference expiry. A separate literal
+replay and rational state DP verify all 1,104 codebooks. Observation-only,
+ordinary temporal, structured delta and generic finite-state families have the
+same optimum under this IID law; the delta family compiles into the generic
+family exactly. A received lossy code can correspond to several raw windows.
+The mask-only counterexample also changes the grant transcript, so it cannot
+establish an advantage over a comparator with matched information. The six-byte
+host ABI sketch excludes model parameters and inference scratch; it is not a
+full node RAM qualification. These are semantic and class-inclusion results,
+not native efficacy or a new coding contribution. Exact results and their
+independent checks are retained under
+`outputs/p1r_activity/codec_state_semantics_v1/replay_summarize/result.json`.
+
+For the proposed bounded common-code state, write the sender state as
+`s=(raw_ring,pending,ref,age,token,clock)`. Its legal inputs are its own new bit,
+literal received grant and local clock; its own transmitted code is derived
+locally. Each tick shifts and masks the private ring/pending fields, ages and
+expires the reference, receives a next-tick token, and conditionally emits a
+code or authorized empty response before consuming the token. A generic
+transcript-state implementation can use `g=s`, the same initialization and the
+same update function. Induction over the six legal epochs preserves every
+state, report and decision; 621's literal traces and compiled descriptors check
+the construction. This is an ordinary reference-cache FSM, with no state
+compression rule beyond what that optimized generic implementation also uses.
+
+| Accounted finite-instrument component | Proposed state | Matched generic implementation |
+| --- | --- | --- |
+| Live state fields in `semantics/layout.json` | 13 logical bits; 6 bytes in the demonstrated host ABI | Identical fields and layout |
+| Read-only codebook descriptors (`F`, `U` in the config) | 6 + 4 effective bits | Identical descriptors |
+| State update and temporary values | Same transition graph | Same transition graph |
+| Decoder reference and expiry | Retained at the receiver | Identical receiver state |
+
+This construction establishes no positive storage or update-work saving over
+the matched implementation; it does not measure host runtime or qualify full
+scratch/MCU memory. A future compression proposal must name a different rule,
+show decision preservation or a bounded error, and retain a saving after
+ordinary state minimization. The general common-information formulation
+already covers coordination through shared histories and sufficient states
+([Nayyar et al., §§II–III, §IV-A, Theorem 4](https://arxiv.org/pdf/1209.1695v1)).
+Its information is common to all relevant controllers; a pairwise sender/server
+transcript is not automatically common to other nodes. Slower role selection,
+restricted action spaces and proposed learning/transfer benefits also already
+appear in [RODE, §§2.1–2.2](https://arxiv.org/pdf/2010.01523v1). Neither supplies
+a new AutoRole cost or learning delta. The current coding contribution is
+closed; these semantic components remain available for a different, explicitly
+specified hypothesis.
+
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
 `run_dipco_base_pilot.py` keeps provided utterance-interval targets private and
