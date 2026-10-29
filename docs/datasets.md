@@ -361,6 +361,18 @@ model selection but cannot be called globally blind or fresh. The three body sit
 sensing locations but do not define a measured radio topology, so the source can test causal
 sensing/compute/reporting hypotheses only with explicitly modeled communication and work.
 
+The 649 document audit confirms the provider's millisecond timestamp, three acceleration blocks
+in mg, and labels 0 (outside experiment), 1 (non-freeze), and 2 (freeze). The related original
+[BODYNETS 2009 study](https://eudl.eu/pdf/10.4108/ICST.BODYNETS2009.5852) describes a central
+wearable computer, four-second context, half-second updates, and auditory-cueing off/on sessions.
+Its video-derived annotation and two-second evaluation tolerance do not establish physical
+onset accuracy or network latency. The browser exposed the primary paper, while both host
+download attempts returned 403; exact paper bytes and identity with the UCI-cited 2010 export
+remain unverified. Uniform sensor-class descriptions do not establish chip/range/calibration
+equivalence. Retrospective scheduling must hold recorded trajectories fixed and cannot claim a
+new controller's clinical or physical effect. Existing high-rate-mask and conditional-risk
+families remain closed; a different delivered-output task requires its own explicit contract.
+
 ### FoG-STAR
 
 Zenodo record [`17838806`](https://zenodo.org/records/17838806), DOI

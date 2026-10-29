@@ -2626,6 +2626,7 @@ datasets:
         destination: _downloads/daily+and+sports+activities.zip
   daphnet_fog:
     title: UCI Daphnet Freezing of Gait
+    fast_contract_649: UCIproviderHTML_channelorder_ms_mg_3accelblocks_label0outside1nonfreeze2freeze_CCBY4_verified. RelatedoriginalBODYNETS2009_DOI10.4108/ICST.BODYNETS2009.5852_browserparsed8pagePDFonly_bothhostPDF/landing403retained_exactbytes_andUCI2010exportidentity_UNKNOWN. Centralwearableprocessing_64Hz_4scontext_point5sstep_shankonlyonline_RAS_OFF/ONsessions_videoannotations_point5sframes2stolerance;notsharedlocalint8_physicalonsetaccuracy_ornewcontrollerclinicaleffect. Hardwarechip_range_calibrationequivalence_UNKNOWN. Historical1to6consumed7to10CLOSED_oldmaskedhighrate_conditionalrisk_residualroutesCLOSED. Onlysourcefree_newdeliveredoutput_task_spec_admitted_no_newvalues_models_orfits;allhistory_outputrouting_cache_andincumbent/inflightcosts_mustbepaid.
     root_dir: daphnet_fog
     access: automatic
     source_page: https://archive.ics.uci.edu/dataset/245/daphnet+freezing+of+gait
