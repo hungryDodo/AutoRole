@@ -148,6 +148,7 @@ def main():
         config=ev(CONFIG,'prospective frozen challenge'),provenance=dict(commit=head,git_status=dirty.splitlines()))
     try:result.update(review(cfg,out) if a.stage=='review' else evaluate(cfg,a.stage,out),complete=True)
     except Exception as error:result['terminal_error']=type(error).__name__+': '+str(error)
+    result['artifacts']=[ev(p,'fresh endpoint audit output') for p in sorted(out.iterdir()) if p.is_file()]
     require(sum(p.stat().st_size for p in out.rglob('*') if p.is_file())+len(json.dumps(plain(result)))<=8<<20,'stage cap')
     write_exclusive_json(out/'result.json',plain(result))
     print(json.dumps({k:result.get(k) for k in ('complete','case','challenge_passed','int8_guard','terminal_error')}));return 0 if result['complete'] else 1
