@@ -1,4 +1,13 @@
 research_sources:
+  fast_role_task_and_delay_value_648:
+    verified: "2026-10-29"
+    OD_DOG: Golovin_Faulkner_Krause_IPSN2010_authorhosted12pageprimary_PDF8to9_Sec6_localobservationdependent_activation_andcostedthresholdgame. Localpayoff_estimate_neednotbeAutoRole_expensivefrontend;genericprivatecue_threshold_cost_notnew. PDF9payoff_parentheses_visuallychecked_Fig3_andfootnote6_global_game_nearoptimality_leftopen_noguarantee_imported.
+    OD_DOG_url: https://www.cs.cmu.edu/~dgolovin/papers/ipsn10.pdf
+    query_timing: Holm_et_al_arXiv2306point03750v1_PDF6Eq19_taskspecific_MSEgain_Eq21querytime_reward_PDF7Eq22to23_longhorizon_policy. Futurequerytiming_andnonlinear_taskvalue_alreadyprior;centralbelief/queryhistory_assumptions_notprivate_tokenownership.
+    query_timing_url: https://arxiv.org/pdf/2306.03750v1
+    delay_gain: Tran_Mahmood_Gidlund_arXiv2601point21482v1_Jan29_2026_PREPRINT_PDF3to4_IVB_unnumbered_delayconditionedgain_andbenefitcost_PDF4IVC_covariance_anddelayhistorystate_reward;PDF3Eq14to16_areposteriorfusion_notgain. No_theorem_approximation_orperformance_validation_orphysicalgain_imported.
+    delay_gain_url: https://arxiv.org/pdf/2601.21482v1
+    implication: Genericprivatecue_delayaware_value_futurequery_andpersistentstate_notstandalone_contribution. Rank1arrivalNET_request_onlyconditional_newnative_task_contract_audit_no_actor_orfits_noglobalnoveltyfrom3works. Daphnetcontinuouslabels_candidate_hardwareequivalence_andclosedfamilydifference_unverified;FoGSTARstale_unopenedtest_wording_corrected_fromhistoricalindex_no_valuesopened.
   costed_activity_sensor_selection_646:
     verified: "2026-10-29"
     IDSS: Yang_et_al_AAAI2020_DOI10.1609/AAAI.V34I01.5461_fullprimary_Eq3to12_nextinstance_subset_from_alreadypaidselectedobservations_andposterior_state_notstateless_orfree_currentallfeatures;objectiveCE_plus_lambda_sensorcount_divK_noexplicit_switchingpenalty. Retainasstrongcausal_dynamicselectionreference_notAutoRoleperformance_ormethodreproduction.
@@ -2654,6 +2663,7 @@ datasets:
       test_subjects: [21, 15, 20, 5, 11, 2]
       commitment_sha256: bf4984337959e6e1710d136cbf4d5d53bb8a22a2667b2d70da81610529e8fd2f
       first_pilot_boundary: fit_and_tune_only_test_outcomes_unopened
+    current_boundary_audit_648: Originalscientific_split_andfirst_pilot_boundary_arehistorical_notcurrent_freshness. Indexedautorole-p1r-fogstar-paid-local-bid-test-confirmation-20260902_consumedall6testsubjects_andrejectedfrozenbidder;autorole-p1r-fogstar-robust-raw-pooling-20260903_closedmainroute_andfurthertuning. Testoutcomesconsumed_CLOSED_to_newselection_rescoring_orfreshconfirmation;no_newsourcevalue_orarchiveaccess_in648metadataaudit.
     files:
       - name: sensor_data
         url: https://zenodo.org/api/records/17838806/files/sensor_data.csv/content

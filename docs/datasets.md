@@ -374,11 +374,15 @@ node-to-phone losses, not a peer-to-peer relay trace.
 
 Before decoding sensor outcomes, the literal subject IDs 1--22 were ranked by SHA-256 using salt
 `autorole-fogstar-subject-split-v1`. The frozen groups are fit
-`[3,8,17,9,12,22,19,1,4,6,18]`, tune `[7,16,10,13,14]`, and unopened test
-`[21,15,20,5,11,2]`. The first pilot may inspect only fit/tune outcomes and must split by subject,
-session and task before windows. It asks whether real context, severity transitions and BLE gaps
-create a task/work opportunity beyond fixed single-/multi-node sensing; source admission alone
-does not authorize a role, peer-radio, BLE-energy or clinical claim.
+`[3,8,17,9,12,22,19,1,4,6,18]`, tune `[7,16,10,13,14]`, and initially unopened test
+`[21,15,20,5,11,2]`. The original first-pilot boundary allowed only fit/tune outcomes, with splits
+by subject, session and task before windows. The later indexed
+`autorole-p1r-fogstar-paid-local-bid-test-confirmation-20260902` consumed all six test subjects
+and rejected the frozen bidder. Subsequent fit-only fusion and pooling diagnostics culminated in
+`autorole-p1r-fogstar-robust-raw-pooling-20260903`, which closed the main route and further tuning.
+These historical test outcomes are consumed and closed to new selection or rescoring here;
+they supply no fresh confirmation for a new mechanism. The original split is retained for
+provenance. Source admission does not authorize a role, peer-radio, BLE-energy or clinical claim.
 
 ```bash
 uv run python scripts/data/download_datasets.py --dataset fog_star
