@@ -318,6 +318,16 @@ development protocol must retain subject/activity groups, distinguish dataset sa
 physical availability, and account for paid inputs. No measured peer-radio topology, packet
 ledger or energy trace is supplied.
 
+The authenticated historical DSADS design result evaluates masked reconstruction and
+next-window forecasting under source-weighted transfer; it does not establish 19-class activity
+classification or shared local int8 quality. Its embedded semantic configuration verifies design
+LOSO over subjects 1–5 and training-fold normalization, but the exact original configuration bytes
+and complete feature contract remain unrecovered. The separately frozen
+`configs/tasks/dsads_three_unit_perception_v1.yaml` specifies an ordinary T/RL/LL classification
+prerequisite with fixed features and ten new heads; it opens no reserved subjects and admits no
+role mechanism. Dynamic sensor selection and stable finite-state sampling already have prior
+methods, including IDSS and AdaSense; they must be treated as strong references and controls.
+
 ### UCI Daphnet Freezing of Gait
 
 UCI dataset [`245`](https://archive.ics.uci.edu/dataset/245/daphnet+freezing+of+gait),
