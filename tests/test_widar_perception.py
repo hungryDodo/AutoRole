@@ -78,3 +78,83 @@ def test_independent_sixclass_integer_accumulator_and_trial_denominator():
     y=np.zeros(10,np.int64);p=np.full((10,6),.02);p[:,0]=.9;p[-1]=[.1,.18,.18,.18,.18,.18]
     r=independent.score(y,p,np.asarray(['long']*9+['short']))
     assert abs(r['trial_NLL_nats']-(-np.log(.9)-np.log(.1))/2)<1e-12
+
+def test_diagnostic_repeatability_and_zero_denominator_are_explicit():
+    from autorole.models.widar_fit_diagnostics import pair_statistics
+    meta=[dict(gesture=g,repetition=d,receiver=r) for g in range(1,7) for d in (1,2) for r in (1,2)]
+    centers=np.asarray([[m['gesture'],0.] for m in meta])
+    report=pair_statistics(centers,meta)
+    assert len(report['cross_repetition'])==72 and len(report['cross_receiver'])==12
+    for r in ('1','2'):
+        assert report['receivers'][r]['same_mean_distance']==0
+        assert report['receivers'][r]['different_over_same'] is None
+        assert report['receivers'][r]['nearest_correct']==6
+    assert report['cross_repetition'][0]['distance']==0
+    assert report['cross_repetition'][1]['distance']==.5
+
+
+def test_diagnostic_quantization_factorial_is_additive_and_tie_safe():
+    from autorole.models.widar_fit_diagnostics import factorial_logits
+    theta=np.zeros((3,6));theta[:2,:2]=[[1,0],[0,1]]
+    model=dict(W=(theta[:-1]*127).astype(np.int8),bias=np.zeros(6,np.int32),
+               input_scale=1/127,weight_scale=1/127)
+    a=factorial_logits(np.asarray([[1.,0.],[.003,0.],[0.,0.]]),theta,model)
+    np.testing.assert_allclose(a['input_error']+a['weight_error']+a['interaction'],a['total_error'],atol=1e-12)
+    assert np.all(a['pred00']==0) and a['margin00'][-1]==0
+    assert not (a['pred11']!=a['pred00']).any()
+
+
+def test_diagnostic_cross_terms_cannot_be_omitted():
+    from autorole.models.widar_fit_diagnostics import factorial_logits
+    theta=np.arange(18,dtype=float).reshape(3,6)*.037
+    weights=np.rint(theta[:-1]*20).astype(np.int8);bias=np.rint(theta[-1]*127*0.05).astype(np.int32)
+    model=dict(W=weights,bias=bias,input_scale=1/127,weight_scale=.05)
+    a=factorial_logits(np.asarray([[.0031,-.0071],[.211,.833]]),theta,model)
+    assert np.max(np.abs(a['interaction']))>0
+    np.testing.assert_allclose(a['interaction'],a['expected_interaction'],rtol=0,atol=1e-12)
+
+def test_FIT_loader_never_opens_missing_DEV_archives(tmp_path,monkeypatch):
+    import hashlib,json,sys,yaml
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import diagnose_widar_fit as diagnosis
+    cfg=yaml.safe_load(diagnosis.CONFIG.read_text())
+    def artifact(path):
+        return dict(path=str(path.relative_to(tmp_path)),size_bytes=path.stat().st_size,
+                    sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    root=tmp_path/'parent';root.mkdir();feature=root/'FIT.npz'
+    np.savez(feature,canonical_i8=np.zeros((4,3,30,2),np.int8),
+             elapsed_us=np.arange(4,dtype=np.int64)*100000,
+             window_ends_us=np.arange(1,5,dtype=np.int64)*100000,
+             cheap_i32=np.zeros((4,13),np.int32),heavy_i8=np.zeros((4,16),np.int8),
+             grid_valid=np.ones((4,100),np.uint8))
+    feature_binding={**artifact(feature),'path':str(feature)}
+    members=[]
+    for g in range(1,7):
+        for d in range(1,5):
+            for r in (1,2):
+                members.append(dict(gesture=g,repetition=d,receiver=r,trial_id=f'g{g:02d}_d{d:02d}',
+                    split='FIT' if d<=2 else 'DEV',windows=4,records=4,
+                    arrays=feature_binding if d<=2 else dict(path=str(root/'MISSING_DEV.npz'),size_bytes=1,sha256='0'*64)))
+    prepare=root/'prepare.json';prepare.write_text(json.dumps(dict(complete=True,members=members)))
+    review=root/'review.json';review.write_text('{}')
+    artifacts=[artifact(feature),artifact(prepare)]
+    for profile,dim in [('cheap',52),('full',116)]:
+        folder=root/'fit'/profile;folder.mkdir(parents=True)
+        f=folder/'float_model.npz';q=folder/'quantized_model.npz'
+        np.savez(f,theta=np.zeros((dim+1,6)),mean=np.zeros(dim),std=np.ones(dim),class_weights=np.ones(6))
+        np.savez(q,W=np.zeros((dim,6),np.int8),bias=np.zeros(6,np.int32),input_scale=1/127,weight_scale=1/127)
+        artifacts.extend([artifact(f),artifact(q)])
+    row=dict(id=cfg['parent']['id'],raw_result='parent/review.json',
+             raw_result_sha256=artifact(review)['sha256'],artifacts=artifacts)
+    line=json.dumps(row).encode();(tmp_path/'EXPERIMENT_INDEX.jsonl').write_bytes(line+b'\n')
+    cfg['parent'].update(index_row_sha256=hashlib.sha256(line).hexdigest(),result='parent/review.json',
+        result_sha256=artifact(review)['sha256'],prepare='parent/prepare.json',
+        prepare_sha256=artifact(prepare)['sha256'],model_base='parent/fit')
+    monkeypatch.setattr(diagnosis,'ROOT',tmp_path)
+    monkeypatch.setattr(diagnosis,'repository_state',lambda root:('synthetic',''))
+    monkeypatch.setattr(diagnosis,'committed_bytes',lambda *args:yaml.safe_dump(cfg).encode())
+    loaded=diagnosis.load_fit_inputs()
+    assert len(loaded['units'])==24
+    assert all(u['meta']['repetition']<=2 for u in loaded['units'])
+    assert not (root/'MISSING_DEV.npz').exists()
