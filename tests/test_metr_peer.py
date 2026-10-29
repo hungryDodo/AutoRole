@@ -79,3 +79,21 @@ def test_driver_costs_charge_warmup_terminal_sends_and_routing_storage():
     assert fast['sender_inflight_bytes_per_node'] == [12] * 207
     assert local['TX_bytes'] == local['RX_bytes'] == 0
     assert local['receiver_cache_bytes_each_node'] == 0
+
+
+def test_independent_closed_form_cache_matches_parsed_wire_features(monkeypatch):
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / 'scripts/data'))
+    spec = importlib.util.spec_from_file_location('metr_peer_replay', root / 'scripts/data/replay_metr_paid_peer.py')
+    replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
+    monkeypatch.setattr(replay, 'NODES', 2)
+    q = np.arange(60, dtype=np.int8).reshape(30, 2)
+    valid = np.ones_like(q, dtype=bool); valid[7, 1] = False; q[7, 1] = 0
+    peers = np.array([1, 0]); rows = np.array([11, 12, 23, 29]); states = replay.ema(q, valid)
+    for period in [1, 12]:
+        packets = build_packets(q, valid, peers, 1, period)
+        assert replay.wire_audit(q, valid, peers, 1, period, 31) == packet_audit(packets, partition_stop=31)
+        for mode in ['local', 'age', 'self', 'peer']:
+            independent = replay.features(q, valid, rows, peers, period, mode, 1, states)
+            primary = feature_batch(q, valid, rows, peers, period, mode, 1)
+            np.testing.assert_array_equal(independent, primary)
