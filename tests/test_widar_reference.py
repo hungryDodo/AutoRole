@@ -77,3 +77,21 @@ def test_fold_training_never_uses_other_repetition_features_or_labels():
         after=fit_training_repetition(changed,targets,repetitions,train,opts)
         for key in ('theta','mean','std','class_weights'):
             assert np.array_equal(before[key],after[key])
+
+
+def test_independent_reference_history_objective_and_integer_golden_values():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import replay_widar_reference as proof
+    cheap,heavy=fixture()
+    raw,*_=proof.literal_rows(cheap,heavy,'full','raw')
+    centered,refs,flags,stream,host=proof.literal_rows(cheap,heavy,'full','centered')
+    assert np.array_equal(centered,proof.compiled_from_raw(raw,'full'))
+    assert centered.shape==(3,124) and stream==24 and host==48
+    assert np.array_equal(centered[0,[6,7,8,12]],np.zeros(4))
+    theta=np.vstack((np.eye(6),np.zeros(6)))
+    qx,W,bias,sx,sw,acc=proof.quantize(theta,np.ones((1,6)))
+    assert np.array_equal(acc,np.full((1,6),16129,np.int32))
+    loss,gradient=proof.objective(np.zeros((3,6)),np.zeros((6,2)),np.arange(6),np.ones(6),.001)
+    assert abs(loss-np.log(6))<1e-12 and np.linalg.norm(gradient)<1e-12
