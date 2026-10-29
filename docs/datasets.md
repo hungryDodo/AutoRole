@@ -137,6 +137,16 @@ observation mask. Speed units, timezone and upstream imputation causality
 remain unqualified. There is no model fit, quality score, density selection,
 native synchronization, energy, radio or role/int8 claim from this stage.
 
+Protocol 625 separately freezes raw-index FIT `[0,8064)`, DEV `[8064,12096)`
+and reserved `[12096,34272)` before new values. Each 12-tick local history and
+three-tick-ahead target stays inside its own partition. FIT and DEV are now
+consumed development; reserved METR values and all BAY values remain unopened.
+The shared 24-feature ridge baseline uses a fixed raw-unit quantizer, int8
+weights, int32 accumulation and integer requantization. All nodes sense and
+predict; no peer packets or role mechanism is involved. Target eligibility is
+still a processed benchmark mask. Descriptive week/day metrics do not turn
+correlated traffic windows into independent native confirmation.
+
 The separate [Mobile Century export](https://traffic.berkeley.edu/project/downloads/mobilecenturydata)
 documents 30-second per-lane loop counts/occupancy, Unix UTC and approximate
 station coordinates for its 2008 field test. Its registration and research-only,

@@ -14,6 +14,17 @@ currently claim an admitted end-to-end autonomous-role result.
 Reusable mechanisms live in `src/autorole/` and the corresponding host/firmware interfaces.
 Retained task-specific runners in `scripts/data/` and `src/autorole/train/` support bounded
 research or historical replay; their presence does not make a route current.
+
+The processed METR-LA route uses `data/pems_hdf.py` for guarded numeric HDF
+qualification and `models/local_forecast.py` for a shared local ridge/int8
+baseline. `scripts/data/fit_metr_local_forecast.py` enforces partition-local
+windows and retains training statistics, predictions and costs;
+`scripts/data/replay_metr_local_forecast.py` separately reconstructs authorized
+raw bytes, windows, model parameters and metrics. The fixed baseline protocol
+is `configs/tasks/metr_local_forecast_v1.yaml`. It introduces no peer packets or
+role mechanism; the active state and source register retain its consumed and
+reserved ranges and its processed-signal limits.
+
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
 retained evidence. Plaine Morte's clock-only audit found no all-13 overlap in its reserved
