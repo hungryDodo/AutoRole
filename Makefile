@@ -4,6 +4,7 @@ UV ?= $(HOME)/.local/bin/uv
 THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 UNIT_TESTS := \
+	tests/test_widar_headers.py \
 	tests/test_runtime_profile_capture.py \
 	tests/test_cell_shapes.py \
 	tests/test_checkpoint_selection.py \
