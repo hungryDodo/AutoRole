@@ -1,0 +1,68 @@
+schema: autorole.codec-state-semantics.v1
+status: frozen_sourcefree_finite_information_semantics_probe
+date: "2026-10-28"
+parent:
+  result: outputs/p1r_activity/casas_context_clock_v1/replay_summarize/result.json
+  sha256: 76ddf8f00f75ff6f79bf95942ccee663b14147f2bfd9e35a93cbace9393591a9
+  expected_context_gate: false
+scope: Sourcefree_semantic_validity_and_code_class_inclusion_not_native_or_spatialfield_performance_or_paper_admission
+model:
+  epochs: 6
+  raw_ring: 2
+  private_binary_histories: 64
+  grant_patterns: 8
+  uniform_joint_histories: 512
+  task: exact_current_two_bit_window_at_all_three_odd_epochs_including_no_grant
+  population: finite_mathematical_IID_product_not_sensor_data_or_Gaussian_spatial_simulation
+protocol:
+  grant_epochs: [0, 2, 4]
+  data_epochs: [1, 3, 5]
+  grant_byte: 0x80_OR_validfrom_only_immediate_next_odd_epoch
+  data_byte: 0x40_OR_binaryword_when_authorized_nonzero_window
+  authorized_zero_silence: exact_zero_current_window_empty_pending_response_resets_reference
+  ungranted_silence: conveys_no_raw_value
+  pending: rawring_overwrite_and_clear_after_response_disjoint_report_windows
+  reliability: mathematical_reliable_messages_not_measured_link_or_clock
+  common_state: reference_bit_age0to3_and_oneuse_token0to5_or_sentinel7
+  init: reference0_age3expired_token7
+  expiry: age_increment_once_per_epoch_age3_resets_reference0_TTL3_distinct_from_rawringH2
+  reset_transmissions: only_nonempty_code_transmissions_with_pretransmission_age3
+codebooks:
+  effective_data_alphabet: 2
+  physical_measurement: none_one_byte_logical_container_is_not_a_one_bit_wire_saving
+  F: six_binary_outputs_index3times_reference_plus_nonzero_window_minus1
+  U: four_binary_updates_index2times_reference_plus_word
+  base: eight_b_tables_F_b_OR_b_shift3_U10_observation_only_information_ablation
+  ordinary: sixtyfour_F_tables_U10_matched_transcript_conditioned_temporal_state
+  delta: eight_b_tables_F_b_OR_bXOR7_shift3_U6
+  generic: onethousandtwentyfour_Flow6_Uhigh4_tables_same_information_state_and_updates
+  total_rows: 1104
+  blocks: four_fixed_blocks276_rows_before_aggregation
+  compilation: delta_generic_descriptor_F_OR_Ushift6_must_tie_all_literal_states_and_transcripts
+analysis:
+  evaluator: exhaustive_receiver_prefix_transcript_equivalence_classes_private_truth_offline_only
+  raw_knownness: individual_raw_bits_only_if_all_compatible_raw_windows_agree
+  lossy_witness: authorized_nonempty_received_code_with_multiple_compatible_raw_windows
+  mask_witness: same_current_ownH2_actual_raw_knownmask_and_absent_token_but_different_commoncode_state_if_exists
+  fairness: observation_only_is_information_ablation_generic_has_same_local_grant_and_send_transcript
+  metrics: exact_Bayes_correct_integer_of1536_scored_windows_NLL_nats_per_window_paid_container_bytes_and_reference_reset_transmissions
+  IID_boundary: no_temporal_headroom_in_this_finite_law_is_not_evidence_against_native_temporal_opportunity
+  layout: thirteen_logical_bits_two_rounded_bytes_six_uint8_host_ABI_fields_not_Python_residency_or_MCU_or_complete_CASAS_NN_state
+  proposed153_154B_claim: unqualified_lossy_codes_do_not_establish_exact_raw_record_knowledge
+  admission: semantic_consistency_and_class_inclusion_only_no_actor_codec_novelty_native_int8_or_Goal_admission
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+  campaign_cap: 32
+  execution: root_only_serial_seven_producer_and_seven_independent_stages_plus_checks_registration
+evidence:
+  stages: [semantics, books0, books1, books2, books3, codebooks, summarize]
+  independent: separate_literal_semantics_and_Fraction_state_DP_no_engine_expected_value_calls
+  inputs: zero_native_values_zero_models_zero_network_or_hardware
+  retention: all1104_codebook_rows_semantic_witnesses_source_versions_commands_failures_and_single_existing_index
