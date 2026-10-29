@@ -109,6 +109,34 @@ Physical clock/hardware/radio qualification does not block designing that
 logical benchmark; it remains necessary for corresponding native claims.
 No HDF, speed/flow/occupancy arrays, account or terms acceptance was accessed.
 
+The separate 624 protocol subsequently acquires the author-linked METR-LA
+opaque HDF only: 57,038,056 bytes, local SHA-256
+`64784b76d6fb8ec9bff4b6decafb354da2bb37840468fdccee5044e511277c05`.
+The connector did not expose a provider digest; this is a local content pin,
+with unchanged before/after provider descriptors. Bounded immutable-reference
+segments preserve failed partial transfers and keep host stages within their
+limits. The explicit 64 MiB opaque-input cap is separate from 8 MiB derived
+outputs; this does not change other protocols' byte limits.
+
+The guarded host HDF reader binds all 207 columns in author order and inspects
+the global 34,272-row integer index without sorting or filling. It permits only
+numeric datasets and checks storage/chunk footprints before values. Unsupported
+NULL/array/object attributes are described without materialization; external,
+virtual, object-value and unsafe-chunk inputs are rejected. Only rows `[0,288)`
+were decoded: 59,616 finite cells, 3,032 zeros and 56,584 finite nonzero values;
+no NaN, infinity or negative values in that prefix. Separate raw-offset reads
+and scalar arithmetic reproduce the prefix bits, mask counts, index and station
+binding. HDF offset metadata still uses the same library, so this is not an
+independent HDF-format implementation.
+
+Those 288 rows are consumed development evidence. The METR suffix and all BAY
+values remain unopened under 624; a later task needs prospective FIT/DEV and
+confirmation partitions before further values. The actual pinned training
+caller uses zero as a loss sentinel, which does not establish a physical
+observation mask. Speed units, timezone and upstream imputation causality
+remain unqualified. There is no model fit, quality score, density selection,
+native synchronization, energy, radio or role/int8 claim from this stage.
+
 The separate [Mobile Century export](https://traffic.berkeley.edu/project/downloads/mobilecenturydata)
 documents 30-second per-lane loop counts/occupancy, Unix UTC and approximate
 station coordinates for its 2008 field test. Its registration and research-only,
