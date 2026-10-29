@@ -95,3 +95,58 @@ def test_independent_reference_history_objective_and_integer_golden_values():
     assert np.array_equal(acc,np.full((1,6),16129,np.int32))
     loss,gradient=proof.objective(np.zeros((3,6)),np.zeros((6,2)),np.arange(6),np.ones(6),.001)
     assert abs(loss-np.log(6))<1e-12 and np.linalg.norm(gradient)<1e-12
+
+def test_readout_point_requires_every_held_trial_and_exact_time():
+    import pytest
+    from autorole.models.widar_readout_position import point_indices
+    rows=[(g,d,r,t) for g in range(1,7) for d in (1,2) for r in (1,2) for t in (400000,700000,1000000)]
+    a=dict(labels=np.asarray([g-1 for g,d,r,t in rows],np.int64),
+           repetitions=np.asarray([d for g,d,r,t in rows],np.int8),receivers=np.asarray([r for g,d,r,t in rows],np.int8),
+           trials=np.asarray([f'g{g:02d}_d{d:02d}_r{r}' for g,d,r,t in rows]),
+           window_ends_us=np.asarray([t for g,d,r,t in rows],np.int64))
+    ix=point_indices(a,'f12',700000)
+    assert len(ix)==12 and np.all(a['repetitions'][ix]==2)
+    broken={k:v.copy() for k,v in a.items()};broken['window_ends_us'][ix[0]]=600000
+    with pytest.raises(ValueError,match='all12'):point_indices(broken,'f12',700000)
+
+
+def test_readout_prefix_cost_charges_initial_warmup_and_all_earlier_heads():
+    from autorole.models.widar_readout_position import prefix_cost
+    cheap=np.zeros((10,13),np.int32);cheap[:,0]=100
+    source=dict(meta=dict(records=1001,windows=10),work=dict(logged_bytes=1001*215),
+                arrays=dict(cheap_i32=cheap,elapsed_us=np.arange(1001,dtype=np.int64)*1000,
+                            window_ends_us=np.arange(1,11,dtype=np.int64)*100000))
+    full=prefix_cost(source,'full',1000000)
+    assert full['captured_records']==1001 and full['initial_records']==1
+    assert full['heavy_jobs']==10 and full['heavy_packet_decode_calls']==1010 and full['seed_redecodes']==9
+    assert full['FFT_transforms']==600 and full['scheduled_head_readouts']==7
+    assert full['head_MACs']==124*6*7
+    early=prefix_cost(source,'full',400000)
+    assert early['captured_records']==401 and early['heavy_packet_decode_calls']==404 and early['scheduled_head_readouts']==1
+    cheap_cost=prefix_cost(source,'cheap',1000000)
+    assert cheap_cost['captured_records']==1001 and cheap_cost['heavy_jobs']==cheap_cost['heavy_packet_decode_calls']==0
+    assert cheap_cost['head_MACs']==60*6*7
+    future=dict(meta=dict(records=1101,windows=11),work=dict(logged_bytes=1101*215),
+                arrays=dict(cheap_i32=np.vstack((cheap,cheap[:1])),elapsed_us=np.arange(1101,dtype=np.int64)*1000,
+                            window_ends_us=np.arange(1,12,dtype=np.int64)*100000))
+    assert prefix_cost(future,'full',400000)==early
+
+
+def test_readout_support_cannot_pool_away_one_failed_direction():
+    from autorole.models.widar_readout_position import compare_groups
+    groups=[]
+    for fold in ('f12','f21'):
+        rep=2 if fold=='f12' else 1
+        for profile in ('cheap','full'):
+            for t in (400000,700000,1000000):
+                nll=({400000:2.,700000:1.5,1000000:1.}[t] if profile=='full' else 2.)
+                f1=.6 if t==1000000 and profile=='full' else .4
+                units={f'g{g:02d}_d{rep:02d}_r{r}':dict(NLL_nats=nll) for g in range(1,7) for r in (1,2)}
+                groups.append(dict(fold=fold,profile=profile,deadline_us=t,
+                                   quality=dict(overall=dict(trial_NLL_nats=nll,macroF1=f1,per_node_trial=units))))
+    thresholds=dict(minimum_full_NLL_gain_t04_to_t10_nats=.05,maximum_full_F1_loss_t04_to_t10=.02,
+        minimum_cheap_minus_full_NLL_at_t10_nats=.05,maximum_full_F1_loss_vs_cheap_t10=.02,minimum_full_F1_t10=.4)
+    assert all(x['support'] for x in compare_groups(groups,thresholds).values())
+    bad=next(g for g in groups if (g['fold'],g['profile'],g['deadline_us'])==('f21','full',1000000))
+    bad['quality']['overall']['trial_NLL_nats']=2.1
+    assert not compare_groups(groups,thresholds)['f21']['support']
