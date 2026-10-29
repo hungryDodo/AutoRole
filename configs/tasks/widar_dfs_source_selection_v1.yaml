@@ -1,0 +1,14 @@
+schema: autorole.widar-dfs-source-selection.v1
+date: "2026-10-29"
+status: prospective_exact_source_names_from_catalog_before_payloads
+audit_config_sha256: d1a991f2d11483271bc1e56907fbd1de7c5172d22e7efba31c7312660cd4b73a
+catalog_sha256: 2f93a43e3a3cbbedfde57cf1f8619f9642eb52b09f77a886c54ea782d7709250
+members:
+  - DFSExtractionCode/get_doppler_spectrum.m
+  - DFSExtractionCode/csi_tool_box/csi_get_all.m
+  - DFSExtractionCode/csi_tool_box/get_scaled_csi.m
+  - DFSExtractionCode/tftb/mfiles/tfrsp.m
+  - DFSExtractionCode/README
+  - DFSExtractionCode/tftb/COPYING
+reason: DFS_entrypoint_packet_adapter_scaling_timefrequency_dependency_and_readme_license_text_ONLY_selected_by_filename_not_content_or_quality
+exclusions: All_other_members_opaque_including_all_demoCSI_dat_mat_arrays_binaries_and_models_no_code_execution
