@@ -160,6 +160,20 @@ Any distinct sensing-budget experiment must predeclare masks and budgets and
 keep inactive values and their underlying validity evaluator-only. The
 reserved suffix and BAY boundary are unchanged.
 
+Protocol 627 pairs continuous sensing with three fixed hash assignments of
+24-on/24-off acquisition at exactly half the per-node attempt budget. It copies
+both values and validity only at active positions. Persistent own last-valid
+caches prevent an artificial loss of history, and fresh peer reports carry
+acquisition timestamps. All fixed targets, including inactive nodes, remain
+scored. Sixteen shared predictors and hold/direct controls fail the primary
+criterion; all numerical-preservation guards pass. Eight split independent
+reports reproduce every model, rule, mask, wire stream, metric/cohort and cost.
+The original 25-second replay timeout is retained; smaller groups and scratch
+blocks recover within unchanged host limits. These remain consumed-source
+development results, with no new source, native-causality or physical-cost
+admission. A subsequent structural diagnostic is restricted to FIT and must be
+specified before inspecting its outputs.
+
 The separate [Mobile Century export](https://traffic.berkeley.edu/project/downloads/mobilecenturydata)
 documents 30-second per-lane loop counts/occupancy, Unix UTC and approximate
 station coordinates for its 2008 field test. Its registration and research-only,

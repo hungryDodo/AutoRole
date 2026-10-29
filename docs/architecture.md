@@ -30,6 +30,13 @@ is `scripts/data/evaluate_metr_paid_peer.py`; the separate
 `scripts/data/replay_metr_paid_peer.py` reconstructs cache timing, bytes,
 statistics, predictions, metrics and costs. Protocol 626 is a retained negative
 continuous-sensing screen, with no role actor or physical-radio claim.
+`data/metr_budget.py` applies explicit acquisition availability before history,
+EMA, last-valid state and message construction. The paired factorial runner
+`scripts/data/evaluate_metr_sensing_budget.py` reuses authenticated 626 inputs;
+`scripts/data/replay_metr_sensing_budget.py` independently reconstructs the
+observation masks, acquisition timing and all outputs. Its fixed 627 protocol
+is retained negative evidence; raw truth and validity at inactive positions
+remain evaluator-only, and cheap rule controls have separate cost accounting.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
