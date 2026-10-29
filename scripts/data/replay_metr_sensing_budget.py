@@ -106,6 +106,7 @@ def main():
   own={x:sha(committed_bytes(ROOT/x,ROOT,head))for x in OWN};cfg=yaml.safe_load(committed_bytes(ROOT/CFG,ROOT,head));old=yaml.safe_load(committed_bytes(ROOT/OLD,ROOT,head));prep=evidence(z.prepared)
   operations_raw=committed_bytes(ROOT/OPERATIONS,ROOT,head);operations=yaml.safe_load(operations_raw);own[OPERATIONS]=sha(operations_raw)
   assert operations['case_groups']=={'base':['simple','stateful'],'paid':['age','peer']}
+  replay_chunk=operations['statistics_chunk_anchors'];assert replay_chunk==144
   selected_arms=list(DIMS) if z.group=='all' else operations['case_groups'][z.group]
   assert cfg['schema']=='autorole.metr-sensing-budget.v1' and [cfg['partitions'][k] for k in ['FIT','DEV','RESERVED']]==[[0,8064],[8064,12096],[12096,34272]]
   assert prep['schema']=='autorole.metr-budget-prepared.v1' and prep['reserved_unopened']==[12096,34272]
@@ -144,11 +145,11 @@ def main():
    with np.load(folder/'model.npz',allow_pickle=False)as h:m={k:h[k]for k in h.files}
    with np.load(folder/'predictions.npz',allow_pickle=False)as h:pred={k:h[k]for k in h.files}
    G=np.zeros((D+1,D+1));c=np.zeros(D+1);n=0
-   for i in range(0,len(fitrows),576):
-    xrows=fitrows[i:i+576];x=feats(oq,ov,xrows,0,arm,e,lqf,lvf,ltf,(rqf,rvf,rtf)if arm in ('age','peer')else None).reshape(-1,D);ok=fv[xrows+3].reshape(-1);X=np.column_stack((np.ones(ok.sum()),x[ok].astype(float)/127));y=fq[xrows+3].reshape(-1)[ok].astype(float)/127;G+=X.T@X;c+=X.T@y;n+=len(y)
+   for i in range(0,len(fitrows),replay_chunk):
+    xrows=fitrows[i:i+replay_chunk];x=feats(oq,ov,xrows,0,arm,e,lqf,lvf,ltf,(rqf,rvf,rtf)if arm in ('age','peer')else None).reshape(-1,D);ok=fv[xrows+3].reshape(-1);X=np.column_stack((np.ones(ok.sum()),x[ok].astype(float)/127));y=fq[xrows+3].reshape(-1)[ok].astype(float)/127;G+=X.T@X;c+=X.T@y;n+=len(y)
    theta,_,rank,_=np.linalg.lstsq(G+np.diag([0.]+[n*.001]*D),c,rcond=None);w,b,s=qm(theta);integer=np.empty((len(rows),N),np.int8);floating=np.empty((len(rows),N),np.float32)
-   for i in range(0,len(rows),576):
-    selected=rows[i:i+576];x=feats(*observed['dev'][:2],selected,8064,arm,em,lq,lv,lt,(rq,rv,rt)if arm in ('age','peer')else None).reshape(-1,D);shape=(len(selected),N)
+   for i in range(0,len(rows),replay_chunk):
+    selected=rows[i:i+replay_chunk];x=feats(*observed['dev'][:2],selected,8064,arm,em,lq,lv,lt,(rq,rv,rt)if arm in ('age','peer')else None).reshape(-1,D);shape=(len(selected),N)
     integer[i:i+len(selected)]=ip(x,w,b,s).reshape(shape);floating[i:i+len(selected)]=np.clip(127*theta[0]+x@theta[1:],0,127).reshape(shape).astype(np.float32)
    retained={'integer':integer,'float':pred['floating']};scores=metric(retained,data['target'],data['eligible'],data['target_rows']);cohort=cohorts(retained,data,observed['dev'][2])
    ap={'rank_full':rank==D+1,'theta_max_abs_diff':ad(theta,m['theta']),'gram_max_abs_diff':ad(G,m['gram']),'cross_max_abs_diff':ad(c,m['cross']),'count_exact':n==int(m['count']),'weights_exact':np.array_equal(w,m['W']),'bias_exact':b==m['bias'],'shift_exact':s==int(m['shift']),'integer_exact':np.array_equal(integer,pred['integer']),'float_max_abs_diff':ad(floating,pred['floating']),'metrics_max_abs_diff':md(scores,result['metrics']),'cohorts_max_abs_diff':md(cohort,result['cohorts']),'cost_exact':costs(data,observed['dev'][2],observed['dev'][1],arm)==result['costs']}
