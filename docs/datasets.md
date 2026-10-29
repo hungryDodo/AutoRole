@@ -68,9 +68,12 @@ WIDAR qualification follows the author-linked share and provider CC BY 4.0
 declarations recorded in `configs/datasets/sources.yaml`. The bounded probe
 selects only the first documented date, user1's fixed first trial, and r1/r2.
 Current packaging uses a per-user ZIP; older path assumptions and failures remain
-retained. Framing and two fixed first records' raw CSI integer semantics have
-independent replays. Other record values, packet scaling, clock alignment,
-causal features and benchmark splits require separate qualification. The CSI
+retained. Framing and raw CSI integer semantics have independent replays. A subsequent
+same-member qualification verifies full DEFLATE EOF, size and CRC, decodes
+4,007 records, and reproduces the local causal frontend on 40 closed windows
+with an independent unpackbits/direct-DFT implementation. These windows come
+from one trial and are correlated. Other member values, perception models,
+benchmark splits and cross-receiver alignment remain unqualified. The CSI
 Tool's receiver-local clock and driver counter definitions do not establish a
 shared epoch or common transmitted-packet identity. This does not enable a
 whole-corpus downloader.

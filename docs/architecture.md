@@ -69,6 +69,15 @@ receiver synchronization, a causal frontend, or inference quality.
 antenna axes using that record's permutation. Python bigint extraction is checked
 against an independent C bit walk, including nonzero padding and multi-stream
 synthetic inputs. This integer decoder performs no packet scaling or model inference.
+`data/widar_frontend.py` verifies full-member DEFLATE size/CRC before interpreting
+all records, then forms receiver-local closed 100 ms windows. Cheap header cues
+and paid complex-CSI jobs use separate paths. The heavy path uses past-only hold,
+per-packet energy-normalized conjugates and a closed-window FFT; output is an
+int8 feature vector. Independent unpackbits/direct-DFT and actual future-truncation
+checks qualify this operator on two retained members. The streaming state layout
+is a proposal; host arrays and operation formulas do not measure deployed memory,
+latency or energy. A corrected independent seed-decode counter has a retained
+failing regression and a new replay. No perception model or shared clock is qualified.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
