@@ -69,6 +69,7 @@ UNIT_TESTS := \
 	tests/test_pems_hdf.py \
 	tests/test_local_forecast.py \
 	tests/test_metr_local_forecast_cli.py \
+	tests/test_metr_peer.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
