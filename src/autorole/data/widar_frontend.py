@@ -34,13 +34,20 @@ class Stream:
                        canonical_i8=self.canonical_i8[:count])
 
 
-def inflate_member(blob: bytes, entry: dict, expected_sha256: str) -> bytes:
+def _member_cap(max_bytes: int) -> int:
+    if type(max_bytes) is not int or not 0 < max_bytes <= 1048576:
+        raise ValueError('explicit member cap must be in 1..1048576 bytes')
+    return max_bytes
+
+
+def inflate_member(blob: bytes, entry: dict, expected_sha256: str, *, max_bytes: int = 524288) -> bytes:
+    max_bytes = _member_cap(max_bytes)
     if len(blob) != entry['compressed_size'] or hashlib.sha256(blob).hexdigest() != expected_sha256:
         raise ValueError('compressed member identity before interpretation')
-    if entry['method'] != 8 or not 0 < entry['uncompressed_size'] <= 524288:
+    if entry['method'] != 8 or not 0 < entry['uncompressed_size'] <= max_bytes:
         raise ValueError('member method or uncompressed cap')
     decoder = zlib.decompressobj(-zlib.MAX_WBITS)
-    raw = decoder.decompress(blob, 524288)  # never flush or emit unbounded output
+    raw = decoder.decompress(blob, max_bytes)  # never flush or emit unbounded output
     if not decoder.eof or decoder.unconsumed_tail or decoder.unused_data:
         raise ValueError('full bounded DEFLATE EOF or trailing data')
     if len(raw) != entry['uncompressed_size'] or zlib.crc32(raw) & 0xffffffff != entry['crc32']:
@@ -48,8 +55,9 @@ def inflate_member(blob: bytes, entry: dict, expected_sha256: str) -> bytes:
     return raw
 
 
-def parse_stream(raw: bytes) -> Stream:
-    if not 0 < len(raw) <= 524288:
+def parse_stream(raw: bytes, *, max_bytes: int = 524288) -> Stream:
+    max_bytes = _member_cap(max_bytes)
+    if not 0 < len(raw) <= max_bytes:
         raise ValueError('raw member cap')
     headers, times, values, offsets = [], [], [], [0]
     pos = 0

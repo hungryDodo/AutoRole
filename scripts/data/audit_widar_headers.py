@@ -31,17 +31,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def fetch(label, url, *, cap=524288, method='GET', span=None, archive=None,
-          redirect=False, opener=None):
+          redirect=False, opener=None, max_requests=15, total_cap=6291456,
+          redirect_suffix='/20181109.zip'):
     """One immutable attempt, rejecting range/identity failures before reading."""
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != 'https' or parsed.hostname != 'cloud.tsinghua.edu.cn' or parsed.username:
         raise ValueError('source host boundary')
     previous = list((BASE / 'http').glob('*/result.json'))
-    if len(previous) + 1 >= 16:  # plus the frozen public reader-source request
+    if len(previous) + 1 > max_requests:
         raise ValueError('network request cap')
     used = sum(load(p).get('body_bytes', 0) for p in previous)
     expected = span[1] - span[0] + 1 if span else cap
-    if expected < 0 or expected > cap or used + expected > 6291456:
+    if expected < 0 or expected > cap or used + expected > total_cap:
         raise ValueError('response byte cap before request')
     headers = {'Accept-Encoding': 'identity', 'User-Agent': 'AutoRole-Bounded-Header-Qualification/1.0'}
     if span:
@@ -86,7 +87,7 @@ def fetch(label, url, *, cap=524288, method='GET', span=None, archive=None,
         info.update(status=error.code, redirect_location=location)
         if redirect and error.code == 302 and location:
             target = urllib.parse.urlsplit(location)
-            if target.scheme == 'https' and target.hostname == 'cloud.tsinghua.edu.cn' and target.path.endswith('/20181109.zip'):
+            if target.scheme == 'https' and target.hostname == 'cloud.tsinghua.edu.cn' and target.path.endswith(redirect_suffix):
                 info['complete'] = True
         if not info['complete']:
             info['error'] = str(error) + '; error body unread'

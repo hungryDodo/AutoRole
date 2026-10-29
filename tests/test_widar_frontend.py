@@ -134,3 +134,21 @@ def test_independent_unpackbits_and_direct_DFT_match_fixture():
             np.testing.assert_allclose(value, expected[key], rtol=0, atol=1e-10)
         else:
             assert np.array_equal(value, expected[key]), key
+
+
+def test_explicit_larger_member_cap_preserves_old_default():
+    raw = record(0, 1) * 2450
+    encoder = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    compressed = encoder.compress(raw) + encoder.flush()
+    entry = dict(compressed_size=len(compressed), uncompressed_size=len(raw),
+                 method=8, crc32=zlib.crc32(raw) & 0xffffffff)
+    digest = hashlib.sha256(compressed).hexdigest()
+    with pytest.raises(ValueError, match='cap'):
+        inflate_member(compressed, entry, digest)
+    with pytest.raises(ValueError, match='cap'):
+        parse_stream(raw)
+    assert inflate_member(compressed, entry, digest, max_bytes=1048576) == raw
+    assert len(parse_stream(raw, max_bytes=1048576).headers) == 2450
+    for cap in (0, -1, 1048577):
+        with pytest.raises(ValueError, match='cap'):
+            inflate_member(compressed, entry, digest, max_bytes=cap)

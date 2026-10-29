@@ -25,9 +25,10 @@ def meta(value,rx):
    found=meta(v,rx)
    if found:return found
  return None
-def inflate(blob,info):
- dec=zlib.decompressobj(-zlib.MAX_WBITS);out=dec.decompress(blob,524288)
- req(dec.eof and not dec.unconsumed_tail and not dec.unused_data and len(out)<=524288,'exact DEFLATE EOF')
+def inflate(blob,info,*,max_bytes=524288):
+ req(type(max_bytes) is int and 0<max_bytes<=1048576,'explicit member cap')
+ dec=zlib.decompressobj(-zlib.MAX_WBITS);out=dec.decompress(blob,max_bytes)
+ req(dec.eof and not dec.unconsumed_tail and not dec.unused_data and len(out)<=max_bytes,'exact DEFLATE EOF')
  expected_size=info.get('uncompressed_size',info.get('size'));expected_crc=info.get('crc32',info.get('crc'))
  req(expected_size==len(out) and int(expected_crc)==zlib.crc32(out)&0xffffffff,'catalog size/CRC');return out
 def decode(raw):

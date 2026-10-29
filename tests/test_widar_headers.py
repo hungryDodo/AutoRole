@@ -175,6 +175,13 @@ def test_http_identity_rejects_before_body_and_retains_failure(tmp_path, monkeyp
     report, body = driver.fetch("valid", "https://cloud.tsinghua.edu.cn/public.zip", span=(0, 2), archive=archive,
                                 opener=lambda *a, **k: response)
     assert body == b"abc" and response.reads == 1 and report["body_bytes"] == 3
+    with pytest.raises(ValueError, match="network request cap"):
+        driver.fetch("capped", "https://cloud.tsinghua.edu.cn/public.zip", span=(0, 2), archive=archive,
+                     opener=lambda *a, **k: response, max_requests=3)
+    with pytest.raises(ValueError, match="response byte cap"):
+        driver.fetch("bytes_capped", "https://cloud.tsinghua.edu.cn/public.zip", span=(0, 2), archive=archive,
+                     opener=lambda *a, **k: response, total_cap=3)
+    assert response.reads == 1
 
 
 def test_direct_download_link_never_reads_unexpected_200_body(tmp_path, monkeypatch):
