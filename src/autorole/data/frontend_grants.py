@@ -76,7 +76,7 @@ def simulate(case, transfer_packets=None):
     """Validate predeclared control traffic; no policy or expensive model is run."""
     n, k, ticks, delay, copies = (case[x] for x in ('nodes', 'tokens', 'ticks', 'delay', 'copies'))
     duplicate_lag = integer(case.get('duplicate_lag', 0), 0, ticks)
-    integer(n, 4, 255); integer(k, 1, n); integer(ticks, 4, 65532)
+    integer(n, 3, 255); integer(k, 1, n); integer(ticks, 4, 65532)
     integer(delay, 0, 1); integer(copies, 1, 2)
     if ticks % 4: raise ValueError('complete slow blocks required')
     owner = list(range(k)); epoch = [0] * k

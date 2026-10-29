@@ -54,6 +54,29 @@ verification:
   sourcefree_first: Handconstructed_inflight_stale_duplicate_multihop_andfuturepoison_fixtures_expected_readouts_andtyped_costs_independent_literal_replay_prefix_legality_andcounterfactual_branch_checks
   retain: Actual_outputframes_routes_arrivals_cache_versions_readouts_pending_costs_andall_failures_inexistingindex
   no_admission: Passing_provesordinary_taskinstrument_only_not_learnability_robustadvantage_novelty_native_homogeneity_quality_confirmation_orcompletefrontier
+implementation_metadata:
+  output_types: {cheap: 3, full: 4}
+  fields: '<BBBHHB_type_sender_sink0_sourcewindow_sequence_q'
+  sequence: sourcewindow_plus1_sourcewindow0to65534_uint16sequence1to65535
+  cache_order: Sourcewindow_then_type4full_overtype3cheap_then_sequence;sameversion_differentpayload_rejected_duplicates_andstale_ignored_butcharged
+  exact_readout: Numerator_sum_255_for_missing_otherwise2_timesq_denominator510_timesN_startup_half_exact_not128div255
+  frame_order: Window_then_sender0toNminus1_cheap_thenfull_ifpermitted_then_copyindex_ascending_sinklocal_onecopyonly
+  duplicate_output_schedule: Allcopies_reserved_at_original_issue_boundary_copyj_firsthop_send_issue_plusj_times_duplicate_lag_eachhop_arrives_sendplus1_latecopies_stillpaid
+  arrival_order: Final_sink_arrival_tick_then_frame_ID_localcurrentwindow_after_prior_dueframes_by_generationorder
+  arrival_validation: Earliest_sourcewindow_plus1_plusroute_hops_remote_payloads_rejected_before_that_logical_arrival_boundary_isnot_uint16_wirefield_terminaldrain_may_exceed65535
+  deadline_and_drain: Boundaries0toT_readouts1toT_pendingframes_finalarrivalgtT_pendinghops_arrivalgtT_drain_updates_separate_no_extra_scoring
+  cost_scope: Reference_nodewindow_counts_andapplication_bytes_only_no_claimed_frontendMACs_energy_orphysicalRAM
+  control_horizon: Reused_frontend_grants_trace_decisions0toTminus1_andits_withinhorizon_RX_are_exclusiveT_output_score_andhop_RX_deadline_inclusiveT_aggregate_only_fullyreserved_TX_RX
+  fixed_sourcefree_cases:
+    - {name: local_remote_golden, nodes: 3, tokens: 1, ticks: 4, delay: 0, copies: 1, duplicate_lag: 0, transfers: []}
+    - {name: three_unit_d0, nodes: 3, tokens: 1, ticks: 8, delay: 0, copies: 1, duplicate_lag: 0, transfers: [[4, 0, 0, 1]]}
+    - {name: three_unit_d1, nodes: 3, tokens: 1, ticks: 8, delay: 1, copies: 1, duplicate_lag: 0, transfers: [[4, 0, 0, 1]]}
+    - {name: late_duplicate_multihop, nodes: 4, tokens: 1, ticks: 8, delay: 1, copies: 2, duplicate_lag: 4, transfers: [[4, 0, 0, 1]]}
+    - {name: colocation_multihop, nodes: 6, tokens: 2, ticks: 12, delay: 1, copies: 2, duplicate_lag: 4, transfers: [[4, 0, 0, 1], [4, 1, 1, 2], [8, 1, 2, 1]]}
+  fixture_values: Golden_cheap_eachwindow51_102_204_full153_230_26;othercases_cheap_q_c_n_equals17_plus29c_plus31n_mod256_full_q_equals235_minus11c_minus37n_mod256_uint8_not_native_values
+  fixture_labels: y_c_equals1_ifc_mod3equals1_else0_evaluator_only_not_engine_or_policy_input
+  evaluation_checks: Exact_readout_rationals_Brier_rationals_and_binaryNLL_natural_nats_floor1eMinus12_no_population_or_algorithm_gain_claim
+  paired_counterfactuals: Three_unit_t4_tid0_to1_d0_andd1_colocation_case_t8_tid1_to1_remove_only_target_event_branchKEEP_vsTRANSFER_truncateatbplus4_same_priorstate_same_otheractions_remaining4scoreboundaries
 retention:
   base: outputs/p1r_activity/delivered_inference_task_spec_v1
   resources: Rootserial_oneworker_thread1_nice19_idleIO_25seconds1GiB_RAMge3GiB_PSIlepoint1percent

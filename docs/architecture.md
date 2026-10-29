@@ -55,9 +55,15 @@ per-node deployed latency or a resource policy's task quality.
 trace validator for a proposed pre-perception resource boundary. Its scripted
 schedules and independent literal replay check timing, conserved permissions,
 duplicates, terminal reservations and message bytes. They execute no perception
-or learned policy. The future quality protocol must separately define and pay
-perception-output delivery, cache updates and joint readout; token ownership
-does not make a global output cache available to local nodes.
+or learned policy. `data/delivered_inference.py` extends that ordinary instrument
+to three-node rings and explicit cheap/full output frames, per-hop costs, sink
+cache versions and a fixed delivered-output readout. Full fixture access occurs
+only after a node receives permission. Scoring at window close precedes the next
+resource decision; remote outputs arrive after their paid routing hops. The
+separate literal replay checks complete streams, cache states, rational readouts,
+terminal reservations and scripted KEEP/TRANSFER branches. Constructed fixture
+scores qualify this task instrument only; native perception, learned policies,
+information-matched controls and the complete resource frontier remain separate.
 `data/widar_headers.py` parses bounded ZIP metadata and Intel CSI Tool record
 headers without decoding complex CSI samples. The WIDAR audit retains failed
 address assumptions and adapts the same fixed trial to the author's per-user ZIP
