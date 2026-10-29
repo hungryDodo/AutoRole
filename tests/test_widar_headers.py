@@ -175,3 +175,28 @@ def test_http_identity_rejects_before_body_and_retains_failure(tmp_path, monkeyp
     report, body = driver.fetch("valid", "https://cloud.tsinghua.edu.cn/public.zip", span=(0, 2), archive=archive,
                                 opener=lambda *a, **k: response)
     assert body == b"abc" and response.reads == 1 and report["body_bytes"] == 3
+
+
+def test_direct_download_link_never_reads_unexpected_200_body(tmp_path, monkeypatch):
+    import json
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/data"))
+    import audit_widar_direct_headers as direct
+    monkeypatch.setattr(direct, "BASE", tmp_path)
+    monkeypatch.setattr(direct.common, "BASE", tmp_path)
+    folder = tmp_path / "metadata"
+    folder.mkdir()
+    (folder / "result.json").write_text(json.dumps({"selected": {"r1": {
+        "file_path": "/CSI/20181109/user1/user1-1-1-1-1-r1.dat", "size": None}}}))
+    class Response:
+        reads = 0
+        def close(self):pass
+        def read(self, count):self.reads += 1;return b"unrequested sample bytes"
+    response = Response()
+    monkeypatch.setattr(direct.common.urllib.request, "build_opener",
+                        lambda *unused: SimpleNamespace(open=lambda *a, **k: response))
+    with pytest.raises(ValueError, match="redirect mismatch"):
+        direct.identity("r1")
+    assert response.reads == 0
