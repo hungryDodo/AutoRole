@@ -88,25 +88,38 @@ def selected(cfg):
     req(rows==cat['entries'],'catalog reparse before any source request')
     return select_sources(rows,spec['members'],cat['locator']['offset'])
 
-def member(cfg,index,out):
+def member(cfg,index,out,cached=False):
     from autorole.data.widar_source_archive import decode_source_member
     entries=selected(cfg);req(type(index) is int and 0<=index<len(entries),'selected ordinal')
     entry=entries[index];a=authenticated_archive(cfg);start=entry['local_offset'];end=entry['next_local_offset']-1
     req(end-start+1<=cfg['resources']['maximum_member_envelope_bytes'],'source envelope cap')
     label=f'source_{index:02d}'
-    _,body=request(cfg,label,a['url'],cap=cfg['resources']['maximum_member_envelope_bytes'],span=(start,end),archive=a)
+    if cached:
+        prior=load(BASE/f'sources/{index:02d}/result.json');r=load(BASE/f'http/{label}/result.json')
+        req(not prior['complete'] and prior.get('terminal_error')=='ValueError: source text control','specific text-format recovery only')
+        req(r['complete'] and r['url']==a['url'] and r['headers'][a['identity_header']]==a['identity_value']
+            and r['request_headers']['Range']==f'bytes={start}-{end}'
+            and r['headers']['content-range']==f'bytes {start}-{end}/{a["size_bytes"]}','exact previously retained response')
+        verify_file_evidence(r['body']);body=Path(r['body']['path']).read_bytes();req(len(body)==end-start+1,'cached envelope exact size')
+    else:_,body=request(cfg,label,a['url'],cap=cfg['resources']['maximum_member_envelope_bytes'],span=(start,end),archive=a)
     decoded=decode_source_member(body,entry)
     (out/'source.bin').write_bytes(decoded['raw']);(out/'source.txt').write_bytes(decoded['text'].encode('utf-8'))
     return dict(entry=entry,source_ordinal=index,source_raw=ev(out/'source.bin','full CRC-checked original source bytes'),
         source_text=ev(out/'source.txt','decoded source for static inspection only'),encoding=decoded['encoding'],
         compressed_sha256=decoded['compressed_sha256'],header_bytes=decoded['header_bytes'],
-        complete_EOF_size_CRC=True,source_lines=len(decoded['text'].splitlines()),source_executed=False,
+        complete_EOF_size_CRC=True,source_lines=len(decoded['text'].splitlines()),source_executed=False,cached_text_recovery=cached,
         selection=ev(SELECTION,'frozen exact source member whitelist'),response=ev(BASE/f'http/{label}/result.json','range and archive identity'))
+
+def source_result_path(index):
+    path=BASE/f'sources/{index:02d}/result.json';r=load(path)
+    if r['complete']:return path
+    req(r.get('terminal_error')=='ValueError: source text control','only preserved text-format failure has cached recovery')
+    return path.parent/'recovery_v2/result.json'
 
 def collect(cfg):
     entries=selected(cfg);members=[];bindings=[]
     for i,entry in enumerate(entries):
-        path=BASE/f'sources/{i:02d}/result.json';r=load(path)
+        path=source_result_path(i);r=load(path)
         req(r['complete'] and r['config']['sha256']==sha(CONFIG) and r['entry']==entry and r['source_ordinal']==i
             and r['complete_EOF_size_CRC'] and not r['source_executed'] and r['selection']['sha256']==sha(SELECTION),'every exact selected source complete')
         verify_file_evidence(r['source_raw']);verify_file_evidence(r['source_text']);members.append(r);bindings.append(ev(path,'selected source result'))
@@ -135,13 +148,15 @@ def proof(cfg):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('stage',choices=('archive','catalog','member','collect','proof'))
-    ap.add_argument('index',type=int,nargs='?');args=ap.parse_args();cfg=config()
+    ap.add_argument('index',type=int,nargs='?');ap.add_argument('--recover-cached',action='store_true');args=ap.parse_args();cfg=config()
+    req(not args.recover_cached or args.stage=='member','cached recovery is source-member only')
     name=f'sources/{args.index:02d}' if args.stage=='member' else {'collect':'prepare','proof':'replay'}.get(args.stage,args.stage)
+    if args.recover_cached:name+='/recovery_v2'
     out=BASE/name;out.mkdir(parents=True,exist_ok=False);head,dirty=repository_state(ROOT)
     result=dict(schema='autorole.widar-source-audit.v1',stage=args.stage,complete=False,
         config=ev(CONFIG,'committed source-only audit'),provenance=dict(commit=head,git_status=dirty.splitlines()))
     try:
-        value=member(cfg,args.index,out) if args.stage=='member' else catalog(cfg,out) if args.stage=='catalog' else {'archive':archive,'collect':collect,'proof':proof}[args.stage](cfg)
+        value=member(cfg,args.index,out,cached=args.recover_cached) if args.stage=='member' else catalog(cfg,out) if args.stage=='catalog' else {'archive':archive,'collect':collect,'proof':proof}[args.stage](cfg)
         result.update(value,complete=True)
     except Exception as error:result['terminal_error']=type(error).__name__+': '+str(error)
     req(len(json.dumps(result))+sum(p.stat().st_size for p in out.rglob('*') if p.is_file())<=8<<20,'derived stage cap')

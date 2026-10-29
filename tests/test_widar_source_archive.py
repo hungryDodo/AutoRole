@@ -122,3 +122,12 @@ def test_crc_and_deflate_tail_fail_after_valid_local_header():
     envelope=bytearray(raw[:end])+b'x';entry=dict(entry,compressed_size=entry['compressed_size']+1,next_local_offset=end+1)
     struct.pack_into('<I',envelope,18,entry['compressed_size'])
     with pytest.raises(ValueError,match='DEFLATE'):decode_source_member(bytes(envelope),entry)
+
+
+def test_license_pagebreak_is_text_but_source_controls_and_nul_stay_rejected():
+    for name,payload,accepted in [('COPYING',b'license\fpage\n',True),('get_doppler_spectrum.m',b'x\fy',False),
+                                   ('LICENSE',b'x\0y',False),('COPYING',b'x\x07y',False)]:
+        raw,rows,end=single(name,payload);entry=select_sources(rows,[name],end)[0]
+        if accepted:assert decode_source_member(raw[:end],entry)['raw']==payload
+        else:
+            with pytest.raises(ValueError,match='text control'):decode_source_member(raw[:end],entry)

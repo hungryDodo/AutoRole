@@ -35,13 +35,14 @@ def select_sources(rows,names,directory_offset):
         row['next_local_offset']=nxt;selected.append(row)
     return selected
 
-def _text(raw):
+def _text(raw,allow_formfeed=False):
     for encoding in (('utf-8-sig','gb18030') if raw.startswith(b'\xef\xbb\xbf') else ('utf-8','gb18030')):
         try:text=raw.decode(encoding)
         except UnicodeDecodeError:continue
         if text.encode(encoding)==raw:break
     else:raise ValueError('source text encoding')
-    if '\0' in text or any(ord(c)<32 and c not in '\t\n\r' for c in text):raise ValueError('source text control')
+    formatting='\t\n\r\f' if allow_formfeed else '\t\n\r'
+    if '\0' in text or any(ord(c)<32 and c not in formatting for c in text):raise ValueError('source text control')
     return text,encoding
 
 def decode_source_member(envelope,entry):
@@ -58,5 +59,6 @@ def decode_source_member(envelope,entry):
         decoder=zlib.decompressobj(-zlib.MAX_WBITS);raw=decoder.decompress(compressed,entry['uncompressed_size']+1)
         _require(decoder.eof and not decoder.unconsumed_tail and not decoder.unused_data and len(raw)==entry['uncompressed_size'],'full DEFLATE source')
     _require(zlib.crc32(raw)&0xffffffff==entry['crc32'],'source CRC')
-    text,encoding=_text(raw)
+    license_name=PurePosixPath(entry['name']).name.lower().split('.')[0] in ('copying','license')
+    text,encoding=_text(raw,allow_formfeed=license_name)
     return {'raw':raw,'text':text,'encoding':encoding,'compressed_sha256':hashlib.sha256(compressed).hexdigest(),'header_bytes':header}
