@@ -76,7 +76,10 @@ from one trial and are correlated. The subsequent fixed perception pilot consume
 only user1, gestures 1–6,
 torso/orientation 1, repetitions 1–4, and receivers 1–2: 24 whole trials. Both
 receivers of repetitions 1–2 form FIT; repetitions 3–4 form consumed internal DEV.
-The shared integer-head quality gate failed. Other members, population benchmark
+The shared integer-head quality gate failed. Subsequent repeatability and
+quantization diagnostics use only repetitions 1–2, with explicit NPZ key allowlists;
+they do not rescore DEV or admit whole-trial centroids as causal inputs. Other
+members, population benchmark
 splits and cross-receiver alignment remain unqualified. The dated README defines
 the filename labels; its conflict with generic project HTML is retained. The CSI
 Tool's receiver-local clock and driver counter definitions do not establish a

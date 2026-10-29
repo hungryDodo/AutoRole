@@ -88,6 +88,11 @@ kernel. An independent literal replay checks histories, scaling, quantization,
 accumulators, metrics, objective gradients and costs. The fixed development
 quality gate failed; these components do not admit a role controller or a native
 clock claim. Frontend and scaling remain float host references.
+`diagnose_widar_fit.py` filters the parent manifest to FIT before opening NPZ files
+and decompresses only allowlisted source/parameter keys. It measures offline
+centroid repeatability and separates input, weight/bias and interaction rounding
+errors. A separate implementation shares authentication but recomputes the math.
+Whole-trial centroids use future observations and are diagnostic summaries only.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
