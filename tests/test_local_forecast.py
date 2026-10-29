@@ -45,8 +45,9 @@ def test_ridge_from_stats_matches_closed_form_with_unpenalized_intercept():
     design = np.array([[1.0, 0.0], [1.0, 1.0], [1.0, 2.0]])
     target = np.array([1.0, 3.0, 5.0])
     actual = fit_ridge_from_stats(design.T @ design, design.T @ target, 3, ridge=1.0)
-    expected = np.linalg.solve(design.T @ design + np.diag([0.0, 3.0]), design.T @ target)
-    np.testing.assert_allclose(actual, expected)
+    # Centered x variance=2 and x/y covariance=4: slope=4/(2+3),
+    # unpenalized intercept=mean(y)-slope*mean(x).
+    np.testing.assert_allclose(actual, [2.2, .8])
 
 
 def test_model_rejects_an_int32_overflow_and_signed_ties_are_away_from_zero():
