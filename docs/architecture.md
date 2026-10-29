@@ -166,11 +166,21 @@ compression rule beyond what that optimized generic implementation also uses.
 | State update and temporary values | Same transition graph | Same transition graph |
 | Decoder reference and expiry | Retained at the receiver | Identical receiver state |
 
-This construction establishes no positive storage or update-work saving over
-the matched implementation; it does not measure host runtime or qualify full
-scratch/MCU memory. A future compression proposal must name a different rule,
-show decision preservation or a bounded error, and retain a saving after
-ordinary state minimization. The general common-information formulation
+This construction ties by definition and checks correctness. It does not
+measure host runtime or qualify full scratch/MCU memory. The current proposal
+has no separately specified mechanism or resource/learning delta, which closes
+its contribution claim. Future methods need not beat their own compilation.
+Require a named rule, decision preservation or a bounded error, and a prospective
+resource or finite-budget learning advantage against explicitly specified,
+independently motivated baselines after ordinary optimization. Reject claims
+already attained by those baselines, or dependent on unmatched information,
+capacity, update opportunities or incomplete costs. Exact same-transition
+compilation must tie and retain the original parameters and training cost.
+For storage claims, match information and resource ceilings and measure actual
+persistent, temporary, parameter and decoder bytes; identical actual memory
+would erase the quantity being tested. A specific learning-efficiency claim
+does not first need a positive memory-saving claim.
+The general common-information formulation
 already covers coordination through shared histories and sufficient states
 ([Nayyar et al., §§II–III, §IV-A, Theorem 4](https://arxiv.org/pdf/1209.1695v1)).
 Its information is common to all relevant controllers; a pairwise sender/server
@@ -180,6 +190,28 @@ appear in [RODE, §§2.1–2.2](https://arxiv.org/pdf/2010.01523v1). Neither sup
 a new AutoRole cost or learning delta. The current coding contribution is
 closed; these semantic components remain available for a different, explicitly
 specified hypothesis.
+
+One ordinary statistic screened after 621 is a receiver count-expiry ring with
+`q(x)=min(x,1023)` for each nonnegative received ON/OFF count. For any live slot
+set `S`, `min(sum(q(x) for x in S),1023)` equals
+`min(sum(x for x in S),1023)`: if any count reaches the cap both sides saturate;
+otherwise every term is unchanged. Retain the same knownness bits and expire
+each source slot at the same time. Capping preserves zero/nonzero status and
+`min(x,31)`, so `receiver_features` current counts, ages, rolling counts,
+known fraction and context fields all remain equal. A fixed head therefore
+receives identical features and probabilities after every legal update.
+This is a sufficient receiver representation for that fixed readout contract,
+not permission to alter exact raw packets or a sender's outgoing queue.
+
+There are 1,024 capped levels, so a packed count needs 10 bits rather than the
+raw field's 16. This is a symbolic packing opportunity; `uint16` arrays consume
+the same space after capping. Packing/update work, temporary values, knownness
+and decoder state remain chargeable. A named ordinary saturation-aware packed
+ring obtains this same representation without a new role mechanism. Reject it
+as the next research contribution and retain the identity as a possible
+baseline optimization. The qualified sender still retains exact raw counts
+for later reports and expiring-sum updates; receiver capping does not establish
+a smaller exact sender state or shared local int8 role value.
 
 DiPCo uses `inspect_dipco_headers.py` for exact WAV headers and
 `collect_dipco_signal.py` for a fixed FIT waveform prefix and local frontend.
