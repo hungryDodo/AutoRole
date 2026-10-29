@@ -77,7 +77,17 @@ int8 feature vector. Independent unpackbits/direct-DFT and actual future-truncat
 checks qualify this operator on two retained members. The streaming state layout
 is a proposal; host arrays and operation formulas do not measure deployed memory,
 latency or energy. A corrected independent seed-decode counter has a retained
-failing regression and a new replay. No perception model or shared clock is qualified.
+failing regression and a new replay. That operator check evaluated no perception
+model or shared clock.
+`models/widar_perception.py` forms four closed-window histories and scores each
+node-trial equally. The bounded cohort preparer revalidates selected entries
+against the pinned central directory before any new payload request.
+`fit_widar_perception.py` trains shared six-class linear heads on whole training
+trials with FIT-only scaling, then exports integer affine heads to the existing C
+kernel. An independent literal replay checks histories, scaling, quantization,
+accumulators, metrics, objective gradients and costs. The fixed development
+quality gate failed; these components do not admit a role controller or a native
+clock claim. Frontend and scaling remain float host references.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
