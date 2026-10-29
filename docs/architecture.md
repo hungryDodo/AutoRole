@@ -141,7 +141,14 @@ frequency bins and int8 feature format. `qualify_widar_projection.py` binds each
 vector to its training repetition and accounts for projection, FFT and calibration
 work. Independent scalar packet math, direct DFT and SVD verify the retained
 inputs, covariances, features and costs. This qualification makes no quality or
-hardware-speed claim; the next pilot must train matched new heads for every arm.
+hardware-speed claim. `fit_widar_projection_quality.py` then trains eight new
+matched heads on seven prefix readouts per training node and assesses only the
+other repetition's one-second endpoint. It reads only the qualified cached cheap
+and heavy feature keys. `replay_widar_projection_quality.py` independently rebuilds
+rows, scalers, convex certificates, quantization, C accumulators, metrics and the
+paired decision. All numerical guards pass, but PCA quality fails in one fold;
+the frozen two-fold criterion closes this opportunity. Neither the other fold's
+success nor fewer reference FFTs establishes an actor or physical speed benefit.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
