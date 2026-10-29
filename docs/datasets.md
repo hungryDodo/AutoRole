@@ -81,7 +81,12 @@ quantization diagnostics use only repetitions 1–2, with explicit NPZ key allow
 they do not rescore DEV or admit whole-trial centroids as causal inputs.
 The subsequent matched first-window header-reference crossfit also uses only
 repetitions 1–2 and fold-specific scalers. Its centering hypothesis failed; no
-reference-window or coordinate-subset rescue is admitted. Other
+reference-window or coordinate-subset rescue is admitted. A subsequent fixed
+readout-position diagnostic supports proposing a separate recording-relative
+one-second challenge on repetitions 5–8; those payloads remain unopened. Retained
+archive metadata has 20 repetitions per combination, while the paper’s Dataset-1
+summary reports five. The selected archive is not asserted to reproduce that
+published benchmark protocol. Other
 members, population benchmark
 splits and cross-receiver alignment remain unqualified. The dated README defines
 the filename labels; its conflict with generic project HTML is retained. The CSI

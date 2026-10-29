@@ -99,6 +99,13 @@ Training scalers and heads use one repetition per fold. Direct centered features
 must match reconstruction from the reference-aware raw transcript, followed by
 exact integer C parity. The fixed eight-fit benefit test failed in both directions;
 its inputs and costs remain useful controls, without admitting a role mechanism.
+`audit_widar_readout_position.py` selects three predeclared recording-relative
+times from unchanged raw crossfit predictions. It charges every earlier frontend
+job and scheduled head, including warmup; state payloads remain per-node counts.
+Both folds support a separate one-second endpoint challenge. This does not change
+the failed average-window gates. A later endpoint task must also compare the
+ordinary last-four-heavy-window schedule against always-on processing and require
+identical final features and integer outputs.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
