@@ -63,7 +63,7 @@ def authenticate_manifest(manifest,cfg,b):
   item=m['arrays'];actual=file_evidence(item['path'],purpose='authenticated frontend arrays before numeric read');req(actual['size_bytes']==item['size_bytes'] and actual['sha256']==item['sha256'],'member array hash');b.append(actual)
  return members
 def replay_profile(base,cfg,b,profile,members):
- out=base/'fit'/profile;result=load_json(out/'result.json',b,'completed fit result');req(result.get('complete') is True and result['profile']==profile,'fit identity');verify_records((*result.get('input_bindings',()),*result.get('artifacts',()))
+ out=base/'fit'/profile;result=load_json(out/'result.json',b,'completed fit result');req(result.get('complete') is True and result['profile']==profile,'fit identity');verify_records((*result.get('input_bindings',()),*result.get('artifacts',())))
  fmodel=load_npz(out/'float_model.npz',b,'saved float head');qmodel=load_npz(out/'quantized_model.npz',b,'saved quantized head');arrays=load_npz(out/'arrays.npz',b,'saved assessment arrays');opt=load_json(out/'optimization.json',b,'saved optimizer diagnostics');bind(out/'cacc.bin',b,'host C accumulator bytes')
  X=[];labels=[];splits=[];trials=[];receivers=[];ends=[]
  for m in members:
