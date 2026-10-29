@@ -25,7 +25,9 @@ dependencies = [
 # environment; install only when preprocessing that dataset.
 kaist = ["scipy>=1.13,<2"]
 # Host-only convex decision-loss pilot; no firmware/runtime dependency.
-decision-loss = ["scipy==1.16.2"]
+decision-loss = ["scipy==1.16.2; python_version >= '3.11'"]
+# Host-only HDF5 inspection with explicit value-read boundaries; no firmware dependency.
+pems = ["h5py==3.16.0; python_version >= '3.10'"]
 
 [dependency-groups]
 dev = [
