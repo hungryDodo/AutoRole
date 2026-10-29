@@ -126,6 +126,9 @@ def test_independent_unpackbits_and_direct_DFT_match_fixture():
     assert np.array_equal(times, stream.elapsed_us)
     expected, _ = all_windows(stream)
     actual = independent.frontend(canonical, headers, times)
+    # A seed was decoded in the preceding job's current packets, even if it
+    # was never a seed before. Charge that duplicate decode on each later job.
+    assert actual[6]['seed_duplicate_decode_calls'] == len(actual[0]) - 1
     for key, value in zip(('window_ends_us', 'cheap_i32', 'heavy_i8', 'power15', 'grid_indices', 'grid_valid'), actual[:6]):
         if key == 'power15':
             np.testing.assert_allclose(value, expected[key], rtol=0, atol=1e-10)
