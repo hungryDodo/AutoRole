@@ -21,7 +21,12 @@ def plain(x):
  return x
 def close(a,b,label):
  if isinstance(a,dict):
-  req(isinstance(b,dict) and set(a)==set(b),label+' keys');[close(v,b[k],label+'.'+str(k)) for k,v in a.items()]
+  req(isinstance(b,dict) and set(a)==set(b),label+' keys')
+  for key,value in a.items():
+   if key=='between_minus_same_MSE':
+    bound=1e-12+1e-12*(abs(float(b['mean_same_MSE']))+abs(float(b['mean_between_MSE'])))
+    req(abs(float(value)-float(b[key]))<=bound,label+'.'+key)
+   else:close(value,b[key],label+'.'+str(key))
  elif isinstance(a,(list,tuple)):
   req(isinstance(b,(list,tuple)) and len(a)==len(b),label+' length');[close(x,y,label+'[]') for x,y in zip(a,b)]
  elif isinstance(a,(float,np.floating)) or isinstance(b,(float,np.floating)):req(abs(float(a)-float(b))<=1e-12+1e-12*abs(float(b)),label)

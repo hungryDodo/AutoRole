@@ -101,3 +101,8 @@ def test_separate_scalar_geometry_and_manual_quantiles_match_analytic_fixture():
         assert np.allclose(value,first['arrays'][key],rtol=1e-12,atol=1e-12)
     from replay_widar_endpoint_diagnosis import close
     close(groups,first['groups'],'synthetic scalar replay')
+    # A difference may inherit cancellation error; its two means and all raw
+    # distances still have their own fixed checks. A material error must fail.
+    from copy import deepcopy
+    damaged=deepcopy(groups);damaged[0]['between_minus_same_MSE']+=400
+    with pytest.raises(ValueError):close(damaged,first['groups'],'damaged difference')
