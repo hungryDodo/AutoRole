@@ -1,0 +1,75 @@
+schema: autorole.widar-projection-quality.v1
+date: "2026-10-29"
+status: prospective_exploratory_consumedFIT_quality_pilot_exactly8newfits
+question: Does_fixed_trainonly_shared_PCA_coherent_projection_retain_useful_1s_task_information_against_newly_matched_controls
+parent:
+  id: autorole-p1r-widar-projection-v1-20261029
+  index_row_sha256_including_LF: 6b0b499dc9caa951680dd0fb0b7295cb91e28e573d312ffb867b8c950d998eed
+  result: outputs/p1r_activity/widar_projection_v1/review/result.json
+  sha256: 4c351b15f9b537e4615d9e8ac0ae4501de30c4dd4b83e53e4365313eb796bf8e
+source:
+  base: outputs/p1r_activity/widar_projection_v1
+  prepare_keys_read: [cheap_i32]
+  operator_keys_read: [heavy_i8]
+  mode_order: [incoherent, uniform, f12_pca, f21_pca]
+  units: Exact24consumedFITnodes12wholetrials_g1to6_rep1to2_r1r2_user1_20181109_torso1orientation1_onlyfirst1s
+  authentication: Indexrow_parentreview_all_selected_JSON_and_NPZ_SHA_before_numeric_access_no_canonical_redecode
+  excluded: Old_classifier_parameters_originalDEV3to4_challenge5to8_NPZ_rep9plus_otherusers_dates_torso_orientation_newmembers_network_sourcecodeexecution
+folds:
+  f12: {train_repetition: 1, assess_repetition: 2, projection_mode: f12_pca}
+  f21: {train_repetition: 2, assess_repetition: 1, projection_mode: f21_pca}
+representation:
+  arms: {cheap: 60, incoherent: 124, uniform: 124, pca: 124}
+  history: Fourordered100mswindows_oldestfirst_cheap13_plus_optionalheavy16_each
+  references: Firstclosedwindow_cheap_indices6_7_8_12_fourint32values_plus_counts3_4_5_0_positive_flags_fouruint8_named20B
+  numeric_inputs: No_gesture_receiver_repetition_trial_clockIDs_or_labels_in_features
+  projection: Use_643frozen_OWN_trainingfold_vector_for_both_train_and_assess_no_refit_or_rank_search
+training:
+  endpoints_us: [400000, 500000, 600000, 700000, 800000, 900000, 1000000]
+  rows: 84
+  node_trials: 12
+  whole_trials: 6
+  weighting: Existing_rowbalanced_sixclass_loss_equal7readouts_pernode_equal_receivers_pergesture
+models:
+  basis: linear
+  n_classes: 6
+  ridge: 0.001
+  maxiter: 1000
+  maxfun: 2000
+  gtol: 0.00000001
+  ftol: 0.00000000000001
+  initialization: Deterministic_allzero_no_seed_search
+  scaler: Own84trainingrows_mean_std_floor1eMinus6_clip_standardized_minus6to6_div6
+  optimizer_gate: Success_and_strongconvex_gap_upper_bound_le1eMinus8
+  quantizer: Existing_sharedtensorweight_scale_maxabs_div127_RNE_inputscale1div127_int8_minus127to127_int32bias_and_accumulatorbound
+evaluation:
+  endpoint_us: 1000000
+  rows: 12
+  node_trials: 12
+  whole_trials: 6
+  primary: BOTHfolds_PCAmustpass_ALLthreecontrols_and_ALL8newfits_guard_no_arm_substitution
+  minimum_control_minus_PCA_NLL_nats: 0.05
+  minimum_PCA_macroF1: 0.40
+  maximum_control_minus_PCA_macroF1: 0.02
+  all8_int8_guards:
+    maximum_NLL_increase_vs_float_nats: 0.01
+    maximum_macroF1_loss_vs_float: 0.01
+  metrics: Equal_node_trial_NLL_natural_log_nats_lowerbetter_sixclass_macroF1_higherbetter_allreceivers_andconfusions_retained
+  pairing: Wholetrial_average_two_receiver_losses_six_pairs_perfold_retain_all_signed_differences_no_correlatedwindow_populationCI
+  checks: Fresh_C11_all96row_accumulators_exact_eachhead_static4suffixhistory1endpointhead_parity_vs10window7readout_stream
+costs:
+  schedules: Sharedcheapheaders_reference20B_all10windows_legacy10heavyjobs7heads_staticlast4heavyjobs1head_pernode_endpoint_exact
+  scope: 643reference_packet_seed_60channelcentering_projection_taper_FFT_normalization_counts_reused_explicitly_NOT_newphysical_benchmark
+  calibration: Ownfold_643offline_Gram_means_andone60x60eigsolve_charged_separately_cachedartifact_reuse_explicit_notfree
+  head: Dtimes6_MACs_6biasadds_perreadout_scaler_RNE_eachdimension_namedmodel_history_reference_coefficients_andscalerbytes_separate
+  unknown: Total_CPU_cycles_physical_energy_radio_latency_MCU_peakRAM_and_endtoendint8_frontend_float
+retention:
+  base: outputs/p1r_activity/widar_projection_quality_v1
+  index: EXPERIMENT_INDEX.jsonl
+  artifacts: All8newheads_trainingcertificates_float_int8_predictions_inputs_C_source_binary_accumulators_allmetrics_costs_pairedcontrasts_independentmath_failedruns_commands_source_andSHA
+  resource_mode: Serial_onecompute_worker_oneBLASthread_nice19_idleIO_eachstage25s_1GiB_output8MiB_defer_memAvailablelt3GiB_orPSIavg10gt0point1percent
+decision:
+  negative: Close_THIS_coherentprojection_quality_opportunity_no_rank_calibrationwindow_history_feature_threshold_direction_or_optimizer_rescue
+  positive: Separatelyjustified_developmentstep_only_not_actor_novelty_confirmation_or_paperadmission
+  attribution: Allcontrols_retrained_identically_prefixtraining_differsfrom640_no_isolated_projection_cause_or640rescue
+  preserved: 636638negative_639consumedpositive_640closedfailed_641excessdisplacementFALSE_643operatoronly_fullownerGoalACTIVE
