@@ -13,6 +13,7 @@ from autorole.utils.provenance import committed_bytes,file_evidence,repository_s
 
 CFG='configs/tasks/metr_sensing_budget_v1.yaml'; OLD='configs/tasks/metr_paid_peer_opportunity_v1.yaml'; N=207
 DIMS={'simple':27,'stateful':84,'age':87,'peer':87}; OWN=('scripts/data/replay_metr_sensing_budget.py','src/autorole/data/pems_hdf.py','src/autorole/utils/provenance.py','src/autorole/utils/q7.py','scripts/data/audit_sensorscope_metadata.py',CFG,OLD)
+OPERATIONS='configs/tasks/metr_sensing_budget_replay_v1.yaml'
 WIRE=np.dtype([('sender','<u2'),('receiver','<u2'),('tick','<u4'),('sequence','<u2'),('q','u1'),('valid','u1')])
 def sha(x):return hashlib.sha256(x).hexdigest()
 def hist(c,p):return subprocess.check_output(['git','show',f'{c}:{p}'],cwd=ROOT)
@@ -99,10 +100,13 @@ def check_provenance(r):
  for f,h in pr['module_sha256'].items():
   if sha(hist(pr['commit'],f))!=h:raise ValueError('historical module')
 def main():
- p=argparse.ArgumentParser();p.add_argument('--prepared',type=Path,required=True);p.add_argument('--models',type=Path,required=True);p.add_argument('--case',required=True,choices=['full','half_1729','half_2718','half_3141']);p.add_argument('--output',type=Path,required=True);z=p.parse_args();caps.establish_resources();z.output.mkdir(parents=True,exist_ok=False)
+ p=argparse.ArgumentParser();p.add_argument('--prepared',type=Path,required=True);p.add_argument('--models',type=Path,required=True);p.add_argument('--case',required=True,choices=['full','half_1729','half_2718','half_3141']);p.add_argument('--group',choices=['all','base','paid'],default='all');p.add_argument('--output',type=Path,required=True);z=p.parse_args();caps.establish_resources();z.output.mkdir(parents=True,exist_ok=False)
  try:
   began=time.monotonic();gate=caps.resource_gate();head,dirty=repository_state(ROOT)
   own={x:sha(committed_bytes(ROOT/x,ROOT,head))for x in OWN};cfg=yaml.safe_load(committed_bytes(ROOT/CFG,ROOT,head));old=yaml.safe_load(committed_bytes(ROOT/OLD,ROOT,head));prep=evidence(z.prepared)
+  operations_raw=committed_bytes(ROOT/OPERATIONS,ROOT,head);operations=yaml.safe_load(operations_raw);own[OPERATIONS]=sha(operations_raw)
+  assert operations['case_groups']=={'base':['simple','stateful'],'paid':['age','peer']}
+  selected_arms=list(DIMS) if z.group=='all' else operations['case_groups'][z.group]
   assert cfg['schema']=='autorole.metr-sensing-budget.v1' and [cfg['partitions'][k] for k in ['FIT','DEV','RESERVED']]==[[0,8064],[8064,12096],[12096,34272]]
   assert prep['schema']=='autorole.metr-budget-prepared.v1' and prep['reserved_unopened']==[12096,34272]
   check_provenance(prep);parent=ROOT/cfg['parent']['prepared'];review=ROOT/cfg['parent']['result'];parent_report=evidence(parent)
@@ -131,9 +135,10 @@ def main():
   rulecost={a:costs(data,observed['dev'][2],observed['dev'][1],a) for a in ['hold','direct']}
   proof.update(rules_exact=np.array_equal(hold,rules[z.case+'_hold'])and np.array_equal(direct,rules[z.case+'_direct']),rule_metrics_exact=md(rulemetrics,caseprep['rule_metrics'])<=1e-10,rule_cohorts_exact=md(rulecohorts,caseprep['rule_cohorts'])<=1e-10,rule_costs_exact=rulecost==caseprep['rule_costs'])
   bindings=[file_evidence(z.prepared/'result.json',purpose='prepared_masks_rules'),file_evidence(parent/'result.json',purpose='retained626_source_input')]
-  report={'schema':'autorole.metr-budget-replay.v1','complete':False,'case':z.case,'resources':gate,'replay_provenance':{'commit':head,'git_status':dirty.splitlines(),'committed_input_sha256':own},'proofs':proof,'arms':{},'wire_audits':auds,'rule_metrics':rulemetrics,'rule_cohorts':rulecohorts,'rule_costs':rulecost,'input_bindings':bindings}
+  report={'schema':'autorole.metr-budget-replay.v1','complete':False,'case':z.case,'group':z.group,'resources':gate,'replay_provenance':{'commit':head,'git_status':dirty.splitlines(),'committed_input_sha256':own},'proofs':proof,'arms':{},'wire_audits':auds,'rule_metrics':rulemetrics,'rule_cohorts':rulecohorts,'rule_costs':rulecost,'input_bindings':bindings}
   oq,ov,aa=observed['fit'];e,lqf,lvf,ltf=state(oq,ov,0);rqf,rvf,rtf=cache(oq,ov,aa,data['peers'],0);fitrows=anch(0,8064)
-  for arm,D in DIMS.items():
+  for arm in selected_arms:
+   D=DIMS[arm]
    folder=z.models/z.case/arm;result=evidence(folder);check_provenance(result);assert result['case']==z.case and result['arm']==arm
    bindings.append(file_evidence(folder/'result.json',purpose='primary_model'))
    with np.load(folder/'model.npz',allow_pickle=False)as h:m={k:h[k]for k in h.files}
@@ -149,6 +154,7 @@ def main():
    ap={'rank_full':rank==D+1,'theta_max_abs_diff':ad(theta,m['theta']),'gram_max_abs_diff':ad(G,m['gram']),'cross_max_abs_diff':ad(c,m['cross']),'count_exact':n==int(m['count']),'weights_exact':np.array_equal(w,m['W']),'bias_exact':b==m['bias'],'shift_exact':s==int(m['shift']),'integer_exact':np.array_equal(integer,pred['integer']),'float_max_abs_diff':ad(floating,pred['floating']),'metrics_max_abs_diff':md(scores,result['metrics']),'cohorts_max_abs_diff':md(cohort,result['cohorts']),'cost_exact':costs(data,observed['dev'][2],observed['dev'][1],arm)==result['costs']}
    ap.update(statistics_within_tolerance=ap['theta_max_abs_diff']<=1e-9 and ap['gram_max_abs_diff']<=1e-7 and ap['cross_max_abs_diff']<=1e-7,float_within_tolerance=ap['float_max_abs_diff']<=1e-5,metrics_within_tolerance=ap['metrics_max_abs_diff']<=1e-10,cohorts_within_tolerance=ap['cohorts_max_abs_diff']<=1e-10)
    report['arms'][arm]={'proofs':plain(ap),'metrics':scores,'cohorts':cohort,'costs':result['costs'],'integer_minus_float_MAE_rawunits':scores['integer']['pooled']['mae_rawunits']-scores['float']['pooled']['mae_rawunits']}
+   print(json.dumps({'case':z.case,'group':z.group,'arm_completed':arm}),flush=True)
   report=plain(report);report['complete']=all(v for v in report['proofs'].values()if isinstance(v,bool)) and all(v for a in report['arms'].values()for v in a['proofs'].values()if isinstance(v,bool));report['elapsed_seconds']=time.monotonic()-began;report['versions']={'numpy':np.__version__,'h5py':h5py.__version__,'python':sys.version};report['command']=sys.argv;report['output_artifacts']=[file_evidence(z.output/'exposure.json',purpose='authorized_raw_decode')]
   if len(json.dumps(report,allow_nan=False).encode())>8<<20:raise ValueError('budget')
   write_exclusive_json(z.output/'result.json',report);print(json.dumps({'complete':report['complete'],'case':z.case}))
