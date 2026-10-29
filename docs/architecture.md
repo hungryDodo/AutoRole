@@ -51,6 +51,13 @@ The audit runner retains raw CPU/wall samples and counter-overhead sensitivity;
 its replay rebuilds each synthetic window, integer outputs and timing summaries.
 These measurements concern the reference API path, not sensor acquisition,
 per-node deployed latency or a resource policy's task quality.
+`data/frontend_grants.py` defines ordinary request/token codecs and a control
+trace validator for a proposed pre-perception resource boundary. Its scripted
+schedules and independent literal replay check timing, conserved permissions,
+duplicates, terminal reservations and message bytes. They execute no perception
+or learned policy. The future quality protocol must separately define and pay
+perception-output delivery, cache updates and joint readout; token ownership
+does not make a global output cache available to local nodes.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain

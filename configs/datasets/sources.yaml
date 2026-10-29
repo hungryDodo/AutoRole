@@ -1,4 +1,34 @@
 research_sources:
+  widar3_author_and_registration_metadata:
+    title: WIDAR3.0_author_documentation_and_bounded_public_registration_metadata
+    url: https://tns.thss.tsinghua.edu.cn/widar3.0/index.html
+    paper: https://tns.thss.tsinghua.edu.cn/widar3.0/data/MobiSys19_Widar3.0_paper.pdf
+    registration: https://api.datacite.org/dois?query=titles.title%3A%22Widar3.0%22&page%5Bsize%5D=3
+    verified: "2026-10-29"
+    source_status: Authorproject_formats_root_primaryabstract_andindexedImplementationexcerpt_only_laterPDFfetchtimeouts;DataCite2fixedqueries_oneTLSfailure_oneHTTP200_11433B_retained_andindependently_reparsed_no_corpusdata.
+    supported_claim: Author_docs_describe6receiver_CSI_DFS_andfusedBVP;successful_registrationquery_reports23hits_returns3same_title_records_DOIs855r3v46_2cwyfe11_sexxf856_all_declaredCCBY4_same_landing_URL_versions_null_relatedIdentifiers_empty.
+    limitation: Three_topquery_records_not23versions_or_canonicalarchive_identity;actualarchive_license_contents_format_label_group_mapping_rawclock_causalpreprocessing_andlocality_unqualified. Paperhardwareclass_not_measuredcalibration_or_nativecrossreceiver_sync.
+    consequence: Metadata_lead_only_next_frozen_public_package_identity_rights_roster_clockheader_qualification_before_values;no_accounts_termsacceptance_contacts_orCSI_DFS_BVP_labels_downloaded_BVP_not_free_localfeatures_no_native_int8_quality_admission.
+  dakdouk_feraud_varsier_maille_collaborative_exploration_2020:
+    title: Collaborative Exploration in Stochastic Multi-Player Bandits
+    authors: [Hiba Dakdouk, Raphael Feraud, Nadege Varsier, Patrick Maille]
+    url: https://proceedings.mlr.press/v129/dakdouk20a.html
+    method: https://proceedings.mlr.press/v129/dakdouk20a/dakdouk20a.pdf
+    verified: "2026-10-29"
+    source_status: OfficialPMLR129_193to208_title_authors_year_root_primaryPDF_Section2_Assumptions2to6_Algorithm1_read_native_scout_not_algorithmreproduction.
+    supported_claim: Decentralized_players_observe_private_stochastic_rewards_andshare_elimination_information_through_gateway_with_collision_andcommunication_considerations.
+    limitation: Stochastic_arms_andgateway_information_not_neighboronly_conservedtoken_delayed_frontend_transfer_or_arrival_aligned_jointtask_gain_no_bounds_imported.
+    consequence: Privatefeedback_andcostedcommunication_alreadypriorart_any_request_representation_delta_needs_namedpredictive_andgenericstate_controls_not_noveltoken_or_slowclock_claim.
+  chen_wang_zhao_zheng_nonstationary_combinatorial_semibandit_2021:
+    title: Combinatorial semi-bandit in the non-stationary environment
+    authors: [Wei Chen, Liwei Wang, Haoyu Zhao, Kai Zheng]
+    url: https://proceedings.mlr.press/v161/chen21a.html
+    method: https://proceedings.mlr.press/v161/chen21a/chen21a.pdf
+    verified: "2026-10-29"
+    source_status: OfficialPMLR161_865to875_metadata_abstract_root_Section2_action_trigger_partialfeedback_model_native_scout_not_algorithmreproduction.
+    supported_claim: Nonstationary_combinatorial_semibandits_allow_nonlinearrewards_probabilistictriggering_andapproximate_action_oracles_withpartialfeedback.
+    limitation: One_actionselecting_player_oracle_not_private_neighboronly_distributed_tokenownership_or_sharedint8_handover_budget_no_regretguarantees_imported.
+    consequence: Partialfeedback_nonstationarity_andnonlinear_jointreward_not_new_bythemselves_match_information_andprice_globalcoordination_before_frontierclaims.
   notsofar1_documentation_2024:
     title: "NOTSOFAR-1 Challenge: New Datasets, Baseline, and Tasks for Distant Meeting Transcription"
     url: https://arxiv.org/abs/2401.08887v1
@@ -208,6 +238,7 @@ research_sources:
     consequence: Do_not_claim_generic_role_persistence_or_expiry_as_novel;finite_bytes_are_a_legal_authority_feasibility_constraint_only_not_a_measured_radio_or_research_result.
     evidence_boundary: SecIIA_pp3_naming_duration_interval;SecIIB_pp4_5_timestamps_expiresAt_refresh_neighbor_gradients_and_prior_cache;SecIIC_pp5_6_interest_activation_and_relevant_gradients;SecIID_pp6_7_reinforcement_expiry_repair.
   shim_hwang_yang_joint_active_feature_acquisition_2018:
+    bounded_preperception_review_630: PrimarySections1_3point1_4point1_rechecked_root_observedsubset_conditions_costly_nextfeature_orstop_jointclassifier_policy_reward;genericprefrontendgrant_not_novel.
     title: Joint Active Feature Acquisition and Classification with Variable-Size Set Encoding
     url: https://papers.nips.cc/paper/2018/file/e5841df2166dd424a57127423d276bbe-Paper.pdf
     venue_url: https://proceedings.neurips.cc/paper/2018/hash/e5841df2166dd424a57127423d276bbe-Abstract.html
@@ -220,6 +251,7 @@ research_sources:
     target_construction: Eq1_joint_predictionloss_plus_acquisitioncost;Sec3point1_terminal_reward_is_L(f_theta,y)_under_fixed_theta_previous_alternating_step;shared_encoder_feeds_Q_and_classifier_inSec4point1.
     distribution_boundary: Policy_and_classifier_are_intentionally_coupled;reported_crossvalidation_does_not_decouple_teacher_or_actionvalue_targets_from_training_onsets.
   li_oliva_active_feature_acquisition_generative_surrogates_2021:
+    bounded_preperception_review_630: PrimarySection2point2_root_rechecked_chronological_timeseries_acquisition_andinvalidpast_actions_masked;prefrontend_decisiontiming_is_priorart_not_utility_forecasting_admission.
     title: Active Feature Acquisition with Generative Surrogate Models
     url: https://proceedings.mlr.press/v139/li21p.html
     pdf_url: https://proceedings.mlr.press/v139/li21p/li21p.pdf
@@ -1113,6 +1145,7 @@ research_sources:
     consequence: Physical_trigger_then_future_measurement_acquisition_and_its_latency_are_direct_prior_art;charge_alarm_listening_and_wake_work_and_do_not_call_a_fixed_sentinel_identity_a_learned_role.
     search_scope: Establish_the_legal_timing_and_cost_boundary_for_the_EPA_sentinel_triggered_acquisition_feasibility_pilot.
   lee_viswanathan_pompili_silence_adaptive_sampling_2015:
+    bounded_preperception_review_630: Current_author_metadata_2015_TAAS9_4_Article21_DOI10point1145slash2644820_rechecked_root_registeredmethod_andscout_REP_ASSOC_AWAKEASSOC_state_alreadydistributedpersistent_role_sampling_sleep_priorart.
     title: Distributed Data-Centric Adaptive Sampling for Cyber-Physical Systems
     url: https://doi.org/10.1145/2644820
     doi: 10.1145/2644820
@@ -1229,6 +1262,7 @@ research_sources:
     consequence: Persistence_for_amortizing_reconfiguration_is_prior_art;AutoRole_must_compare_to_switching_cost_controls_and_show_paid_local_information_task_value_not_claim_the_lease_primitive.
     search_scope: Closest_work_for_persistent_service_lease_route_after_EPA_access_was_demoted_to_a_generic_baseline.
   maity_baras_switching_cost_scheduling_2015:
+    bounded_preperception_review_630: PrimarySectionII_Eqs3to5_running_switching_andestimation_costs_rechecked_root_minimumdwell_orlease_persistence_not_new_ordinarycontrol_required.
     title: Dynamic, Optimal Sensor Scheduling and Value of Information
     url: https://c4i.gmu.edu/~pcosta/F15/data/fileserver/file/472293/filename/Paper_1570113871.pdf
     verified: "2026-10-25"
