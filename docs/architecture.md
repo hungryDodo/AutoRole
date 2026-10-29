@@ -93,6 +93,12 @@ and decompresses only allowlisted source/parameter keys. It measures offline
 centroid repeatability and separates input, weight/bias and interaction rounding
 errors. A separate implementation shares authentication but recomputes the math.
 Whole-trial centroids use future observations and are diagnostic summaries only.
+`fit_widar_reference.py` evaluates fixed header centering against raw heads with
+the same first-window references, validity flags, history and named state.
+Training scalers and heads use one repetition per fold. Direct centered features
+must match reconstruction from the reference-aware raw transcript, followed by
+exact integer C parity. The fixed eight-fit benefit test failed in both directions;
+its inputs and costs remain useful controls, without admitting a role mechanism.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain

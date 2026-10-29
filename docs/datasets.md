@@ -78,7 +78,10 @@ torso/orientation 1, repetitions 1–4, and receivers 1–2: 24 whole trials. Bo
 receivers of repetitions 1–2 form FIT; repetitions 3–4 form consumed internal DEV.
 The shared integer-head quality gate failed. Subsequent repeatability and
 quantization diagnostics use only repetitions 1–2, with explicit NPZ key allowlists;
-they do not rescore DEV or admit whole-trial centroids as causal inputs. Other
+they do not rescore DEV or admit whole-trial centroids as causal inputs.
+The subsequent matched first-window header-reference crossfit also uses only
+repetitions 1–2 and fold-specific scalers. Its centering hypothesis failed; no
+reference-window or coordinate-subset rescue is admitted. Other
 members, population benchmark
 splits and cross-receiver alignment remain unqualified. The dated README defines
 the filename labels; its conflict with generic project HTML is retained. The CSI
