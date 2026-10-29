@@ -12,6 +12,7 @@ UNIT_TESTS := \
 	tests/test_widar_reference.py \
 	tests/test_widar_csi.py \
 	tests/test_widar_headers.py \
+	tests/test_widar_source_archive.py \
 	tests/test_runtime_profile_capture.py \
 	tests/test_cell_shapes.py \
 	tests/test_checkpoint_selection.py \
