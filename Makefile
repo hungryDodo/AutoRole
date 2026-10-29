@@ -12,6 +12,9 @@ UNIT_TESTS := \
 	tests/test_widar_endpoint.py \
 	tests/test_widar_endpoint_diagnosis.py \
 	tests/test_widar_perception.py \
+	tests/test_dsads_window.py \
+	tests/test_dsads_perception.py \
+	tests/test_dsads_replay.py \
 	tests/test_widar_reference.py \
 	tests/test_widar_csi.py \
 	tests/test_widar_headers.py \

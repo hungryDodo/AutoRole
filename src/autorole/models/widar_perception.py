@@ -34,18 +34,19 @@ def macro_f1(cm):
     den=cm.sum(0)+cm.sum(1)
     return float(np.mean(np.divide(2*np.diag(cm),den,out=np.zeros(len(cm)),where=den>0)))
 
-def trial_nll(y,p,floor=1e-12):
-    confusion(y,p)
+def trial_nll(y,p,floor=1e-12,*,n_classes=6):
+    confusion(y,p,n_classes=n_classes)
     return float(-np.log(np.maximum(p[np.arange(len(y)),y],floor)).mean())
 
-def score(y,p,trials):
+def score(y,p,trials,*,n_classes=6):
     y=np.asarray(y);p=np.asarray(p);trials=np.asarray(trials)
+    if isinstance(n_classes,(bool,np.bool_)) or not isinstance(n_classes,(int,np.integer)) or not 2<=n_classes<=32:raise ValueError('class count')
     if trials.shape!=y.shape:raise ValueError('node-trial row identities')
-    values=[];cm=np.zeros((6,6));units={}
+    values=[];cm=np.zeros((n_classes,n_classes));units={}
     for t in sorted(set(trials.tolist())):
         z=trials==t
         if len(np.unique(y[z]))!=1:raise ValueError('trial gesture must be constant')
-        nll=trial_nll(y[z],p[z]);values.append(nll);cm+=confusion(y[z],p[z])
+        nll=trial_nll(y[z],p[z],n_classes=n_classes);values.append(nll);cm+=confusion(y[z],p[z],n_classes=n_classes)
         units[str(t)]=dict(NLL_nats=nll,rows=int(z.sum()),label=int(y[z][0]))
     if not values:raise ValueError('empty evaluation')
     return dict(trial_NLL_nats=float(np.mean(values)),macroF1=macro_f1(cm),
