@@ -328,6 +328,17 @@ prerequisite with fixed features and ten new heads; it opens no reserved subject
 role mechanism. Dynamic sensor selection and stable finite-state sampling already have prior
 methods, including IDSS and AdaSense; they must be treated as strong references and controls.
 
+That prerequisite has now completed on the exact 570 selected members from design subjects
+1–5, with five subject folds and ten shared heads. The full int8 head attains mean macro-F1
+0.599875 and mean NLL 1.241936 nats. All seven ordinary quality gates pass, but the cheap
+subject-2 head loses 0.0134478 macro-F1 under quantization, exceeding the frozen 0.01 limit.
+The joint decision therefore closes this fixed feature/linear-head opportunity without rescue.
+Five independent preparation proofs, ten saved-model mathematical replays and all 324,900 C
+accumulators pass; these do not independently reproduce optimizer training. See indexed
+`autorole-p1r-dsads-threeunit-perception-v1-20261029` and its `quantization.csv`/`costs.csv`.
+Subjects 6–8 remain closed. This is a five-second task with a float frontend and an int8 affine
+head; it supplies no fast-transition, role, native density or measured hardware-cost evidence.
+
 ### UCI Daphnet Freezing of Gait
 
 UCI dataset [`245`](https://archive.ics.uci.edu/dataset/245/daphnet+freezing+of+gait),
