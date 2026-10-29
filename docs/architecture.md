@@ -37,6 +37,13 @@ EMA, last-valid state and message construction. The paired factorial runner
 observation masks, acquisition timing and all outputs. Its fixed 627 protocol
 is retained negative evidence; raw truth and validity at inactive positions
 remain evaluator-only, and cheap rule controls have separate cost accounting.
+`data/metr_innovation.py` isolates the FIT-only structural diagnostic from those
+predictors: its loader decompresses only two FIT members, and its causal sender
+differences use the pre-acquisition cache. It retains joint and per-edge moments
+for separate own-conditioned associations. `audit_metr_innovation.py` writes
+the primary evidence; `replay_metr_innovation.py` derives values from a bounded
+raw FIT prefix and independently rebuilds state, features and statistics.
+This diagnostic supplies a route decision, not a deployed prediction model.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain

@@ -1,4 +1,31 @@
 research_sources:
+  campos_skip_rnn_2018v3:
+    title: "Skip RNN: Learning to Skip State Updates in Recurrent Neural Networks"
+    authors: [Victor Campos, Brendan Jou, Xavier Giro-i-Nieto, Jordi Torres, Shih-Fu Chang]
+    url: https://arxiv.org/abs/1708.06834v3
+    verified: "2026-10-29"
+    source_status: Primary05Feb2018v3_title_authors_abstract_root_Section3_Eqs1to8_read_native_scout_not_algorithm_reproduction.
+    supported_claim: Learned_binary_gate_copies_cached_recurrent_state_or_executes_transition_STE_training_and_perupdate_budget_penalty_reduce_state_updates.
+    limitation: Update_count_doesnot_measure_sensor_acquisition_frontend_fullMCURAM_energy_or_AutoRole_task_quality;no_reported_gain_imported.
+    consequence: Cachedstate_learned_refresh_budgetpenalties_and_two_update_timescales_are_priorart;charge_gate_inputs_frontend_state_andupdates_before_any_compute_allocation_route.
+  neil_delta_networks_2017:
+    title: Delta Networks for Optimized Recurrent Network Computation
+    authors: [Daniel Neil, Jun Haeng Lee, Tobi Delbruck, Shih-Chii Liu]
+    url: https://proceedings.mlr.press/v70/neil17a.html
+    method: https://proceedings.mlr.press/v70/neil17a/neil17a.pdf
+    verified: "2026-10-29"
+    source_status: OfficialPMLR70_2584to2593_title_authors_abstract_root_method_read_native_scout_not_algorithm_orhardware_reproduction.
+    supported_claim: Thresholded_changes_in_neuron_activations_trigger_delta_propagation_with_stored_previousactivations_andtraining_optimizations_for_recurrent_computation_andmemoryaccess.
+    limitation: Task_andplatform_specific_runtime_costs_do_not_make_sensor_acquisition_orpreprocessing_free_no_AutoRole_speedup_imported.
+    consequence: Threshold_refresh_andactivation_caching_are_priorart_named_delta_control_required_if_newmechanism_uses_same_information_andoperations.
+  ilhan_eenet_2023v2:
+    title: Adaptive Deep Neural Network Inference Optimization with EENet
+    url: https://arxiv.org/abs/2301.07099v2
+    verified: "2026-10-29"
+    source_status: Primary01Dec2023v2_title_authors_abstract_root_Sections3point1_3point2_Eqs1to9_Algorithm1_read_native_scout_not_algorithm_reproduction.
+    supported_claim: Learned_earlyexit_scheduler_for_pretrained_multiexit_DNN_optimizes_accuracy_under_average_inference_budget_offline_validation_budgetfitting.
+    limitation: Vision_andNLP_evidence_not_native_sensor_acquisition_frontendcost_or_METR_regression_result;validation_costs_andlabels_are_required_inputs.
+    consequence: Learned_compute_allocation_is_priorart_need_specific_falsifiable_delta_named_independent_controls_andmaterial_completepipeline_costopportunity_before_newallocator.
   dcrnn_pinned_export_contract_2026:
     title: DCRNN author implementation and processed-export contract audit
     url: https://github.com/liyaguang/DCRNN/tree/602afd9d767d3aa1c9b3eac51710d6aeee12c227
