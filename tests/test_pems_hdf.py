@@ -62,3 +62,16 @@ def test_coordinate_datasets_are_not_part_of_the_contract(tmp_path):
         file["df"].create_dataset("coordinates", data=np.zeros((2, 2)))
     with pytest.raises(pems_hdf.QualificationError, match="exactly"):
         pems_hdf.inspect_metadata(path, ["1", "2"])
+
+
+def test_unsupported_metadata_attributes_are_described_without_object_materialization(tmp_path):
+    path = tmp_path / "attributes.h5"; _write(path)
+    with h5py.File(path, "a") as file:
+        file["df"].attrs["empty"] = h5py.Empty("S1")
+        file["df"].attrs["array"] = np.asarray([1, 2], dtype=np.int32)
+        file["df"].attrs["reference"] = file["df/block0_values"].ref
+    report = pems_hdf.inspect_metadata(path, ["1", "2"])
+    attrs = report["group_attrs"]
+    assert attrs["empty"]["shape"] is None
+    assert attrs["array"]["shape"] == [2]
+    assert all(attrs[key]["materialized"] is False for key in ("empty", "array", "reference"))

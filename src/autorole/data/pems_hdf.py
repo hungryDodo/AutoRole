@@ -41,7 +41,19 @@ def _json_scalar(value: Any) -> Any:
 
 
 def _attrs(obj: Any) -> dict[str, Any]:
-    return {str(key): _json_scalar(obj.attrs[key]) for key in obj.attrs}
+    result = {}
+    for key in obj.attrs:
+        descriptor = obj.attrs.get_id(key)
+        # Describe unsupported metadata without retrieving an object, reference,
+        # NULL value or array. None of these attributes is needed to decode the
+        # whitelisted numeric axes or values dataset.
+        if descriptor.shape != () or descriptor.dtype.kind in {"O", "V"}:
+            result[str(key)] = {"dtype": descriptor.dtype.str,
+                                "shape": None if descriptor.shape is None else list(descriptor.shape),
+                                "materialized": False}
+        else:
+            result[str(key)] = _json_scalar(obj.attrs[key])
+    return result
 
 
 def _canonical_id(value: Any) -> str:
