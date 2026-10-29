@@ -106,6 +106,16 @@ Both folds support a separate one-second endpoint challenge. This does not chang
 the failed average-window gates. A later endpoint task must also compare the
 ordinary last-four-heavy-window schedule against always-on processing and require
 identical final features and integer outputs.
+`prepare_widar_endpoint.py` implements that challenge with a cutoff parser that
+stops at the first later header, full-member CRC admission, and ten explicit
+endpoints. Independent unpacking and direct DFT verify every prefix. The frozen
+heads fail the new-unit quality gates. Static suffix jobs reproduce final raw
+features, quantized inputs and C accumulators exactly with four heavy windows and
+one head call per node trial, versus ten windows and seven calls.
+`audit_widar_endpoint.py` and `replay_widar_endpoint_head.py` retain the negative
+quality result, all receiver/trial scores, paired descriptive uncertainty and
+reference work counts. These host counts exclude physical energy and latency
+claims; the classifier head alone executes in int8.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain

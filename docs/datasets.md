@@ -83,7 +83,12 @@ The subsequent matched first-window header-reference crossfit also uses only
 repetitions 1–2 and fold-specific scalers. Its centering hypothesis failed; no
 reference-window or coordinate-subset rescue is admitted. A subsequent fixed
 readout-position diagnostic supports proposing a separate recording-relative
-one-second challenge on repetitions 5–8; those payloads remain unopened. Retained
+one-second challenge on repetitions 5–8. That frozen-head challenge failed on the
+24 new whole trials: both model sets miss the F1 floor. All 48 members have full
+CRC verification; only CSI through one second and the first later header were
+interpreted. Later CSI values remain closed, as do repetitions 9 onward. The
+last-four-heavy-window static control exactly preserves final features and integer
+outputs while reducing scheduled work; it supplies no role-mechanism evidence. Retained
 archive metadata has 20 repetitions per combination, while the paper’s Dataset-1
 summary reports five. The selected archive is not asserted to reproduce that
 published benchmark protocol. Other
