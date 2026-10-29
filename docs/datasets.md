@@ -147,6 +147,19 @@ predict; no peer packets or role mechanism is involved. Target eligibility is
 still a processed benchmark mask. Descriptive week/day metrics do not turn
 correlated traffic windows into independent native confirmation.
 
+Protocol 626 reuses exactly those consumed FIT/DEV ranges. Author coordinates
+define one nominal nearest peer per receiver as a logical information
+association. Generated 12-byte unicasts arrive after one index tick, with
+periods 1 and 12; this is neither radio reachability nor measured latency.
+Seven shared models compare local lag/clock/EMA inputs against matched age,
+self-cache and peer-cache inputs, including warmup/terminal packets, buffers,
+routing and in-flight fields in analytical costs. Both fixed opportunity gates
+fail; all seven numerical replays and four wire-byte digest/count proofs pass.
+This closes that continuous-sensing setup, not all peer information or roles.
+Any distinct sensing-budget experiment must predeclare masks and budgets and
+keep inactive values and their underlying validity evaluator-only. The
+reserved suffix and BAY boundary are unchanged.
+
 The separate [Mobile Century export](https://traffic.berkeley.edu/project/downloads/mobilecenturydata)
 documents 30-second per-lane loop counts/occupancy, Unix UTC and approximate
 station coordinates for its 2008 field test. Its registration and research-only,

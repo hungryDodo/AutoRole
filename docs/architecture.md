@@ -24,6 +24,12 @@ raw bytes, windows, model parameters and metrics. The fixed baseline protocol
 is `configs/tasks/metr_local_forecast_v1.yaml`. It introduces no peer packets or
 role mechanism; the active state and source register retain its consumed and
 reserved ranges and its processed-signal limits.
+`data/metr_peer.py` adds fixed logical 12-byte unicast transcripts, one-tick
+arrival caches and legal own/clock/EMA/peer feature construction. Its task runner
+is `scripts/data/evaluate_metr_paid_peer.py`; the separate
+`scripts/data/replay_metr_paid_peer.py` reconstructs cache timing, bytes,
+statistics, predictions, metrics and costs. Protocol 626 is a retained negative
+continuous-sensing screen, with no role actor or physical-radio claim.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
