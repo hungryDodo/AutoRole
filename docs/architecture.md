@@ -116,6 +116,15 @@ one head call per node trial, versus ten windows and seven calls.
 quality result, all receiver/trial scores, paired descriptive uncertainty and
 reference work counts. These host counts exclude physical energy and latency
 claims; the classifier head alone executes in int8.
+`diagnose_widar_endpoint.py` limits a later geometry diagnostic to consumed FIT
+and challenge endpoints plus frozen mean/std normalizers. The pure
+`widar_endpoint_diagnosis.py` enumerates within-receiver pairs, fixed feature
+blocks, clipping and distance distributions; a separate scalar replay checks
+every pair and quantile. New-to-FIT same-class distances are smaller than FIT
+same-class distances in all four primary comparisons. This rejects the specified
+excess-displacement pattern without establishing data adequacy or a failure cause.
+The next step audits official DFS source dependencies; ordered frequency history
+and constant centering already exist in the current frontend.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain

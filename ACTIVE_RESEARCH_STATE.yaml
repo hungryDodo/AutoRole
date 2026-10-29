@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-10-29"
 status: ACTIVE
-phase: P1R_WIDAR_FROZEN_ENDPOINT_NEGATIVE_REPRESENTATIVENESS_DIAGNOSTIC_NEXT
+phase: P1R_WIDAR_EXCESS_DISPLACEMENT_EXPLANATION_NOT_SUPPORTED_OFFICIAL_DFS_DEPENDENCY_AUDIT_NEXT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 37647ecd
+head_at_state_update: 78b755c9
 
 active_goal: >-
   Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes
@@ -34,37 +34,38 @@ operating_method:
   evidence: One EXPERIMENT_INDEX.jsonl and one source register; preserve all negative and frozen evidence.
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
-  current_priority: 640 frozen one-second challenge FAILED on 24 new whole trials with four unchanged RAW heads. Preserve the exact static four-job one-head control; next diagnose consumed endpoint representativeness without refitting or opening more data. Full publication Goal ACTIVE.
-  last_goal_turn: 640 frozen582fd0e9 primary9624689f independentca1102bb loader37647ecd_beforequality; all48 CRC,480 member arrays,480 prefix checks,48 head arrays,2304 C integers PASS. FullF1 .3007260713143066/.2257932412731174 below .40; NLL gains -.036937460508417175/+.07674456680672437 nats; f21 quant NLL increase .013359024218648319 above .01. Static4vs10jobs_1vs7heads final parity PASS. 293 final tests PASS; three failures retained.
+  current_priority: 641 consumed endpoint geometry does NOT support prespecified excess-displacement training-diversity explanation; all4 primary displacements negative. Separate scalar replay36arrays50400distances240groups1440classrows80clippingrows PASS;302tests PASS. Next ONE read-only official DFS code dependency audit,not more geometry or automatic training expansion. Full Goal ACTIVE.
+  last_goal_turn: PROGRESS641_initial534a4bf1_finalprospective78b755c9_primary9756a83f allbeforeactualgeometry. Same72node-trials36wholetrials,72featureNPZs4frozenmean_stdscalers only,0fits_predictions_network_oldDEV_ornewCSI. Displacements f12r1/r2[-.004817403860888973,-.009850518289092954],f21r1/r2[-.004527436570441596,-.008302824511546715] dimensionless MSE;newtoFITsameclass LESS thanFITsameclass all4; compatibilityFALSE. Some averageclassgapspositive but overlapping distributions and class reversals,not usable-separation proof. Three failed stages retained;prevalue42/final302checks PASS. Source review confirms current ordered spectra and constant centering already present; no speculative filter/history fix.
 
 latest_decision:
-  status: NEGATIVE_FROZEN_ENDPOINT_CHALLENGE_CLOSED_STATIC_COMPILATION_PARITY_PASS
-  evidence_id: autorole-p1r-widar-endpoint-v1-20261029
-  raw: outputs/p1r_activity/widar_endpoint_v1/review/result.json
-  independent: outputs/p1r_activity/widar_endpoint_v1/replay/result.json
-  tables: outputs/p1r_activity/widar_endpoint_v1/tables
-  parent_screen: outputs/p1r_activity/widar_readout_position_v1/review/result.json
-  metric: Full macroF1 .3007260713143066/.2257932412731174 higher better, both below .40. Cheap-minus-full NLL -.036937460508417175/+.07674456680672437 nats higher better versus .05. f21 full quantization NLL increase .013359024218648319 nats exceeds .01.
+  status: PRESPECIFIED_EXCESS_DISPLACEMENT_PATTERN_FALSE_OFFICIAL_DFS_DEPENDENCY_AUDIT_NEXT
+  evidence_id: autorole-p1r-widar-endpoint-diagnosis-v1-20261029
+  raw: outputs/p1r_activity/widar_endpoint_diagnosis_v1/review/result.json
+  independent: outputs/p1r_activity/widar_endpoint_diagnosis_v1/replay/result.json
+  tables: outputs/p1r_activity/widar_endpoint_diagnosis_v1/tables
+  parent_screen: outputs/p1r_activity/widar_endpoint_v1/review/result.json
+  metric: review.contrasts fullALLphi new-toFITsame minusFITsame MSE f12r1/r2[-.004817403860888973,-.009850518289092954],f21r1/r2[-.004527436570441596,-.008302824511546715],dimensionless squared frozen-scale units. All4negative versus required greater1e-12; training_diversity_compatible FALSE.
   result: >-
-    Same four frozen RAW heads assessed all24 new whole trials,48 node-trials,rep5to8,g1to6,b1c1,r1r2.
-    Full CRC/EOF/size48;46894 prefix records,10082210 local bytes,zero zero-energy packets counted directly.
-    Independent480 member arrays,480 prefix checks,48 head arrays,2304 C int32 values PASS; no CSI after1s.
-    Paired24-trial descriptive95percent NLL gain intervals f12[-.28571148162563426,.21727600728017674],
-    f21[-.22756290957845143,.35288775239928255]; not population intervals. 26HTTP,15909380B,0fits,0oldDEV,0centered.
+    Consumed FIT1to2 plus640prefix5to8 only,72node-trials36wholetrials one context; no originalDEV,fits,predictions,network or newCSI.
+    All4RAW frozen mean/std normalizers; cheap60/full124,all fixed blocks,both receivers,preclip andphi.
+    Separate scalar sums/manual quantiles verify36arrays50400pairdistances240groups1440perclassrows80clippingrows and directional decision.
+    FullALLphi newtoFITsameMSE .026701700246191968/.054720545508519826/.026282370388551395/.05327979087929402 versus
+    FITsameMSE .03151910410708094/.06457106379761278/.03080980695899299/.061582615390840735 in f12r1/r2,f21r1/r2 order.
   insight: >-
-    Full float NLL2.190926268963312/2.334617273418006 nats is already weak; quantization is not the sole failure.
-    Static4suffixjobs1head versus legacy10jobs7heads exactly preserves final features,qinputs,Caccumulators,predictions.
-    Across48 node-trials192vs480 jobs,18923vs47326 decodes,48vs336 heads,35712vs249984 full-head referenceMACs.
-    Continuous cheap processing,first reference,opaque seed retention and each selected decode are paid; first grant before .6s.
-    This is ordinary static dependency compilation,not role intelligence or measured CPU,energy,latency.
-  claim_boundary: Close THIS challenge without deadline,model,cohort,reference,history,threshold or receiver rescue. Preserve639positive on original units and636638negative gates. One context; no population,onset,sync,physicalavailability,radio,RAM or actor claim. Archive20reps versus paperDataset1five and README/HTML conflict retained. Three failed stages retained;293final checks PASS.
-  next_question: On consumed FIT1to2 and640prefix5to8 ONLY,compare within-receiver same-class endpoint displacement with training-represented variation and class separation. Fixed blocks headerhistory,spectrum,gridvalidity,referencevalues,referenceflags; both frozen scaler spaces and clipping. No fit,correction,newdeadline,newpayload or oldDEV. A positive result only motivates a separately specified ordinary training-diversity hypothesis; neither outcome proves drift or insufficient data caused failure.
+    The prespecified excess-displacement explanation is not supported. Positive average class gaps coexist with overlapping
+    distance distributions and receiver2 class2/3 cross-cohort reversals; they do not establish usable classification separation.
+    Euclidean distances do not identify shifts relative to the frozen decision boundaries or causal training adequacy.
+    Retained primary paper confirms current100ms ordered Doppler windows and closed-window constant removal already overlap source operations.
+    Source nonlinearCNN/GRU and joint geometry/BVP differ,but do not prove640failure cause or supply free local inputs.
+  claim_boundary: Descriptive correlated pairs,not independent replicates or population uncertainty. No causal drift,insufficient data,feature absence,training-success,actor or paper-readiness claim. 640challenge remains CLOSED;636638negative and639original-unit positive unchanged. Initial missing-module RED,incorrect synthetic expected values,and large-mean cancellation failures retained; prospective error-propagation amendment before actual values;42prevalue302finalchecks PASS.
+  next_question: Inspect author DFSExtractionCode.zip metadata and selected source text ONLY. Verify get_doppler_spectrum filtering/projection fit scope,STFT/window support,normalization,startup,padding and future/wholetrial dependencies against current operator. Retained metadata codeZIP16830378B; propose <=12HTTP/2MiB bodies,<=512KiB expanded text,full source-member CRC,all demoCSI/.mat/arrays/models opaque,read-only no execution/incorporation under unverified software license. No new filter,head,history,deadline or training implementation until this audit supports a distinct paid causal local hypothesis.
   closest_methods_628: Shao2211point14049v3_IIIB_Eq4_IIIC_temporal_entropy_conditionedonpreviouslytransmittedfeatures_andserverfusion_Nayyar1209point1695v1_II_III_IVA_local_vscommonhistory_rechecked_no_methodreproduction_orunpaid_private_reference.
   closest_compute_methods: Campos1708point06834v3_Section3_Eqs1to8_learnedcached_recurrentupdate_skipping_budgetpenalty_NeilICML2017_Deltathreshold_activations_cachedstate_Ilhan2301point07099v2_Section3_budgetedlearnedexit_scheduler_verified_primary_metadata_root_methods_scout. Genericrefresh_caching_gating_notnovel_no_AutoRole_costgain_imported.
   closest_preperception_methods: Shim2018_AFA_observedsubset_costlyacquire_stop_jointclassifier_LiOliva2021_2point1_2point2_chronologicalAFA_MaityBaras2015_II_running_switching_error_costs_SILENCE2015_distributedrepresentative_sleep_roles_Dakdouk2020_private_multiplayer_feedback_gateway_elimination_Chen2021_nonlinear_nonstationary_semibandit_actionoracle_primarychecked_noguarantee_orabsence_novelty_imported.
   representation_cost_review: Current621_has_no_distinctmechanism_orindependentbaseline_delta_not_rejected_because_compilation_ties. Generic_g_equals_s_parity_is_REQUIRED_correctness. No_hostCPU_scratch_MCU_measurement. 622corrects_universal_classdominance_falsifier;named_independent_baselines_andcomplete_costs_required_finitebudgetlearning_screen_doesnot_need_positive_compression_first.
   causal_followup_604: Frozenbd2151d5_44clamps16naturalreproductions14fourcells56refs_all176arrays_metrics_costsandcontrasts_separatelyreplayed. K2action_at_zero_delivery_positive7of7[.006008404458016869,.05084880690043403]_delivery_at_Ad_negative7of7[-.09188416043578757,-.02867102013538464]_interactionnegative7of7;K1mixedactions/deliveryA0/interaction. Crossedclamps_notdeployablepolicy_andnoadditiveuniqueattribution_orfreshnessmonotonicity.
 supported_claims:
+  - WIDAR641 frozen78b755c9_beforeactualgeometry_primary9756a83f;consumed72node-trials36wholetrials72featurearrays4frozenmean_stdscalers,0fits_predictions_network_oldDEV_newCSI. Separate36arrays50400pairdistances240groups1440classrows80clippingrows PASS. FullALLphi newtoFITsame minusFITsame MSE [-.004817403860888973,-.009850518289092954,-.004527436570441596,-.008302824511546715] dimensionless squaredscale;all4negative,excess-displacement training-diversity pattern FALSE. Positiveaverageclassgaps with overlap/reversals not usable-separation or decisionboundary/cause proof. 42prevalue302finaltests PASS,three failed stages retained. Currentorderedfrequencyhistory and constantcentering already present; next officialDFS source dependency audit only,no automatic filter/head/history/training rescue;fullGoalACTIVE.
   - WIDAR640 frozen4RAWheads24newtrials48members rep5to8; fullF1 .3007260713143066/.2257932412731174 below .40, f12 NLL benefit FALSE,f21 quant NLL guard FALSE; challenge CLOSED without rescue. CRC480memberarrays480prefixchecks48headarrays2304Cints exact PASS;293tests PASS; three failed stages retained. Ordinary static4jobs1head matches legacy10jobs7heads final output,192vs480 jobs18923vs47326decodes across48node-trials; not role or physical speed/energy evidence. Next consumed endpoint representativeness diagnostic only; full Goal ACTIVE.
   - WIDAR639_fixedRAWtimeprofile_point4_point7_1point0sec_ALLcases_rx_trials_144selectedrows12FITwholetrials8arrays8flags_12score_costgroups_independentPASS_nofit_network_oldDEV_parameter_orcenteredNPZ. BOTHfolds_ALL10supportTRUE_full1sNLL1point0859752592560659_point7716014333666393_lowerbetter_F1point6174603174603174_point611111111111111_higherbetter_cheapminusfullNLLpoint7623684963312292_point5876412386158351nats. Same4history_NOTlongermemory_ortruegesturephase_no_newconfirmation_or636638rescue. Source20repmetadata_vsPaperDataset1five_discrepancy_retained. Nextfrozen4RAWmodel_1s_newreps5to8_challenge48members24units_static4suffixjobparitycontrol_noroleclaim_FullGoalACTIVE.
   - WIDAR638_8sameinfo_referenceaware_RAWvsCENTERED_FITcrossfits_cheap60full124_20Brefsflags_state_all8optimizer_int8_C_compiledguardsPASS_separatemath136arrays64flags_allquality_costs_objectivegradientgapPASS_17568Caccumulators_exact. FullNLLraw1point6807633115327139_center1point957337739410286_f12_and1point5335799095639784_2point1317512821978366_f21_lowerbetter_primarygainsminuspoint27657442787757214_minuspoint5981713726338582nats_gateFALSE_all6criteriaFALSE. All4profilefoldcenteredNLLworse_nooffset_orinformationlosscauseproof. CloseTHIStransform_no_refwindow_subset_history_rescue_nextONErawonly_fixedpoint4_point7_1point0s_timeprofile_nooldDEV_actor_orGoalcompletion.
@@ -95,10 +96,10 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     id: H_ARRIVAL_ALIGNED_PRIVATE_REQUEST_REPRESENTATION
-    status: BOUNDED_SYSTEMS_HYPOTHESIS_PERCEPTION_TRANSFER_PREREQUISITE_FAILED_NO_ACTOR
+    status: BOUNDED_SYSTEMS_HYPOTHESIS_CURRENT_PERCEPTION_PREREQUISITE_FAILED_SOURCE_DEPENDENCY_AUDIT_NO_ACTOR
     hypothesis: Sharedint8_privatecue_request_andholderdecoder_target_expected_NET_KEEPminusTRANSFER_jointtaskloss_over_next4windowblock_atactualarrival_not_currentlocalconfidence;2semanticbits_in8Bframe_compete_samewire8bitpredictiveutility_genericstateNN_withmatchedteacher_information_capacity_optimization. Predictfrontier_delta_andlarger_stateconditioning_interaction_d1_vs_d0_not_yetmeasured.
     fatal_flaw_gate: GenericAFA_switchingcosts_distributedroles_privatebandits_taskcoding_priorart_tokens_prediction_quantization_rolelabels_notnew. q2_vs_q8_same8B_no_bytecompression_futurejointreadout_outputdelivery_cachecosts_notfree. Statecut_explanatoryonly_main_predictive_genericstate_controls_fulllegalinfo. Nativeclock_target_rights_pipeline_unqualified.
-    next_probe: 640 frozen challenge FAILED; no actor or model/deadline rescue. Next ONLY consumed FIT1to2 and prefix5to8 endpoint representativeness,all blocks,receivers,scalers,clipping; no fit,newpayload,oldDEV or causal drift claim.
+    next_probe: 641 excess-displacement explanation FALSE,not causal training-adequacy proof;do not expand training or add geometry diagnostics. Audit officialDFS source causal/wholetrial dependencies before one distinct local representation/task hypothesis;640closed,noactor.
     falsifier: No_frontier_orfinitelearning_delta_vs_independentlyspecified_predictivegreedy_sticky_genericstate_controls_or_gain_from_unpaidinputs_unequalcapacity_targets_search_rejects_representation_beforelargeractor. Exact_same_state_compilation_musttie_never_itself_scientificfalsifier. Controlpreflight_not_hypothesis_orfullGoalcompletion.
     evidence: 629rejects_only_postfrontend_headrefresh_HOSTpath.630ordinarylease_noveltyrejected_one_futureNETjointgain_request_hypothesis_admittedforboundedfalsification_only.19checks9controltraces63flagsPASS_8negativeguards32horizons_exact_not_learnedrequest_orperceptionevidence. WIDARregistration3CCBY4declaredrecords_unboundarchive_clock_FullGoalACTIVE.
   - rank: 2
@@ -116,22 +117,22 @@ ranked_hypotheses:
     next_probe: NONE_onthisactionset_no_quota_phase_seed_threshold_pair_head_orlargeractor_rescue. Broader_goal_andother_mechanisms_remain_active.
 
 current_experiment:
-  id: widar_endpoint_v1
-  stage: COMPLETE_NEGATIVE_FROZEN_CHALLENGE_NO_RESCUE_STATIC_PARITY_PASS
+  id: widar_endpoint_diagnosis_v1
+  stage: COMPLETE_PRESPECIFIED_EXCESS_DISPLACEMENT_PATTERN_FALSE_SOURCE_DEPENDENCY_AUDIT_NEXT
   live_job: null
-  config: configs/tasks/widar_endpoint_v1.yaml
-  frozen_design_commit: 582fd0e9_before_newpayloads
-  execution_code_commit: 9624689f_beforeCSI_ca1102bb_independent_37647ecd_loader_beforequality
-  result: outputs/p1r_activity/widar_endpoint_v1/review/result.json
-  independent: outputs/p1r_activity/widar_endpoint_v1/replay/result.json
-  parent_result: outputs/p1r_activity/widar_readout_position_v1/review/result.json
-  observed: All48members24newwholetrials46894prefixrecords480windows;480memberarrays480prefixchecks48headarrays2304Cints exact PASS. BothfullF1floors,f12NLLbenefit,f21quantNLLguard FALSE. Ordinary static4jobs1head versus10jobs7heads final parity PASS; no actor.
-  preflight: outputs/p1r_activity/widar_endpoint_v1/executions/endpoint_prevalue_checks_v1/result.json
-  next_probe: ONLY consumed FIT1to2 and640prefix5to8 endpoint representativeness,all blocks,receivers,scalers; no fit,newdeadline,newpayload or oldDEV.
-  criterion: Failure closes THIS frozen-head endpoint challenge without rescue;639positive did not transfer; full Goal remains ACTIVE.
-  maximum_cost: Root serial stages25s1GiB_thread1_nice19_idleIO_RAMge3GiB_PSIlepoint1percent_8MiBderived64stagecap_28HTTP32MiBbody; no GPU,accounts,terms or physical operations.
+  config: configs/tasks/widar_endpoint_diagnosis_v1.yaml
+  frozen_design_commit: 534a4bf1_initial_78b755c9_prospective_synthetic_errorpropagation_beforeactualvalues
+  execution_code_commit: 9756a83f_primary_78b755c9_separate_scalar_replay
+  result: outputs/p1r_activity/widar_endpoint_diagnosis_v1/review/result.json
+  independent: outputs/p1r_activity/widar_endpoint_diagnosis_v1/replay/result.json
+  parent_result: outputs/p1r_activity/widar_endpoint_v1/review/result.json
+  observed: Same72consumednodes36trials,36arrays50400distances240groups1440classrows80clippingrows independently checked;all4primarydisplacements negative,training-diversity compatibilityFALSE. No fits,predictions,oldDEV,network or newCSI;no640rescue.
+  preflight: outputs/p1r_activity/widar_endpoint_diagnosis_v1/executions/scalar_replay_corrected_prevalue_checks_v1/result.json
+  next_probe: Read-only officialDFS code dependency audit,metadata then selected text only;demoCSI/.mat/arrays/models stay opaque,no downloaded-code execution or assumed license.
+  criterion: Descriptive geometry does not establish usable class separation or cause;negative pattern redirects source/task investigation,not full Goal completion.
+  maximum_cost: Rootserial25s1GiB_thread1_nice19_idleIO_RAMge3GiB_PSIlepoint1percent_8MiBderived20stagecap_network0.
 source_boundaries:
-  widar3: Consumed user1_20181109_g1to6_b1c1_rep1to4_r1r2_48fullmembers plus640rep5to8_r1r2_48fullCRCmembers with ONLY numericCSIle1s and firstfutureHEADER,24newwholetrials. Fixed4RAWhead1s challenge FAILED bothF1floors,f12NLLbenefit,f21quantguard; no fit,deadline/model/cohort rescue or actor. All480memberarrays480prefixchecks48headarrays2304Cints static4vs10jobs1vs7heads final parity PASS. Preserve639positive on its units,636638negative gates. Next ONLY consumed FIT1to2 and5to8 endpoint representativeness. OriginalDEV3to4 rescoring,rep9plus,otherusers/dates/torso/orientation and numericCSIafter1s of5to8 remain CLOSED. Archive18000files6x5x5x20x6 versus paperDataset1five_reps discrepancy and README/HTML label conflict retained; not benchmark equivalence. NominalNIClocal1MHz_firstpacketzero not onset,sync,physicalavailability,RFpacketID,energy,latency or uniform corpus rights.
+  widar3: Consumeduser1_20181109_g1to6_b1c1_rep1to4_r1r2_48fullmembers plus640rep5to8_r1r2_48fullCRCmembers_ONLYnumericCSIle1s_firstfutureHEADER. 641ONLY existingFIT1to2 and640prefix5to8 endpoint features,72node-trials36trials,4RAWmean_std normalizers;36arrays50400distances_allgroups_classes_clipping replayPASS;all4excessdisplacement directionsnegative,not causal dataadequacy or absence proof. No newfits/predictions/network/CSI;640frozenchallengeCLOSED,636638negative,639positive_onoriginalunits. Next ONLY read-only officialDFS source dependency audit;metadataZIP16830378B,code text not demoCSI/.mat/arrays/models,no execution/incorporation without software-license qualification. OriginalDEV3to4 rescoring,rep9plus,otherusers/dates/torso/orientation,numericCSIafter1s of5to8 remain CLOSED. Archive20reps versus paperDataset1five and README/HTMLlabel conflict retained;notbenchmarkequivalence. NominalNIClocal1MHz_firstpacketzero not onset,sync,physicalavailability,RFpacketID,energy,latency or uniform corpus rights.
   notsofar1: Officialpaper2401point08887v1_Table1_Table2_4point1_andcurrentREADMEdocs_only_multiplecommercialMCdevices_same7micgeometry_notidenticalhardware_orqualifiedcrossdevice_clock. DocumentedHFaccount_readtoken_flow_notused_anonymousaccessuntested_currentopen_subsets_differ_Devset2restricted_faultyMCsubsetnotes. No_devicesJSON_transcripts_recordings_arrays_terms_orcontact_notadmitted_no_permanentimpossibility_claim.
   sensorcommunity: Primarydocs_only_DbCL_withODbL_conditions_officialAPI_server_assigns_timestamps;no_native_eventtime_delaybound_geometry_QC_type_stability_qualification_no_live_API_CSV_maps_or_locations_requested. Not_admitted_current_native_synchronous_fastdecision_evidence.
   caltrans_pems_dcrnn: 624opaque_METR57038056B_localSHA64784b76d6fb8ec9bff4b6decafb354da2bb37840468fdccee5044e511277c05_globalindexmetadata_207orderedcolumns_verified.625FIT0to8063_DEV8064to12095_consumed_localbaseline_qualified.626_627_nearestpeer_sharedaffine_routes_gatesFALSE_allnumeric_wireproofsPASS.628FITonly_innovation_vslevel_structure_all6criteriaFALSE_all8blockmoments_1656edgerows_independentlyPASS_stopTHISgraph_representation_investment_no_newDEVdecode_orpredictor. Not_nativecausality_oruniversalpeernegative_RESERVED12096plus_andALLBAY_values_unopened_Bayroster325only_IDlist404_HDFunknown_no_accounts_terms_QC_imputation_clock_hardware_radio_orenergyqualification.
@@ -156,6 +157,7 @@ source_boundaries:
   epa_aqs: 2021_to2023_consumed_development;2024_and_Detroit_closed.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-widar-endpoint-diagnosis-v1-20261029
   - autorole-p1r-widar-endpoint-v1-20261029
   - autorole-p1r-widar-readout-position-v1-20261029
   - autorole-p1r-widar-header-reference-v1-20261029
@@ -167,9 +169,9 @@ latest_decisive_evidence_ids:
   - autorole-p1r-widar-share-qualification-v2-20261029
   - autorole-p1r-widar-package-qualification-v1-20261029
   - autorole-p1r-preperception-grants-v1-20261029
-  - autorole-p1r-inference-compute-opportunity-v1-20261029
 
 latest_validation:
+  widar_endpoint_diagnosis: 641row90artifacts3653878B scoped production validator requirelocal allSHA PASS;prior640row443artifacts46053845B exact,fullGoal/otherboundaries/unresolved/registerentries exact,5frozenfiles363startuplines. ReviewSHAac9d8d85617e1fd0147adea7bdce7b940bc1732892870aaf1552879905f63c33. 36arrays50400distances240groups1440classrows80clippingrows checked;all4primarydisplacementsnegative,compatibilityFALSE;42prevalue302finaltests PASS,three failed stages retained;0fits_predictions_network_oldDEV_newCSI,fullGoalACTIVE.
   widar_endpoint: 640row443artifacts46053845B scoped production validator requirelocal allSHA PASS; prior639row53artifacts1155642B exact,fullGoal/otherboundaries/unresolved/registerentries exact,8frozenfiles361startuplines. ReviewSHAcb76c546b176f228296731d24627babff13bf9d50b965483c5285b4aa2bec702. 480memberarrays480prefixchecks48headarrays2304Cints staticfinalparity PASS; challenge FALSE,293checks PASS,three failures retained,0fits_oldDEV_centered_futureCSI; full Goal ACTIVE.
   widar_readout_position: 639row53artifacts1155642B_scopedproductionvalidator_requirelocal_allSHA_PASS_prior638indexbytes174artifacts3276780B_exact_fullGoal_othersourceboundaries_unresolved_registerentries_exact5frozenfiles353startuplines. ReviewSHA06e6fc1b58483185ecc8900e5f7ddcc6d65115889fbd7feea803e64436c15d10. 8arrays144rows12score_costgroups8proof_flags_ALL10supportcriteria_TRUE_36prevalue13independentchecksPASS_0failures_newfit_network_oldDEV_parameter_centeredNPZ_ornewpayload. Future48members_METADATA_ONLY_parent636638gatesunchanged_noactor_orpapercompletion.
   widar_header_reference: 638row174artifacts3276780B_scopedproductionvalidator_requirelocal_allSHA_PASS_prior637indexbytes57artifacts1238997B_exact_fullGoal_othersourceboundaries_unresolved_registerentries_exact11frozenfiles351startuplines. ReviewSHA87a8057c61e6a3a5b0d4b6415fa52fd75f2a9ab5abdeb9e2ad80fb3ef57c9978. 8models136arrays64flags_allquality_perunitcosts_objectivegradientgapPASS_17568Cint32exact_all8optimizer_int8_C_compiledguardsPASS_all6benefitcriteriaFALSE_32prevalue9independentchecksPASS_2syntheticloaderfailuresretained_no_originalDEV_oldpooledmodels_network_ornewmembers.
@@ -283,8 +285,8 @@ independent_work_available:
   - Current consumed wordclip controls support diagnosis, not threshold retuning or another model sweep. Other closed evaluation boundaries remain closed.
 
 next_action: >-
-  640 frozen1s challenge CLOSED NEGATIVE; no deadline,model,cohort,history,reference,threshold or receiver rescue. Preserve639positive on original units and636638negative gates. Static4suffixjobs1head finalqx/Cparity with legacy10jobs7heads is ordinary dependency compilation,not a role contribution. Full publication Goal ACTIVE,not paper ready.
-  Freeze ONE bounded consumed-endpoint representativeness diagnostic before derived values. ONLY oldFITreps1to2 exact1s features and640reps5to8 prefix features,unchanged4RAWheads/scalers. Within each receiver,compare all6classes cross-repetition same-class displacement,training-represented variation and class separation. Fixed blocks headerhistory,spectrum,gridvalidity,referencevalues,referenceflags; both frozen scaler spaces and clipping,all reported. No fit,correction,newdeadline,reference/history/model/threshold change,newpayload or oldDEV.
-  Preserved separation plus larger displacement only motivates a separately specified ordinary training-diversity hypothesis. Weak or inconsistent separation redirects the encoder/task from primary methods. Neither outcome proves drift,insufficient data or feature absence caused failure; repetition order,unverified gesture phase and other changes remain confounded. No actor admission or640rescue.
-  Retain the full owner objective: verified closest-work delta,a costed sharedint8 resource/role mechanism against matched information/history/capacity/update/optimizer/budget strong static,direct,stateful and compiled controls,causal cuts,native cross-density independent-unit confirmation,the quality/sensing/compute/communication/latency frontier,and claim-evidence paper tables. Exact same-state compilation must tie; role labels and two clocks alone are not contributions. Negative pilots redirect research,not complete the Goal.
-  Preserve source boundaries,all positive/negative/failed raw evidence and unrelated human work. OriginalWIDARDEV3to4,rep9plus,numericCSIafter1s of5to8,DEVNov19to25,otherhomes,S05S09S10_originalEval_R3_otherchannels_S02after360_S04after180,closedLOCATA/SensorScope/METRreserved/ALLBAY remain closed. No physical operations,privileged installs,paid services or GPU changes.
+  641 prespecified excess-displacement training-diversity pattern FALSE: new-toFIT sameclass MSE smaller than FITsameclass in all4fullALLphi receiver/fold comparisons. Positive average class gaps with overlap/perclass reversals do not establish usable separation;Euclidean geometry is not frozen-decision-boundary drift or causal data-adequacy proof. No automatic training expansion or further distance diagnostic. 640 stays CLOSED;636638negative and639positive on original units unchanged;full publication Goal ACTIVE.
+  Freeze ONE bounded read-only author DFS source dependency audit before acquiring code. Retained share metadata selects /DFSExtractionCode.zip,16830378B. Inspect ZIP central-directory metadata then exact selected text functions,README/license;focus get_doppler_spectrum filtering,projection fit scope,STFT/window support,normalization,startup,padding and future/wholetrial dependencies. Propose atmost12HTTP/2MiB response bodies,512KiB expanded per text member,fullEOF/size/CRC,8MiB derived stages. No demoCSI/.dat/.mat/arrays/pretrained models,DNN_Model.zip or BVP data;no downloaded-code execution or incorporation under unverified software license.
+  Compare actual source dependencies against current100ms unit-energy conjugates,closed-window constant centering,HannFFT and four ordered power windows. Temporal history and constant removal are already present;missing-all-history/static-removal claims are withdrawn. NonlinearCNN/GRU and globalgeometry BVP are different capacity/information contracts,not free causal local inputs or demonstrated causes. Audit must justify one distinct paid causal local representation/task hypothesis or retire this pairing;do not infer a filter,head,history,deadline or training fix from prose.
+  Retain full owner objective:verified closest-work delta,costed sharedint8 role/resource mechanism against matched information/history/capacity/update/optimizer/budget strong static,direct,stateful and compiled controls,causal cuts,native cross-density independent-unit confirmation,complete quality/sensing/compute/communication/latency frontier,and claim-evidence paper tables. Same-state compilation must tie;roles and two clocks alone are not contributions. Negative pilots redirect research,not complete the Goal.
+  Preserve all numerical source boundaries,positive/negative/failed raw evidence and unrelated human work. OriginalWIDARDEV3to4,rep9plus,numericCSIafter1s of5to8,DEVNov19to25,otherhomes,S05S09S10_originalEval_R3_otherchannels_S02after360_S04after180,closedLOCATA/SensorScope/METRreserved/ALLBAY remain closed. No physical operations,privileged installs,paid services or GPU changes.

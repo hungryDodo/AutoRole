@@ -88,7 +88,12 @@ one-second challenge on repetitions 5–8. That frozen-head challenge failed on 
 CRC verification; only CSI through one second and the first later header were
 interpreted. Later CSI values remain closed, as do repetitions 9 onward. The
 last-four-heavy-window static control exactly preserves final features and integer
-outputs while reducing scheduled work; it supplies no role-mechanism evidence. Retained
+outputs while reducing scheduled work; it supplies no role-mechanism evidence.
+A subsequent endpoint-geometry diagnostic uses only consumed FIT repetitions 1–2
+and challenge prefixes 5–8. Its excess-displacement pattern is unsupported.
+Correlated pair distances establish neither a population claim nor the cause of
+the classifier failure. The next audit concerns author DFS source text; sample
+CSI, numerical workspaces and model payloads in code archives remain excluded. Retained
 archive metadata has 20 repetitions per combination, while the paper’s Dataset-1
 summary reports five. The selected archive is not asserted to reproduce that
 published benchmark protocol. Other
