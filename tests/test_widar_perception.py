@@ -158,3 +158,19 @@ def test_FIT_loader_never_opens_missing_DEV_archives(tmp_path,monkeypatch):
     assert len(loaded['units'])==24
     assert all(u['meta']['repetition']<=2 for u in loaded['units'])
     assert not (root/'MISSING_DEV.npz').exists()
+
+
+def test_independent_diagnostic_grid_reasons_have_correct_shape_and_denominators():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import replay_widar_fit_diagnosis as proof
+    times=np.asarray([t for t in range(0,201000,1000) if not 10000<=t<=20000],np.int64)
+    canonical=np.ones((len(times),3,30,2),np.int8);canonical[times==5000]=0
+    valid=np.ones(200,bool);valid[4]=False;valid[14:20]=False
+    report=proof.grid_counts(canonical,times,valid.reshape(2,100))
+    assert report==dict(zero_energy_packets=1,no_past_grid_points=0,stale_grid_points=6,zero_energy_grid_points=1)
+    theta=np.zeros((3,6));theta[:2,:2]=np.eye(2)
+    q=dict(W=(theta[:-1]*127).astype(np.int8),bias=np.zeros(6,np.int32),input_scale=1/127,weight_scale=1/127)
+    result=proof.factorial(np.asarray([[1.,0.]]),theta,q)
+    assert result['integer'][0,0]==16129 and result['margin00'][0]==1
