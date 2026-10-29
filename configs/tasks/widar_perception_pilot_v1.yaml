@@ -1,0 +1,116 @@
+schema: autorole.widar-perception-pilot.v1
+date: "2026-10-29"
+status: prospective_exploratory_trial_split_shared_int8_head_baseline_not_actor_or_confirmation
+parent:
+  result: outputs/p1r_activity/widar_causal_frontend_v1/review/result.json
+  sha256: 9cc56b71da40785e53c7c993589375adbefd548f48f3be7adc006e2eea3d2829
+source:
+  archive_path: /CSI/20181109/user1.zip
+  archive_size_bytes: 6026627307
+  retained_archive: outputs/p1r_activity/widar_user_archive_headers_v3/archive/result.json
+  retained_directory: outputs/p1r_activity/widar_user_archive_headers_v3/http/central_directory/body
+  directory_sha256: 223e2512f82793eef1f6ce31ce92b6b59ae7491af0a967e470ade5855ed330d4
+  retained_catalog: outputs/p1r_activity/widar_user_archive_headers_v3/catalog/result.json
+  filename_definition: outputs/p1r_activity/widar_share_access_v2/README.txt
+  mapping: README_id_a_b_c_d_Rx_iduser_aGesture_bTorso_cOrientation_dRepetition_RxReceiver_date20181109_gestures1to6
+  metadata_conflict: GenericprojectHTML_description_differs_use_datedREADME_mapping_explicitly_not_silently_resolved_or_verifiedphysicalannotation
+  names: user1/user1-{gesture}-1-1-{repetition}-r{receiver}.dat
+  gestures: [1, 2, 3, 4, 5, 6]
+  repetitions: [1, 2, 3, 4]
+  receivers: [1, 2]
+  labels: [PushPull, Sweep, Clap, Slide, DrawZigzagVertical, DrawNVertical]
+  known_empty_exclusions: None_of_this_fixed_cohort_are_in7README_knownempty_paths_no_postvalue_substitution
+  scope: 24wholetrials48members_oneuser_onedate_torso1_orientation1_no_other_members_or_other_source_reopening
+split:
+  FIT_repetitions: [1, 2]
+  DEV_repetitions: [3, 4]
+  indivisible_unit: Wholegesture_trial_bothreceivers_same_split_no_randomwindow_split
+  designation: Consumeddevelopment_ONLY_samecontext_not_independentpopulation_or_freshconfirmation
+  no_future_continuous_scene: Trialboundaries_are_externallysupplied_start_reset_not_detectedgestureonset_never_stitchtrials
+frontend:
+  frozen_operator: configs/tasks/widar_causal_frontend_v1.yaml
+  operator_sha256: e0ab52bfa0990c2002b31d19400edbc87794337b58f2d7716b9cf46da5a0281e
+  primary_source: src/autorole/data/widar_frontend.py
+  rules: Exact635cheap13_andheavy16_operator_no_feature_retuning
+  integrity: FullDEFLATE_EOF_exactsize_CRC_andlocalheader_directory_identity_before_numeric_CSI
+  explicit_member_cap_bytes: 1048576
+  cap_change_reason: PREVALUE_directory_max527825B_exceeds_old524288B_Defaultoldcap_preserved_explicitbounded_newargument_only_operatorunchanged
+  windows: Allfull100ms_receiverlocal_windows_no_fullduration_normalization_or_absolute_time_input
+  history_windows: 4
+  history_order: Oldest_to_newest_perstep_cheap13_then_heavy16
+  initial_readout: Firstat400ms_after4closedwindows_no_padding_or_free_initialhistory
+  permission: Heavyjobs_paid_from_firstwindow_permissionbeforeSTART_resultafterEND_no_currentheavycue_free
+  clock: Eachreceiver_firstrecordzero_nominalNIClocal1MHz_only_no_receiver_alignment_TXmatching_physicalavailability_or_deadline
+  missingness: Keep_zeroenergy_stalegrid_masks_andallwindows_no_qualitybased_selection
+models:
+  profiles:
+    cheap: {columns: cheap13_eachstep, dimension: 52}
+    full: {columns: cheap13_then_heavy16_eachstep, dimension: 116}
+  shared: Onehead_perprofile_sameweights_scaler_across_bothreceivers_no_receiverID_trialID_gestureID_repetition_duration_or_position_index_input
+  basis: linear
+  n_classes: 6
+  fit: Existingconvex_activity_fit_convex_FITrows_only_mean_std_floor1eMinus6_clipstandardizedminus6to6_div6
+  training_weighting: Existingclassbalanced_row_CE_FITclasscounts_not_trialbalanced_training_evaluation_unitweighting_separate
+  ridge: 0.001
+  maxiter: 1000
+  maxfun: 2000
+  gtol: 0.00000001
+  ftol: 0.00000000000001
+  initialization: Deterministiczero_no_seed_sweep_or_modelselection
+  optimization_gate: success_and_gap_upper_bound_le1eMinus8
+  quantization: Existingint8_linear_quantize_head_nclasses6_sharedweightscale_inputscale1div127_RNE_int8_minus127to127_int32bias_andaccumulator_guard
+  validation: Existingint8_head_C11_Wall_Wextra_Werror_O2_allCaccumulators_exact_vsNumPy_int32_argmax_ties_firstclass
+  scope: IntegeraffineclassifierHEAD_only_floatCSIfrontend_scaler_andhostsoftmax_scoring_not_endtoendINT8_orMCUdeployment
+evaluation:
+  readout: Ownreceiver_currentclosedwindow_causal4windowhistory_predicttrialgesturelabel_evaluatoronly_no_crossreceiver_output_fusion
+  uniform_control: Sixclass_constant_probability1div6_no_training_information
+  probability_floor: 0.000000000001
+  NLL: Natural_log_nats_lowerbetter_meanwithineachnode_trial_thenmeanacross24DEVnode_trials
+  macroF1: Sixclasses_weightedconfusion_eachnode_trial_totalweight1_missingpredictedclasses_F1zero_mean6_higherbetter
+  paired_unit: 12DEVwholetrials_average2receiver_NLL_each_thenpaired_full_minuscheap_no_window_population_CI
+  primary_effect: int8cheap_minus_int8full_mean_trialNLL_nats_higherbetter
+  opportunity_gate:
+    minimum_NLL_reduction_nats: 0.05
+    maximum_full_macroF1_loss_vs_cheap: 0.02
+    minimum_full_macroF1: 0.40
+    each_receiver_NLL_reduction_nonnegative: true
+  int8_guard_each_profile:
+    maximum_NLL_increase_vs_float_nats: 0.01
+    maximum_macroF1_loss_vs_float: 0.01
+    exact_C_accumulator_parity: true
+  interpretation: Gateadmits_only_this_development_perception_costopportunity_not_rolevalue_nativeclock_orpublication
+  no_rescue: Preservefailures_negativegates_no_newfeatures_horizon_labels_members_thresholds_heads_or_search_afterDEV
+costs:
+  charge: Allloggedrecords_bytes_initial_andterminaltail_cheapheaders_heavyjobs_seedredecodes_FFTs_historywarmup_scaler_head_readout
+  report: Perprofile_permember_counts_referenceoperations_namedarraybytes_modelpayload_Cexecutablebytes_hostwalltime_notphysicalcycles_peakRAM_energy
+  cheap_baseline: Cheapoperator_doesnot_decodeCSI_deployed_costreference_despiteoffline_audit_decoding_forfullmodel_andproof
+  full_baseline: Allheavyjobs_andbothcheap_heavyfeatures_paid_fromfirstwindow_including3warmupwindows
+  missing_components: Acquisitionhardware_userspaceavailability_radio_communications_actor_handover_andphysicaltiming_UNKNOWN_notzero
+independent:
+  frontend: Everymember_unpacked_independentbits_directDFT_compareall9arrays_samefrozenabs_tol1eMinus10_andseeddecodecounts
+  head: Cintegerkernel_exactplusseparateliteral_replay_FITscaler_featurehistory_qinputs_qweights_accumulators_quality_costfields
+  distinction: Same-source_numericalreplay_not_independentnative_unitconfirmation_oroptimizer_independentretraining
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  nice: 19
+  io: idle
+  maximum_derived_bytes_per_stage: 8388608
+  maximum_network_requests: 28
+  maximum_network_body_bytes: 33554432
+  maximum_pair_range_bytes: 1048576
+  maximum_expanded_member_bytes: 1048576
+  maximum_records_each: 10000
+  maximum_job_records: 512
+  maximum_stage_count: 48
+  scheduling: Rootonly_serial_compute_or_network_agents_disjointcode_readonlymetadata_no_parallelnumeric_jobs
+retention:
+  base: outputs/p1r_activity/widar_perception_pilot_v1
+  index: EXPERIMENT_INDEX.jsonl
+  preserve: Everyresponse_failure_sources_configs_versions_sizes_hashes_CRC_fullmembers_arrays_models_predictions_costs_andreplay_no_rawfiles_inGit
+next:
+  positive: Ifallgatespass_freeze_legaljointreadout_clockscope_andcostedrequest_target_before_anyactor_no_nativeclaim
+  negative: Diagnose_feature_orlabel_or_generalization_failure_without_tuning_consumedDEV_then_change_hypothesis_or_source_notpaperGoal
