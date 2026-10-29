@@ -15,6 +15,7 @@ UNIT_TESTS := \
 	tests/test_dsads_window.py \
 	tests/test_dsads_perception.py \
 	tests/test_dsads_replay.py \
+	tests/test_daphnet_delivered.py \
 	tests/test_widar_reference.py \
 	tests/test_widar_csi.py \
 	tests/test_widar_headers.py \

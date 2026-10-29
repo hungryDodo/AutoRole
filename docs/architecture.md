@@ -64,6 +64,17 @@ separate literal replay checks complete streams, cache states, rational readouts
 terminal reservations and scripted KEEP/TRANSFER branches. Constructed fixture
 scores qualify this task instrument only; native perception, learned policies,
 information-matched controls and the complete resource frontier remain separate.
+`data/daphnet_delivered.py` provides the separate ordinary local-perception
+prerequisite: original integer rows and clocks, episode-safe 256-sample histories,
+32-sample steps, own-node D12/D24 features and equal-node binary scoring. Each
+episode pays 224 warmup samples before the first permission and 32 samples before
+its first prediction; warmup and terminal tails remain in acquisition accounting.
+`run_daphnet_delivered.py` prepares only the consumed subjects 1–6 and fits shared
+local affine heads with subject-isolated scalers. Its independent verifier
+rebuilds raw indices and direct DFT features, checks saved convex certificates,
+quantization, wire probabilities and costs, then compiles and executes a fresh C
+head. Frontend and softmax remain float. This prerequisite evaluates no scheduling
+policy and does not reopen the old high-rate-mask or conditional-risk task.
 `data/widar_headers.py` parses bounded ZIP metadata and Intel CSI Tool record
 headers without decoding complex CSI samples. The WIDAR audit retains failed
 address assumptions and adapts the same fixed trial to the author's per-user ZIP
