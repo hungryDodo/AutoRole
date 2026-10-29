@@ -31,7 +31,7 @@ def close(a,b,label):
         req(isinstance(b,(list,tuple)) and len(a)==len(b),label+' length')
         for x,y in zip(a,b): close(x,y,label+'[]')
     elif isinstance(a,(float,np.floating)) or isinstance(b,(float,np.floating)):
-        req(abs(float(a)-float(b))<=1e-12+1e-12*abs(float(b)),label)
+        req(abs(float(a)-float(b))<=1e-12,label)
     else: req(a==b,label)
 
 def softmax(logits):
@@ -103,7 +103,7 @@ def authenticated_members():
     return members
 
 def replay_case(cfg,name,members,bindings):
-    folder=BASE/'cases'/name; report=json.loads((folder/'result.json').read_text());bindings.append(file_evidence(folder/'result.json',purpose='frozen endpoint case report'))
+    folder=audit.CASE_ROOT/name; report=json.loads((folder/'result.json').read_text());bindings.append(file_evidence(folder/'result.json',purpose='frozen endpoint case report'))
     req(report.get('complete') is True and report.get('case')==name and report.get('no_fit') is True,'frozen case')
     for item in report.get('input_bindings',()):verify_file_evidence(item)
     artifacts={Path(item['path']).name:item for item in report.get('artifacts',())};req({'arrays.npz','legacy_cacc.bin','static_cacc.bin'}<=set(artifacts),'case artifacts')
@@ -128,7 +128,7 @@ def replay_case(cfg,name,members,bindings):
     pfloat=softmax(np.column_stack((phi,np.ones(len(phi))))@theta);pint8=softmax(acc.astype(np.float64)*ins*ws)
     with np.load(array_evidence['path'],allow_pickle=False) as archive: saved={key:archive[key].copy() for key in archive.files}
     for key,value in dict(rawX=X,static_rawX=S,phi=phi,qx=qx,static_qx=sqx,acc=acc,static_acc=sacc,pint8=pint8,pfloat=pfloat,labels=y,trials=t,receivers=rx).items():
-        req(key in saved and (np.allclose(value,saved[key],rtol=0,atol=1e-12) if value.dtype.kind=='f' else np.array_equal(value,saved[key])),'case array '+key)
+        req(key in saved and value.shape==saved[key].shape and value.dtype==saved[key].dtype and (np.allclose(value,saved[key],rtol=0,atol=1e-12) if value.dtype.kind=='f' else np.array_equal(value,saved[key])),'case array '+key)
     req(Path(legacy_evidence['path']).read_bytes()==acc.astype('<i4').tobytes() and Path(static_evidence['path']).read_bytes()==sacc.astype('<i4').tobytes(),'C bytes exact')
     qm=quality(y,pint8,t,rx);fm=quality(y,pfloat,t,rx);guard=cfg['evaluation']['int8_each_profile']
     own_guard=dict(NLL_increase_nats=qm['overall']['trial_NLL_nats']-fm['overall']['trial_NLL_nats'],macroF1_loss=fm['overall']['macroF1']-qm['overall']['macroF1'])
@@ -157,7 +157,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.parse_args();out=BASE/'replay';req(not out.exists(),'append-only replay');out.mkdir(parents=True)
     started=time.monotonic();head,dirty=repository_state(ROOT);bindings=[]
     result=dict(schema='autorole.widar-endpoint-independent-head-replay.v1',stage='replay',complete=False,all_required_proofs_complete=False,
-        original_DEV_numeric_files_opened=0,centered_archives_opened=0,parameter_archives_opened=0,new_fits=0,new_network_requests=0,
+        original_DEV_numeric_files_opened=0,centered_archives_opened=0,parameter_archives_opened=8,new_fits=0,new_network_requests=0,
         source_bindings=bindings,provenance=dict(commit=head,git_status=dirty.splitlines(),argv=sys.argv))
     try:
         cfg=prep.config();bindings.append(file_evidence(prep.CONFIG,purpose='frozen endpoint config'))
@@ -175,7 +175,7 @@ def main():
         req(np.array_equal(saved['paired_trial_gains'],gains) and np.array_equal(saved['samples'],samples) and np.array_equal(saved['percentile_intervals'],intervals),'bootstrap arrays')
         result.update(complete=True,all_required_proofs_complete=True,cases=reports,review=own,
             flags=dict(final_raw_rows_exact=True,static_last_four_parity_exact=True,scaler_quantizer_int64_accumulator_exact=True,
-                float_int8_probabilities_exact=True,C_accumulator_bytes_exact=True,trial_metrics_perreceiver_exact=True,
+                float_int8_probabilities_abs_error_le_1e_minus_12=True,C_accumulator_bytes_exact=True,trial_metrics_perreceiver_exact=True,
                 paired_trials_bootstrap_review_gates_exact=True,costs_exact=True,no_actor_admission=True),
             scope='Shared authentication plus independent endpoint feature/head/metric/cost replay; no native optimizer, role, population, physical energy, latency, or RAM claim.')
     except Exception as error: result['terminal_error']=type(error).__name__+': '+str(error)

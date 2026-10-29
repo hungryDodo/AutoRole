@@ -41,3 +41,17 @@ def test_bootstrap_keeps_receiver_pair_and_model_sets_together():
     samples,intervals=bootstrap(gains)
     assert samples.shape==(10000,2) and intervals.shape==(2,2)
     assert np.allclose(samples[:,1]-samples[:,0],3,rtol=0,atol=1e-14)
+
+
+def test_frozen_model_loader_keeps_six_class_inference_contract(tmp_path):
+    from audit_widar_endpoint import parameters
+    from autorole.models.convex_activity import predict_proba
+    folder=tmp_path/'f12_cheap_raw';folder.mkdir()
+    np.savez(folder/'float_model.npz',theta=np.zeros((61,6)),mean=np.zeros(60),std=np.ones(60))
+    np.savez(folder/'quantized_model.npz',W=np.zeros((60,6),np.int8),bias=np.zeros(6,np.int32),input_scale=1/127,weight_scale=1/127)
+    for name in ('model.h','int8_head','kernel.c'):(folder/name).write_bytes(b'synthetic')
+    cfg={'models':{'base':str(tmp_path),'kernel_sha256':prep.sha(folder/'kernel.c'),
+        'f12_cheap_raw':{key:prep.sha(folder/name) for name,key in [('float_model.npz','float'),('quantized_model.npz','quantized'),('model.h','header'),('int8_head','executable')]}}}
+    _,floating,_,_=parameters(cfg,'f12_cheap_raw')
+    probabilities=predict_proba(floating,np.zeros((2,60)))
+    assert probabilities.shape==(2,6) and np.array_equal(probabilities,np.full((2,6),1/6))

@@ -15,6 +15,7 @@ from autorole.utils.provenance import repository_state,write_exclusive_json
 ROOT=prep.ROOT;BASE=prep.BASE;CONFIG=prep.CONFIG
 require=prep.require;load=prep.load;sha=prep.sha;ev=prep.binding
 CASES=tuple(f'{fold}_{profile}_raw' for fold in ('f12','f21') for profile in ('cheap','full'))
+CASE_ROOT=BASE/'cases_v2'  # Preserve failed pre-score attempt under cases/.
 
 def members(cfg):
     manifest=load(BASE/'prepare/result.json');expected=prep.catalog(cfg)['members']
@@ -30,7 +31,7 @@ def parameters(cfg,name):
         p=path/filename;require(sha(p)==(cfg['models']['kernel_sha256'] if key=='kernel' else pins[key]),'frozen model '+name+'/'+filename)
         bindings.append(ev(p,'unchanged frozen model/scaler/kernel'))
     with np.load(path/'float_model.npz',allow_pickle=False) as z:
-        floating={k:z[k].copy() for k in ('theta','mean','std')};floating['basis']='linear'
+        floating={k:z[k].copy() for k in ('theta','mean','std')};floating.update(basis='linear',n_classes=6)
     with np.load(path/'quantized_model.npz',allow_pickle=False) as z:
         quant={k:z[k].copy() for k in ('W','bias')}
         quant.update(input_scale=float(z['input_scale']),weight_scale=float(z['weight_scale']),dimension=len(floating['mean']),n_classes=6)
@@ -113,7 +114,7 @@ def bootstrap(gains):
     return samples,intervals
 
 def review(cfg,out):
-    reports={name:load(BASE/f'cases/{name}/result.json') for name in CASES}
+    reports={name:load(CASE_ROOT/name/'result.json') for name in CASES}
     require(all(r['complete'] and r['config']['sha256']==sha(CONFIG) for r in reports.values()),'all four unchanged heads complete')
     gates={};paired={};gains=np.empty((2,6,4));allguards=True
     for i,fold in enumerate(('f12','f21')):
@@ -139,11 +140,11 @@ def review(cfg,out):
     return dict(gates=gates,int8_guards_all_passed=allguards,challenge_passed=accepted,paired_trials=paired,uncertainty=uncertainty,
         C_accumulator_and_static_parity_all_passed=True,no_actor_or_paper_admission=True,
         decision='FROZEN_ENDPOINT_SUPPORTED_ONLY' if accepted else 'CLOSE_THIS_FROZEN_ENDPOINT_CHALLENGE_NO_RESCUE',
-        input_bindings=[ev(BASE/f'cases/{n}/result.json','all four frozen cases') for n in CASES])
+        input_bindings=[ev(CASE_ROOT/n/'result.json','all four frozen cases') for n in CASES])
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('stage',choices=(*CASES,'review'));a=ap.parse_args();cfg=prep.config()
-    out=BASE/('review' if a.stage=='review' else 'cases/'+a.stage);out.mkdir(parents=True,exist_ok=False)
+    out=BASE/'review' if a.stage=='review' else CASE_ROOT/a.stage;out.mkdir(parents=True,exist_ok=False)
     head,dirty=repository_state(ROOT);result=dict(schema='autorole.widar-endpoint-audit.v1',complete=False,
         config=ev(CONFIG,'prospective frozen challenge'),provenance=dict(commit=head,git_status=dirty.splitlines()))
     try:result.update(review(cfg,out) if a.stage=='review' else evaluate(cfg,a.stage,out),complete=True)
