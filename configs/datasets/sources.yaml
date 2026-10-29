@@ -1,4 +1,12 @@
 research_sources:
+  dcrnn_pinned_export_contract_2026:
+    title: DCRNN author implementation and processed-export contract audit
+    url: https://github.com/liyaguang/DCRNN/tree/602afd9d767d3aa1c9b3eac51710d6aeee12c227
+    verified: "2026-10-29"
+    source_status: Primary_pinnedREADME_generate_training_data.py_lib_metrics.py_lib_utils.py_andLICENSE_read_not_executed_no_traffic_arrays.
+    supported_claim: Generator_uses_df_values_with_timeofday_feature_constructs12input12future_windows_before_70_10_20_example_split;utils_scaler_uses_training_input_channel_pooled_windows_nodes;metrics_support_NaN_or_supplied_sentinel_normalized_mask_actual_caller_sentinel_not_audited.
+    limitation: Consecutive_12step_target_windows_share11targetticks_at_splitboundary_literal_index_example_not_measured_native_leakage_effect. HDF_upstream_imputation_clock_units_version_exactconditions_not_established_by_generator.
+    consequence: Prepare_separate_bounded_logical_processedtrace_qualification_with_exact_artifact_axes_roster_order_masks_rawindex_splits_andpurging. Unknown_physicalhardware_sync_radio_is_not_a_ban_on_logical_schema_resource_study;nativecausal_efficacy_needs_lineage_andobservation_masks.
   shisher_sun_hou_selection_from_buffer_2024v2:
     title: Timely Communications for Remote Inference
     authors: [Md Kamran Chowdhury Shisher, Yin Sun, I-Hong Hou]
@@ -1931,13 +1939,31 @@ datasets:
     authors_release: https://github.com/liyaguang/DCRNN
     verified: "2026-10-29"
     rights_note: >-
-      Author repository's MIT code license does not independently establish raw data
-      redistribution permission. Caltrans website public-domain notice has exclusions;
-      exact PeMS/export rights and access conditions remain unqualified in this bounded
-      review. No account, signup, terms acceptance, archive, HDF5 or values were accessed.
+      Caltrans-hosted 2023 Task3370 report Data Summary, PDF page36/printed26,
+      explicitly states public reuse and redistribution for its PeMS traffic ZIP.
+      This is positive data-use evidence, distinct from its frontmatter report license;
+      it does not prove identical conditions/version for every derived DCRNN HDF.
+      Author code/associated documentation have MIT license; exact HDF artifact
+      conditions remain unqualified. No account, signup, terms, HDF or traffic values accessed.
+    data_summary: https://dot.ca.gov/-/media/dot-media/programs/research-innovation-system-information/documents/final-reports/ca23-task3370-a11y.pdf
+    station_dictionary: https://connected-corridors.berkeley.edu/sites/default/files/system_requirements_data_dictionary_2016-01-15.pdf
+    author_metadata_commit: 602afd9d767d3aa1c9b3eac51710d6aeee12c227
+    roster_boundary: configs/tasks/pems_metadata_qualification_v3.yaml
+    roster_status: LA207_Bay325_validunique_nominalcoordinates_Gitblob_exact;LA_ordered_authorIDlist_match_Bay_requestedIDlist404_and_HDFcolumnbinding_unverified. Bay_headerless_firstrow_retained_with_explicit_schema_not_default_header_drop.
     clock_boundary: Five_minute_benchmark_index_not_documented_measurement_interval_convention_timezone_sourceclock_orcrosssensor_sync_in_reviewed_release.
     limitations: Raw_method_version_detector_model_lane_identity_calibration_QC_missingness_andphysical_coordinate_provenance_need_explicit_documentation. Roadnetwork_distance_adjacency_not_radio_reachability_or_densityintervention.
-    manual_instruction: Public_metadata_only_deferred_no_measurements_orrestricted_service_access. Obtain_exact_export_rights_andnative_station_clock_schema_before_designing_an_acquisition.
+    manual_instruction: Current623_metadata_andpinned_source_text_only_no_trafficvalues_orrestrictedaccess. May_prepare_separate_bounded_logical_processedtrace_qualification_after_export_contract_audit;gate_exact_artifact_accessconditions_axes_roster_index_gaps_masks_andprospective_causal_interfaces_not_all_physicalclaims. Native_sensing_requires_QC_imputation_clock_lineage;physical_hardware_sync_geometryprecision_radio_energy_require_their_own_evidence.
+    files: []
+  mobile_century_metadata:
+    title: Mobile Century separate PeMS loop export; documentation only
+    root_dir: mobile_century
+    access: deferred_selective
+    source_page: https://traffic.berkeley.edu/project/downloads/mobilecenturydata
+    manual: https://traffic.berkeley.edu/sites/default/files/downloads/mobile_century_data_manual.pdf
+    verified: "2026-10-29"
+    rights_note: Registration_contact_andterms_form_for_academic_noncommercial_research;manual_research_analysis_only_no_redistribution_cite_Herrera2009. No_registration_terms_acceptance_or_data_access_authorized_or_performed.
+    supported_metadata: Separate2008Feb8_I880_export_documents_30second_perlane_flow_occupancy_UnixUTC_stationID_postmile_andapproximate_latlon. Not_DCRNN_export_clock_or_QC_proof.
+    manual_instruction: Documentationonly_do_not_register_submit_owner_identity_accept_terms_download_or_contact_provider_without_specific_owner_authority. Other_authorized_public_research_work_can_continue.
     files: []
   sensorscope_plaine_morte:
     title: SensorScope Plaine Morte clock audit; reserved all-13 task infeasible

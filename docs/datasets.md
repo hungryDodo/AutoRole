@@ -79,14 +79,41 @@ code licenses do not replace those conditions. No archive readings, live API
 values, maps or device locations were requested.
 
 [Caltrans PeMS](https://dot.ca.gov/programs/traffic-operations/mpr/pems-source)
-describes an archive-backed detector service and warns of historical speed
-reprocessing. The authors' [DCRNN release](https://github.com/liyaguang/DCRNN)
-links speed arrays and location/road-distance graph files. Its code license
-does not by itself settle raw-data permission. The reviewed metadata does not
-establish the export's measurement-interval convention, clock, detector/lane
-homogeneity, QC/missingness or physical coordinate provenance. No account or
-data file was accessed. Public provider schema/rights documentation remains a
-possible next lookup; road distance must never be treated as measured radio.
+describes archived detectors and historical speed reprocessing. The 623 review
+finds an explicit public data reuse/redistribution statement in its
+[2023 report's final Data Summary](https://dot.ca.gov/-/media/dot-media/programs/research-innovation-system-information/documents/final-reports/ca23-task3370-a11y.pdf),
+PDF page 36, printed page 26. This is evidence about the described PeMS traffic
+product, beyond a report copyright notice; exact conditions/version for a
+derived DCRNN HDF still need qualification. The official project dictionary
+distinguishes station and adjusted coordinates, lane count and revision fields.
+Road-use category `ML/OR/FR` is not detector hardware identity.
+
+At author commit `602afd9d`, the location files retain 207 METR-LA and 325
+PEMS-BAY unique station IDs with finite nominal coordinates. LA's ordered IDs
+match the author's list. BAY is headerless: default CSV header inference drops
+its first station. The original strict-header failure and a failed request for
+the pinned BAY ID-list path are retained; the explicit schema keeps all rows.
+BAY's independent ID-list and both HDF column bindings remain unverified.
+These are station inventory results, not measured geometry accuracy, radio,
+source synchronization or a native density intervention.
+
+The pinned author preprocessing constructs rolling input/target windows before
+splitting examples. A literal consecutive-origin example under its 12-step
+target offsets shares 11 target ticks across that boundary. The scaler uses
+training input values; generic metric masks accept NaN or a supplied sentinel.
+This audit neither executes the external training code nor establishes its
+upstream imputation lineage or actual caller sentinel. A future protocol must
+bind the artifact and masks, split/purge raw indices prospectively, and treat
+any initial study as conditional replay of the released processed signal.
+Physical clock/hardware/radio qualification does not block designing that
+logical benchmark; it remains necessary for corresponding native claims.
+No HDF, speed/flow/occupancy arrays, account or terms acceptance was accessed.
+
+The separate [Mobile Century export](https://traffic.berkeley.edu/project/downloads/mobilecenturydata)
+documents 30-second per-lane loop counts/occupancy, Unix UTC and approximate
+station coordinates for its 2008 field test. Its registration and research-only,
+no-redistribution conditions were read, not accepted. It is not a substitute
+for DCRNN provenance; source-specific authority is needed before registration.
 
 ### UK-AIR London hourly PM2.5
 

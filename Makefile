@@ -65,6 +65,7 @@ UNIT_TESTS := \
 	tests/test_casas_context_clock_replay.py \
 	tests/test_codec_state_semantics.py \
 	tests/test_codec_state_semantics_replay.py \
+	tests/test_pems_roster_metadata.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
