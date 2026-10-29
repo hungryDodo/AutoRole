@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent literal replay of the frozen Widar endpoint geometry diagnostic."""
 from __future__ import annotations
-import argparse,json,resource,sys,time
+import argparse,json,math,resource,sys,time
 from itertools import combinations
 from pathlib import Path
 import numpy as np
@@ -38,8 +38,15 @@ def rows(units,profile):
   out.append(np.r_[step.astype(np.float64).reshape(-1),cheap[0,VALUE].astype(np.float64),(cheap[0,COUNT]>0).astype(np.float64)])
  return np.asarray(out,np.float64)
 def stat(values,same):
- a=np.asarray(values)[same];b=np.asarray(values)[~same]
- return {'count_same':int(len(a)),'count_between':int(len(b)),'mean_same_MSE':float(a.mean()),'mean_between_MSE':float(b.mean()),'between_minus_same_MSE':float(b.mean()-a.mean()),'same_quantiles':np.percentile(a,[5,25,50,75,95]).tolist(),'between_quantiles':np.percentile(b,[5,25,50,75,95]).tolist()}
+ a=[float(x) for x,keep in zip(values,same) if keep];b=[float(x) for x,keep in zip(values,same) if not keep]
+ ma=math.fsum(a)/len(a);mb=math.fsum(b)/len(b)
+ def quantiles(items):
+  ordered=sorted(items);out=[]
+  for q in (5,25,50,75,95):
+   index=(len(ordered)-1)*q/100;lo=math.floor(index);hi=math.ceil(index)
+   out.append(ordered[lo]+(ordered[hi]-ordered[lo])*(index-lo))
+  return out
+ return {'count_same':len(a),'count_between':len(b),'mean_same_MSE':ma,'mean_between_MSE':mb,'between_minus_same_MSE':mb-ma,'same_quantiles':quantiles(a),'between_quantiles':quantiles(b)}
 def geometry(X,meta,mean,std,profile):
  B=blocks(profile);d=X.shape[1];req(X.shape==(72,d) and mean.shape==std.shape==(d,),'shapes');pre=(X-mean)/std/6;phi=np.clip(pre,-1,1);clip=(np.abs(pre)>1).astype(np.uint8)
  fit={r:[i for i,m in enumerate(meta) if m['receiver']==r and m['repetition'] in (1,2)] for r in (1,2)};challenge={r:[i for i,m in enumerate(meta) if m['receiver']==r and m['repetition'] in (5,6,7,8)] for r in (1,2)};pairs=[];group=[]
@@ -51,7 +58,8 @@ def geometry(X,meta,mean,std,profile):
  pair=np.asarray(pairs,np.int16);group=np.asarray(group,np.int8);same=np.asarray([meta[a]['gesture']==meta[b]['gesture'] for a,b in pairs],np.uint8);rx=np.asarray([meta[a]['receiver'] for a,b in pairs],np.int8);req(pair.shape==(1260,2) and np.bincount(group,minlength=3).tolist()==[132,576,552],'pairs')
  mse=np.empty((2,len(B),len(pair)),np.float64)
  for si,z in enumerate((pre,phi)):
-  for bi,indices in enumerate(B.values()):mse[si,bi]=np.mean((z[pair[:,0]][:,indices]-z[pair[:,1]][:,indices])**2,1)
+  for bi,indices in enumerate(B.values()):
+   mse[si,bi]=[math.fsum((float(z[a,j])-float(z[b,j]))**2 for j in indices)/len(indices) for a,b in pair]
  names=('FIT_FIT','CHALLENGE_FIT','CHALLENGE_CHALLENGE');report=[]
  for si,space in enumerate(('preclip','phi')):
   for bi,name in enumerate(B):
@@ -90,14 +98,16 @@ def main():
    evidence=saved.get('arrays');req(isinstance(evidence,dict),'primary arrays evidence');verify_file_evidence(evidence);bindings.append(file_evidence(evidence['path'],purpose='authenticated primary geometry arrays'))
    profile=case.split('_')[1];X=rows(data['units'],profile);arrays,B,groups,clipping=geometry(X,meta,data['scalers'][case]['mean'],data['scalers'][case]['std'],profile)
    with np.load(evidence['path'],allow_pickle=False) as archive:stored={key:archive[key].copy() for key in archive.files}
-   req('rawX' in stored and np.array_equal(stored['rawX'],X),'rawX exact')
+   req('rawX' in stored and stored['rawX'].dtype==np.float64 and np.array_equal(stored['rawX'],X),'rawX exact')
+   req(saved['unit_metadata']==meta,'exact endpoint row metadata')
    for key,value in arrays.items():req(key in stored and value.dtype==stored[key].dtype and value.shape==stored[key].shape and (np.allclose(value,stored[key],rtol=1e-12,atol=1e-12) if value.dtype.kind=='f' else np.array_equal(value,stored[key])),'array '+key)
-   close(B,saved['blocks'],'blocks');close(groups,saved['groups'],'groups');close(clipping,saved['clipping'],'clipping');reports[case]=dict(case=case,profile=profile,blocks=B,groups=groups,clipping=clipping,arrays_exact=True)
+   close(B,saved['blocks'],'blocks');close(groups,saved['groups'],'groups');close(clipping,saved['clipping'],'clipping');reports[case]=dict(case=case,profile=profile,blocks=B,groups=groups,clipping=clipping,arrays_checked=True)
   review_path=BASE/'review/result.json';bindings.append(file_evidence(review_path,purpose='primary diagnosis review'));saved_review=json.loads(review_path.read_text());req(saved_review.get('complete') is True,'primary review')
   for item in saved_review.get('input_bindings',()):verify_file_evidence(item)
   cfg=yaml.safe_load(CONFIG.read_text());req(cfg['schema']=='autorole.widar-endpoint-diagnosis.v1','frozen config')
-  own=decision(cfg,reports);close(own,saved_review,'directional decision')
-  result.update(complete=True,all_required_proofs_complete=True,cases=reports,review=own,flags=dict(endpoint_rows_exact=True,pair_rosters_metadata_counts_exact=True,preclip_phi_mse_quantiles_perclass_exact=True,clipping_exact=True,all12_full_phi_directional_flags_exact=True))
+  own=decision(cfg,reports)
+  for key,value in own.items():close(value,saved_review[key],'directional decision '+key)
+  result.update(complete=True,all_required_proofs_complete=True,cases=reports,review=own,flags=dict(endpoint_rows_exact=True,pair_rosters_metadata_counts_exact=True,preclip_phi_mse_quantiles_perclass_frozen_tolerance=True,clipping_exact=True,all12_full_phi_directional_flags_exact=True))
  except Exception as error:result['terminal_error']=type(error).__name__+': '+str(error)
  result.update(elapsed_seconds=time.monotonic()-started,peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
  if result['elapsed_seconds']>25:result.update(complete=False,all_required_proofs_complete=False,terminal_error='StageBudgetExceeded')

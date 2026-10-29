@@ -89,3 +89,15 @@ def test_endpoint_selector_cannot_use_later_windows_or_shift_the_deadline():
     result=endpoint_unit(m,cheap,heavy,ends)
     assert not result['cheap_i32'].any() and not result['heavy_i8'].any()
     with pytest.raises(ValueError):endpoint_unit(m,cheap,heavy,ends+1)
+
+
+def test_separate_scalar_geometry_and_manual_quantiles_match_analytic_fixture():
+    from replay_widar_endpoint_diagnosis import geometry
+    x,m,mean,std=inputs();x[:,0]=np.arange(72)/10;x[0,52]=1200000
+    first=endpoint_diagnosis(x,m,mean,std,'cheap');other,blocks,groups,clipping=geometry(x,m,mean,std,'cheap')
+    assert blocks==first['blocks'] and clipping==first['clipping']
+    for key,value in other.items():
+        assert value.dtype==first['arrays'][key].dtype
+        assert np.allclose(value,first['arrays'][key],rtol=1e-12,atol=1e-12)
+    from replay_widar_endpoint_diagnosis import close
+    close(groups,first['groups'],'synthetic scalar replay')
