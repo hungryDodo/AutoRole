@@ -307,6 +307,8 @@ def qualify(config_path: Path, output: Path) -> dict[str, object]:
                 if not isinstance(expected_list_path, str) or expected_list_path not in raw_by_path:
                     raise QualificationError(f"station_id_list is not an allowed pinned metadata file: {source_path}")
                 check_station_id_order(parsed["station_ids"], raw_by_path[expected_list_path])
+            parsed["ordered_station_id_list_verified"] = expected_list_path is not None
+            parsed["station_id_list_path"] = expected_list_path
             parsed.pop("station_ids")
             report["rosters"].append({"path": source_path, "header_mode": header_mode,
                                       "outcome_values_read": False, **parsed})

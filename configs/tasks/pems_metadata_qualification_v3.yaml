@@ -1,0 +1,72 @@
+schema: autorole.pems-metadata-qualification.v1
+date: "2026-10-29"
+status: explicit_headerless_schema_with_partial_independent_ID_binding_after_retained_v2_missingfile_failure
+scope: Author_station_metadata_inventory_only_not_traffic_values_native_sync_sensorquality_or_method_admission
+parent:
+  evidence_id: autorole-p1r-state-compression-screen-v1-20261029
+  result: outputs/p1r_activity/state_compression_screen_v1/review/result.json
+  sha256: 7a0e0cfe597085532e900e5bc8752508a14f6b448ac0eb8ee9fcd1989244aab7
+author_repository:
+  repository: liyaguang/DCRNN
+  commit: 602afd9d767d3aa1c9b3eac51710d6aeee12c227
+  discovery: Public_HEAD_resolved_by_git_lsremote_before_any_roster_read
+  allowed_files:
+    - LICENSE
+    - data/sensor_graph/graph_sensor_locations.csv
+    - data/sensor_graph/graph_sensor_locations_bay.csv
+    - data/sensor_graph/graph_sensor_ids.txt
+  access: Connected_GitHub_fetch_file_at_pinned_commit_only
+  maximum_retained_text_bytes_per_file: 262144
+  byte_boundary: MCP_transport_not_claimed_as_bounded_HTTP_actual_returned_text_size_and_blob_identity_checked
+  forbidden: HDF5_speed_flow_occupancy_arrays_pickles_adjacency_models_external_download_archives_accounts_signup_or_terms_acceptance
+roster_analysis:
+  required_columns: [sensor_id, latitude, longitude]
+  optional_metadata: Index_columns_retained_not_used_as_stationIDs
+  rows: Retain_all_no_outcome_based_site_or_region_selection
+  station_ids: Canonical_nonnegative_integer_andunique_within_each_roster
+  coordinates: Parse_finite_decimaldegrees_lat_minus90to90_lon_minus180to180
+  duplicates: Retain_and_report_shared_coordinate_rows_no_site_collapse
+  distances: Descriptive_haversine_spherical_Earth_radius6371000m_nominal_coordinates_only_no_radio_or_density_intervention_claim
+  decision: Roster_structural_qualification_only_if_all_rows_parse_ids_unique_andcoordinates_valid
+roster_schemas:
+  data/sensor_graph/graph_sensor_locations.csv:
+    header_mode: named_columns
+    station_id_list: data/sensor_graph/graph_sensor_ids.txt
+  data/sensor_graph/graph_sensor_locations_bay.csv:
+    header_mode: explicit_headerless_sensor_id_latitude_longitude
+missing_bay_ID_crosscheck:
+  requested_path: data/sensor_graph/graph_sensor_ids_bay.txt
+  response: Pinned_GitHub_404_NOT_FOUND_not_evidence_no_other_list_exists
+  retained_failure: outputs/p1r_activity/pems_metadata_qualification_v1/explicit_v2/result.json
+  boundary: Bay_roster_structural_only_no_independent_ordered_ID_list_or_HDF_column_binding_claim
+revision:
+  original: configs/tasks/pems_metadata_qualification_v2.yaml
+  first_strict_contract: configs/tasks/pems_metadata_qualification_v1.yaml
+  retained_failure: outputs/p1r_activity/pems_metadata_qualification_v1/strict_v1/result.json
+  sha256: 2e00bdc9950e42fcc3bf4d4ff91b70c59c5e9b496f1870ab58233a2dd5308c05
+  reason: Bay_author_CSV_has_no_header_defaultnamed_columns_rejected_before_anyfirstrow_drop
+  boundary: Metadata_schema_only_no_timeseries_outcome_model_metric_or_site_selection_change
+primary_review:
+  caltrans_2023_data_summary: https://dot.ca.gov/-/media/dot-media/programs/research-innovation-system-information/documents/final-reports/ca23-task3370-a11y.pdf
+  caltrans_summary_scope: PDFpage36_printed26_explicit_public_data_reuse_redistribution_statement_not_frontmatter_report_license
+  station_dictionary: https://connected-corridors.berkeley.edu/sites/default/files/system_requirements_data_dictionary_2016-01-15.pdf
+  dictionary_scope: PeMSStation_has_native_and_adjusted_coordinates_lane_count_andrevision_fields_not_proof_exact_DCRNN_export_retains_them
+  mobile_century: https://traffic.berkeley.edu/project/downloads/mobilecenturydata
+  mobile_century_scope: Separate2008export_UTC_30s_andapproximate_coordinates_researchonly_no_redistribution_registration_required_not_DCRNN_clockproof_or_accessauthority
+  hourly_specification: Hourly_aggregate_interval_start_and_percent_observed_not_proof_fiveminute_benchmark_timezone_QC_or_mask_semantics
+  unresolved: ExactDCRNN_export_version_station_lane_hardware_QC_imputation_masks_clockconvention_andsource_recordprecision
+resources:
+  analysis_stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_output_bytes_per_stage: 8388608
+  campaign_cap: 16
+  execution: Root_only_serial_compute_MCP_metadata_fetches_may_run_concurrently_no_numerical_parallelism
+evidence:
+  retain: Pinned_MCP_response_rawUTF8_Git_blob_andSHA256_identity_primary_rendered_source_excerpts_commands_source_versions_failures_andqualified_inventory
+  index: Existing_EXPERIMENT_INDEX_jsonl_one_final_row
+  claim_boundary: No_native_traffic_outcomes_causal_role_int8_novelty_radio_energy_hardware_geometryprecision_sync_orGoalcompletion_admission
