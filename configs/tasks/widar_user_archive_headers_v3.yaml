@@ -1,0 +1,55 @@
+schema: autorole.widar-user-archive-headers.v3
+date: "2026-10-29"
+status: prospective_same_unit_current_user1_ZIP_transport_no_selection_or_qualitycriterion_change
+parent:
+  original_probe: configs/tasks/widar_raw_headers_v1.yaml
+  source_code_commit: 2de21ce3
+  original_dateZIP_failure: outputs/p1r_activity/widar_raw_headers_v1/metadata/result.json
+  direct_directory_failure: outputs/p1r_activity/widar_direct_headers_v2/metadata/result.json
+  observed_current_metadata: outputs/p1r_activity/widar_direct_headers_v2/http/same_date_group/body
+reason: Author_migrated_originaldatedZIP_to_datedfolder_containing_user1ZIP_user2ZIP_user3ZIP_keep_exact_frozen_date_user_trial_receiver_selection_read_only_user1ZIP
+source:
+  host: cloud.tsinghua.edu.cn
+  archive_path: /CSI/20181109/user1.zip
+  archive_size_bytes: 6026627307
+  metadata: Reuse_retained_group_response_exact_user1ZIP_row_no_repeat_or_otheruserarchive_access
+  basenames: [user1-1-1-1-1-r1.dat, user1-1-1-1-1-r2.dat]
+  match: Unique_exact_basename_sameuser1_gesture1torso1orientation1repetition1_no_fallback
+  rights: Same632author_provider_CCBY4_CSIgesture_scope_inference_no_newsource_or_broadercorpus_admission
+scope:
+  allowed: Exactuser1ZIP_publiclink_samehostredirect_HEAD_tail_ZIP64_directory_two_localheaders_opaquecompressedprefixes_andfirst64allframedrecords_each
+  code_reuse: Frozen2de21ce3_ZIP_header_HTTP_andreview_helpers_unchanged_only_sourceaddress_adapter
+  no_values: No_numeric_complexCSI_decode_models_annotationfiles_quality_training_or_other_members_fullbody
+  integrity: Stable_ETag_orLastModified_size_exact206_ContentRange_identity_encoding_beforebody_selectedactualheader_span_anddecodedsize_guards_no_fullmemberCRC_or_descriptor_claim
+  header: OriginalBE_length_includescode_code187_20byte_metadata_Nrx_Ntx_shape_bytecount_rules_no_payloadinterpretation_samefirst64allrecordcriterion
+  timing: Rawtimestamps_counters_only_no_units_sharedpacketID_sync_radio_energy_or_frontier_inference
+  exposure: Centraldirectorymayexposeother_membernames_andlabelcodes_retained_asmetadata_no_otherpayloads_read
+  failure: Record_any_exactmember_mismatch_cap_orformat_failure_andstop_no_date_user_trial_receiver_or_threshold_rescue
+decision:
+  success: Bothselectedmembers_first64complete_records_atleastonecode187_consistentheaders_andindependentliteralreplay_exact
+  next: Separate_one_record_perreceiver_CSIsemanticsdecode_ifcompatible_rawclock_andcausalpipeline_qualification_stillneeded_beforequality
+retention:
+  result: outputs/p1r_activity/widar_user_archive_headers_v3/review/result.json
+  preserve: AlloriginalZIP_anddirectdirectory_failures_sourcefree_failures_frozenconfigs_metadata_requests_prefixes_versions_hashes_exposures_andreplay
+  evidence_index: EXPERIMENT_INDEX.jsonl
+resources:
+  stage_seconds: 25
+  virtual_memory_mib: 1024
+  numeric_threads: 1
+  nice: 19
+  io: idle
+  minimum_memavailable_gib: 3
+  maximum_memory_psi_avg10_percent: 0.1
+  maximum_derived_output_bytes_per_stage: 8388608
+  maximum_tail_bytes: 131072
+  maximum_central_directory_bytes: 4194304
+  maximum_catalog_entries: 50000
+  maximum_zip64_record_bytes: 1024
+  maximum_local_header_bytes: 8192
+  maximum_compressed_prefix_bytes_per_receiver: 524288
+  maximum_decompressed_prefix_bytes_per_receiver: 131072
+  maximum_total_response_body_bytes: 6291456
+  maximum_network_requests: 16
+  request_timeout_seconds: 8
+  campaign_cap: 16
+  execution: Root_only_serial_jobs_agents_no_network_numeric_or_corpus_runs
