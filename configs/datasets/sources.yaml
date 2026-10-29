@@ -1906,6 +1906,39 @@ research_sources:
     limitation: The_calibration_assumptions_and_simulated_reference_distribution_do_not_transfer_to_AutoRole_as_a_constant_FPR_claim;it_is_not_an_e_process_construction_and_does_not_validate_policy_induced_missingness_or_nodewise_p_scores.
     consequence: Inform_one_normal_only_calibrated_temporal_successor_with_disjoint_null_calibration_and_explicit_window_memory;report_empirical_operating_characteristics_without_claiming_constant_FPR_outside_the_checked_null.
 datasets:
+  sensorcommunity:
+    title: Sensor.Community SDS011 metadata candidate; event clock unqualified
+    root_dir: sensorcommunity
+    access: deferred_selective
+    source_page: https://sensor.community/en/
+    api_documentation: https://github.com/opendata-stuttgart/meta/wiki/EN-APIs
+    archive_page: https://archive.sensor.community/
+    verified: "2026-10-29"
+    rights_note: >-
+      Official site's DB Contents License links DbCL 1.0, whose conditions require
+      ODbL compliance. ODbL contains attribution and database redistribution conditions;
+      neither firmware nor website code licensing substitutes for measurement rights.
+      Only public documentation was read; no measurement values or archive CSV fetched.
+    clock_boundary: API_documentation_requests_server_assigned_timestamps_not_source_measurement_timestamps_no_native_eventtime_or_delivery_delay_bound_established.
+    limitations: SDS011_supported_but_archive_type_stability_sampling_QC_coordinate_precision_privacy_relocation_andphysicalmeaning_notqualified;geographicpositions_never_peer_radio.
+    manual_instruction: Metadata_only_candidate_not_admitted_for_native_synchronous_fastdecision_evidence. Do_notrequest_live_API_measurements_maps_orarchive_CSV_until_specific_clock_andgeometry_qualification_is_recorded.
+    files: []
+  caltrans_pems_dcrnn:
+    title: Caltrans PeMS and DCRNN METR-LA/PEMS-BAY metadata candidate
+    root_dir: caltrans_pems_dcrnn
+    access: deferred_selective
+    source_page: https://dot.ca.gov/programs/traffic-operations/mpr/pems-source
+    authors_release: https://github.com/liyaguang/DCRNN
+    verified: "2026-10-29"
+    rights_note: >-
+      Author repository's MIT code license does not independently establish raw data
+      redistribution permission. Caltrans website public-domain notice has exclusions;
+      exact PeMS/export rights and access conditions remain unqualified in this bounded
+      review. No account, signup, terms acceptance, archive, HDF5 or values were accessed.
+    clock_boundary: Five_minute_benchmark_index_not_documented_measurement_interval_convention_timezone_sourceclock_orcrosssensor_sync_in_reviewed_release.
+    limitations: Raw_method_version_detector_model_lane_identity_calibration_QC_missingness_andphysical_coordinate_provenance_need_explicit_documentation. Roadnetwork_distance_adjacency_not_radio_reachability_or_densityintervention.
+    manual_instruction: Public_metadata_only_deferred_no_measurements_orrestricted_service_access. Obtain_exact_export_rights_andnative_station_clock_schema_before_designing_an_acquisition.
+    files: []
   sensorscope_plaine_morte:
     title: SensorScope Plaine Morte clock audit; reserved all-13 task infeasible
     root_dir: sensorscope_plaine_morte

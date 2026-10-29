@@ -66,6 +66,28 @@ This document records source provenance, licenses, preprocessing semantics, and 
 Historical experiment outcomes belong in `EXPERIMENT_INDEX.jsonl`; a dataset appearing here does
 not make its retired adapter or experiment route active.
 
+### Sensor.Community and PeMS metadata screens
+
+The 622 review reads documentation only; neither candidate is admitted for native
+experimental evidence. Sensor.Community's official
+[API wiki](https://github.com/opendata-stuttgart/meta/wiki/EN-APIs) asks clients to
+leave timestamp assignment to the server. Its daily archive and SDS011 support
+therefore do not establish source measurement times or bounded delivery delay.
+Archive schema/type stability, sampling, QC and coordinate/relocation provenance
+also remain unqualified. The official site's contents license links DbCL/ODbL;
+code licenses do not replace those conditions. No archive readings, live API
+values, maps or device locations were requested.
+
+[Caltrans PeMS](https://dot.ca.gov/programs/traffic-operations/mpr/pems-source)
+describes an archive-backed detector service and warns of historical speed
+reprocessing. The authors' [DCRNN release](https://github.com/liyaguang/DCRNN)
+links speed arrays and location/road-distance graph files. Its code license
+does not by itself settle raw-data permission. The reviewed metadata does not
+establish the export's measurement-interval convention, clock, detector/lane
+homogeneity, QC/missingness or physical coordinate provenance. No account or
+data file was accessed. Public provider schema/rights documentation remains a
+possible next lookup; road distance must never be treated as measured radio.
+
 ### UK-AIR London hourly PM2.5
 
 Defra's [Automatic London Network](https://uk-air.defra.gov.uk/networks/network-info?view=ALN)
