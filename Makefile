@@ -73,6 +73,7 @@ UNIT_TESTS := \
 	tests/test_metr_budget.py \
 	tests/test_metr_innovation.py \
 	tests/test_inference_compute.py \
+	tests/test_frontend_grants.py \
 	tests/test_soft_code.py \
 	tests/test_multiclass_models.py \
 	tests/test_dipco_headers.py \
