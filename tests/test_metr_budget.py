@@ -93,3 +93,18 @@ def test_cost_frontier_keeps_cheap_controls_and_half_budget_counts():
     assert half['history_bytes_each_node']==half['EMA_bytes_each_node']==half['DEV_prediction_MAC']==0
     assert peer['sent_packets']==417312 and peer['RX_listen_tick_opportunities']==834624
     assert peer['model_bytes_each_node']==93 and peer['DEV_prediction_MAC']==831726*87
+
+
+def test_independent_budget_state_cache_wire_and_all_features(monkeypatch):
+    import importlib.util,sys
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'scripts/data'))
+    spec=importlib.util.spec_from_file_location('budget_replay',root/'scripts/data/replay_metr_sensing_budget.py');replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay);monkeypatch.setattr(replay,'N',2)
+    from autorole.data.metr_peer import packet_audit
+    q=np.arange(120,dtype=np.int8).reshape(60,2);v=np.ones_like(q,dtype=bool);q[26,0]=0;v[26,0]=False
+    group=np.array([0,1],dtype=np.int8);peers=np.array([1,0]);a=activity(60,2,8064,group);oq,ov=observe(q,v,a);ctx=build_context(oq,ov,8064);wire=build_packets(oq,ov,a,peers,8064);rwire=replay.packets(oq,ov,a,peers,8064)
+    np.testing.assert_array_equal(wire,rwire);assert packet_audit(wire,partition_stop=8124)==replay.audit(rwire,8124)
+    em,lq,lv,lt=replay.state(oq,ov,8064);remote=replay.cache(oq,ov,a,peers,8064);rows=np.array([11,24,48,59])
+    for name,expected in [('ema',em),('last_q',lq),('last_valid',lv),('last_tick',lt)]:np.testing.assert_array_equal(ctx[name],expected)
+    for arm in ['simple','stateful','age','peer']:
+        np.testing.assert_array_equal(feature_batch(oq,ov,rows,peers,8064,arm,ctx,wire),replay.feats(oq,ov,rows,8064,arm,em,lq,lv,lt,remote))
