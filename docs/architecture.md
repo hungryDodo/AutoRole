@@ -125,6 +125,15 @@ same-class distances in all four primary comparisons. This rejects the specified
 excess-displacement pattern without establishing data adequacy or a failure cause.
 The next step audits official DFS source dependencies; ordered frequency history
 and constant centering already exist in the current frontend.
+`audit_widar_source.py` reads a bounded ZIP directory and six frozen source/license
+members from the author archive. `widar_source_archive.py` checks exact local
+spans, full source CRC and text format; `replay_widar_source_audit.py` independently
+uses stdlib ZIP over retained spans and rejects missing bytes. Author code is
+inspected as text and never executed. It uses whole-trial reference/amplitude
+statistics and PCA, plus centered STFT support; forward filtering alone does not
+remove those dependencies. The next ordinary reference isolates coherent channel
+projection from incoherent power pooling under the existing causal windows.
+Operator correctness and complete cost accounting must precede any quality test.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain

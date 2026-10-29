@@ -93,7 +93,13 @@ A subsequent endpoint-geometry diagnostic uses only consumed FIT repetitions 1�
 and challenge prefixes 5–8. Its excess-displacement pattern is unsupported.
 Correlated pair distances establish neither a population claim nor the cause of
 the classifier failure. The next audit concerns author DFS source text; sample
-CSI, numerical workspaces and model payloads in code archives remain excluded. Retained
+CSI, numerical workspaces and model payloads in code archives remain excluded.
+The subsequent source audit reads only six named source/license text members
+after directory inspection and full source-member CRC checks. Whole-trial
+calibration/PCA and centered-window dependencies are documented; no author code
+or numerical member is executed or evaluated. A license file under TFTB does not
+establish a uniform license for the entire bundle. The archive is the current
+author-distributed version, without an exact-2019-release claim. Retained
 archive metadata has 20 repetitions per combination, while the paper’s Dataset-1
 summary reports five. The selected archive is not asserted to reproduce that
 published benchmark protocol. Other
