@@ -2254,6 +2254,7 @@ datasets:
     access: automatic
     source_page: https://home.uncg.edu/cmp/downloads/lwsndr.html
     rights_note: Official page permits research use and requests citation; no SPDX license stated.
+    document_audit_645: Officialprovider_page_authorcitation_andCrossrefretained;TelosB_humidity_temperature_6hour_period_5sec_cadence_May9singlehop_Jul10multihop2010_labels0normal1introducedsteam. Clockalignment_nodeIDsemantics_eventtrialboundaries_andindependentconfirmationunits_UNVERIFIED;originalpublisherpaperHTTP202bodyunread_no_protocolinference_frommetadata. Adapterchain_synthetic_multihopfallback_anddiscardedsourcegroups_notnativeevidence;normalizationTRAINonly_andobservedNaNsrejected. NoZIP_readings_arrays_models_ornewnumericaccess_no_native_route_oractoradmission.
     files:
       - name: single_hop
         url: https://home.uncg.edu/cmp/downloads/SingleHopLabelledReadings.zip
@@ -2587,11 +2588,16 @@ datasets:
     access: automatic
     source_page: https://archive.ics.uci.edu/dataset/256/daily+and+sports+activities
     rights_note: >-
-      CC BY 4.0; UCI dataset 256, DOI 10.24432/C5C59F. Five synchronized
-      Xsens MTx units record the same nine motion channels at 25 Hz. The
-      source-admission CRC audit touched every archive member but decoded
-      values only from subject 1; later prospective work must distinguish
-      byte-level archive validation from scientific outcome access.
+      CC BY 4.0; UCI dataset 256, DOI 10.24432/C5C59F. Five Xsens MTx units
+      record nine motion channels at 25 Hz. Original paper Section 2 specifies
+      two ±5 g wrist accelerometers and three ±18 g torso/knee units, wired to
+      Xbus Master then gateway Bluetooth; not five identical independent radio nodes.
+      Each five-minute subject/activity recording is sliced into 60 five-second files,
+      not 60 independent experiments. Earlier source-admission CRC touched all archive
+      members and decoded subject 1; later indexed gradient-weighting LOSO consumed
+      design subjects 1–5. That exact route is closed and subjects 6–8 remain reserved
+      and closed to numeric access here. Byte validation is not scientific outcome access.
+    document_audit_645: UCIprovider_andinstitutionalAltun2010paperretained_fullprimarySec2printed3606to3607_andPDFpages2to3visuallychecked. RaworderT_RA_LA_RL_LL_differsfrompaperengineeredfeatureorderRA_LA_RL_T_LL. Conditional3matchedrangeunitsT_RL_LL_instrumentquestion_only_notquality_novelty_actor_ornewnumericadmission. Priorfive-source-to-dsads-design-loso-target-gradient-weighting-20260826_stopunchanged;nextmetadata_protocol_andclosestmethodsreview_onconsumeddesignonly_beforeanynewfit.
     files:
       - name: official_archive
         url: https://archive.ics.uci.edu/static/public/256/daily+and+sports+activities.zip
@@ -2714,6 +2720,7 @@ datasets:
     access: automatic
     source_page: https://data.mendeley.com/datasets/ztmf3m7h5x/6
     rights_note: CC BY 4.0; four native accelerometer channels are the intended homogeneous-node benchmark.
+    document_audit_645: ProviderV6metadataonlyrefreshed_noarrays;existingdocs_datasets_KAISTreplayboundary_andindexedpersistent-dropout/topology-regime_probes_alreadyretain_closedexploratoryroutes. Notfreshindependentadmission;no reopeningnumericdata_orclaimthatabsencefromACTIVEmeansunconsumed.
     files:
       - name: vibration_archive
         url: https://data.mendeley.com/public-files/datasets/ztmf3m7h5x/files/ee98c5d9-1052-4448-84b2-ed57711b658d/file_downloaded

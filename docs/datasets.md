@@ -292,9 +292,14 @@ transfer route are retired; retained results are indexed in `EXPERIMENT_INDEX.js
 
 UCI dataset [`256`](https://archive.ics.uci.edu/dataset/256/daily+and+sports+activities), DOI
 `10.24432/C5C59F`, is licensed CC BY 4.0.  It records 19 activities from eight subjects with five
-synchronized, identical Xsens MTx units on the torso, both arms and both legs.  Every unit provides
-the same accelerometer, gyroscope and magnetometer axes at 25 Hz; each subject/activity has 60
-independent five-second segments of 125 samples.
+Xsens MTx units on the torso, both arms and both legs, with nine motion channels sampled at
+25 Hz. These five units are not identical in accelerometer range: the original paper's Section 2
+specifies ±5 g at the two wrists and ±18 g at the torso and knees. The paper describes wired
+connections to an Xbus Master and Bluetooth from that gateway to a receiver, rather than five
+independent radio nodes. A subject/activity recording lasts five minutes and is divided into
+60 five-second files of 125 samples; these files are slices of a recording, not 60 independent
+experiments. UCI raw columns are T, RA, LA, RL, LL; the paper's engineered feature-vector order
+is different and must not be applied to the raw columns.
 
 ```bash
 uv run python scripts/data/download_datasets.py --dataset dsads
@@ -303,9 +308,15 @@ uv run python scripts/data/download_datasets.py --dataset dsads --verify-only
 
 The official archive is pinned at 170,800,010 bytes with SHA-256
 `f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e`. A source-admission CRC check
-decompressed all members, so none can be described as byte-unopened. Each 125-step recording is an
-independent reset group. The former source-bound adapter is retired; this source has no measured
-peer-radio topology, packet ledger, or energy trace.
+decompressed all members, so none can be described as byte-unopened. Resetting at a file boundary
+is an implementation choice and does not make that slice statistically independent. The earlier
+source-admission audit decoded subject 1, but the later indexed gradient-weighting LOSO study
+consumed design subjects 1–5. That exact route is closed; subjects 6–8 remain reserved and closed
+to numeric access here. A possible T/RL/LL subset has three matched ±18 g units, but audit 645
+admits no new fits, actor, quality or novelty claim. The former adapter is retired; any new
+development protocol must retain subject/activity groups, distinguish dataset sample time from
+physical availability, and account for paid inputs. No measured peer-radio topology, packet
+ledger or energy trace is supplied.
 
 ### UCI Daphnet Freezing of Gait
 
@@ -618,8 +629,14 @@ time node_id humidity temperature label
 ```
 
 Coordinates are not available. `coords` therefore remains `None`; the optional chain is explicitly
-labelled `synthetic_node_id_chain`, not physical provenance. Use single-hop/multi-hop transfer as a
-small labelled steam-event sanity rather than a primary spatial claim.
+labelled `synthetic_node_id_chain`, not physical provenance. The provider documents TelosB,
+temperature/humidity, five-second sampling, a six-hour collection period, and normal versus
+introduced-steam labels. It does not establish cross-node clock alignment, availability delays,
+node-ID semantics or independent event repetitions. The original ISSNIP paper was not accessible
+in audit 645; author and Crossref metadata confirm its identity only. The current adapter also
+falls back from absent multihop to singlehop and discards source-file grouping. Its normalization
+is train-only and observed NaNs are rejected. This source remains an unqualified steam-event
+sanity candidate; the audit does not admit a native fast-decision or confirmation protocol.
 
 ### Indoor Fire
 
