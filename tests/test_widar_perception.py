@@ -64,3 +64,17 @@ def test_corrupt_cohort_metadata_rejected_before_any_payload_request(tmp_path,mo
     monkeypatch.setattr(prepare,'request',forbidden)
     with pytest.raises(ValueError,match='pinned directory'):
         prepare.pair({},1,1,tmp_path)
+
+
+def test_independent_sixclass_integer_accumulator_and_trial_denominator():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import replay_widar_perception as independent
+    theta=np.vstack((np.eye(6),np.zeros(6)))
+    qx,W,bias,ins,ws,acc=independent.quant(theta,np.asarray([[1.]*6,[-1.]*6]))
+    assert qx.dtype==np.int8 and acc.dtype==np.int32
+    assert np.array_equal(acc,np.asarray([[16129]*6,[-16129]*6],np.int32))
+    y=np.zeros(10,np.int64);p=np.full((10,6),.02);p[:,0]=.9;p[-1]=[.1,.18,.18,.18,.18,.18]
+    r=independent.score(y,p,np.asarray(['long']*9+['short']))
+    assert abs(r['trial_NLL_nats']-(-np.log(.9)-np.log(.1))/2)<1e-12
