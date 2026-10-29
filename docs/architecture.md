@@ -65,6 +65,10 @@ layout. It pins response identity, checks selected local spans, caps DEFLATE
 output, and compares all retained frame fields with a separate literal replay.
 Header compatibility and raw counter progression do not establish clock units,
 receiver synchronization, a causal frontend, or inference quality.
+`data/widar_csi.py` decodes one record's raw signed channel estimates and scatters
+antenna axes using that record's permutation. Python bigint extraction is checked
+against an independent C bit walk, including nonzero padding and multi-stream
+synthetic inputs. This integer decoder performs no packet scaling or model inference.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
