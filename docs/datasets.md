@@ -63,6 +63,15 @@ P1 stop label is not a current execution restriction.
 ## Source and license records
 
 This document records source provenance, licenses, preprocessing semantics, and split boundaries.
+
+WIDAR qualification follows the author-linked share and provider CC BY 4.0
+declarations recorded in `configs/datasets/sources.yaml`. The bounded probe
+selects only the first documented date, user1's fixed first trial, and r1/r2.
+Current packaging uses a per-user ZIP; older path assumptions and failures remain
+retained. Selected opaque prefixes qualify framing and header fields only.
+Complex CSI semantics, clock alignment, causal features and benchmark splits
+still require separate evidence. This does not enable a whole-corpus downloader.
+
 Historical experiment outcomes belong in `EXPERIMENT_INDEX.jsonl`; a dataset appearing here does
 not make its retired adapter or experiment route active.
 

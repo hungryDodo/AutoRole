@@ -58,6 +58,13 @@ duplicates, terminal reservations and message bytes. They execute no perception
 or learned policy. The future quality protocol must separately define and pay
 perception-output delivery, cache updates and joint readout; token ownership
 does not make a global output cache available to local nodes.
+`data/widar_headers.py` parses bounded ZIP metadata and Intel CSI Tool record
+headers without decoding complex CSI samples. The WIDAR audit retains failed
+address assumptions and adapts the same fixed trial to the author's per-user ZIP
+layout. It pins response identity, checks selected local spans, caps DEFLATE
+output, and compares all retained frame fields with a separate literal replay.
+Header compatibility and raw counter progression do not establish clock units,
+receiver synchronization, a causal frontend, or inference quality.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
