@@ -150,3 +150,21 @@ def test_readout_support_cannot_pool_away_one_failed_direction():
     bad=next(g for g in groups if (g['fold'],g['profile'],g['deadline_us'])==('f21','full',1000000))
     bad['quality']['overall']['trial_NLL_nats']=2.1
     assert not compare_groups(groups,thresholds)['f21']['support']
+
+
+def test_independent_readout_scores_and_cumulative_cost_golden_values():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import replay_widar_readout_position as proof
+    cheap=np.zeros((10,13),np.int32);cheap[:,0]=100
+    source=dict(meta=dict(records=1001,windows=10),work=dict(logged_bytes=215215),
+                arrays=dict(cheap_i32=cheap,elapsed_us=np.arange(1001,dtype=np.int64)*1000,
+                            window_ends_us=np.arange(1,11,dtype=np.int64)*100000))
+    c=proof.prefix_cost(source,'full',1000000)
+    assert c['captured_records']==1001 and c['heavy_packet_decode_calls']==1010
+    assert c['scheduled_head_readouts']==7 and c['head_MACs']==5208 and c['seed_redecodes']==9
+    y=np.repeat(np.arange(6,dtype=np.int64),2);p=np.full((12,6),1/6)
+    score=proof.score(y,p,np.asarray([f'unit{i}' for i in range(12)]))
+    assert abs(score['trial_NLL_nats']-np.log(6))<1e-12
+    assert abs(score['macroF1']-1/21)<1e-12
