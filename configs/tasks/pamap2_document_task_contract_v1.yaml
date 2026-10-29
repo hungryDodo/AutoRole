@@ -46,4 +46,14 @@ retention:
   base: outputs/p1r_activity/pamap2_document_task_contract_v1
   resources: Rootserial_thread1_nice19_idleIO_eachstage25s1GiB_RAMge3GiB_PSIavg10lepoint1percent
   evidence: Existing_EXPERIMENT_INDEX_and_sources_register_only_raw_success_failure_metadata_primary_locators_fieldmatrix_andindependentreview
+implementation_metadata:
+  catalog: outputs/p1r_activity/pamap2_document_task_contract_v1/catalog.json
+  catalog_sha256: 88a67f99c97d606591b644dbe34f151591ea08af6626764da2846e029a9e4e49
+  document_whitelist:
+    - {archive: outer, member: readme.pdf, bytes: 59070, CRC: 1041500032, output: outer_readme.pdf}
+    - {archive: inner, member: PAMAP2_Dataset/readme.pdf, bytes: 59070, CRC: 1041500032, output: inner_readme.pdf}
+    - {archive: inner, member: PAMAP2_Dataset/DataCollectionProtocol.pdf, bytes: 44308, CRC: 1226841851, output: collection_protocol.pdf}
+    - {archive: inner, member: PAMAP2_Dataset/DescriptionOfActivities.pdf, bytes: 26087, CRC: 561167912, output: activity_definitions.pdf}
+  excluded_documents: PerformedActivitiesSummary_and_subjectInformation_notopened_avoid_per_subject_activity_exposure_andunneeded_demographics_reserved107to109_unchanged
+  extraction: Verifybothopaque_archiveidentities_again_then_exactwhitelist_beforeZIPmemberopen_fullEOF_size_CRC_andoutputSHA_textvia_existing_pdftotext_no_source_dat_CSV_or_numericlabel_outcomes
 publication_goal: ACTIVE_full_owner_scope_unchanged_notcomplete_after_documentary_or_diagnostic_progress
