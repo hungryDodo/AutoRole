@@ -1,4 +1,14 @@
 research_sources:
+  notsofar1_documentation_2024:
+    title: "NOTSOFAR-1 Challenge: New Datasets, Baseline, and Tasks for Distant Meeting Transcription"
+    url: https://arxiv.org/abs/2401.08887v1
+    method: https://arxiv.org/html/2401.08887v1
+    current_dataset_docs: https://github.com/microsoft/NOTSOFAR1-Challenge
+    verified: "2026-10-29"
+    source_status: PrimaryTable1_Table2_Section4point1_andcurrentREADME_dataset_prerequisites_subsets_quality_license_read_root_andscout_documentationonly_no_dataGET_oraccounts.
+    supported_claim: Multiple_commercialdevices_permeeting_four_namedMC_products_share_sevenmic_geometry_rawstreams_officialtask_singledevice;currentREADME_subsets_differ_fromoriginalpaper.
+    limitation: Same_geometry_not_identical_hardware_orcrossdevice_clockaccuracy;no_syncerror_bound_inboundedread_not_proof_noneexists. Documented_HF_account_readtoken_flow_untested_anonymousaccess_Devset2_restricted_suspectedfaulty_MC_subsetdifferences.
+    consequence: Not_admitted_as_homogeneous_synchronous_multidevice_native_source_fromdocs_alone_no_devicesJSON_transcripts_WAV_orlabels_opened_no_termsaccepted_orcontact. Separate_rights_subset_roster_clock_qualification_beforevalues_not_permanent_impossibility.
   campos_skip_rnn_2018v3:
     title: "Skip RNN: Learning to Skip State Updates in Recurrent Neural Networks"
     authors: [Victor Campos, Brendan Jou, Xavier Giro-i-Nieto, Jordi Torres, Shih-Fu Chang]

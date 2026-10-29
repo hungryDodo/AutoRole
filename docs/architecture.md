@@ -44,6 +44,13 @@ for separate own-conditioned associations. `audit_metr_innovation.py` writes
 the primary evidence; `replay_metr_innovation.py` derives values from a bounded
 raw FIT prefix and independently rebuilds state, features and statistics.
 This diagnostic supplies a route decision, not a deployed prediction model.
+`data/inference_compute.py` supplies a separate source-free host cost instrument.
+It times four phases of the existing batched NumPy frontend/reference-head path
+on fixed synthetic buffers; dataset arrays and trained parameters are not loaded.
+The audit runner retains raw CPU/wall samples and counter-overhead sensitivity;
+its replay rebuilds each synthetic window, integer outputs and timing summaries.
+These measurements concern the reference API path, not sensor acquisition,
+per-node deployed latency or a resource policy's task quality.
 
 `ACTIVE_RESEARCH_STATE.yaml` selects the active work. The bounded LOCATA posterior-policy
 branch is closed after its frozen legal-utility gates failed; its fits and replay code remain
