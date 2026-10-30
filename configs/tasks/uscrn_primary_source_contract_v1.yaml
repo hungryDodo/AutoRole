@@ -1,0 +1,82 @@
+schema: autorole.uscrn-primary-source-contract.v1
+status: PROSPECTIVE_PRIMARY_METADATA_CONTRACT_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_source_audit_completion
+trigger:
+  evidence: outputs/p1r_activity/paid_feedback_remote_estimation_methods_v1/result.json
+  required_status: INCOMPLETE_PRIMARY_METHODS_NO_PILOT_ADMITTED
+  reason: Feedback_review_yields_no_qualified_new_execution_arrangement_native_clock_calibration_truth_and_independent_units_remain_separate_prerequisites
+question: >-
+  Can official NOAA U.S. Climate Reference Network documentation establish
+  a relevant homogeneous environmental-sensing source with explicit subhourly
+  measurement, calibration, timestamp, quality-control and availability
+  semantics? Recover any prior AutoRole consumption or closure first.
+  This is an unverified candidate, not an assertion of task suitability.
+scope:
+  kind: Different_native_source_prerequisite_not_a_reset_of691_feedback_document_budget
+  no_feedback_recovery: Do_not_repeat691_failed_publisher_chapter_or_book_requests
+admission:
+  first: Existing_EXPERIMENT_INDEX_metadata_ids_dates_configs_paths_summaries_and_source_register_USCRN_or_Climate_Reference_Network_matches_only
+  allowed:
+    - Directly_relevant_committed_source_configs_and_documentation_without_native_fixtures
+    - Anonymous_official_NOAA_NCEI_documentation_primary_methods_format_and_rights_documents
+  prohibited: Observations_payload_reads_or_hashes_station_lists_coordinate_arrays_live_feeds_data_files_archives_native_sample_rows_model_parameters_predictions_labels_fits_or_evaluations
+  no_absence_inference: Missing_index_or_register_match_is_not_proof_of_fresh_units_or_source_permission
+  preserve: All_existing_source_boundaries_and_failed_protocols_remain_unchanged
+  services: No_accounts_tokens_newterms_external_contact_hardware_GPU_or_paidservices
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - 'site:ncei.noaa.gov USCRN subhourly data format 5-minute'
+    - 'site:ncei.noaa.gov USCRN air temperature sensors calibration'
+    - 'site:ncei.noaa.gov USCRN quality flags timestamp UTC subhourly'
+    - 'site:ncei.noaa.gov USCRN data use rights disclaimer station metadata'
+  primary_domains: [ncei.noaa.gov, noaa.gov, repository.library.noaa.gov]
+  snippets: Leads_only_not_document_contract_evidence
+documents:
+  maximum_host_HTTP_attempts: 4
+  maximum_body_bytes_per_attempt: 6291456
+  maximum_total_body_bytes: 25165824
+  timeout_seconds_per_attempt: 18
+  automatic_redirects: false
+  retain: Exact_URL_status_headers_complete_or_capped_bytes_SHA_tool_versions_extractions_failures_and_document_revision
+contract:
+  required:
+    - Actual_provider_rights_conditions_and_attribution_without_blanket_assumption_all_linked_material_public_domain
+    - Sensor_model_revision_calibration_redundancy_and_change_history_homogeneity_supported_vs_unverified
+    - Station_is_spatial_node_colocated_redundant_channels_are_not_independent_spatial_nodes
+    - Native_sampling_aggregation_grid_timestamp_origin_UTC_clock_sync_delay_and_missingness
+    - Provisional_online_availability_vs_retrospective_QC_revisions_no_unpaid_future_flags_or_interpolation
+    - Observed_instrument_target_vs_latent_physical_field_groundtruth_and_derived_event_labels
+    - Geographic_coordinates_vs_network_reachability_vs_runtime_paid_information_no_radio_or_energy_inference
+    - Spatial_scale_and_density_variation_relevance_without_assuming_a_local_wireless_array
+    - Independent_station_year_weather_campaign_units_and_any_prior_consumption_boundaries
+    - Metadata_separability_is_not_statistical_independence_latent_truth_or_useful_internode_dependence
+    - Measurement_source_fit_is_distinct_from_cooperating_homogeneous_nodes_and_persistent_resource_roles
+    - Scope_of_shared_int8_baseline_and_costed_causal_measurement_task_still_unqualified
+decision:
+  unsupported: Retain_unknown_fields_no_payload_or_algorithm_admission
+  consumed_or_closed: Preserve_exact_boundaries_do_not_relabel_fresh_or_reopen
+  qualified_partial: At_most_one_separately_frozen_sourcefree_instrument_or_explicit_source_admission_specification_before_any_values
+  no_sample_permission: This_metadata_contract_never_authorizes_station_records_years_or_confirmation_units
+  no_novelty: Source_homogeneity_calibration_or_standard_prediction_does_not_establish_new_role_method
+verification:
+  independent: Bounded_static_source_information_availability_and_primary_contract_review
+  numeric_claims: Source_fields_units_comparator_direction_and_artifact_hashes
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  maximum_numerical_task_cases: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/uscrn_primary_source_contract_v1
+  stores: Existing_ACTIVE_RESEARCH_STATE_EXPERIMENT_INDEX_and_source_register_only
+  records: Scoped_prior_metadata_primarybytes_contract_matrix_independent_review_decision_and_nextprotocol
+boundary: Unqualified_candidate_official_metadata_only_no_source_values_freshness_int8_physical_radio_orpaper_claim.

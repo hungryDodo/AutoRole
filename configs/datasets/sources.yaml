@@ -1,4 +1,28 @@
 research_sources:
+  paid_feedback_methods_691:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/paid_feedback_remote_estimation_methods_v1/result.json
+    methods: outputs/p1r_activity/paid_feedback_remote_estimation_methods_v1/method_matrix.json
+    review: outputs/p1r_activity/paid_feedback_remote_estimation_methods_v1/independent_methods_review.json
+    scope: Bounded_primary_method_review_closed_with_incomplete_coverage_no_pilot_or_source_values
+    count_source_fields: primary_proof.json_queries_HTTP_attempts_retained_document_bytes_complete_document_pages_retrieval_gaps_units_queries_retainedhostattempts_bytes_pages_gaps_browser_views_separate
+    HTTP_attempts: 4
+    retained_body_bytes: 1816081
+    retrieval_gaps: 3
+    primary_documents:
+    - id: energy_threshold
+      url: https://eurasip.org/Proceedings/Eusipco/Eusipco2016/papers/1570255814.pdf
+      pages: 5
+      PDF_SHA256: 82ec39d5ce3ba4268712d712c34985687729ecd87d3a404fbb655e8c46a842f7
+      text_SHA256: ea356fdf7cb43dde025a416bf85520be42dd2948b3a8c20882de38603236f122
+    rights: Primary_reading_only_no_new_dataset_permission_or_document_redistribution_license_inferred
+    supported: Existing_covariance_battery_scheduling_with_before_nextdecision_ACK_known_local_Kalman_input_not_presensing
+    limits: Reversefeedback_listening_multihop_sensing_sync_costs_unmodeled_in_completepaper_imperfectACKref_unverified_three_specificroutes_unqualified_no_novelty_orimpossibility
+    data_values_admitted: false
+    pilots_admitted: 0
+    method_coverage_complete: false
+    next: configs/tasks/uscrn_primary_source_contract_v1.yaml
+    next_boundary: USCRN_is_unverified_metadata_candidate_first_existing_consumption_query_no691document_budget_reset
   intel_native_boundary_690:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/intel_native_task_boundary_audit_v1/result.json
