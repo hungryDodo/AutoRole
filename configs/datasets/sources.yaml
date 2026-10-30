@@ -1,4 +1,31 @@
 research_sources:
+  paid_information_causal_delta_687:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/paid_information_causal_delta_review_v1/result.json
+    matrix: outputs/p1r_activity/paid_information_causal_delta_review_v1/method_matrix.json
+    review: outputs/p1r_activity/paid_information_causal_delta_review_v1/independent_route_review.json
+    proof: outputs/p1r_activity/paid_information_causal_delta_review_v1/primary_proof.json
+    scope: Bounded_primary_method_delta_review_4queries5HTTP3818745retainedB_0pilots0native0updates
+    count_source_fields: primary_proof.json_HTTP_attempts_retained_document_bytes_complete_document_pages_units_attempts_bytes_pages
+    primary_methods:
+    - id: voi_can
+      url: https://cim.mcgill.ca/~adityam/projects/real-time/conference/2017-vtc.pdf
+      PDF_SHA256: 6638a76e8fe11b20ec8df0dc0e3bd131a6e9611ff52590a4527f5ade167741ec
+      text_SHA256: 47a88c88a5a720e1ba00c2ddb12063ab2661a3718e7c5c906eda0889920e84f8
+      pages: 5
+    - id: ais_jmlr
+      url: https://cim.mcgill.ca/~adityam/projects/reinforcement-learning/journal/ais.pdf
+      PDF_SHA256: 247d75b379d18f5355921a1ca2884551210927e7bfa6e9d6878e0ee24a8ec8f5
+      text_SHA256: 7b51165201f893873405088d1da7b3e78535acb0c2593a6fad13deb445b64da3
+      pages: 83
+    supported: VOI_singlearm_scope_and_homogeneous_ERR_tie_AIS_history_reward_transition_commoninformation_and_approximation_are_priorart_notnewrole_contribution
+    full_method_gaps:
+    - GRDC_TLS_and_browser_timeout
+    - LGsed0QQVq_FiveWs_survey_search_identity_lead_only_fullbody_inaccessible
+    - CRU_JNCA2026_fullmethods_inaccessible
+    decision: No_major_implementation_R3_requires_policy_value_abstraction_primary_comparison_exact_encoder_recursive_update_sync_and_totalcost_vs_direct
+    limits: Not_exhaustive_novelty_not_networkoptimality_privatecache_orphysicalresource_claim_no_native_int8_orpaper_admission
+    next: configs/tasks/paid_context_policy_equivalence_review_v1.yaml
   passive_role_information_686:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/passive_role_information_sourcefree_v1/result.json

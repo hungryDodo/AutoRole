@@ -1,0 +1,81 @@
+schema: autorole.paid-context-policy-equivalence-review.v1
+status: PROSPECTIVE_PRIMARY_POLICY_EQUIVALENCE_REVIEW_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_diagnostic_completion
+trigger:
+  evidence: outputs/p1r_activity/paid_information_causal_delta_review_v1/result.json
+  route: R3_PAID_RECEIVER_CONTEXT_ACTION_RELEVANCE_QUOTIENT
+  admission: Specific_delta_unverified_no_pilot_or_major_learner_admitted
+question: >-
+  Is the proposed receiver-context action-relevance partition merely established
+  policy/value equivalence or task-oriented quantization with side information?
+  Determine an exact remaining algorithmic difference before numerical work.
+  Generic value-of-information, AIS, role labels and training timescales are closed
+  as novelty claims; the full sensing/int8/resource/confirmation Goal persists.
+candidate_definition:
+  status: Unverified_mathematical_specification_not_newmethod
+  legal_information: Receiver_has_private_cache_c_sender_has_local_state_s_receiver_context_message_q_c_is_paid_before_sender_decision
+  decision: Publicly_fixed_tie_rule_selects_argmin_a_Q_s_c_a_including_task_and_handover_cost
+  partition: c_equivalent_cprime_iff_selected_action_is_identical_for_every_legal_sender_state_s
+  persistence_requirement: Exact_class_update_must_be_realizable_from_declared_local_information_and_paid_observations_actions_no_free_fullcache_reconstruction
+  protocol_requirement: Specify_initialization_transition_detection_endpoint_state_message_timing_delivery_delay_decoder_synchronization_and_reference_horizon_continuation
+  fullcache_case: If_encoder_retains_fullcache_to_recompute_classes_charge_all_fullcache_sensing_storage_and_perstep_classification_no_compute_saving_from_payload_alone
+  computational_requirement: Count_partition_evaluation_Q_estimation_table_construction_cache_reads_update_work_reversecontext_bytes_and_state_storage
+  limit: An_offline_fullQ_table_or_greedy_argmax_identity_alone_does_not_establish_an_efficient_or_novel_algorithm
+admission:
+  allowed: Indexed687_metadata_and_complete_primary_documents_indexed685_658_method_texts_if_directly_relevant
+  prohibited: Native_or_old_synthetic_arrays_saved_models_parameters_predictions_probabilities_fits_DEV_RESERVED18to23_R3_GPU_hardware_external_messages
+  no_numeric_probe: No_new_finite_population_or_optimizer_execution_in_this_review
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - '"value equivalence" "model-based reinforcement learning" Grimm'
+    - '"policy irrelevance" "state abstraction" Markov decision'
+    - '"task-oriented quantization" "side information" "control"'
+    - '"event-triggered" "communication" "approximate information state"'
+  primary_domains: [proceedings.neurips.cc, papers.nips.cc, proceedings.mlr.press, arxiv.org, openreview.net, jmlr.org, aaai.org, ieeexplore.ieee.org, dl.acm.org]
+  search_scope: One_candidate_adversarial_closestwork_review_not_unconstrained_newroute_generation
+  snippets: Leads_only_not_fullmethod_or_absence_evidence
+documents:
+  maximum_host_HTTP_attempts: 6
+  maximum_body_bytes_per_attempt: 6291456
+  maximum_total_body_bytes: 25165824
+  automatic_redirects: false
+  timeout_seconds_per_attempt: 18
+  retain: URL_status_headers_complete_or_capped_body_SHA_failures_and_page_extractions
+analysis:
+  required:
+    - Concrete_legal_sender_context_domains_encoder_decoder_tie_rule_and_reference_Q_semantics
+    - Exact_policy_set_function_class_and_update_congruence_assumptions_in_closest_methods
+    - Difference_between_policy_preservation_value_equivalence_reward_prediction_and_bisimulation
+    - Sender_receiver_information_and_whether_context_message_is_free_in_comparator
+    - Action_selection_ties_all_sender_states_future_horizon_and_handover_costs
+    - Whether_incremental_class_updates_reduce_total_work_or_only_payload_and_labels
+    - Matched_direct_decision_code_fullcontext_genericstate_and_samegraph_compilation
+    - Decisive_equally_informed_direct_actioncode_comparator_with_sender_information_transport_charged_if_receiver_needs_it
+  prior_boundary: AIS_uniform_error_bound_is_not_empirical_average_loss_certificate_and_virtual_coordinator_does_not_observe_private_histories_for_free
+  exact_delta: Compared_with_identified_version_state_conceptual_algorithmic_or_evaluative_difference_and_decisive_falsifier
+decision:
+  equivalent: Reject_this_generic_partition_route_before_numerical_work_no_renaming_or_threshold_rescue
+  unresolved: Retain_primary_gap_no_absence_based_novelty_or_pilot_admission
+  distinct: At_most_one_separately_frozen_specific_instrument_protocol_if_nontrivial_rule_update_and_totalcost_contract_are_explicit_no_automatic_native_or_learner_admission
+  next_mission: Negative_result_redirects_to_a_new_mechanistic_hypothesis_or_separately_specified_native_prerequisite_not_goal_completion
+verification:
+  independent: Bounded_primary_method_and_information_resource_boundary_review
+  numeric_claims: Exact_source_field_units_comparator_direction_and_artifact_check
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/paid_context_policy_equivalence_review_v1
+  stores: Existing_ACTIVE_RESEARCH_STATE_EXPERIMENT_INDEX_and_source_register_only
+  records: Queries_primarybytes_extractions_equivalence_matrix_exact_delta_independentreview_decision_and_nextprotocol
+boundary: No_novelty_nativequality_int8model_physical_resource_orpaper_readiness_claim_from_a_partition_definition_or_a_missing_paper.
