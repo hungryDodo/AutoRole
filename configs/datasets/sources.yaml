@@ -1,4 +1,38 @@
 research_sources:
+  locata_paid_phase_selection_713:
+    verified: '2026-10-30'
+    next_primary_work_url: https://link.springer.com/article/10.1186/s13636-026-00475-0
+    next_primary_work_scope: Abstract_in_publisher_search_result_only_method_open_failed_not_novelty_clearance
+    evidence: outputs/p1r_spatial/locata_paid_phase_selection_v1/result.json
+    status: NEGATIVE_CLOSE_FIXED_SIGN_DFT_PHASE_VARIANCE_SELECTION_RECIPE
+    scope: Consumed_native_new_spatial_task_selection_intervention_not_VAD_rescue_orrole_novelty
+    recordings: 1
+    microphones: 15
+    cuts: 256
+    train_cuts: 128
+    assessment_cuts: 128
+    assessment_single_active_cuts: 50
+    metric: rank2_reflection_equivalent_mean_angular_error_degrees_lower_better
+    phase_MAE: 53.96516319351612
+    static_MAE: 31.251518608979303
+    posterior_Fisher_MAE: 55.435365542632546
+    static_minus_phase_effect: -22.713644584536816
+    phase_gate: false
+    native_C_accumulators: 122880
+    native_C_codes: 122880
+    Python_bigint_values: 8192
+    static_objectives_independent: 455
+    arm_metrics_independent: 35
+    typed_numeric_fields_independent: 168
+    source_HTTP_attempts: 0
+    primary_HTTP_attempts: 1
+    complete_host_PDFs: 0
+    host_PDF_cap_refusals: 1
+    fits: 0
+    optimizer_updates: 0
+    hardware_operations: 0
+    limits: Onlyconsumed_LOCATA_task4_recording1_DICIT_15physicalmics_original256cuts_exact6R1poseVADrequiredtime_members_and1024PCMsign_windows;sourceposes_VAD_offlineallpairmaps_evaluatoronly. R2R3_otherrecordings_notopened_by713_alloldclosures_intact. Fixednonlearnedint8projection_not_sharedtrainedNNqualification;rank2reflection_equivalent_spatialtarget_not_oldVADrescue_orfreshrecordingconfirmation. Actualassignment_andselecteddata_applicationbytes_only_no_radio_sync_energy_density_orpeakRAM_claim. One4MiBhostPDFcaprefusal_no_retry_orcompletehostPDF_browsermethodcoverage_separate.
+    next: 'Close THIS fixed sign-DFT/grid/posterior phase-variance acquisition recipe; do not retune bins, grid, beta, hysteresis, window, subset, or old VAD/709/706/Freiburg recipes. A concrete next hypothesis is paid selective-feedback reliability state for the new spatial task: past delivered measurements may estimate which spatial observations will be useful, while geometry-only scores do not observe acoustic reliability. This is a hypothesis, not an identified cause of713. Before any implementation, verify closest primary active-acoustic-selection and partial-feedback scheduling methods and specify a structural operation, a deployment-observable feedback signal, how unknown pairs require paid exploration, and a direct stateful selector with identical feedback, histories, exploration and communication allowances. Reject a renamed confidence forecast or reweighted closed phase-variance score before fitting. Source positions, VAD and offline all-pair maps cannot become runtime reward or free feedback. If a distinct operation survives that check, freeze ONE paired native task/resource pilot on explicitly bounded consumed inputs, preserving this failed recipe and allR2/R3/other closed boundaries; no new source hunt or qualification-only chain. Full publication Goal remains ACTIVE_UNMET.'
   casas_integer_native_cost_712:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/casas_integer_native_cost_v1/result.json
