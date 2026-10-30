@@ -1,4 +1,36 @@
 research_sources:
+  causal_lowprecision_methods_672:
+    verified: '2026-10-29'
+    evidence: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/result.json
+    scope: Frozen627efebc_2queries2HTTP1000265B_two_complete_primaryPDFs_Jacob10pages_Bock6pages_only_novalues_orfits_withinreview
+    decision: Q30thresholdrescueREJECT_persistentLSTMtransplantDEFER_missingcontract_selectNEWsynthetic_trainexportinstrument_standardQATnot_role_novelty_no_oldpilotresumption
+  deployment_training_bridge_673:
+    verified: '2026-10-29'
+    evidence: outputs/p1r_activity/deployment_matched_quantized_training_sourcefree_v1/result.json
+    independent: outputs/p1r_activity/deployment_matched_quantized_training_sourcefree_v1/independent_replay.json
+    scope: Frozen4a2809f8_impl7e0a7fbf_13checks_ALL1235localsurrogatecoords_FD_le2e-6_2synthetic400updatepaths608vectors19classes_8exports92416INT32exact
+    result: Candidateintegerforward_trainingCE2point942379349to0point012447361nats_decrease2point929931989_newAPIqualified_syntheticallyonly_not_nativequality_QATsuperiority_role_orphysicalcost_claim
+    next: NEW_existingFIT-only_trainingobjective_intervention_prospective_noCSV_DEV_RESERVED18to23_parentresumption_orquantizer_thresholdrescue
+  jacob_integer_qat_2018:
+    title: Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference
+    url: https://openaccess.thecvf.com/content_cvpr_2018/html/Jacob_Quantization_and_Training_CVPR_2018_paper.html
+    verified: '2026-10-29'
+    evidence: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/http/jacob2018/body
+    supported_claim: CompleteCVF10pages_Sections2to3_Eqs1_3to6_10to14_integer_affine_zero_point_scales_int32bias_andaccumulators_fusedoperator_alignment_floattraining_forward_quantization_simulation
+    limitation: Ownasymmetricuint8graph_BN_EMA_warmup_conditions_notbitwiseour127Q30contract_oruniversaltrainingrequirements_ifoperatorsabsent;hardwareMobileNetSnapdragonresults_notourMCU_radio_orenergyclaim_standardQATnotnovelrolemechanism
+  bock_shallow_lstm_2021:
+    title: Improving Deep Learning for HAR with shallow LSTMs
+    authors:
+    - Marius Bock
+    - Alexander Hoelzemann
+    - Michael Moeller
+    - Kristof Van Laerhoven
+    url: https://arxiv.org/abs/2108.00702v1
+    doi: 10.1145/3460421.3480419
+    verified: '2026-10-29'
+    evidence: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/http/bock2021/body
+    supported_claim: Complete6page_v1_Sections3_Fig1_one_vs_twoLSTMlayers_after4conv64filters_hidden128_256_512_1024_windows_weightedCE_Adam_5seeds_subjectvalidation
+    limitation: NotWEARbenchmarkreproduction_nopersistentcrosswindow_reset_targetalignment_integergate_orpaidstate_handover_cost_contract_verified_no_portedaccuracy_runtime_orrolebenefitclaim
   wear_fixed_fit_mapping_audit_671:
     verified: '2026-10-29'
     evidence: outputs/p1r_activity/wear_fit_quantization_failure_audit_v1/result.json
@@ -86,6 +118,7 @@ research_sources:
     ordinary_ingestion_and_validity_668_669: 65c945e8_sourcefree_MLP_readout_qualified_old4da18b57_TERMINALsource10finiteFAIL_afterpositive17_2_15_11_16_14_no_nativefits_quality. Separate2241d80f199250row_validity_exactemptyLAtriple51392block_notphysicalcauseproof_newb82ebb8c_SOURCEFREE_first_6DEV_RESERVED18to23closed_originalrights_andlogicalclocklimits_preserved.
     masked_export_pilot_670: Newb82ebb8c_all8FITdevelopmentconsumed4fixedfits_andallproofsCexact_but85of384quantguardsFAIL_TERMINAL_ALLDEV_RESERVED18to23closed_no_parentresumption_orphysicalclaims_nextfixedFITmappingaudit_nofits_orDEV_rightsunchanged.
     fixed_fit_mapping_audit_671: FourdeclaredINT8mappings_exact_parent85FITguardsFAILpreserved_Q30hidden18855168codes_equal_oninspectedFIT_only. Cachedpapercentral12axisand10secondmajorityfilter_causalalignmentUNKNOWN_notmatchedlocalcausalbenchmark_nextprimarymethods_no_newfits_orDEV_rightsclocklimitsunchanged.
+    methods_training_672_673: CompleteJacob2018andBock2021primarymethods_verified_standardQATandshallowLSTM_notnewrolecontributions;syntheticexactforward_trainingbridgequalified13checks92416Cints_no_nativefits_quality_orDEVadmission_nextNEW_existingFITonly_objectiveintervention_old85fails_rights_clock_anddensitylimitsunchanged.
   uci_harth_provider_2023:
     title: HARTH
     url: https://archive.ics.uci.edu/dataset/779/harth
