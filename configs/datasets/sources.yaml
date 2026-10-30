@@ -1,4 +1,25 @@
 research_sources:
+  wear_waveform_contract_677:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_causal_waveform_contract_review_v1/result_v2.json
+    independent: outputs/p1r_activity/wear_causal_waveform_contract_review_v1/independent_contract.json
+    scope: Frozen8854ef34_primarymethods_andprospectivepaid100tick_waveformcontract_ONLY_0nativevalues_ornewmodel_execution
+    result: 3HTTP2095647B_TCNPDFv1v2_14pageseach_v2claimbasis_cachedBockJacob_SHA_verified_static100indices4888MAC1060weightbiasB_plus12Q30B_notphysicalmeasurement
+    decision: SELECT_conventional_strided5_5_4_sharedCNN_sourcefree_spec_only_DEFER_LSTM_missingintegercell_contract_not_efficacy_negative
+    boundary: NotTCN_reproduction_nativequality_order_role_novelty_orpaperreadiness_ALLDEV_RESERVED18to23_otherdatasets_closed_old85_96_223fails_preserved
+    next: configs/tasks/wear_waveform_conv_sourcefree_v1.yaml_NOTIMPLEMENTED_NOTEXECUTED
+  bai_tcn_2018_v2:
+    title: An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling
+    authors:
+    - Shaojie Bai
+    - J. Zico Kolter
+    - Vladlen Koltun
+    url: https://arxiv.org/abs/1803.01271v2
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_causal_waveform_contract_review_v1/http/03_tcn_pdf_v2/body
+    text: outputs/p1r_activity/wear_causal_waveform_contract_review_v1/tcn_v2.txt
+    supported_claim: Complete14pages_Sections3point1to3point4_Eq2_Fig1_causal_same_length_padded_dilated_residual_ReLU_weightnormalization_spatialdropout_architecture
+    limitation: Our_strided5_5_4_ReLU6_graph_isprospective_adaptation_notthis_TCNbaseline_reproduction_no_WEAR_integerquality_role_resource_orphysicalresult_transfer
   wear_temporal_fit_loro_676:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_paid_temporal_bins_fit_loro_v1/result.json
@@ -151,6 +172,7 @@ research_sources:
     training_intervention_674: New3seed4000step_deploymentmatched_recipe_TERMINALnegative_meanCEgainminus0point041280092494194065nats_1of3positive_96of288fidelityFAIL_allproofsPASS_0CSV_HTTP_DEV_rights_clock_densitylimits_unchanged_nextdistinct_paid_temporalbins_SOURCEFREE_only.
     temporal_instrument_675: Sourcefree34dim_paid4bin_sortedtriplet_paddedsummary_instrumentqualified_13056featurecodes21888INT32exact_0nativevaluesfits_nextNEW8consumedFITrecordingheldout_comparison_notfreshconfirmation_ALLDEVclosed_old85and96fails_rights_clock_densitylimitsunchanged.
     temporal_fit_loro_676: TEMPORALminusSUMMARY_macroF1mean=0.031517263298093706_7of8positive_TEMPORALminusSORTED=-0.004628153742871954_5of8positive_bothmean_gepoint02_6of8required_FALSE_223of864fidelityFAIL_consumedFITdevelopment_notfreshconfirmation_noDEV_role_order_orphysicalclaim_rights_andallpriorfieldsunchanged.
+    waveform_contract_677: Primarymethods_only_no_newnativevalues_fits_3HTTP2095647B_static_full100slot_CNN_spec_selected_notimplemented_orqualified_standardbaseline_notrole_novelty_rights_clock_density_andallpriorclosuresunchanged.
   uci_harth_provider_2023:
     title: HARTH
     url: https://archive.ics.uci.edu/dataset/779/harth
