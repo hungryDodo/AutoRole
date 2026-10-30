@@ -1,0 +1,121 @@
+schema: autorole.passive-role-information-sourcefree.v1
+status: PROSPECTIVE_IDENTIFICATION_FALSIFIER_ONLY_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_diagnostic_completion
+parents:
+  route_review: outputs/p1r_activity/wear_paid_state_route_review_v1/result.json
+  primary_methods: outputs/p1r_activity/wear_paid_state_route_review_v1/new_r3dm_methods.json
+  primary_PDF_SHA256: d40924091284aabd0a08178af8c07b7d634e6eb0856d6e43f64a2dda91eab56f
+question: >-
+  Can a prospectively fixed naive unconditional role-observation proxy rank an
+  equal-cost policy with strictly worse proper task loss above useful policies?
+  Distinguish acquisition encoding, lawful cross-node information, and the
+  history/action conditioning already present in the verified primary method.
+scope:
+  kind: Constructed_exact_finite_population_identification_probe_only
+  not: R3DM_implementation_reproduction_or_failure_claim_learned_RSSM_reward_test_new_objective_validation_or_novelty_admission
+  broader_closest_work: GRDC_and_unidentified_TMLR_full_methods_unverified_403_preserved_no_absence_based_novelty_claim
+  admission: Indexed685_route_primary_review_metadata_and_committed_source_interfaces_only
+  prohibited: Old_synthetic_or_native_arrays_models_parameters_predictions_probabilities_checkpoints_fits_DEV_RESERVED18to23_R3_HTTP_GPU_hardware
+population:
+  independent_uniform_bits: [U, R, N, Ea, Eb, W]
+  atoms: 64
+  mass_per_atom: 1_over64_exact
+  physical_task: Y_equals_U_XOR_parenthesized_Ea_AND_Eb
+  present_sensors: X0_equals_Y_and_X1_equals_N
+  passivity: Sampling_and_role_actions_do_not_change_physical_U_Y_N_or_noise
+  time0: Donor_observes_U_causally_before_future_target_Y_one_paid_sensor_read_in_every_profile
+  sender_history: U
+  receiver_history_before_role_message: Empty_public_clock_only
+  private_randomization: R_independent_of_physical_future_same_access_in_all_profiles
+  role_message: Z_one_binary_code_paid_one_int8_payload_byte
+  acquisition_action: A_equals_M_select_exactly_one_present_sensor
+  observation: O_equals_M_and_XM_regenerated_by_the_same_acquisition_mechanism
+  receiver_before_acquisition_information: [Z, A]
+  receiver_after_acquisition_information: [Z, A, XM]
+  U_at_receiver: Unavailable_except_through_paid_Z
+profiles:
+  Useful: Z_equals_R_and_M_equals0
+  Mask: Z_equals_R_and_M_equals_Z
+  Informative: Z_equals_U_and_M_equals0
+capacity_and_cost:
+  identical_legal_sender_inputs: [U, R]
+  identical_receiver_program_schema: Declared_finite_lookup_with_same_register_capacity_no_learned_model
+  per_atom_sensor_reads: 2
+  role_payload_bytes: 1
+  query_identity_payload_bytes: 1
+  current_value_payload_bytes: 1
+  retained_int8_code_register_bytes: 5
+  encoding: Binary_codes_are_int8_0_or127_masks_and_sensor_IDs_explicit
+  boundary: Payload_and_sensor_read_counts_not_radio_wire_headers_energy_target_RAM_or_latency_measurements
+metrics:
+  task_loss: Exact_Bayes_binary_two_class_sum_Brier_risk_lower_better
+  Bayes_scope: Information_benchmark_with_known_finite_population_not_deployable_learned_classifier_performance
+  MI_units: bits_log2
+  report:
+    - I_Z_M
+    - I_Z_O
+    - I_Z_O_given_receiver_history_before_message_and_A
+    - I_Z_O_given_sender_U_and_A
+    - exact_prequery_and_postquery_Bayes_risks
+    - complete_mass_and_fixed_cost_tables
+  objectives:
+    J_raw: Minus_postquery_Brier_plus_lambda_times_I_Z_O
+    J_receiver: Minus_postquery_Brier_plus_lambda_times_I_Z_O_given_receiver_pre_message_history_and_A
+    J_local_action_conditioned: Minus_postquery_Brier_plus_lambda_times_I_Z_O_given_sender_U_and_A
+  lambda_values: [0.1, 0.25, 1.0]
+  primary_lambda: 1.0
+  lambda_units: Brier_sum_units_per_information_bit
+  no_selection: All_predeclared_profiles_lambdas_and_controls_retained_no_posthoc_weight_tuning
+controls:
+  acquisition_intervention: Replace_M_equals_Z_by_M_equals_independent_W_for_Mask_only_preserving_mask_marginal_and_every_atom_acquisition_count_regenerate_O
+  other_profiles_intervention: Constant_M0_marginal_unchanged
+  semantic_role_relabel: Apply_bijection_Z_to1minusZ_with_consistent_policy_and_decoder_remapping_physical_actions_unchanged
+  no_role_compilation: Identical_generic_message_code_and_samegraph_transition_program_exact_outputs_risks_and_costs_must_tie
+  donor_information_cut: Informative_Z_equals_U_replaced_by_independent_R_same_cost_and_capacity_preserve_M0
+  lawful_conditioning: Report_receiver_and_sender_conditioning_separately_never_treat_private_U_as_receiver_history
+  source_aware_negative_control: Published_dynamics_ratio_conditions_history_and_action_sender_conditioned_zero_is_not_evidence_of_R3DM_failure
+prospective_expectations:
+  status: Analytic_design_predictions_not_executed_results
+  postquery_Brier: Useful0_Mask0point25_Informative0
+  prequery_Brier: Informative0point375_Useful_and_Mask0point5
+  raw_primary: Mask_J_raw_strictly_above_both_useful_profiles_with_strictly_worse_task_risk
+  receiver_primary: Informative_selected_only_among_the_three_declared_profiles_and_postquery_task_risk0
+  limitation: Informative_has_no_postquery_task_advantage_over_Useful_because_X0_reveals_Y_exactly_no_validated_scheduling_correction
+  sender_conditioned: Zero_conditional_MI_may_follow_from_Zbeing_determined_by_U_or_independent_policy_noise_not_a_neural_failure
+verification:
+  producer: Fresh_integer_atom_and_joint_count_enumeration_exact_rational_Bayes_risks
+  independent: Separate_implementation_recomputes_all_counts_conditionals_objectives_and_controls_without_importing_producer_aggregation
+  required: All64atoms_every_profile_control_costtable_and_lawful_decoder_information_checked
+  integer_counts: Bitexact
+  rational_risks: Exact_fraction_equality
+  MI_and_objectives_tolerance: 1e-12_absolute
+  no_C_inference_claim: This_probe_does_not_qualify_any_int8_neural_model_or_native_task_quality
+decision:
+  identification_failure: Any_mass_information_boundary_cost_intervention_compilation_or_independent_replay_failure_stops_escalation
+  diagnostic_only: If_only_unconditional_MI_increases_and_task_losses_tie_close_as_identity_no_learner_or_native_admission
+  constructed_proxy_counterexample: Primary_naive_objective_prefers_strictly_worse_equalcost_task_risk_with_verified_intervention_and_positive_information_control
+  even_on_success: Only_closest_work_and_causal_objective_delta_review_next_no_major_learner_native_data_role_training_novelty_or_paper_claim
+  negative_control: Correct_action_conditioning_removing_mask_shortcut_is_retained_not_hidden
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1200
+  maximum_retained_bytes: 33554432
+  maximum_stages: 32
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_HTTP_attempts: 0
+  maximum_native_arrays_or_models: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_profile_control_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/passive_role_information_sourcefree_v1
+  records: Atomtables_integercounts_exactriskfractions_MI_objectiveprofiles_controls_sourceversions_commands_failures_and_independentproofs
+  stores: Existing_ACTIVE_RESEARCH_STATE_source_register_and_single_EXPERIMENT_INDEX
+boundary: >-
+  A bounded causal identification falsifier in the publication mission. It is
+  not a demonstration of harmful optimization in a learned system, not a claim
+  that R3DM fails in its actuated environments, and not proof of a new useful
+  objective. Native relevance, broad novelty, physical-resource evidence and
+  the full contribution remain unverified.

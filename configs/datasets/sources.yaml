@@ -1,4 +1,23 @@
 research_sources:
+  paid_state_route_review_685:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_paid_state_route_review_v1/result.json
+    matrix: outputs/p1r_activity/wear_paid_state_route_review_v1/method_matrix.json
+    scope: Partial_primary_route_review_4queries4HTTP3009822retainedB_0native0updates
+    primary_methods:
+      R3DM2025:
+        url: https://raw.githubusercontent.com/mlresearch/v267/main/assets/goel25a/goel25a.pdf
+        sha256: d40924091284aabd0a08178af8c07b7d634e6eb0856d6e43f64a2dda91eab56f
+        support: PDFpp3to6_Eqs3_5_8_10_history_action_conditioned_future_role_MI_not_R3DM_reproduction
+      SensorGame2025:
+        url: https://raw.githubusercontent.com/mlresearch/v283/main/assets/bhargav25a/bhargav25a.pdf
+        sha256: 49d1a818e99c2ca08c358ee9d00dd079967564b7d8d2da3aa9fd1b72221ed336
+        support: PDFpp3to7_independent_detection_additive_orientationcost_factorized_updates_no_persistent_handover_or_radio_claim
+    unverified_fullmethods:
+    - GRDC_OpenReview403
+    - LGsed0QQVq_identity_and_fullmethods403
+    decision: No_major_learner_or_novelty_admission_only_future64atom_sourcefree_identification
+    next: configs/tasks/passive_role_information_sourcefree_v1.yaml
   wear_lag_fit_loro_684:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_lag_fit_loro_v2/result.json
