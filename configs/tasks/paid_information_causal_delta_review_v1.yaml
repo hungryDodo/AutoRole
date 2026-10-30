@@ -1,0 +1,87 @@
+schema: autorole.paid-information-causal-delta-review.v1
+status: PROSPECTIVE_PRIMARY_METHOD_AND_CAUSAL_DELTA_REVIEW_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_diagnostic_completion
+trigger:
+  evidence: outputs/p1r_activity/passive_role_information_sourcefree_v1/result.json
+  required_status: CONSTRUCTED_NAIVE_PROXY_RANK_REVERSAL_ONLY
+  prior_review: outputs/p1r_activity/wear_paid_state_route_review_v1/result.json
+question: >-
+  Is there a specific implementable paid-information or persistent-state
+  mechanism beyond known value-of-information, task-oriented communication,
+  recurrent scheduling and role-discovery methods that merits one bounded
+  causal pilot? Close the naive unconditional role-observation MI route as a
+  method claim; the exact constructed counterexample alone does not admit a learner.
+admission:
+  current_evidence: Indexed685_and686_metadata_configs_source_versions_and_fresh686_exact_tables_only
+  cached_primary: Only_exact_index_authenticated685_and658_method_documents_if_directly_relevant
+  new_access: Primary_bibliographic_and_full_method_documents_only
+  prohibited: Native_or_old_synthetic_values_models_parameters_predictions_checkpoints_fits_DEV_RESERVED18to23_R3_GPU_hardware_external_messages
+  no_reopen: Closed_lag_training_recipe_and_other_closed_quality_evaluations_remain_closed
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - '"GRDC" "role" "communication" multi-agent'
+    - '"LGsed0QQVq"'
+    - '"sensor scheduling" "value of information" "communication cost"'
+    - '"task-oriented" "communication" "conditional" "sensing"'
+  primary_domains: [openreview.net, arxiv.org, proceedings.mlr.press, ieeexplore.ieee.org, dl.acm.org, jmlr.org]
+  snippets: Leads_only_not_method_or_absence_evidence
+  gap_recovery: Recover_GRDC_and_LGsed0QQVq_identity_and_full_methods_if_available_via_official_metadata_or_author_links_no_identical_403_retry_loop
+  missing: Retain_access_failure_and_identity_uncertainty_no_invented_title_or_negative_novelty_claim
+documents:
+  maximum_host_HTTP_attempts: 6
+  maximum_body_bytes_per_attempt: 6291456
+  maximum_total_body_bytes: 25165824
+  automatic_redirects: false
+  timeout_seconds_per_attempt: 18
+  retain: Actual_URL_status_headers_complete_or_capped_body_bytes_SHA_and_failure
+  extraction: Every_page_nonempty_or_explicit_failure_retained_no_fullmethod_claim_from_abstract_or_prefix
+analysis:
+  anchors: Exact_primary_section_equation_algorithm_and_assumption_anchors_required
+  dimensions:
+    - Physical_passivity_and_whether_acquisition_changes_observation_but_not_world
+    - Sender_and_receiver_histories_and_paid_information_available_before_action
+    - Task_loss_reduction_vs_observation_predictability_or_action_diversity
+    - Explicit_conditioning_on_action_and_history_in_objective_or_estimator
+    - Same_history_same_capacity_direct_and_samegraph_compiled_controls
+    - Persistence_update_and_handover_costs_in_total_compute_communication_and_delay
+    - Training_execution_costs_and_shared_local_int8_feasibility
+  known_limits:
+    - 686_is_a_constructed_exact_Bayes_information_benchmark_not_learned_policy_failure
+    - 686_Informative_adds_prequery_information_but_no_postquery_task_benefit_over_Useful
+    - Conditioning_removes_the_specific_mask_shortcut_but_is_not_a_validated_newobjective
+    - R3DM_conditions_history_AND_action_no_naive_proxy_failure_attribution
+    - Renaming_a_generic_message_or_state_role_cannot_defeat_its_exact_compilation
+routes:
+  maximum_distinct_routes: 3
+  required_per_route: Problem_precise_rule_closest_verified_method_delta_falsifiable_effect_causal_cut_sameinformation_control_totalcost_contract_int8_path_failure_boundary_and_decisive_pilot
+  no_default_admission: Future_MI_generic_task_value_recurrent_state_two_clocks_and_rolelabels_alone_are_not_newmechanisms
+  pilot_admission: >-
+    At_most_one_only_if_primary_methods_and_root_review_support_an_exact_nontrivial
+    delta_with_a_qualified_existing_task_or_separately_specified_task_source_admission.
+    Freeze_the_new_pilot_before_accessing_any_new_values; this_review_itself_runs_no_pilot.
+  no_viable_delta: Record_rejections_and_root_causes_then_redirect_research_with_a_new_hypothesis_not_threshold_seed_or_subset_rescue
+verification:
+  independent: Bounded_independent_reading_of_decision_relevant_primary_methods_and_information_cost_boundaries
+  numeric_claims: Source_fields_units_comparator_direction_and_artifact_checks_required
+  not: Exhaustive_literature_coverage_or_publication_readiness
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_route_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/paid_information_causal_delta_review_v1
+  existing_stores: ACTIVE_RESEARCH_STATE.yaml_EXPERIMENT_INDEX.jsonl_configs/datasets/sources.yaml
+  records: Queryplan_searchleads_primarybytes_extractions_methodmatrix_routecards_independentreview_decision_and_prospective_nextprotocol
+boundary: >-
+  Decision-relevant primary-method review following a closed identification probe.
+  No native data, learner, objective superiority, novelty or paper admission follows
+  automatically. The full publication Goal and frozen evaluation boundaries persist.

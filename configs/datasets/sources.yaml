@@ -1,4 +1,26 @@
 research_sources:
+  passive_role_information_686:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/passive_role_information_sourcefree_v1/result.json
+    controls: outputs/p1r_activity/passive_role_information_sourcefree_v1/controls.json
+    independent: outputs/p1r_activity/passive_role_information_sourcefree_v1/independent_proof.json
+    review: outputs/p1r_activity/passive_role_information_sourcefree_v1/independent_interpretation_review.json
+    scope: Constructed64atom13case_information_identification_only_0HTTP0native0updates
+    claims:
+      primary_lambda: 1.0
+      lambda_units: Brier_sum_per_information_bit
+      source_fields: producer.json_cases.base_profiles.objectives.1.0.raw_and_brier_post_fraction
+      objective_higher_better: true
+      Brier_lower_better: true
+      mask_raw_objective: 0.75
+      informative_raw_objective: 0.18872187554086717
+      useful_raw_objective: 0
+      mask_post_Brier: 0.25
+      informative_post_Brier: 0
+      useful_post_Brier: 0
+    limits: No_R3DMfailure_newobjective_validation_learner_orpostquerytaskgain_nativequality_novelty_orpaperclaim
+    decision: Close_naiveproxy_as_method_route_only_next_primary_method_and_specific_causal_delta_review
+    next: configs/tasks/paid_information_causal_delta_review_v1.yaml
   paid_state_route_review_685:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_paid_state_route_review_v1/result.json
