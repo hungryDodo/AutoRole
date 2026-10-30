@@ -456,6 +456,15 @@ be mixed with shared-physical-world results.
 
 ## Host and firmware boundary
 
+The WEAR logical-export instrument connects `data/wear_source.py` and
+`data/wear_masked.py` to `models/wear_training.py`, the shared affine/ReLU6 integer
+classifiers, and `models/wear_evaluation.py`. Acquisition attempts and valid source
+payloads have separate counters; only paid valid observations enter each node's
+100-row history. Coverage fusion uses that paid history and retains every target.
+Its symmetric 127-scale features and Q30 hidden requantization are a separate host
+contract from firmware Q7. Offline source validity does not establish physical
+dropout, radio delivery, energy, or measured latency.
+
 Host code provides dataset adapters, simulation, training, quantization, export, capacity checks,
 and evidence validation. The nRF52840 firmware provides the shared local int8 runtime, bounded
 mailbox, role schedule, UART relay protocol, and optional direct-radio build path.
