@@ -1,4 +1,11 @@
 research_sources:
+  wear_lag_training_682:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_lag_training_sourcefree_v1/result.json
+    scope: Frozen682_sourcefree_25D_train_export_adapter_only
+    result: Synthetic qualification only; retained reference weighted-CE diagnostic corrected before fits.
+    boundary: Not_nativequality_order_role_resource_orpaperready_0nativefits
+    next: configs/tasks/wear_lag_fit_loro_v1.yaml_PROSPECTIVE_NOTEXECUTED
   wear_lag_sourcefree_681:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_local_lag_sourcefree_v1/result.json
@@ -223,6 +230,7 @@ research_sources:
     waveform_loro_679: NEWconsumed8FIT48models_negative_CHRONOminusSORTEDminuspoint011799513145481104_4of8_122of576fidelityFAIL_FPalsonegative_allproofsPASS_fixedrecipeTERMINAL_noDEV_orroleclaim_nextdistinctlag_PRIMARY_STATIC_REVIEW_ONLY_no_nativeprobe_rights_clock_densitylimits_unchanged.
     local_lag_contract_680: Partial_primary_method_review_4queries4HTTP11321984B_onecompleteUNL127pages_PLOS_equation_UNVERIFIED_staticRMS_only_next681sourcefree128synthetic_plusoneknownPLOSrecovery4MiB_no_nativequality_orroleclaim.
     lag_sourcefree_681: Qualified_sourcefree_RMS_lag_frontend_synthetic_only_Eq3known_priorlagambiguous_no_nativequality_role_orpaperclaim_next682prospective.
+    lag_training_682: Qualified_sourcefree_25D_train_export_only_no_nativequality_or_roleclaim_next683prospective.
   uci_harth_provider_2023:
     title: HARTH
     url: https://archive.ics.uci.edu/dataset/779/harth

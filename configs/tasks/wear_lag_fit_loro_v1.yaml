@@ -1,0 +1,133 @@
+schema: autorole.wear-lag-fit-loro.v1
+status: PROSPECTIVE_NEW_CONSUMED_FIT_LAG_LORO_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE
+purpose: New_conventional25D_representation_test_not679_rescue_or_role_novelty
+parents:
+  frontend: outputs/p1r_activity/wear_local_lag_sourcefree_v1/result.json
+  trainer: outputs/p1r_activity/wear_lag_training_sourcefree_v1/result.json
+  public_trainer_commit: d561946d1d8d016ee00f55f2c7cc78dfe2bdefd9
+  previous_negative: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/result.json
+admission:
+  consumed_FIT_recordings: [17, 2, 15, 11, 16, 14, 10, 6]
+  authentication: Indexed679_prepared402B_states_and_original670_paid_trace_alignment_before_any_decode
+  alignment: Original670_q18_labels_IDs_globalrows_tails_master_hashes_checked_before_use
+  qualification: Indexed681_pack_reference_countercontract_and682_trainer_export_sources_authenticated
+  closed: SourceCSV_events_oldnative_models_predictions_DEV_RESERVED18to23_otherdatasets_HTTP_GPU_hardware
+  source10: Retain_exact_missingLA_no_imputation_or_physicaldropout_claim
+sampling:
+  acquisition: CHEAP_actual_attempt_AND_finite_mask_FULL_allticks
+  reset: Every10000_logical_rows
+  readout: 99_plus50k
+  alignment: Same_recording_readout_mode_node_target_as670_and679
+  targets: 24551
+  local_rows: 196408
+frontend:
+  source: Qualified681_pack_from_snapshot
+  joint_pack: 30int8_plus34uint64_equals302B_per_localrow
+  both_views: Always_materialize_CHRONOLOGICAL_and_SIGNED_XYZ_lexsorted_full_multiset_reassigned_same_valid_positions
+  common15: Original_q18_indices0to11_and15to17_no_TV12to14
+  lags: [10, 20, 30, 40, 50]
+  lag_values: Qualified_exact_integer_RMS_and_support
+  families: [CHRONOLOGICAL, SORTED_VALUES, BASE_PADDED]
+  BASE_PADDED: Zero_only5RMS_codes_keep_common15_and5support_codes
+  cost: All_families_pay_both_views_sorting_lagwork_plus25_selectedstores_BASE_extra5zero_stores
+  information_boundary: Common_mask_and_timing_remain_declared_information
+  q18_use: Alignment_common15_and_coverage_only_never_full18NN_input
+native_proofs:
+  joint_codes: 5892240
+  joint_cost_fields: 6677872
+  selected_codes: 14730600
+  oracle: Independent681_reference_all_rows_all30codes_and34counters
+  chunk_maximum_local_rows: 2000
+  selection: Host_selection_verified_for_all3families_against_independent_reference
+  selection_scope: Joint_C_pack_observed_selected_C_stream_not_separately_observed_no_duplicate272B_cost_stream
+model:
+  architecture: Shared25_32ReLU6_19_local_MLP_all4nodes_2modes
+  fresh_models: 72
+  dimensions: 25
+  hidden: 32
+  classes: 19
+  seeds: [17, 29, 43]
+  folds: Leave_one_recording_out8_heldoutIDs
+  train: Other7recordings_only
+  initialization: PCG64_fanin_normal_W1sd1oversqrt25_W2sd1oversqrt32_biaszero
+  inputs: int8_codes_div127_batchwise_FP64
+  weighting: Product_inverse_training_recording_count_times_inverse_global_training_class_count_normalized_mean1
+  weighting_boundary: Product_weighting_does_not_imply_equal_final_total_mass_per_recording
+  optimizer: Adam_lr0point003_beta0point9_0point999_eps1e-8_clipglobal5_halfL2_1e-4_weightsonly
+  batch: 32_uniform_replacement
+  updates: 4000
+  checkpoint_stride: 500
+  tape: Same_postinitializer4000x32_PCG64_indices_per_fold_seed_across3families
+  prohibited: Earlystop_warmstart_QAT_hyperparameter_selection_or_quantizer_changes
+optimizer_proofs:
+  producer_checkpoints: 576
+  independent_checkpoints: 576
+  arrays: All12_FP64_params_moments_velocity
+  tolerance: Maximum_absolute_error_le1e-10_native4000steps_report_bitexact_separately
+  sourcefree682_tolerance: Unchanged1e-12
+  exact: RNG_states_and_batch_tapes
+  compact_retention: Save12arrays_plus_scalar_state_config_hashes_RNG_not_full_training_vectors_percheckpoint
+  restore: Rebuild_weights_labels_IDs_from_authenticated_inputs_using_public_initialize_override_savedarrays_scalars_advance0_validate_never_reseal
+export:
+  source: Existing_quantize_mlp_and_C_runtime_qualified682
+  exact: Independent_weights_biases_scales_Q30_header_and_final_C_Python_reference_INT32
+  final_INT32_comparisons: 33585768
+  C_hidden_trace_claim: false
+  float_shadow: Genuine_unmodified_FP64_same_final_checkpoint_no_affine_reconstruction
+  intermediate_checkpoints: Preserve_optimizer_states_only_no_heldout_quality_selection
+metrics:
+  evaluator_source: src/autorole/models/wear_evaluation.py
+  evaluator_sha256: 9f32ffe17a38c97bbc1e7b3db3a164492d3d96967c143ded97e116d2aba3e3e7
+  evaluator_symbols: [stable_softmax, quantization_comparisons, classifier_metrics]
+  probability_conversion: Temperature1_stable_softmax_independently_on_true_FP64_logits_and_C_INT32_times_same_exported_output_scale
+  fusion: Arithmetic_mean_of_node_probabilities_equal_or_weighted_by_original_q18_feature15_coverage_same_weights_both_precisions
+  zero_total_coverage: Fixed_uniform19class_probability_no_row_filtering
+  schema: Fixed19classes_zero_division0_first_argmax_NLL_floor1e-12_nats_Brier_sum19
+  per_model_rows: 12
+  branches: Each_mode_4locals_coveragefusion_and_equalfusion
+  rows: 864
+  fidelity: All864_FP_macroF1_minus_INT_macroF1_le0point01_and_INT_NLL_minus_FP_NLL_le0point05nats
+  primary: Deployed_INT_coveragefusion_macroF1_average2modes_then3seeds_per_heldout_recording
+  contrasts: [CHRONOLOGICAL_minus_SORTED_VALUES, CHRONOLOGICAL_minus_BASE_PADDED]
+  gate: BOTH_contrasts_mean_ge0point02_and_strictpositive_ge6of8
+  bootstrap: Shared_PCG64_seed67517_2000x8_recording_index_draws_linear_percentiles2point5_97point5
+  uncertainty_scope: Descriptive_conditional8_stored_LORO_differences_overlapping_training_folds_person_mapping_unknown_not_population_or_retraining_CI
+decision:
+  negative: Either_representation_contrast_fails
+  partial: Both_representation_contrasts_pass_but_any_fidelity_row_fails
+  positive: DEVELOPMENT_prerequisite_only_if_all_gates_pass
+  no_auto_admission: Even_positive_does_not_open_DEV_or_admit_role_or_paper_claim
+  negative_closure: Fixed25_RMS_MLP_recipe_only_not_universal_temporal_negative
+  no_rescue: No_lagset_normalization_seed_steps_width_weights_quantizer_shadow_threshold_or_recording_subset_tuning
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 7200
+  maximum_retained_bytes: 2147483648
+  maximum_stages: 1024
+  maximum_actual_optimizer_updates: 576000
+  optimizer_accounting: 72models_x4000_x2producer_reference_all_applied_failed_updates_count_no_repeats
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_HTTP_attempts: 0
+  group: At_most4_advances_of500_perstage_all500_checkpoints_retained_only_if_projected_with25percent_reserve_under25seconds
+  feasibility_prefix: First_planned500producer_plus500reference_only_before_further_updates
+  feasibility_case: First_planned500checkpoint_all_first_heldout_q_inference_correctness_and_timing_without_quality_labels_or_metrics
+  projection: Elapsed_plus_remaining144_producer_and_reference_fitpaths_featureproofs_and72final_modelcases_with25percent_reserve
+  case_scaling: Prefix_inference_wall_scaled_by_max_heldout_local_rows_div_prefix_rows_plus10seconds_metric_admin_allowance_per_final_model
+  stage_projection: Actual_prefix_plus_planned_chunks_groups_cases_admin_with25percent_reserve_le1024
+  disk_projection: Actual_retention_plus_all_remaining_tapes_compact_states_Cinputs_outputs_FP_probabilities_headers_logs_with25percent_reserve_le2GiB
+  stop: INCOMPLETE_if_projection_or_actual_limits_fail_no_cap_relaxation_reduced_subset_or_partial_gate_conclusion
+  failure_guard: Inspect_campaignwide_failed_or_nonterminal_numerical_stages_before_any_new_optimizer_work
+  recovery: Only_proven_nochild_resource_refusal_auto_retry_zero_update_verification_of_preserved_states_allowed_no_repeating_lost_partial_updates
+retention:
+  output: outputs/p1r_activity/wear_lag_fit_loro_v1
+  records: All_sources_commands_versions_failures_nativepacks_alignment_tapes_compact_states_exports_outputs_metrics_costs_and_independentproofs
+  stores: Existing_state_source_register_and_single_EXPERIMENT_INDEX
+boundary: >-
+  Conventional representation prerequisite, not role novelty. NCSA4 noncommercial
+  attribution/modification/sharealike local-derivative boundaries remain. Processed
+  50Hz and 8g coding are not measured physical timing, radio, energy or density.
+  Body positions do not establish network topology. No hardware or external messages.
