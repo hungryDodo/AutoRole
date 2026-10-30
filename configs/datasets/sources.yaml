@@ -1,4 +1,27 @@
 research_sources:
+  integer_change_certificate_711:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/integer_change_certificate_v1/result.json
+    status: NEGATIVE_STOP_THIS_SCALAR_CHANGE_CERTIFICATE_RECIPE
+    scope: Sourcefree_conventional_exact_control_correctness_andwork_probe_not_role_method
+    sourcefree_banks: 6
+    main_cases: 24
+    main_rows: 6144
+    adversarial_rows: 48
+    C_control_classes_checked: 24768
+    original_C_scalar_output_values: 116832
+    independent_cost_rows: 140
+    independent_cost_fields: 34
+    host_HTTP_attempts: 2
+    complete_host_PDF_bodies: 0
+    body_cap_refusals: 2
+    browser_method_scope: LipCache_official_arxivIVV_GuardNet_scope;AutoMon_abstract_background_only
+    new_native_reads: 0
+    fits: 0
+    optimizer_updates: 0
+    hardware_operations: 0
+    limits: Only6generated_integer_MLPbanks3seeds2presetbiasprofiles_and12sharedsourcefree_streams_plus11tinyadversarialmodels;no_native_arrays_labels_trained_parameters_predictions_orfits. Alloldsource_andrecipe_closures_intact.2hostPDFbodies_refused6MiBcap_no_retry0completePDF;officialarxivHTML_LipCacheIVVselected_scope_AutoMonprimaryabstract_backgroundonly. No_synthetic_streams_as_nativeGaussian_density_orconfirmation_no_argmax_as_logits_no_newrole_method.
+    next: 'Use the verified exact incremental integer baseline when pricing future stateful inference; do not reopen the failed scalar certificate by tighter local bounds, profile/seed changes or threshold tuning. Return to the owner problem with a task-specific joint information/resource mechanism: name the actual paid information and action, compare stateful incremental/memo/certified monitoring and offload controls, and require a distinct structural operation plus causal native validation. A small NN call quota is not a compute budget when exact incremental updates are available. Preserve all closed source/evaluation boundaries; qualify neither native efficacy nor publication from sourcefree control correctness.'
   conserved_permissions_710:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/conserved_permissions_route_review_v1/result.json
