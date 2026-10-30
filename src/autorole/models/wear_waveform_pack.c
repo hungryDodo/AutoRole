@@ -87,6 +87,7 @@ static int write_u64_le(FILE *out, uint64_t value) {
     return fwrite(bytes, 1, 8, out) == 8;
 }
 
+#ifndef AUTOROLE_WEAR_WAVEFORM_PACK_NO_MAIN
 int main(int argc, char **argv) {
     FILE *in, *out; unsigned char snapshot[SNAPSHOT_BYTES];
     int8_t chronological[WINDOW][4], sorted[WINDOW][4]; uint64_t cost[COST_FIELDS];
@@ -106,3 +107,4 @@ int main(int argc, char **argv) {
     if (fclose(out)) failed = 1;
     return failed ? 6 : 0;
 }
+#endif
