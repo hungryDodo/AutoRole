@@ -4,6 +4,7 @@ UV ?= $(HOME)/.local/bin/uv
 THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 UNIT_TESTS := \
+	tests/test_freiburg_paid_context.py \
 	tests/test_widar_frontend.py \
 	tests/test_widar_projection.py \
 	tests/test_widar_projection_quality.py \
