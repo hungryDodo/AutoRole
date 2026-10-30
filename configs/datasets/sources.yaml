@@ -1,4 +1,28 @@
 research_sources:
+  wear_joint_objective_708:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_joint_objective_contract_v1/result.json
+    status: ADMIT_ONE_FROZEN_SAMEGRAPH_OBJECTIVE_EXPERIMENT_PENDING_IMPLEMENTATION
+    scope: Primary_methods_training_contract_and_sourcefree_algebra_only
+    primary_PDF_pages:
+    - 11
+    - 12
+    host_HTTP: 2
+    body_bytes: 3115397
+    native_payloads: 0
+    fits: 0
+    optimizer_updates: 0
+    source_GETs: 0
+    hardware_operations: 0
+    future_protocol:
+      activation_commit: null
+      compiled_startup_revision: d11f12c8
+      config: configs/tasks/wear_joint_objective_fit_loro_v1.yaml
+      first_commit: faf706b9
+      frozen_commit: 4677dbebfa8d403c49750ecc734eb71ac836add0
+      sha256: dd6f8178183f07f591dc305fa66d0590e66e5dc61199d3da84506de4f1323203
+    limits: Contract_and_sourcefree_algebra_only_no_new_native_quality_full_integer_qualification_role_novelty_or_paperclaim
+    next: Implement and execute the ONE frozen wear_joint_objective_fit_loro_v1 experiment at science commit 4677dbebfa8d403c49750ecc734eb71ac836add0. Two bounded workers may author the disjoint grouped-loss and integer-pool modules/tests; root alone executes all numerical work. Record an explicit activation commit before the first sourcefree numerical/test run and start the single7200second clock there, without resetting after failures. First qualify grouped CE/STE, integer pooling/codec and matched-age controls with sourcefree differential/C/scalar checks; then project the full48producer+48independent model work, retention and stages with25percent reserve before native fits. If feasible, use only the eight opaque-SHA-bound original FIT feature files and perform all fixed48models at4000updates with same128group tapes, then all1152fidelity rows and three recording-level native gates. Preserve every failure and negative result; no subset budget relaxation quantizer seed node graph or threshold rescue and no DEV/source/hardware opening. The common mean-logit graph is prospective for both arms; old mean-probability results remain unchanged. Exact compiled hidden pooling is a priced control, not role novelty. A pass admits only a conventional development perception foundation; the full publication Goal remains ACTIVE_UNMET.
   native_information_foundation_707:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/native_information_foundation_audit_v1/result.json
