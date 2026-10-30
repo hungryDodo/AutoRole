@@ -1,4 +1,36 @@
 research_sources:
+  wear_joint_objective_709:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_joint_objective_fit_loro_v1/result.json
+    status: NEGATIVE_STOP_FIXED_JOINT_OBJECTIVE_GRAPH_RECIPE
+    scope: Consumed_WEAR_FIT_samegraph_training_loss_intervention_not_role_or_confirmation
+    recordings:
+    - 17
+    - 2
+    - 15
+    - 11
+    - 16
+    - 14
+    - 10
+    - 6
+    seeds:
+    - 17
+    - 29
+    - 43
+    models: 48
+    independent_optimizer_replays: 48
+    actual_fit_paths: 102
+    actual_optimizer_updates: 384240
+    primary_INT_F1_delta: 0.013827937193567471
+    grouping_INT_F1_delta: -0.008184320638323974
+    ownonly_INT_F1_delta: 0.2348500706286888
+    fidelity_failed_rows: 290
+    fidelity_total_rows: 1152
+    raw_source_reads: 0
+    HTTP_attempts: 0
+    hardware_operations: 0
+    limits: Only8originalSHA_boundFITfeaturefiles_24551readouts_49102modegroups_196408localvectors;48newmodelsplus48independentreplays102actualfitpaths384240updatesincluding6sourcefreepaths240updates. All48banksfrozenbeforeheldquality;no_newrawCSV_HTTP_hardware_DEV_RESERVED_orotherclosedsource;alloldclosuresremain. Fixed18feature_meanlogit_objective_recipeCLOSED_no_seed_quantizer_graph_trainingbudget_or_thresholdrescue. Consumeddevelopment_notfreshconfirmation;4logicalviews_not_physicalsync_or_density.
+    next: Conduct ONE bounded mechanism-route decision after709, not another rescue of the WEAR perception recipe. Evaluate a theory-grounded Gaussian-field paid-observation and persistent-responsibility mechanism with explicit decentralized information, state/cold-start and handover costs, strong static/direct/generic-state/compiled controls, and a specified native validation obligation. Verify closest primary sensor-selection, event-triggering and learned-role work before major implementation; role labels and exact compilation cannot supply novelty. During this decision read no new source arrays or models and reopen no closed source or evaluation partition. End with ONE falsifiable frozen paired mechanism experiment or rejection, not an extended prerequisite chain. Synthetic evidence alone cannot fulfill native or publication criteria. Full publication Goal remains ACTIVE_UNMET.
   wear_joint_objective_708:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_joint_objective_contract_v1/result.json

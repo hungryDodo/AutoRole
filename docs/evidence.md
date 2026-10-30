@@ -37,6 +37,14 @@ directory.
 The validator reports current row/artifact counts. Ordinary Git clones may not contain ignored
 raw files, so metadata validation and local-byte validation are separate.
 
+A large run may bind its individual files through one retained file manifest containing each
+path, byte count and SHA-256. The index binds that manifest and the principal results. Its
+run-specific verifier must check every manifest entry; the generic index validator checks the
+manifest's own bytes and does not recursively validate its entries. Exclude the manifest itself
+and any live validation output explicitly, then regenerate and verify the final manifest after
+all run files are terminal. This is a file inventory within one indexed experiment, not another
+experiment ledger.
+
 ## Validation
 
 Validate schema, IDs, hashes, sizes, and any locally present files:

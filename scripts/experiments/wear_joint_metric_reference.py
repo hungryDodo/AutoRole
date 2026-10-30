@@ -116,7 +116,8 @@ def cases(scores: object, blockids: object) -> dict[str, np.ndarray]:
             start = tick
         for node in range(_VIEWS):
             for klass in range(classes):
-                own[tick, node, klass] = 4 * scores[tick, node, klass]
+                value = int(scores[tick, node, klass]) if scores.dtype == np.int32 else float(scores[tick, node, klass])
+                own[tick, node, klass] = 4 * value
         for age in range(_VIEWS):
             donor = tick - age
             if donor >= start:

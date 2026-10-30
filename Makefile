@@ -124,6 +124,8 @@ UNIT_TESTS := \
 	tests/test_wear_masked.py \
 	tests/test_wear_evaluation.py \
 	tests/test_wear_training.py \
+	tests/test_wear_joint_objective.py \
+	tests/test_wear_joint_pool.py \
 	tests/test_wear_temporal_training.py \
 	tests/test_wear_waveform.py \
 	tests/test_wear_waveform_conv.py \

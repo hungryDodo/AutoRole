@@ -489,6 +489,29 @@ surrogate; it does not differentiate the discontinuous integer objective.
 Training variables and optimizer state remain float64. Synthetic qualification
 does not establish native quality or a role/resource benefit.
 
+`models/wear_joint_objective.py` applies that same shared INT8 18-32-ReLU6-19
+graph independently to the four local vectors in a group. Its only training
+intervention is the grouped loss: `INDEPENDENT` averages four per-view CEs and
+`JOINT` applies CE to their mean dequantized logits. Both retain the exact
+integer forward path, frozen-error surrogate, and once-per-step weight L2.
+`models/wear_joint_pool.py` and `models/wear_joint_pool.c` separately pool
+four score vectors in INT64 with first-index ties, or commute the shared final
+affine layer over valid nonnegative hidden codes. The latter applies the output
+bias once per valid entry, so its compiled twin covers unavailable startup
+entries as well as duplicated own-only entries. Packet codecs and causal
+age-aligned/mixed cases retain validity explicitly. Their arithmetic, payload,
+and storage counts are logical accounting only; they do not demonstrate
+physical synchronization, radio delivery, energy, latency, or efficacy.
+
+`scripts/experiments/wear_joint_reference.py`,
+`wear_joint_metric_reference.py`, and `wear_joint_effect_reference.py` are
+independent NumPy/scalar audit references for, respectively, optimizer and
+integer-forward checkpoints, fixed-19 metric/pooling calculations, and
+recording-level confusion-derived contrasts. They deliberately avoid producer
+imports. These components define source-free correctness boundaries; no native
+experimental efficacy conclusion follows until the frozen protocol is run and
+its retained checks are evaluated.
+
 `data/wear_temporal_bins.py` and `models/wear_temporal_bins.c` consume canonical
 402-byte paid-history snapshots and preserve the original 18 features while adding
 16 chronological-bin, sorted-triplet-bin, or zero-padding codes. The C CLI streams

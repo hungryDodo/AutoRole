@@ -23,6 +23,7 @@ rg '^def test_|^    def test_' tests/test_epa_aqs_pm25_priority_access.py
 rg -n 'epa_aqs|indoor_spatial|physical' Makefile
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_masked.py tests/test_wear_evaluation.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_deployment_matched_training.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_joint_objective.py tests/test_wear_joint_pool.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_waveform.py tests/test_wear_waveform_conv.py tests/test_wear_waveform_training.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_lag.py tests/test_wear_waveform.py tests/test_wear_logical.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_lag_training.py tests/test_int8_mlp.py tests/test_int8_linear.py
@@ -39,6 +40,20 @@ make index-local
 Source-free CLI tests must also pass after a real result exists. They check no-write/no-source
 behavior without requiring evidence deletion. Optional source checks may skip absent public data;
 they must not download data or open a held-out split just because a test suite runs.
+
+`test_wear_joint_objective.py` covers the fixed four-view grouped INT8-forward
+losses: manual CE formulas, equivalence of the independent loss to the existing
+per-view implementation, identical-view objective/gradient twins, all-parameter
+frozen-surrogate finite differences, and invalid input rejection.
+`test_wear_joint_pool.py` covers INT64 score pooling and first-tie behavior,
+valid-entry bias multiplicity for compiled hidden pooling, reset-safe causal
+age cases, canonical score/hidden packets, and a small analytic C/Python
+differential fixture. These are implementation checks, not evidence that joint
+training or pooling improves a native task, or that logical costs are physical
+measurements.
+The independent `wear_joint_reference.py`, `wear_joint_metric_reference.py`,
+and `wear_joint_effect_reference.py` audit scripts have no standalone test
+module in this inventory; their frozen-run outputs need separate replay review.
 
 ## Scientific boundaries
 
