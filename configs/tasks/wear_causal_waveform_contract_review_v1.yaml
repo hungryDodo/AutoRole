@@ -1,0 +1,64 @@
+schema: autorole.wear-causal-waveform-contract-review.v1
+date: '2026-10-30'
+status: PROSPECTIVE_METHOD_AND_PAID_INPUT_CONTRACT_ONLY_NOT_EXECUTED
+classification: Decision_relevant_primary_methods_and_sourcefree_architecture_review_not_new_native_experiment
+trigger:
+  evidence: outputs/p1r_activity/wear_paid_temporal_bins_fit_loro_v1/independent_aggregation.json
+  result: Fixed_fourbin_TEMPORAL_beats_paddedsummary_but_not_sortedcontrol_and223of864_fidelityguards_fail
+  implication: Close_this_fixed34_recipe_do_not_infer_order_gain_or_reopen_by_bin_seed_step_quantizer_shadow_or_threshold_tuning
+question: >-
+  Is there a conventional causal waveform baseline with an explicit shared-int8
+  execution and complete paid input/state contract worth implementing next, before
+  any role-policy admission? Distinguish fixed paid-window temporal filtering from
+  recurrent context, and retain an unordered control in any later comparison.
+candidate_limit: 2
+candidates:
+  - id: FIXED_PAID_WINDOW_TEMPORAL_CONVOLUTION
+    hypothesis: Local_waveform_information_absent_from_four_bin_means_can_support_native_quality_at_fixed_history_and_paid_compute
+    history: Only_the_same_paid100tick_XYZ_int8_ring_andvalidity_mask_no_unpaid_context
+    decision_need: Causal_convolution_padding_mask_reset_integer_rounding_and_MAC_memory_contract_plusmatched_unordered_control
+  - id: FIXED_PAID_WINDOW_SHALLOW_RECURRENT_ENCODER
+    hypothesis: A_conventional_withinwindow_recurrent_encoder_can_exploit_waveform_structure_at_explicitly_costed_shared_int8_execution
+    history: Same100paidticks_reset_at_eachwindow_unless_a_separately_frozen_longcontext_contract_is_later_justified
+    decision_need: Int8_cell_state_scaling_saturation_reset_cost_andcheckpoint_contract_no_free_crosswindow_memory
+primary_sources:
+  authentication: Reuse_only_relevant_indexed_primary_PDF_text_metadata_after_SHA_check_new676row_must_be_registered_first
+  cached:
+    - research_source: bock_shallow_lstm_2021
+      path: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/http/bock2021/body
+      purpose: Verify_actual_convolution_recurrent_window_andcausality_boundaries_not_transfer_published_accuracy
+    - research_source: jacob_integer_qat_2018
+      path: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/http/jacob2018/body
+      purpose: Verify_integer_operator_andactivation_state_constraints
+  prospective_lookup:
+    - url: https://arxiv.org/abs/1803.01271
+      purpose: Verify_primary_causal_temporal_convolution_construction_andlimitations_before_using_it
+  no_novelty_inference: Standard_local_CNN_RNN_or_two_clocks_are_not_role_contributions_no_missing_search_results_as_novelty
+scope:
+  allowed: Existing_relevant_primary_documents_public_source_andtests_static_operator_cost_arithmetic_andwritten_contract
+  forbidden: Native_CSV_events_arrays_savedmodels_predictions_newdata_fits_optimizerupdates_DEV_RESERVED18to23_otherdatasets_GPU_hardware_paidservices
+  old_failures: Parent85_96_andnew223fidelityfailures_andnegative676representationgate_remain_unchanged
+  no_implementation_yet: No_public_research_instrument_changes_before_a_separate_sourcefree_specification_andobserved_failure
+review_output:
+  method_matrix: Exact_primary_sections_for_history_causality_padding_reset_mask_state_quantization_andcost_not_a_broad_literature_survey
+  contract: Inputs_acquisition_visibility_readout_target_reset_mask_sharedmodel_integer_state_allcosts_andmatched_controls
+  decisions: Select_atmost_one_sourcefree_instrument_route_or_reject_both_with_explicit_falsifiers_no_native_admission
+  full_goal: Conventional_perception_is_a_prerequisite_only_causal_paid_role_mechanism_native_conditions_density_complete_costs_andfresh_confirmation_still_unmet
+resources:
+  numerical_executor: Rootserial_only_workers_readonly_no_native_numerics
+  per_stage_seconds: 25
+  per_process_memory_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_memory_PSI_avg10_percent: 0.1
+  maximum_actual_wall_seconds: 1800
+  maximum_new_retained_bytes: 16777216
+  maximum_HTTP_attempts: 6
+  maximum_per_response_body_bytes: 4194304
+  maximum_total_response_body_bytes: 8388608
+  maximum_new_optimizer_updates: 0
+  exhaustion: Retain_partial_andfailed_sources_reduce_claim_scope_no_budget_relaxation_or_native_fallback
+retention:
+  output: outputs/p1r_activity/wear_causal_waveform_contract_review_v1
+  records: Primary_raw_bodies_text_versions_hashes_failed_attempts_commands_scope_review_andnext_decision
+  existing_records: ACTIVE_RESEARCH_STATE.yaml_EXPERIMENT_INDEX.jsonl_configs/datasets/sources.yaml_only
+  Goal: ACTIVE_NOT_YET_PAPER_READY
