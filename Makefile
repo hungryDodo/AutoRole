@@ -109,6 +109,7 @@ UNIT_TESTS := \
 	tests/test_dipco_local_timeline.py \
 	tests/test_int8_linear.py \
 	tests/test_wear_logical.py \
+	tests/test_wear_source.py \
 	tests/test_paid_timeline.py \
 	tests/test_timeline_wire.py \
 	tests/test_dipco_paid_timeline.py \
