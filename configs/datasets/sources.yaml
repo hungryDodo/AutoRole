@@ -1,4 +1,20 @@
 research_sources:
+  wear_waveform_loro_679:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/result.json
+    independent: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/independent_aggregation.json
+    diagnosis: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/diagnosis.json
+    summary: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/summary.md
+    scope: Frozen2dfff753_implf8957d3b_8consumedFIT48freshmodels_LORO_development_only
+    result: CHRONOminusSORTED_macroF1mean=-0.011799513145481104_4of8positive_required_gepoint02_6of8_FALSE_122of576fidelityFAIL_FPmean=-0.010394166043637926_4of8negativegate_all48fits384checkpoints_maxabs=9.18354281509437e-12_le1e-10_notbitexact_22390512INT32_235689600hidden_exact_384000actualupdates
+    bootstrap:
+      interval:
+        lower_2_5: -0.05070448861385978
+        upper_97_5: 0.03198107860946194
+      interpretation: conditional_descriptive8stored_overlappingLORO_differences_not_population_orretrainingCI
+    cost: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/cost_accounting.json_actualC4888MAC219bias200requant_1072integerB_plus32independent8derivedscaleB_notphysicalfrontier
+    boundary: FixedrecipeTERMINAL_noDEV_no_seed_step_architecture_quantizer_shadow_threshold_orparticipantsubset_rescue_notuniversalorderfailure_notrole_novelty_orpaperready
+    next: configs/tasks/wear_local_lag_contract_review_v1.yaml_PROSPECTIVE_NOTEXECUTED_METHODS_STATIC_ONLY
   wear_waveform_instrument_678:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_waveform_conv_sourcefree_v1/result.json
@@ -188,6 +204,7 @@ research_sources:
     temporal_fit_loro_676: TEMPORALminusSUMMARY_macroF1mean=0.031517263298093706_7of8positive_TEMPORALminusSORTED=-0.004628153742871954_5of8positive_bothmean_gepoint02_6of8required_FALSE_223of864fidelityFAIL_consumedFITdevelopment_notfreshconfirmation_noDEV_role_order_orphysicalclaim_rights_andallpriorfieldsunchanged.
     waveform_contract_677: Primarymethods_only_no_newnativevalues_fits_3HTTP2095647B_static_full100slot_CNN_spec_selected_notimplemented_orqualified_standardbaseline_notrole_novelty_rights_clock_density_andallpriorclosuresunchanged.
     waveform_instrument_678: NEWsyntheticonly_fullwaveformCNN_qualified_102400packcodes931FDcoords9checkpoints_within1e-12_43776INT32_460800hidden_codes382actualupdates_no_nativequality_orroleclaim_oldclosures_rights_clock_densitylimits_unchanged_nextNEW48model_consumedFIT_protocol_NOTEXECUTED.
+    waveform_loro_679: NEWconsumed8FIT48models_negative_CHRONOminusSORTEDminuspoint011799513145481104_4of8_122of576fidelityFAIL_FPalsonegative_allproofsPASS_fixedrecipeTERMINAL_noDEV_orroleclaim_nextdistinctlag_PRIMARY_STATIC_REVIEW_ONLY_no_nativeprobe_rights_clock_densitylimits_unchanged.
   uci_harth_provider_2023:
     title: HARTH
     url: https://archive.ics.uci.edu/dataset/779/harth

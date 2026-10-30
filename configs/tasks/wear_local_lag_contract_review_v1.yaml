@@ -1,0 +1,94 @@
+schema: autorole.wear-local-lag-contract-review.v1
+status: PROSPECTIVE_METHODS_AND_STATIC_CONTRACT_ONLY_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_no_diagnostic_or_baseline_completion_substitution
+question: >-
+  After the fixed four-bin and full-waveform CNN recipes failed their order and
+  deployment prerequisites, is a conventional explicit lag-statistic frontend a
+  distinct, implementable local perception prerequisite worth testing, rather
+  than another claim of novel roles or a retuning of an inspected recipe?
+parents:
+  negative679: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/result.json
+  independent679: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/independent_aggregation.json
+  diagnosis679: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/diagnosis.json
+  cost679: outputs/p1r_activity/wear_waveform_conv_fit_loro_v1/cost_accounting.json
+  closest_snapshot677: outputs/p1r_activity/wear_causal_waveform_contract_review_v1/result.json
+  cached_bock: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/http/bock2021/body
+  cached_bock_text: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/bock2021.txt
+  cached_jacob: outputs/p1r_activity/wear_causal_lowprecision_baseline_methods_review_v1/http/jacob2018/body
+  authentication: Existing_index_metadata_and_exact_source_SHA_before_reading_any_document_or_parent
+routes:
+  selected:
+    id: EXPLICIT_LOCAL_LAG_STRUCTURE_PREREQUISITE
+    mechanism: >-
+      Fixed causal valid-pair lag statistics, such as squared XYZ differences or
+      centered autocovariance, expose periodicity before a small shared learner.
+      This is a conventional feature inductive bias, not a new role mechanism.
+    hypothesis: >-
+      A fully specified bounded-integer lag frontend can distinguish lag
+      dependence from the same complete XYZ multiset without future samples,
+      unpaid history, value imputation or an undisclosed missingness clock.
+    relation_to679: >-
+      The failed learned strided5_5_4 graph is not refit or altered. An explicit
+      lag statistic is a different representation hypothesis; no native quality,
+      fidelity or general temporal-information conclusion follows from that fact.
+    closest_work: >-
+      Bock2021, Jacob2018 and the verified TCN snapshot establish conventional
+      sequence recognition and low-precision prior art. Retrieve primary HAR
+      lag/autocorrelation or spectral-feature methods before committing code;
+      absence of a retrieved collision is never novelty evidence.
+    next_probe: Primary_methods_and_static_integer_information_cost_contract_only
+    decisive_requirements:
+      - Pin_primary_equations_windowing_mask_normalization_label_and_fusion_semantics
+      - State_exact_lag_frontend_control_no_mask_clock_or_multiset_confound
+      - Preserve_complete100tick_paid_history_four_homogeneous_shared_model_inputs
+      - Prove_integer_ranges_overflow_rounding_reset_and_all_common_preprocessing_costs_symbolically
+      - Distinguish_standard_prerequisite_from_any_future_causal_role_contribution
+    kill: >-
+      Reject before implementation if the proposed statistic is identical to a
+      closed feature recipe, cannot isolate the stated dependency, requires
+      unavailable context, or lacks a bounded integer/missingness/cost contract.
+    numerical_next_gate: >-
+      None in this review. Any source-free qualification and any later fresh
+      consumed-FIT comparison require separate prospective protocols; this review
+      cannot reopen DEV, repair679, or select native thresholds after inspection.
+  rejected:
+    id: REPAIR679_BY_SEED_STEPS_KERNEL_QUANTIZER_OR_THRESHOLDS
+    fatal_flaw: Same_closed_recipe_rescue_not_a_new_hypothesis_no_execution
+  deferred:
+    id: PERSISTENT_ROLE_RESOURCE_POLICY
+    dependency: Native_shared_int8_perception_prerequisite_and_matched_information_state_capacity_cost_controls_unmet
+    boundary: No_role_labels_two_clocks_or_conventional_features_as_novelty
+admission:
+  allowed: Parent_aggregate_diagnosis_cost_proof_metadata_primary_PDF_HTML_text_source_code_for_static_reading_only
+  cached: Authenticate_only_the_directly_relevant677_and672_primary_documents_no_full_ledger_preload
+  new_primary: >-
+    At most four discovery queries and four capped primary document response
+    bodies. Prefer publisher, institutional, author or official repository copies;
+    retain failures and verify actual PDF pages before citing equations.
+  forbidden: >-
+    All source CSV events native vectors labels arrays parameters predictions
+    checkpoints fits feature generation sampler draws optimizer updates DEV
+    RESERVED18to23 other datasets GPU hardware and owner-external messages.
+  preserve: All679_andprior85_96_223_122negative_fidelity_records_rights_andphysical_clock_radio_density_limits
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO_no_parallel_compute
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_actual_wall_seconds: 1800
+  maximum_HTTP_attempts: 4
+  maximum_response_body_bytes: 12582912
+  maximum_web_discovery_queries: 4
+  maximum_stages: 40
+  maximum_retained_bytes: 33554432
+  maximum_actual_optimizer_updates: 0
+  exhaustion: INCOMPLETE_preserveall_no_budget_or_admission_relaxation
+retention:
+  output: outputs/p1r_activity/wear_local_lag_contract_review_v1
+  records: Actualqueries_HTTP_failures_rawdocuments_pagechecks_claimsourcefields_route_decision_staticcontract_andindependentreview
+  stores: Existing_ACTIVE_RESEARCH_STATE_source_register_EXPERIMENT_INDEX_only
+claim_boundary: >-
+  Methods and static-contract review only. No empirical quality, temporal
+  identifiability, native generalization, quantized fidelity, resource frontier,
+  role novelty, wireless, energy, density or publication-ready claim.
