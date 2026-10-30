@@ -1,4 +1,23 @@
 research_sources:
+  freiburg_task_loss_704:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/freiburg_task_loss_direct_v1/result.json
+    status: NEGATIVE_STOP_FREIBURG_FORECASTING_CONTROLLER_CONSTRUCTION
+    scope: Consumed_SepNov_Dec_standard_direct_baseline_only
+    raw_source_reads: 0
+    HTTP_attempts: 0
+    parent_refits: 0
+    actual_ridge_fits: 2
+    actual_quantile_computations: 4
+    arms: 22
+    codecs:
+    - CONTEXT2
+    - EXPLICIT8
+    typed_cost_fields: 42
+    primary_field: result.primary.RMSE_reduction_degC_best_declared_frozen_static_minus_DIRECT_positive_directbetter_degC
+    cost_fields: frontier.csv_typedframes_B_listens_MACs;result.profiles_bytes;logical_streaming_equivalence_notPythoncost
+    limits: Standard direct control on consumed native development data only; weighted SSE training surrogate not exact RMSE value/VOI. No new role novelty, fresh confirmation, physical energy/radio/latency or minimum RAM claim.
+    next: Freeze one bounded native state-placement feasibility experiment using ONE already-authorized labeled task and shared INT8 model identified from existing indexed evidence. Require a qualified temporal-state/task-loss definition and deadlines/compute/receive limits justified independently of prospective outcomes; preserve all closed data. Price state transfer, reconstruction, initialization, inference and receive work. Compute an optimistic loss benefit of preserving/relocating inference state against a direct controller with equal observations, persistent memory, caching/migration capability and resource limits, plus exact compiled equality. If no admissible task/model or independently justified binding resource constraint exists, or the bound is negligible/confounded by denying direct controls state, reject this direction in the same bounded decision rather than extend document qualification or manufacture scarcity. Only a positive feasibility result permits a narrowly scoped closest-primary-method delta review before any major role implementation. No new Freiburg reporting score, target, model, threshold or period; no environmental-source hunt, closed-value access or fresh-confirmation claim. Full publication Goal remains ACTIVE.
   freiburg_paid_context_703:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/freiburg_paid_context_pilot_v1/result.json

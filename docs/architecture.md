@@ -20,6 +20,9 @@ The Freiburg host pilot separates the causal decoder and sender state in
 `models/freiburg_paid_costs.py`. Independent fit, action, state and cost replays
 live in `scripts/experiments/freiburg_paid_*_reference.py`. The frozen task configs,
 active state and evidence index define qualification and consumed data boundaries.
+`models/freiburg_task_value.py` adds the separately qualified source-local task-loss
+controller; its cost ledger and independent fit/replay modules use the matching
+`freiburg_task_value_*` names. Model, threshold and schedule selection precede assessment.
 
 The processed METR-LA route uses `data/pems_hdf.py` for guarded numeric HDF
 qualification and `models/local_forecast.py` for a shared local ridge/int8
