@@ -1,4 +1,20 @@
 research_sources:
+  fesstval_contract_to_pilot_698:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/fesstval_contract_to_pilot_decision_v1/result.json
+    proof: outputs/p1r_activity/fesstval_contract_to_pilot_decision_v1/primary_proof.json
+    review: outputs/p1r_activity/fesstval_contract_to_pilot_decision_v1/static_review.json
+    exhaustion: outputs/p1r_activity/fesstval_contract_to_pilot_decision_v1/administrative_exhaustion.json
+    status: INCOMPLETE_ADMIN_AFTER_ARCHIVE_FIRSTGATE_EXIT
+    count_source_fields: primary_proof.json_queries_HTTP_attempts_archive_contract_attempts_retained_host_body_bytes_units_queries_attempts_attempts_bytes
+    HTTP_attempts: 2
+    search_queries: 4
+    retained_host_body_bytes: 414
+    native_observations_admitted: false
+    native_pilots_admitted: 0
+    administrative_budget_exhausted: true
+    source_facts_qualified: false
+    next: configs/tasks/freiburg_fit_forecast_int8_v1.yaml
   beaco2n_contract_to_pilot_697:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/beaco2n_contract_to_pilot_decision_v1/result.json

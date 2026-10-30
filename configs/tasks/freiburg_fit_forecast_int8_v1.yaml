@@ -1,0 +1,108 @@
+schema: "autorole.freiburg-fit-forecast-int8.v1"
+status: "PROSPECTIVE_COMPLETE_ENGINEERING_AND_NATIVE_DEVELOPMENT_CAMPAIGN"
+owner_goal: "Full_publication_Goal_ACTIVE_not_reader_qualification_completion"
+trigger: "outputs/p1r_activity/fesstval_contract_to_pilot_decision_v1/result.json"
+hypothesis: "Current_paid_peer_first_difference_improves_exact_one_hour_reported_temperature_forecast_over_one_hour_delayed_peer_after_same_own_history"
+scope: "New_forecast_prerequisite_not_retired_full_network_minimum_policy_not_role_novelty_orfresh_confirmation"
+source:
+  root: "/home/dodo/projects/datasets/freiburg_weather/_downloads"
+  data_file: "Freiburg_AWS_20220901_20230831_gap_filled_data_ta_rh_Plein_et_al.csv"
+  data_sha256: "75041f47a24327a6742fbbfa4d117d8b17fad6447d63cb997f18c7380da60c78"
+  data_bytes: 38521975
+  metadata_file: "Freiburg-Street-Level-Weather-Station-Network-MetaData-V1-0.csv"
+  metadata_sha256: "57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2"
+  metadata_bytes: 9135
+  rights: "Existing_registered_CC_BY4_Plein_citation_no_new_download"
+  channel: "Ta_deg_C"
+  roster: "Exact_metadata_order_excluding_FRTECH_41_nodes_no_outcome_roster_changes"
+  allowed_values: ["2022-09-01T00:00:00Z","2023-01-01T00:00:00Z"]
+  intervals: "Halfopen"
+  closed: "January_April_selection_andMay_onward_no_numeric_decoding_no_oldmodels_predictions_orparams"
+  reader: "New_BYTEcut_before_UTF8_CSV_valueparse_never_legacy_adapter"
+  imputed: "Observed_only_inputs_targets_fits_never_use_finite_imputed"
+  hashes: "Whole_registered_opaque_bytes_may_be_hashed_closed_values_not_decoded"
+execution_order: ["Authenticate_parent_index_config_sourcecode_register_protectedwork_metadata","Implement_RED_then_qualify_sourcefree_reader_state_codec_C_forward_independent_reference","Commit_implementation_hash_BEFORE_any_nativevalues","Read_September_November_only_fit_freeze_curve_three_models_routes_exports","Read_December_after_fitted_artifacts_frozen_execute_all_controls_independent_replay","Retain_native_results_costs_fidelity_failures_nextdecision_not_complete_at_reader_only"]
+task:
+  target: "Reported_Ta_at_EXACT_t_plus_1_hour_never_next_nonmissing_record"
+  prediction: "Own_anchor_plus_shared_diurnal_increment_plus_predicted_residual_increment"
+  truth: "Observed_reported_quantity_not_latent_physical_temperature_or_minimum"
+  train: ["2022-09-01T00:00:00Z","2022-12-01T00:00:00Z"]
+  assessment_blocks: [["2022-12-01T00:00:00Z","2022-12-08T00:00:00Z"],["2022-12-08T00:00:00Z","2022-12-15T00:00:00Z"],["2022-12-15T00:00:00Z","2022-12-22T00:00:00Z"],["2022-12-22T00:00:00Z","2023-01-01T00:00:00Z"]]
+  boundary: "Origin_andtarget_inside_same_halfopenblock_no_Dec31_to_Jan1_target"
+  state: "Reset_at_train_start_and_each_assessment_block_no_free_prefill"
+  common_scoring: "Own_six_consecutive_observed_temperatures_current_andprevious_peer_frames_valid_exact_tplus1_observed"
+  eligibility: "Evaluator_only_never_changes_routing_predictions_state_paidwork"
+  minimum_train_pairs_per_node: 128
+  minimum_common_assessment_pairs_per_node_per_block: 128
+  support_failure: "Retain_counts_no_roster_or_threshold_change_no_opportunity_admission"
+models:
+  shared: "One_global_model_per_arm_samecoefficients_across41nodes_not_betweenarms"
+  diurnal: "Common24hour_curve_SepNov_adjacent_observed_differences_node_hour_means_then_mean_supportednodes"
+  clock_support: "Every_hour_global_training_support_required_no_December_statistics"
+  curve_quantization: "Signedint8_0point01degC_nearest_ties_even_clip_minus127_plus127"
+  own_residual: "Consecutive_hour_difference_minus_curve_for_difference_originhour"
+  arms:
+    OWN5: "Five_own_residual_differences_through_t"
+    CURRENT_PEER: "Four_own_residual_differences_through_t_plus_received_peer_residual_through_t"
+    DELAYED_PEER: "Four_own_residual_differences_through_t_plus_received_peer_residual_through_tminus1"
+  route: "Metadata_horizontal_nearest_nonself_existing_coordinate_transform_tie_stationID_no_data_route_fit"
+  fit: "Deterministic_weighted_ridge_lambda0point001_weights_only_bias_unpenalized_equal_node_weight_common_train_pairs"
+  parameters: "Shared24curve_values_plus5weights_plusbias_perarm"
+  controls: ["PERSISTENCE","DIURNAL_ONLY","OWN5_MATCHED_REPORTS","OWN5_NO_REPORT"]
+  estimand: "CURRENT_vs_DELAYED_freshness_CURRENT_vs_OWN5_feature_replacement_not_pure_incremental_peerinfo"
+integer:
+  canonical_input: "Report_Celsius_nearest_ties_even_to_int32_milliC"
+  features: "Residual_milliC_div100_signed_nearest_ties_even_clip_minus127_plus127"
+  peer_FP_input: "Same_quantized_paid_payload_dequantized_never_unpaid_raw_peer"
+  weights: "Signedint8_scale_maxabs_FPweights_div127_zero_case1div127_ties_even"
+  bias: "Int32_round_FP_bias_div0point1_div_weightscale"
+  accumulator: "Int32_absolute_bias_plus127_sumabsweights_le_INT32_MAX"
+  rescale: "Int64_Q30_round100_times_weightscale_times2power30_signed_ties_even_division"
+  overflow: "Prove_accumulator_bound_times_multiplier_lt_INT64_MAX_no_silent_saturation"
+  output: "Anchor_milliC_plus10_times_clockcurve_code_plus_rescaled_residual"
+  true_FP_shadow: "Original_FPcurve_FPcoefficients_raw_own_differences_same_paid_peer_codec_not_dequantized_quantized_weights"
+  qualification: "Independent_Python_bigint_C_exact_all_sourcefree_extremes_andnative_forward_codes"
+  fidelity_max_RMSE_increase_degC: 0.01
+  fidelity_max_abs_prediction_difference_degC: 0.1
+  fidelity_scope: "Every_own_ready_forecast_origin_not_only_scored_targets_all_clipping_overflow_reported"
+information:
+  replay: "Explicit_ideal_logical_phases_ownread_paid_send_receive_forecast_no_loss_before_nexttick"
+  native_arrival: "Unknown_not_source_timestamp_equals_available_at_no_historicalonlineclaim"
+  packet: "uint16_sender_uint32_logical_tick_int8_residual_uint8_validity_8B_perattempt"
+  missing: "Invalid_payload_zero_invalid_current_delayed_feature_zero_no_unpaid_stale_replacement"
+  own_gap: "Incomplete_sixsample_history_persist_last_own_observed_anchor_no_modelcall_no_futuremask"
+  cold_start: "No_anchor_invalid_prediction_acquisition_message_attempts_charged"
+accounting:
+  matched: "Same_own_andlast_two_paid_peer_frame_capacity_current_anddelayed_same_packettrace"
+  own_no_report: "Same_OWN5predictor_zero_peer_packets_receipt_orcacheupdates_separate_economical_frontier"
+  sensing: "Every_node_every_tick_even_unscored_missing_attempts_charged"
+  operations: "Actual_integer_MAC_rescale_encoder_lookup_comparison_state_operations_per_path"
+  bytes: "Payload_validity_model_provision_route_initialization_activation_serializedlogicalstate_separate"
+  physical: "No_measured_radio_energy_device_latency_or_memory_claim_application_bytes_logical_operations_only"
+analysis:
+  primary: "Equal_node_mean_RMSE_degC_CURRENT_vs_DELAYED_on_identical_common_pairs"
+  secondary: "Per_node_block_support_error_MAE_bias_clipping_OWN5_ownonlycoverage_costfrontier"
+  freshness_gate: "Mean_RMSE_reduction_ge0point01degC_and1percent_andpositive3of4blocks"
+  local_gate: "CURRENT_strictly_better_than_best_OWN5_PERSISTENCE_DIURNAL_ONLY_commonpairs"
+  all_fidelity_guards_required: true
+  uncertainty: "Four_consumed_development_blocks_descriptive_paired_effects_no_population_significance_orfreshconfirmation"
+  negative: "Close_fixed_recipe_no_newlags_routes_ridge_scales_thresholds_seeds_or_oldminimum_rescue"
+  positive: "Native_predictive_information_prerequisite_only_not_role_admission_orpaper_completion"
+resources:
+  mode: "Rootserial_one_thread_nice19_idleIO_minRAM3GiB_PSIavg10_le0point1percent"
+  maximum_actual_wall_seconds: 3600
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  maximum_stages: 48
+  maximum_retained_bytes: 134217728
+  maximum_native_Ta_cells_per_reader: 120048
+  maximum_native_readers: 2
+  maximum_unique_native_affine_models: 3
+  maximum_actual_native_fit_computations_including_reference: 8
+  maximum_optimizer_updates: 0
+  maximum_HTTP_attempts: 0
+  seed_policy: "Deterministic_closedform_no_trainingseeds_sourcefree_fixture_seed20261030"
+retention:
+  output: "outputs/p1r_activity/freiburg_fit_forecast_int8_v1"
+  stores: "Existing_index_register_state_only_failures_codecommits_sourcehashes_nativepacks_models_predcodes_metrics_costs_reference"
+boundary: "ConsumedFIT_sharedint8_native_forecast_prerequisite_only_no_oldminimum_rescue_selection_sealed_values_roleeffect_physical_orpublicationclaim"
