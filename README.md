@@ -44,16 +44,21 @@ EXPERIMENT_INDEX.jsonl      canonical positive and negative evidence ledger
 Retired planning/receipt trees and paper scaffolding are absent from the active tree; Git retains
 their history. Retained experiment CLIs and shared methods are not deleted just for being old.
 
-The reusable core is under `src/autorole/` (models, graph, simulator, tasks, training utilities,
-export and provenance). Dataset- and route-specific runners under `scripts/data/` and
-`src/autorole/train/` are retained research tools, not evidence that every route is active.
-Use `ACTIVE_RESEARCH_STATE.yaml` to select the current route; retained LOCATA and DiPCo
-runners include closed negative experiments. CASAS task instruments are grouped under
-`src/autorole/data/casas_*.py`; the bounded local-history pilot is configured in
-`configs/tasks/casas_local_history_v1.yaml` and separates encoder fitting, receiver fitting,
-integer C parity, assessment and independent replay into explicit stages. Results and
-provenance belong in the single `EXPERIMENT_INDEX.jsonl`; see
-[`docs/evidence.md`](docs/evidence.md) for lookup and validation boundaries.
+The reusable core is under `src/autorole/`. Follow these entry points when tracing an
+experiment through its implementation and evidence:
+
+| Responsibility | Entry points |
+| --- | --- |
+| Shared integer model and export | `src/autorole/models/`, `src/autorole/export/`; [integer execution contract](docs/integer_inference_contract.md) |
+| Executable integer reference | `src/autorole/export/integer_reference.py`; firmware `src/int8_nn.cpp` and `include/int8_nn_contract.h` under `firmware/nrf52840/` |
+| Local state, roles and message delivery | `src/autorole/sim/`, `src/autorole/graph/`; firmware `src/roles.cpp` and `src/mailbox.cpp` |
+| Dataset instruments and fitting | `src/autorole/data/`, `src/autorole/train/`, `scripts/data/`; task protocols in `configs/tasks/` |
+| Experimental decisions and results | `ACTIVE_RESEARCH_STATE.yaml` selects the current protocol; `EXPERIMENT_INDEX.jsonl` binds results and failures to retained artifacts |
+
+Dataset- and route-specific runners are retained research tools; their presence does not
+make a closed route active. Read the selected task configuration before running them.
+Results and provenance belong in the single index; see [evidence rules](docs/evidence.md)
+for lookup and validation boundaries and [test suites](tests/SUITES.md) for focused checks.
 
 ## Local research review dashboard
 

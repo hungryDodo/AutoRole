@@ -1,4 +1,37 @@
 research_sources:
+  recurrent_primary_completion_660_661:
+    verified: "2026-10-29"
+    evidence: outputs/p1r_activity/recurrent_bound_primary_completion_v1/result.json
+    matrix: outputs/p1r_activity/recurrent_bound_primary_completion_v1/method_matrix.json
+    independent: outputs/p1r_activity/recurrent_bound_primary_completion_v1/independent_scope_review.json
+    transport: 660042abc8d4queries3HTTP2036083B_DeltaCNNcomplete2014012B10pages_Stable403_QuantCert404_plus_extractfailure_retained. Separate6610843d2c3samepaper0queries3HTTP1833232B_Stable812889B28pages_andQuantCert1004383B17pages_plus15960BpublisherHTML_canonicalPDFlink_no_URLguess_retry_bypass_orredirect.
+    judgment: Proposed_last_exactanchor_rowL1_times_maxchange_sameQ7cell_certificate_is_fixedweight_IBP_radius_andcached_midpoint_singleton_interval_test_root_scout_criticalreview_NO_GO_distinct_method_before_numericprobe_ortraining. Preaffine_check_operational_difference_not_supported_structural_bound_delta.
+    limitation: Methodreading_andbounded_equivalence_only_no_candidate_numerical_exactness_costgain_published_results_reproduction_native_data_density_orhardwareclaims. CurrentresidualQ7_contraction_unqualified_not_proved_impossible.
+    consequence: Next83d72c68_quantized_transition_composition_primary_symbolic_review_only_notexecuted_no_newoperator_states_weights_models_or_nativefits_allpriorclosures_andfullGoalACTIVE.
+  parger_deltacnn_2022:
+    title: "DeltaCNN: End-to-End CNN Inference of Sparse Frame Differences in Videos"
+    authors: [Mathias Parger, Chengcheng Tang, Christopher D. Twigg, Cem Keskin, Robert Wang, Markus Steinberger]
+    url: https://openaccess.thecvf.com/content/CVPR2022/html/Parger_DeltaCNN_End-to-End_CNN_Inference_of_Sparse_Frame_Differences_in_Videos_CVPR_2022_paper.html
+    verified: "2026-10-29"
+    source_status: Complete_primaryCVPR2022_PDF10pages_Section3point1_Eqs1_3_5_6_3point2_3point3_root_read_not_reproduced.
+    supported_claim: Affine_delta_updates_cached_inputs_atnonlinear_layers_andretained_truncated_residual_updates_update_masks_andmemory_controlflow_costs_thresholds_tuned_with_training_loss_oraccuracy_margin.
+    limitation: CNN_method_not_productionQ7_bitexact_recurrence_or_AutoRole_speedup_energy_orquality_evidence.
+  miller_hardt_stable_recurrent_models_2019v4:
+    title: Stable Recurrent Models
+    authors: [John Miller, Moritz Hardt]
+    url: https://arxiv.org/abs/1805.10369v4
+    verified: "2026-10-29"
+    source_status: Complete_authorarxivPDFv4_2Mar2019_28pages_Section2point1_Def1_Section3point2_Lemma1_Prop3_root_andcriticalreview_methods_only.
+    supported_claim: Finitecontext_inference_approximation_under_uniform_hidden_contraction_lambda_lt1_inputLipschitz_boundedinputs_andLipschitz_readout_training_theorems_add_smoothness_andstepconditions.
+    limitation: No_contraction_proof_for_actual_residual_rounded_clipped_Q7_core_not_exact_skippedtransition_or_compute_saving_theorem.
+  dang_quantisation_robust_2025:
+    title: Certifiably Quantisation-Robust Training and Inference of Neural Networks
+    authors: [Hue Dang, Matthew Robert Wicker, Goetz Botterweck, Andrea Patane]
+    url: https://proceedings.mlr.press/v258/dang25a.html
+    verified: "2026-10-29"
+    source_status: PublisherHTML_canonicalPDF_complete17pages_Section3_Def1_Problem1_Section4_Prop1_Prop2_Eqs6to13_root_scout_criticalreview_not_resultreproduction.
+    supported_claim: Feedforward_quantization_family_worstcase_output_discrepancy_bilinear_optimization_andabsolute_weight_interval_radius_propagation_fixedweight_rowL1_specialization.
+    limitation: No_temporalcache_orbitexact_recurrent_skip_rule_described_in_this_artifact_fullIBP_cost_not_measured_cachedgate_cost_no_literatureabsence_claim.
   paid_recurrent_state_lifecycle_659:
     verified: "2026-10-29"
     evidence: outputs/p1r_activity/paid_recurrent_state_contract_v1/result.json
