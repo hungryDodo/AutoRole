@@ -1,4 +1,21 @@
 research_sources:
+  freiburg_context_codec_701:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/freiburg_context_framing_compilation_v1/result.json
+    review: outputs/p1r_activity/freiburg_context_framing_compilation_v1/static_review.json
+    status: NATIVE_CONTEXT_FRAME_COMPILATION_PASS
+    scope: Existing700cached_native4blocks12arms_shared_context_framing_control_no_new_predictive_confirmation
+    raw_source_reads: 0
+    affine_fits: 0
+    threshold_calibrations: 0
+    optimizer_updates: 0
+    HTTP_attempts: 0
+    publication_frames: 99138
+    edge_frames: 99138
+    integer_C_head_forwards_exact: 354792
+    metric_source_fields: result.frontier.*.equal_node_RMSE_degC_inherited700_lowerbetter;costs.payload_bytes_published_anddelivered_B;costs.publications_count;codec_operations_type_specific_count
+    limits: Fixed_subscription_shared_reset_tick_ideal_phase_receipt_context_assumed;other52statebytes_identity_preserved;no_physical_radio_energy_memory_latency_novelrole_orpaperclaim
+    next: Paid_receiver_context_novelty_and_net_cost_decision_before_major_learning
   freiburg_paid_report_700:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/freiburg_paid_report_frontier_v1/result.json
