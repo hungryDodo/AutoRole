@@ -1,4 +1,28 @@
 research_sources:
+  uscrn_reported_field_methods_696:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/uscrn_reported_field_methods_v1/result.json
+    proof: outputs/p1r_activity/uscrn_reported_field_methods_v1/primary_proof.json
+    contract: outputs/p1r_activity/uscrn_reported_field_methods_v1/contract_matrix.json
+    review: outputs/p1r_activity/uscrn_reported_field_methods_v1/static_review.json
+    routes: outputs/p1r_activity/uscrn_reported_field_methods_v1/route_decision.json
+    scope: Bounded_distinct_primary_methods_processing_population_qualification_UNMET_no_USCRN_admission
+    count_source_fields: primary_proof.json_search_queries_HTTP_attempts_retained_host_body_bytes_complete_transport_primary_documents_complete_PDF_files_complete_document_pages_units_queries_attempts_bytes_files_PDFfiles_physicalpages
+    search_queries: 4
+    HTTP_attempts: 4
+    retained_host_body_bytes: 606400
+    complete_transport_primary_documents: 3
+    complete_PDF_files: 2
+    complete_document_pages:
+    - 11
+    - 1
+    browser_document_views: 0
+    processing: Partialfunctional_unread_exactPRToperator_unknown_CCR48onepageproposal_notdeployment_TRH_AVL_distinct
+    population: Metadata_schema_listsneededrecords_notstationhistory_orcurrentcatalogbinding
+    native_observations_admitted: false
+    native_pilots_admitted: 0
+    optimizer_updates: 0
+    next: configs/tasks/beaco2n_contract_to_pilot_decision_v1.yaml
   uscrn_station_catalog_metadata_695:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/uscrn_station_catalog_metadata_v1/result.json
