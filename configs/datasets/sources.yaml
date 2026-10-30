@@ -1,4 +1,27 @@
 research_sources:
+  uscrn_station_catalog_metadata_695:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/uscrn_station_catalog_metadata_v1/result.json
+    summary: outputs/p1r_activity/uscrn_station_catalog_metadata_v1/catalog_summary.json
+    proof: outputs/p1r_activity/uscrn_station_catalog_metadata_v1/qualification_proof.json
+    review: outputs/p1r_activity/uscrn_station_catalog_metadata_v1/static_review.json
+    failure_resolution: outputs/p1r_activity/uscrn_station_catalog_metadata_v1/failure_resolution.json
+    scope: One_official_access_snapshot_catalog_metadata_only_noanalyticcohort
+    count_source_fields: result.json_HTTP_attempts_retained_host_body_bytes_metadata_records_read;qualification_proof.json_independent_summary_keys;catalog_summary.json_network_counts_identifier_checks_date_format_counts_units_attempts_bytes_metadatarecords_fieldgroups_literalcounts
+    HTTP_attempts: 1
+    retained_host_body_bytes: 37147
+    metadata_records_read: 255
+    independent_summary_keys: 10
+    network_counts:
+      USCRN: 163
+      USRCRN: 75
+      Alabama-USRCRN: 17
+    identity: STATION_ID255unique_in_snapshot_WBAN_UN16duplicate
+    limits: Equipmentperiod_historicalnetwork_dateunits_CRS_temperatureaggregation_unknown_no_stationyear_cohort_coordinatesnumeric_orobservations
+    native_observations_models_read: 0
+    optimizer_updates: 0
+    native_pilots_admitted: 0
+    next: configs/tasks/uscrn_reported_field_methods_v1.yaml
   uscrn_reported_field_eligibility_694:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/uscrn_reported_field_eligibility_v1/result.json
