@@ -23,6 +23,7 @@ rg '^def test_|^    def test_' tests/test_epa_aqs_pm25_priority_access.py
 rg -n 'epa_aqs|indoor_spatial|physical' Makefile
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_masked.py tests/test_wear_evaluation.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_deployment_matched_training.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_waveform.py tests/test_wear_waveform_conv.py tests/test_wear_waveform_training.py
 make index
 make index-local
 ```
