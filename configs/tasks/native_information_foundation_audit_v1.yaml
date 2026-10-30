@@ -1,0 +1,66 @@
+schema: autorole.native-information-foundation-audit.v1
+status: prospective_bounded_retained_evidence_screen_before_any_reproduction
+parent: outputs/p1r_activity/casas_paid_capture_headroom_v1/result.json
+question: Is_there_an_existing_positive_native_nonforecast_complementary_node_information_result_with_a_qualified_shared_local_INT8_path_for_one_independent_causal_replay
+source:
+  index_prefix_rows: 706
+  scope: Existing_index_metadata_selected_frozen_contracts_code_and_opaque_raw_result_SHA_only
+  native_payload_reads: 0
+  candidates:
+    - autorole-p1r-casas-common-receiver-v1-20261027
+    - autorole-p1r-casas-teacher-exposure-v1-20261027
+    - autorole-p1r-casas-query-authority-v1-20261027
+    - autorole_uci_hydraulic_five_action_dev_v2
+    - autorole_uci_hydraulic_hard_dual_expert_dev_v1
+    - autorole-p1r-locata-fusion-opportunity-v1-20261021
+    - autorole-p1r-locata-learned-fusion-v1-20261021
+    - autorole-p1r-widar-perception-pilot-v1-20261029
+    - autorole-p1r-widar-readout-position-v1-20261029
+    - autorole-p1r-wear-masked-export-perception-pilot-v1-20261029
+    - autorole-p1r-wear-paid-temporal-bins-fit-loro-v1-20261030
+    - autorole-p1r-wear-lag-fit-loro-v2-20261030
+    - autorole-p1r-dsads-design-contract-v1-20261029
+    - autorole-p1r-dsads-threeunit-perception-v1-20261029
+    - autorole-p1r-daphnet-temporal-allocation-ceiling-20260901
+    - autorole-p1r-daphnet-action-family-opportunity-20260901
+    - autorole-p1r-daphnet-patient-calibrated-reference-audit-20260901
+    - autorole-p1r-daphnet-delivered-local-perception-v1-20261029
+    - autorole-p1r-dipco-local-timeline-v1-20261026
+    - autorole-p1r-dipco-int8-head-v1-20261026
+    - autorole-p1r-fogstar-paid-local-bid-router-20260902
+    - autorole-p1r-fogstar-paid-local-bid-test-confirmation-20260902
+    - autorole-p1r-fogstar-robust-raw-pooling-20260903
+    - indoor-fire-budget-difficulty-campaign-20260819
+    - ctde-base-and-fault-campaign-20260819
+admission:
+  native_target_and_clock: Existing_native_provided_nonforecast_target_with_qualified_joint_logical_timing_no_imputed_truth_or_invented_physical_alignment
+  positive: Retained_actual_complementary_node_information_advantage_not_label_oracle_local_history_local_accuracy_teacher_exposure_or_transport_only
+  integer: Same_source_task_model_has_shared_local_INT8_qualification_not_onebyte_bid_or_floatfront_end_headonly_transfer
+  reproducible: Exact_source_model_config_and_executable_reference_binding_recoverable
+  boundary: Existing_authorized_consumed_development_only_no_closed_fixed_recipe_rescue_or_fresh_confirmation
+  new_controls: Aligned_vs_ownonly_vs_alignmentbroken_replay_would_be_frozen_after_one_candidate_admission_before_payloads;prior_result_need_not_already_have_all_three_controls
+  no_extra_requirement: No_positive_role_gain_binding_deadline_physical_radio_graph_or_preexisting_alignmentbroken_result_required_for_task_foundation
+  if_none: Record_no_supported_foundation_in_this_retained_candidate_set_and_do_not_launch_speculative_controller_or_acquisition_probe
+  scope_limit: Not_an_exhaustive_proof_over_all_possible_native_tasks_or_a_reason_to_complete_or_block_the_full_publication_Goal
+contracts:
+  maximum_selected_rows: 25
+  maximum_frozen_contracts: 40
+  historical_recovery: Matching_row_commit_or_config_SHA_when_available_else_explicit_unbound_historical_snapshot_not_source_model_authentication
+  raw_results: Hash_opaque_bytes_without_decoding_metrics_models_predictions_or_new_native_data
+resources:
+  maximum_actual_wall_seconds: 1200
+  maximum_stages: 24
+  stage_wall_seconds: 25
+  stage_address_space_bytes: 1073741824
+  maximum_retained_bytes: 67108864
+  root_serial: true
+  threads: 1
+  nice: 19
+  IO: idle
+  minimum_available_RAM_GiB: 3
+  maximum_memory_PSI_avg10_percent: 0.1
+  native_arrays_parameters_predictions: 0
+  fits: 0
+  HTTP_attempts: 0
+  hardware_operations: 0
+output: outputs/p1r_activity/native_information_foundation_audit_v1
