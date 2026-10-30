@@ -114,6 +114,7 @@ UNIT_TESTS := \
 	tests/test_wear_masked.py \
 	tests/test_wear_evaluation.py \
 	tests/test_wear_training.py \
+	tests/test_deployment_matched_training.py \
 	tests/test_int8_mlp.py \
 	tests/test_paid_timeline.py \
 	tests/test_timeline_wire.py \

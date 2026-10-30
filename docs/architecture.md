@@ -465,6 +465,13 @@ Its symmetric 127-scale features and Q30 hidden requantization are a separate ho
 contract from firmware Q7. Offline source validity does not establish physical
 dropout, radio delivery, energy, or measured latency.
 
+`models/deployment_matched_training.py` provides a host training interface for
+the fixed 18-32-ReLU6-19 graph. Its forward loss uses the deployed integer
+quantizer and kernel. Backpropagation differentiates an explicitly frozen local
+surrogate; it does not differentiate the discontinuous integer objective.
+Training variables and optimizer state remain float64. Synthetic qualification
+does not establish native quality or a role/resource benefit.
+
 Host code provides dataset adapters, simulation, training, quantization, export, capacity checks,
 and evidence validation. The nRF52840 firmware provides the shared local int8 runtime, bounded
 mailbox, role schedule, UART relay protocol, and optional direct-radio build path.
