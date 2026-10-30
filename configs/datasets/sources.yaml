@@ -1,4 +1,18 @@
 research_sources:
+  native_state_placement_705:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/native_state_placement_admission_v1/result.json
+    status: NATIVE_STATE_PLACEMENT_NOT_ADMITTED_SCOPED_RESOURCE_GATE_FAILED
+    scope: Historical_metadata_andimplementation_contracts_only
+    native_arrays_parameters_predictions_read: 0
+    raw_source_reads: 0
+    fit_computations: 0
+    HTTP_attempts: 0
+    hardware_operations: 0
+    historical_index_rows: 8
+    Git_contracts: 13
+    limits: Admission rejection only, not general stateplacement impossibility, new role contribution, native experiment efficacy, physical energy/latency or fresh confirmation.
+    next: Conduct ONE bounded paid-acquisition headroom test for a single already-authorized, materially different CURRENT-state task. First use the complete cached BBQ primary evidence indexed by autorole-p1r-intel-native-task-boundary-audit-v1-20261030 to identify the controlled standard mechanism, without reading Intel values or reopening its closed routes. Freeze native target, acquisition interface, estimator class and budget grid before values; no imputed full-field truth or relaxed failed minimum/forecast task. Inactive nodes may not update private histories, compute current features, or request based on uncharged observations. Require a supported source of adaptive opportunity beyond optimal static design; check the fixed-known-Gaussian squared-error covariance obstruction rather than assume value-dependent uncertainty. Price unsuccessful reads, selection observations, inference, reporting and state maintenance across the whole declared sensing/communication budget range, with equally stateful direct controls and exact compiled ties. The optimistic bound must relax this specified estimator/information problem, not use an unrestricted oracle decoder. Reject the candidate in this one bounded test if native target/interface is unsupported, static design exhausts headroom, or hidden acquisition/history costs erase benefit; do not extend qualification or invent scarcity. A positive bound is only feasibility, not BBQ novelty or transferable INT8 qualification; verify a specific contribution before major implementation. No new Freiburg forecasting controller, environmental-source hunt, closed-value access, hardware operation or fresh-confirmation claim. Full publication Goal ACTIVE.
   freiburg_task_loss_704:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/freiburg_task_loss_direct_v1/result.json
