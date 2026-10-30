@@ -1,4 +1,37 @@
 research_sources:
+  paid_context_policy_equivalence_688:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/paid_context_policy_equivalence_review_v1/result.json
+    matrix: outputs/p1r_activity/paid_context_policy_equivalence_review_v1/equivalence_matrix.json
+    symbolic: outputs/p1r_activity/paid_context_policy_equivalence_review_v1/symbolic_protocol.md
+    review: outputs/p1r_activity/paid_context_policy_equivalence_review_v1/independent_route_review.json
+    scope: Primary_and_symbolic_only_4queries4HTTP2442847B_0pilots0native0updates
+    count_source_fields: primary_proof.json_HTTP_attempts_retained_document_bytes_complete_document_pages_units_attempts_bytes_pages
+    primary_documents:
+    - id: value_equivalence
+      url: https://proceedings.neurips.cc/paper/2020/file/3bb585ea00014b0e3ebe4c6dd165a358-Paper.pdf
+      pages: 12
+      PDF_SHA256: 84c0f30dba292cfa09d1fef89db30745878f726c66b347e62fa3dcf688fd761b
+      text_SHA256: 2d021c5eb3c969fa25aee9f3bb97d499546967c8d4ea1608cf15b1d1da0f401e
+    - id: proper_value_equivalence
+      url: https://papers.nips.cc/paper/2021/file/400e5e6a7ce0c754f281525fae75a873-Paper.pdf
+      pages: 14
+      PDF_SHA256: 42e6c7bf051ea2f62a3f0d040e934ad9a479d8df9cd48c89946343131ccf4399
+      text_SHA256: 06dbdd920f73eb8b4bb99c40cc1789ee1dc678a19b7042db33640d58832027e5
+    - id: policy_irrelevance
+      url: https://ijcai.org/proceedings/2005/0228.pdf
+      pages: 6
+      PDF_SHA256: 9bd37352d046fc175c7e778ce7dc1246cca7dabb4f3b1aed60e716242000b1db
+      text_SHA256: 27a077599897be03c174943a219830ac4b2df7940a6734cd7ebf4f885886e78d
+    - id: functional_scalar_quantization
+      url: https://arxiv.org/pdf/0811.3617v3
+      pages: 36
+      PDF_SHA256: 3d6f42640a1dac394175bb95a40079f9247d1533b2b2da535e4f7d7bc7fda2c1
+      text_SHA256: ec2f0393b6c3a3b9d448acdffc128db4674c5868d78c12f077d99d2c8181af75
+    supported: Exact_current_action_signature_condition_fullproduct_fixedtie_and_separate_recursive_congruence_boundary;generic_policy_preservation_and_functioncoding_priorart_no_newalgorithm
+    limits: Not_Grimm_VE_orPVE_not_allprotocols_impossible_no_efficient_encoder_or_totalcost_gain_native_int8_physicalresource_novelty_orpaper_admission
+    decision: Close_generic_partition_route_then_single_unqualified_L3DAS_primary_provider_contract_audit_no_data
+    next: configs/tasks/l3das_primary_task_contract_v1.yaml
   paid_information_causal_delta_687:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/paid_information_causal_delta_review_v1/result.json

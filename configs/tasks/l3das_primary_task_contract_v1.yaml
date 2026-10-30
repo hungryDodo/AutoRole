@@ -1,0 +1,80 @@
+schema: autorole.l3das-primary-task-contract.v1
+status: PROSPECTIVE_PRIMARY_PROVIDER_CONTRACT_REVIEW_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_source_review_completion
+trigger:
+  evidence: outputs/p1r_activity/paid_context_policy_equivalence_review_v1/result.json
+  required_status: GENERIC_POLICY_QUOTIENT_ROUTE_CLOSED_NO_PILOT
+  reason: Generic_VOI_AIS_and_policy_partition_routes_do_not_supply_a_new_executable_paid_state_mechanism;redirect_to_a_separately_specified_native_task_prerequisite
+question: >-
+  Can the L3DAS21/22 source family supply a legally usable, causally defined
+  simultaneous homogeneous multi-station acoustic task with independent units,
+  local inputs, target timing and explicit topology/clock limits, suitable for a
+  shared-int8 baseline and later paid-information experiments? Determine source
+  fit from primary documents and provider code metadata before any data values.
+scope:
+  family: L3DAS21_and_L3DAS22_only_versions_overlap_must_be_checked_not_assumed_independent
+  current_status: Unqualified_no_current_source_register_entry_found_no_claim_of_fresh_data_or_usable_rights
+  distinction: Separate_measured_room_impulse_responses_native_station_recordings_and_synthetically_convolved_or_mixed_examples_no_relabeling_as_native_field_evidence
+  main_goal: Source_qualification_is_a_prerequisite_not_a_newmethod_or_paper_contribution
+admission:
+  allowed: Indexed688_result_methods_symbolic_review_and_nextdecision_metadata_plus_new_primary_papers_provider_README_LICENSE_and_selected_task_definition_code_metadata
+  prohibited: Audio_PCM_RIR_arrays_source_archives_archive_member_catalogs_transcripts_per_example_labels_annotations_precomputed_features_models_checkpoints_predictions_training_or_evaluation
+  old_boundaries: LOCATA_R3_DiPCo_held_channels_sessions_LibriWASN_NOTSOFAR_restricted_subsets_WEAR_DEV_RESERVED18to23_and_all_other_closed_results_unchanged
+  services: Anonymous_public_documents_only_no_account_login_token_terms_acceptance_restricted_or_paid_service_or_external_contact
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - '"L3DAS22" "dataset" "microphones" license'
+    - '"L3DAS21" "dataset" "microphones" synchronization'
+    - '"L3DAS22" "TetraMic" "room impulse"'
+    - 'site:github.com "L3DAS" "license" dataset'
+  primary_domains: [arxiv.org, ieee.org, ieeexplore.ieee.org, l3das.com, github.com, raw.githubusercontent.com, zenodo.org]
+  inclusion: Primary_family_papers_official_provider_and_authorlinked_metadata_only
+  snippets: Leads_only_no_method_rights_topology_or_clock_claim
+documents:
+  maximum_host_HTTP_attempts: 8
+  maximum_body_bytes_per_attempt: 6291456
+  maximum_total_body_bytes: 33554432
+  automatic_redirects: false
+  timeout_seconds_per_attempt: 18
+  code_whitelist: Freeze_exact_provider_repository_commit_and_task_definition_paths_before_fetch_only_source_text_no_dataset_values
+  retain: Actual_URL_status_headers_complete_or_capped_body_SHA_extraction_versions_and_failures
+contract:
+  required_fields:
+    - Actual_data_and_annotation_rights_scope_distinct_from_code_license_and_linked_source_corpora
+    - Station_hardware_homogeneity_local_channel_format_orientation_sample_rate_units_and_calibration
+    - Physical_station_positions_reachability_unknown_and_actual_information_edges_distinct
+    - Simultaneity_device_clock_sync_processing_resampling_alignment_and_remaining_uncertainty
+    - Measured_response_vs_synthetic_mixture_lineage_and_target_label_generation
+    - Target_available_time_window_and_causal_local_input_no_future_clean_reference_or_global_context_leakage
+    - Recording_room_speaker_utterance_or_condition_independent_units_and_version_split_overlap
+    - Explicit_consumed_vs_unseen_units_for_a_future_frozen_development_then_confirmation_protocol
+    - Suitability_for_one_shared_local_int8_input_output_contract_without_unpaid_remote_history
+    - Full_sensor_compute_message_state_latency_handover_contract_for_a_later_experiment
+  synthesis_boundary: Measured_RIR_or_two_station_geometry_does_not_validate_arbitrary_Gaussian_field_density_or_measured_radio_energy
+  no_task_easing: Do_not_select_an_easier_label_or_relax_old_quality_gates_after_inspecting_values_old_failed_recipes_remain_closed
+decision:
+  unfit: Reject_this_family_for_the_claimed_task_before_values_retain_exact_missing_or_conflicting_contract_fields_and_pivot_within_full_Goal
+  partial: Keep_unknown_fields_explicit_no_data_admission_from_bibliographic_or_code_license_only_evidence
+  qualified: At_most_one_separately_frozen_source_task_instrument_protocol_before_values_fits_or_results_no_automatic_learner_or_contribution_admission
+  prohibited_inference: A_complete_download_or_document_contract_is_not_task_quality_causal_role_benefit_native_density_confirmation_or_paper_readiness
+verification:
+  independent: Bounded_independent_primary_contract_information_timing_rights_and_source_lineage_review
+  numeric_claims: Source_fields_units_comparator_direction_and_artifact_checks
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  exhaustion: INCOMPLETE_retainall_no_budget_or_claim_relaxation
+retention:
+  output: outputs/p1r_activity/l3das_primary_task_contract_v1
+  stores: Existing_ACTIVE_RESEARCH_STATE_EXPERIMENT_INDEX_and_source_register_only
+  records: Queries_primarybytes_provider_source_versions_contractmatrix_independentreview_decision_and_nextprotocol
+boundary: Full_publication_goal_native_int8_causal_resource_and_independent_confirmation_requirements_persist_source_review_alone_never_completes_them.
