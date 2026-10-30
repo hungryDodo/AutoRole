@@ -71,6 +71,17 @@ class CaptureTests(unittest.TestCase):
             self.assertEqual(set(got),set(expected))
             for t in got:
                 np.testing.assert_array_equal(got[t],expected[t])
+            rp=module.replay_policy(codes,scored,y,[1]*3,k=k,oldest=True,classes=3)
+            actions=c.compiled_actions(len(codes),k)
+            pred,cache=c.replay(codes,actions,[1]*3)
+            np.testing.assert_array_equal(rp['actions'],actions)
+            np.testing.assert_array_equal(rp['predictions'],pred)
+            np.testing.assert_array_equal(rp['cache'],cache)
+            for schedule in module.schedules_exactly_k(k):
+                sr=module.replay_policy(codes,scored,y,[1]*3,k=k,action_schedule=schedule,classes=3)
+                pp,cc=c.replay(codes,sr['actions'],[1]*3)
+                np.testing.assert_array_equal(pp,sr['predictions'])
+                np.testing.assert_array_equal(cc,sr['cache'])
 
 
 if __name__ == '__main__':

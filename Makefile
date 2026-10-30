@@ -4,6 +4,13 @@ UV ?= $(HOME)/.local/bin/uv
 THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 UNIT_TESTS := \
+	tests/test_asof_records.py \
+	tests/test_freiburg_context_codec.py \
+	tests/test_freiburg_forecast.py \
+	tests/test_freiburg_replay.py \
+	tests/test_freiburg_reporting.py \
+	tests/test_int8_affine.py \
+	tests/test_casas_capture.py \
 	tests/test_freiburg_task_value.py \
 	tests/test_freiburg_paid_context.py \
 	tests/test_widar_frontend.py \

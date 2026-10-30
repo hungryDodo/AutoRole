@@ -1,4 +1,33 @@
 research_sources:
+  casas_paid_capture_706:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/casas_paid_capture_headroom_v1/result.json
+    status: NEGATIVE_STOP_FIXED_THREE_NODE_CAPTURE_READOUT
+    scope: Consumed_CASAS_FIT_currentPIR_counterfactual_capture_fixed_integer_readout_only
+    nodes:
+    - M001
+    - M002
+    - M003
+    assessment_days: 4
+    onsets: 125
+    budget_grid:
+    - 0
+    - 1
+    - 2
+    - 3
+    fits: 0
+    optimizer_updates: 0
+    HTTP_attempts: 0
+    hardware_operations: 0
+    limits:
+    - fixed_decoder_forced_updates_only
+    - counterfactual_capture_not_sensor_shutdown
+    - single_home_consumed_development
+    - no_feasible_adaptive_role_or_novelty
+    - all_native_event_counter_costs_from_actual_optimal_or_control_paths
+    - static_and_oldest_precompiled_mask_traffic_can_be_zero
+    - no_energy_RF_or_measured_latency_claim
+    next: 'Independently reproduce ONE existing positive native complementary-node information result on an already-authorized nonforecast task, chosen from retained indexed evidence rather than inventing a new source/model pairing. First select the exact positive source/model/result and verify its existing boundary; no raw-source hunt or closed-value access. Freeze aligned cross-node versus own-node-only and alignment-broken cross-node controls with the same shared INT8 model, counts, history capacity, processing work and causal runtime timing. Admit a task foundation only if the native information advantage and integer fidelity reproduce; otherwise reject that foundation for role research. If no retained positive qualifies, explicitly record that no supported foundation is currently available instead of launching another speculative controller or acquisition probe. Only after this foundation should one specific mechanism and its verified difference from prior work be proposed. The fixed M001/M002/M003 CUR/plurality capture recipe is CLOSED: no node, readout, budget, period, prior or threshold rescue. Freiburg forecasting-controller construction, environmental-source hunts, all previous closed data and hardware boundaries remain closed. Full publication Goal ACTIVE and unmet.'
   native_state_placement_705:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/native_state_placement_admission_v1/result.json

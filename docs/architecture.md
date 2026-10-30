@@ -207,6 +207,14 @@ every event-push and cyclic K2 packet, charges all-node counter/history work,
 and preserves every budget overflow. Full reliable raw event push reconstructs
 the history exactly; omitted K2 reports create a separate information boundary.
 Neither larger history packets nor that representation gap establishes task value.
+
+`models/casas_capture.py` and its C kernel implement a separate current-parcel-only
+integer instrument, fixed three-code plurality cache and exact finite-state capture bound.
+`scripts/experiments/casas_capture_reference.py` independently checks tensor Bellman values
+and causal cache replay. This counterfactual event subscription implies no sensor shutdown,
+radio topology or feasible oracle selector; its frozen test lives in
+`configs/tasks/casas_paid_capture_headroom_v1.yaml`.
+
 `run_casas_local_history.py` is a separate day-blocked FIT instrument. Shared
 11-class local encoders use own H30 state and integer normalization lookup tables;
 `models/casas_node.c` joins ring updates, lookup, int8 inference and context encoding

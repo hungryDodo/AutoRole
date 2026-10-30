@@ -81,7 +81,7 @@ def replay_policy(current_codes: object, onset: object, labels: object, initial_
     become age zero and every other entry increments at the end of the bin.
     """
     codes, event, y, cache = _inputs(current_codes, onset, labels, initial_codes, classes)
-    if not isinstance(k, (int, np.integer)) or not 0 <= int(k) <= NODES or (action_schedule is None) == oldest:
+    if not isinstance(k, (int, np.integer)) or not 0 <= int(k) <= NODES or (action_schedule is None) != oldest:
         raise ValueError("supply exactly one policy and 0 <= k <= 3")
     schedule = None if oldest else _schedule(action_schedule, int(k))
     h = len(codes); actions = np.zeros((h, NODES), bool); cached = np.empty((h, NODES), np.int64)
