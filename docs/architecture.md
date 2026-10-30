@@ -15,6 +15,12 @@ Reusable mechanisms live in `src/autorole/` and the corresponding host/firmware 
 Retained task-specific runners in `scripts/data/` and `src/autorole/train/` support bounded
 research or historical replay; their presence does not make a route current.
 
+The Freiburg host pilot separates the causal decoder and sender state in
+`models/freiburg_paid_context.py` from typed logical accounting in
+`models/freiburg_paid_costs.py`. Independent fit, action, state and cost replays
+live in `scripts/experiments/freiburg_paid_*_reference.py`. The frozen task configs,
+active state and evidence index define qualification and consumed data boundaries.
+
 The processed METR-LA route uses `data/pems_hdf.py` for guarded numeric HDF
 qualification and `models/local_forecast.py` for a shared local ridge/int8
 baseline. `scripts/data/fit_metr_local_forecast.py` enforces partition-local

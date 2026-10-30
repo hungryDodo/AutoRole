@@ -1,4 +1,23 @@
 research_sources:
+  freiburg_paid_context_703:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/freiburg_paid_context_pilot_v1/result.json
+    status: NEGATIVE_CLOSED_FIXED_L16_PAID_CONTEXT_RECIPE
+    scope: Consumed_Freiburg_SepNov_Dec_native_development_only
+    raw_source_reads: 0
+    HTTP_attempts: 0
+    total_actual_fit_computations: 8
+    optimizer_updates: 0
+    arms: 22
+    codecs:
+    - CONTEXT2
+    - EXPLICIT8
+    static_schedule_pairs: 244608
+    typed_cost_fields: 51
+    primary_source_field: result.primary.RMSE_reduction_degC_oracle_minus_ACTIVE_positive_activebetter_degC
+    cost_source_fields: result.arms.*.costs_typedcounts;frontier.csv_application_B_frames_publications_andMACs;result.provisions_logicalbytes
+    limits: Consumed December development; same-data independent computations only. Standard paid-context protocol feasibility, not role novelty, fresh independent-unit confirmation, measured radio/energy/latency or publication readiness.
+    next: 'Run one forward-only task-loss-directed native baseline campaign on authorized cached Sep-Nov and consumed December. Keep703decoder, routes, codecs and five-of16/three-of8 quotas frozen: no reverse hints, decoder refit, alpha change or period search. Before new labels/fits, freeze sender-LOCAL predictor features/units, training-only actual receiver squared-loss reduction labels summed over fixed subscribers, one causal quota scheduler, strongest declared causal static controls, full predictor/quota/listening costs and independent INT8 replay. Keep the retrospective envelope separate from deployment selection. Require >=0.001degC and0.1percent improvement with >=3of4positive block effects plus budget/support/fidelity. Failure ends further Freiburg forecasting-controller construction pending a materially different task/resource mechanism; no score/threshold/period rescue. This is a standard direct baseline, no new role contribution or fresh confirmation; full publication Goal remains ACTIVE.'
   freiburg_paid_context_route_702:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/freiburg_paid_context_route_decision_v1/result.json
