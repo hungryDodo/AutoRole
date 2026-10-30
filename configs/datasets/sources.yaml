@@ -1,4 +1,30 @@
 research_sources:
+  intel_native_boundary_690:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/intel_native_task_boundary_audit_v1/result.json
+    contract: outputs/p1r_activity/intel_native_task_boundary_audit_v1/contract_matrix.json
+    boundaries: outputs/p1r_activity/intel_native_task_boundary_audit_v1/boundary_matrix.json
+    code: outputs/p1r_activity/intel_native_task_boundary_audit_v1/code_contract.json
+    review: outputs/p1r_activity/intel_native_task_boundary_audit_v1/independent_contract_review.json
+    scope: Recovered_consumed_boundaries_and_partial_primary_metadata_contract_only_no_values_models_pilots_or_fresh_units
+    count_source_fields: primary_proof.json_queries_HTTP_attempts_retained_document_bytes_selected_index_rows_committed_text_versions_complete_document_pages_units_queries_attempts_bytes_rows_files_pages
+    HTTP_attempts: 2
+    retained_body_bytes: 468147
+    selected_index_rows: 40
+    committed_text_versions: 15
+    primary_documents:
+    - id: source_paper
+      url: https://db.csail.mit.edu/madden/html/vldb04.pdf
+      pages: 12
+      PDF_SHA256: 10f397f1340fe3c3243dca2641afcd0e71e87ca866c22dcafaf90f9fcb0080a9
+      text_SHA256: f2b732ef8eb69c9549443f45d922c5fffec8b642fdefcd7d7343462d327f8234
+    provider_page: https://db.csail.mit.edu/labdata/labdata.html
+    rights: Provider_dataset_use_reproduction_permission_andrequested_acknowledgement_no_quality_warranty_no_CCidentifier_inferred_paper_separate_copying_conditions
+    supported: Nominal_Mica2Dot_weatherboard_family_coordinates_schema_sourcecalendar_timestamps_andasymmetric_allperiodaggregatePRR_metadata_notpayload_validation
+    limits: historicalfullyinspected_declaration_andconsumed_wallclock_intervals_no_freshunits_clockcalibration_latenttruth_int8_nativepacket_radio_energy_unqualified_epochsimultaneity_sourceconflict_retained_polling_pregrantfailure_notreopened
+    data_values_admitted: false
+    fresh_units_admitted: false
+    next: configs/tasks/paid_feedback_remote_estimation_methods_v1.yaml
   l3das_primary_contract_689:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/l3das_primary_task_contract_v1/result.json

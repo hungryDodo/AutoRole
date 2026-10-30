@@ -1,0 +1,92 @@
+schema: autorole.paid-feedback-remote-estimation-methods-review.v1
+status: PROSPECTIVE_PRIMARY_METHODS_REVIEW_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_review_completion
+trigger:
+  evidence: outputs/p1r_activity/intel_native_task_boundary_audit_v1/result.json
+  required_status: RECOVERED_CONSUMED_BOUNDARIES_PARTIAL_CONTRACT_NO_VALUES_ADMITTED
+  reason: Existing_Intel_metadata_recovers_receiver_state_opportunity_but_paid_dense_feedback_structured_posterior_and_fixed_polling_routes_fail_whole_quality_cost_admission
+question: >-
+  Does any precise, causally realizable sparse or shared-feedback execution
+  factorization remain distinct from established ACK-aware event-triggered
+  remote estimation and sensor scheduling? Determine the closest primary
+  mechanism and its true information/cost assumptions before admitting a new
+  source-free instrument. Generic value of information, a role label, two
+  timescales or renaming a state machine cannot establish the contribution.
+scope:
+  source: No_new_native_source_or_closed_source_units
+  outcome: At_most_one_new_sourcefree_protocol_if_a_specific_unresolved_mechanism_survives
+admission:
+  allowed:
+    - Indexed690_boundary_contract_code_and_primary_proof_metadata_and_prior_index_summaries
+    - Directly_relevant_committed_Intel_feedback_and_receiver_task_configs_or_source_code_without_native_fixtures
+    - Complete_primary_papers_author_repositories_and_official_documentation
+  prohibited: Native_payload_reads_or_hashes_arrays_parameters_predictions_checkpoints_fixtures_fits_evaluations_or_reinterpretation_of_closed_outcomes
+  closed: All_existing_Intel_boundaries_and_LOCATA_R3_DiPCo_SensorScope_WEAR_DEV_RESERVED_and_other_closed_sources_remain_closed
+  services: Anonymous_public_documents_only_no_accounts_tokens_terms_acceptance_or_external_contact
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - '"event-triggered" "remote estimation" "acknowledgments" sensor'
+    - '"remote estimation" "imperfect acknowledgments" "sensor scheduling"'
+    - '"event-triggered estimation" "broadcast" "feedback" sensor'
+    - '"sensor scheduling" "feedback cost" "acknowledgment"'
+  preference: Primary_publisher_author_manuscript_or_official_repository_only
+  snippets: Leads_only_not_method_evidence
+documents:
+  maximum_host_HTTP_attempts: 4
+  maximum_body_bytes_per_attempt: 6291456
+  maximum_total_body_bytes: 25165824
+  timeout_seconds_per_attempt: 18
+  automatic_redirects: false
+  retain: Exact_URL_status_headers_body_complete_or_capped_bytes_SHA_versions_full_extraction_failures_and_specific_equations_assumptions
+local_contract:
+  required:
+    - Identify_source_information_at_sample_decision_trigger_transmit_and_receiver_update_cuts
+    - Distinguish_current_measurement_trigger_from_schedule_before_sense_no_unpaid_local_observation
+    - Distinguish_link_ACK_application_sink_receipt_receiver_belief_and_missing_ACK_uncertainty
+    - Price_reverse_path_TX_RX_retries_failures_all_listeners_downstream_grants_sync_cache_state_and_handover
+    - Separate_sumwork_maximum_node_work_sensing_quality_age_and_latency_no_scalar_price_rescue
+    - State_model_correlations_packet_losses_independence_broadcast_and_wireless_assumptions
+    - Compare_same_information_history_capacity_update_rate_and_budget_static_direct_stateful_and_compiled_controls
+    - Match_no_feedback_and_paid_but_ignored_feedback_controls_to_isolate_information_value_from_transport_work
+    - Exact_samegraph_compiled_control_must_equal_candidate_no_strict_dominance_claim
+    - Keep_BBQ_Gaussian_temporal_acquisition_R3DM_history_action_MI_VOI_AIS_and688_generic_quotient_prior_art_closures
+routes:
+  maximum: 3
+  candidates:
+    - id: R1_SPARSE_APPLICATION_RECEIPT
+      hypothesis: A_specific_paid_receipt_selection_rule_might_preserve_task_decision_information_at_lower_total_and_peak_work
+      no_reopen: Dense_receipt_ACKperiod_scalar_threshold_and_routeprice_tuning_remain_closed
+    - id: R2_SHARED_FEEDBACK_EXECUTION
+      hypothesis: A_specific_shared_or_batched_feedback_factorization_might_change_which_nodes_need_to_receive_state
+      no_free_broadcast: Every_actual_listener_delivery_failure_sync_and_cache_cost_required_no_geometry_as_radio
+    - id: R3_PRE_SENSE_LEASED_ACQUISITION
+      hypothesis: A_specific_lease_or_grant_factorization_might_repair_the_known_quality_sensing_tradeoff_with_all_control_costs
+      no_reopen: Rejected_Intel_fixed_K3_K4_lease1_2_4_selectors_remain_closed_no_downstream_grant_for_exact_failed_arm
+decision:
+  prior_equivalent: Close_generic_route_and_record_exact_equivalence_no_pilot
+  method_gap: Retain_missing_primary_evidence_without_claiming_novelty_from_search_absence
+  viable_delta: At_most_one_separately_frozen_sourcefree_causal_instrument_with_an_explicit_new_hypothesis_and_decisive_falsifier
+  no_native_admission: Review_or_sourcefree_success_cannot_reopen_Intel_or_any_other_closed_units
+  no_goal_completion: Negative_review_redirects_full_owner_mission
+verification:
+  independent: Bounded_static_primary_method_information_cut_and_cost_assumption_review
+  numeric_claims: Source_fields_units_comparator_direction_and_artifact_hashes
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  maximum_numerical_task_cases: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/paid_feedback_remote_estimation_methods_v1
+  stores: Existing_ACTIVE_RESEARCH_STATE_EXPERIMENT_INDEX_and_source_register_only
+  records: Primary_contracts_closestmechanism_matrix_information_cuts_costs_review_decision_and_nextprotocol
+boundary: Primary_methods_review_only_not_new_algorithm_native_admission_fresh_confirmation_or_paper_claim.
