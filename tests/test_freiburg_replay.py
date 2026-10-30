@@ -1,7 +1,7 @@
 """Source-free causal cuts and genuinely distinct controls for forecast replay."""
 import unittest
 import numpy as np
-from autorole.models.freiburg_forecast import replay,scoring_masks,clock_curve,fit_models,ARMS,COSTS
+from autorole.models.freiburg_forecast import replay,scoring_masks,clock_curve,fit_models,metrics,ARMS,COSTS
 
 
 class FreiburgReplayTests(unittest.TestCase):
@@ -70,6 +70,11 @@ class FreiburgReplayTests(unittest.TestCase):
                       dict(float=[0.]*24,codes=[0.5]*24)):
             with self.assertRaisesRegex(ValueError,'finite clock increments'):
                 replay(self.values,self.observed,self.route,curve)
+
+    def test_persistence_sender_curve_is_part_of_provisioning(self):
+        trace=replay(self.values,self.observed,self.route,self.curve)
+        report=metrics(self.values,self.observed,trace)
+        self.assertEqual(report['arms']['PERSISTENCE']['model_provision_bytes_per_node'],24)
 
 
 if __name__=='__main__':unittest.main()

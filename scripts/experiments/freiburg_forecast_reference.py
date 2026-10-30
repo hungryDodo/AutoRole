@@ -1,4 +1,4 @@
-"""Independent reference primitives for the sealed Freiburg integer forecast.
+"""Independent reference primitives for the bounded Freiburg FIT forecast.
 
 This deliberately imports neither the campaign producer nor its source reader.
 It is retained as a separately-authored cross-check, to be called by the serial
@@ -22,13 +22,16 @@ Q30 = 1 << 30
 
 
 def _hour(text: str) -> datetime:
-    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    parsed = datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ")
+    if len(text) != 20 or parsed.strftime("%Y-%m-%dT%H:%M:%SZ") != text or parsed.minute or parsed.second:
+        raise ValueError("reference boundary must be an exact UTC hour")
+    return parsed.replace(tzinfo=timezone.utc)
 
 
 def _hours(start: str, stop: str) -> list[str]:
     left, right = _hour(start), _hour(stop)
-    if left >= right:
-        raise ValueError("reference interval must be nonempty")
+    if not (_hour("2022-09-01T00:00:00Z") <= left < right <= _hour("2023-01-01T00:00:00Z")):
+        raise ValueError("reference interval must stay inside September-December")
     result = []
     while left < right:
         result.append(left.strftime("%Y-%m-%dT%H:%M:%SZ"))
@@ -278,4 +281,3 @@ def metrics_reference(values: np.ndarray, observed: np.ndarray, trace: dict[str,
                           "bias_degC": float(np.mean(selected)) if len(selected) else None})
         report["arms"][name] = {"nodes": nodes, "equal_node_RMSE_degC": float(np.mean([node["RMSE_degC"] for node in nodes])) if all(node["count"] for node in nodes) else None}
     return report
-

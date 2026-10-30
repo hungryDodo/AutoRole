@@ -1,11 +1,23 @@
 from __future__ import annotations
 
 from pathlib import Path
+import io
 
 import numpy as np
 import pytest
 
 from autorole.data.freiburg_forecast import read_metadata, read_period
+
+
+@pytest.mark.parametrize(('start','stop'),[
+    ('2023-01-01T00:00:00Z','2023-01-02T00:00:00Z'),
+    ('2022-08-31T00:00:00Z','2022-09-01T00:00:00Z'),
+    ('2022-09-01T00:01:00Z','2022-09-01T01:00:00Z'),
+])
+def test_reference_has_its_own_immutable_fence_before_reading(start,stop):
+    from scripts.experiments.freiburg_forecast_reference import read_period as reference_read
+    with pytest.raises(ValueError,match='September|exact UTC hour'):
+        reference_read(io.BytesIO(b''),['A'],start,stop)
 
 
 HEADER = b'datetime_UTC,station_id,"variable,value",data_type\n'

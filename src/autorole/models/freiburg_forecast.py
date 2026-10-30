@@ -248,7 +248,9 @@ def metrics(values, observed, trace):
                 costs={k:int(v) for k,v in zip(COSTS,trace['costs'][:,:,a].sum(axis=(0,1)))},
                 state_capacity_bytes_per_node=40 if name=='OWN5_NO_REPORT' else 56,
                 route_initialization_bytes=0 if name=='OWN5_NO_REPORT' else values.shape[1]*2,
-                model_provision_bytes_per_node=41 if name in FITTED+('OWN5_NO_REPORT',) else (24 if name=='DIURNAL_ONLY' else 0))
+                # Matched persistence also provisions the curve to encode its
+                # paid residual reports, despite its zero-parameter predictor.
+                model_provision_bytes_per_node=41 if name in FITTED+('OWN5_NO_REPORT',) else 24)
         if name in FITTED:
             delta = (trace['predictions'][:,:,a]-trace['shadow'][:,:,a])[trace['ready']]
             max_abs = float(np.max(np.abs(delta))) if len(delta) else None

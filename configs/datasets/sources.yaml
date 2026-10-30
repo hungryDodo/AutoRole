@@ -1,4 +1,20 @@
 research_sources:
+  freiburg_fit_forecast_699:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/freiburg_fit_forecast_int8_v1/reviewed_result.json
+    raw_original: outputs/p1r_activity/freiburg_fit_forecast_int8_v1/result.json
+    independent: outputs/p1r_activity/freiburg_fit_forecast_int8_v1/derived_reference.json
+    review: outputs/p1r_activity/freiburg_fit_forecast_int8_v1/static_review.json
+    status: NATIVE_PREDICTIVE_PREREQUISITE_PASS_DEVELOPMENT_WITH_LIMITS
+    source_values: Existing_registered_Freiburg_observed_Ta_SepNovtrain_Decassessment_only_no_newdownload_noimputed_JanAprMayclosed
+    native_Ta_cells_per_reader: 120048
+    native_raw_readers: 2
+    unique_shared_affine_models: 3
+    total_fit_computations_including_reference: 8
+    optimizer_updates: 0
+    HTTP_attempts: 0
+    metrics_source_fields: reviewed_result.primary.RMSE_reduction_degC_units_degC_delayedminuscurrent_positivebetter;result.arms.*.equal_node_RMSE_degC_lowerbetter;derived_reference.gates_bothaggregationrules
+    limitations: Consumed_development_predictive_prerequisite_not_role_novelty_confirmation_physical_orpaper;logicalcosts_andcorrected24B_PERSISTcurve_notfullindependentledger
   fesstval_contract_to_pilot_698:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/fesstval_contract_to_pilot_decision_v1/result.json
