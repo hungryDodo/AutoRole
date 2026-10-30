@@ -1,4 +1,52 @@
 research_sources:
+  native_stateful_task_review_663:
+    verified: "2026-10-29"
+    evidence: outputs/p1r_activity/native_stateful_perception_task_review_v1/result.json
+    independent: outputs/p1r_activity/native_stateful_perception_task_review_v1/independent_source_review.json
+    scope: Frozene2834ff4_3queries4HTTP2145934B_two_providerHTML_completeWEARv4PDF21pages_authorREADME_only_no_archives_catalog_values_annotations_models_orfits_HARTHprimarypaper_lead429_notverified.
+    decision: SelectWEAR_forONE_b4c023e9_metadata_access_catalog_schema_qualification_NOT_EXECUTED_common4Bangle_inertial_modality_andpersonsession_structure_not_numerical_or_method_admission_no_free_coldhistory_or_labelreset.
+    limitation: Explicit_logical_processed_trace_only_until_originalsample_availability_contract_no_native_onoff_acquisition_clockerror_radio_energy_or_widefield_density_claim. FullownerGoal_unmet_allpriorclosures_preserved.
+  bock_wear_2024v4:
+    title: "WEAR: An Outdoor Sports Dataset for Wearable and Egocentric Activity Recognition"
+    authors: [Marius Bock, Hilde Kuehne, Kristof Van Laerhoven, Michael Moeller]
+    url: https://mariusbock.github.io/wear/
+    method: https://arxiv.org/abs/2304.05088v4
+    verified: "2026-10-29"
+    source_status: Original_author_provider_complete_v4_21pages_15Oct2024_Section3point3_3point4_root_andindependent_scout_docs_only_no_benchmark_reproduction.
+    supported_claim: Four_common_Bangle_accelerometers_nominal50Hz8g_wrists_ankles_fixedorientation_22uniquepeople_first18_and6testrecords4new2repeat_actualnear48Hz_start_end_jump_correction_equidistant_time_reconstruction_linearinterpolation_export50Hz_video_based_annotation.
+    rights: CC_BY_NC_SA4_noncommercial_academic_attribution_source_license_change_manifest_ShareAlike_datasetderivatives_no_raw_or_derived_data_in_Git_or_unapproved_redistribution.
+    limitation: Logical_processed_stream_not_native_online_availability_clockprecision_radio_orenergy_sourceaccess_catalog_schema_repeatfilemap_unqualified_no_payload_or_model_admission. Fourbodypositions_not_widefield_density_evidence.
+  uci_harth_provider_2023:
+    title: HARTH
+    url: https://archive.ics.uci.edu/dataset/779/harth
+    doi: 10.24432/C5NC90
+    verified: "2026-10-29"
+    source_status: Official_UCI779_provider_HTML_only_original_paper_clock_processing_session_andindependent_split_unqualified.
+    supported_claim: Two_Axivity_AX3_triaxial_accelerometers_back_rightthigh_22subjects50Hz_export_axes_in_g_timestamp_and12_activity_code_schema_frame_video_annotations_CCBY4.
+    limitation: Provider_fields_not_archive_header_or_actualvalues_validation_no_catalog_sensor_annotations_models_orfits_no_fallback_admission.
+  quantized_transition_composition_662:
+    verified: "2026-10-29"
+    evidence: outputs/p1r_activity/quantized_transition_composition_review_v1/result.json
+    matrix: outputs/p1r_activity/quantized_transition_composition_review_v1/method_matrix.json
+    scope: Frozen83d72c68_3queries4HTTP2147678B_two_completePDFs_S5_35_Merrill31pages_OpenReview403_partialidentity_retained_no_newoperator_values_or_fits.
+    result: Exact_symbolic_clamp_function_family_summary_for_frozen659_inputonly_h2h3_delta_only_h0h1_roles_credits_retainedheads_mailbox_not_summarized_O_T_input_delta_summary_work_paid_staticcompiler_sameonline_factoring_no_fullsemantic_costsaving_rule_or_supported_novel_method.
+    limitation: Partial_scalar_identity_not_universal_impossibility_no_Q7_operator_tests_MCU_costs_or_native_quality_imported_redirect_separate_stateful_perception_task_docs_not_majorlearner.
+  smith_s5_2023v3:
+    title: Simplified State Space Layers for Sequence Modeling
+    authors: [Jimmy T.H. Smith, Andrew Warrington, Scott W. Linderman]
+    url: https://arxiv.org/abs/2208.04933v3
+    verified: "2026-10-29"
+    source_status: Complete_authorPDF35pages_Section2point2_Eq3_Section3point2_Eqs4to7_Section3point3_primary_methods_read_not_reproduced.
+    supported_claim: Diagonalized_linear_MIMO_state_space_recurrence_can_use_workefficient_parallel_scan_O_PL_totalwork_with_parallel_depth_O_PlogL_andLprocessors_entire_inputsequence_available_forparallel_processing.
+    limitation: Paralleldepth_not_singleMCU_totalwork_saving_no_production_Q7_eachstep_round_clip_or_fullsemantic_state_equivalence_proved.
+  merrill_parallelizable_rnns_2026:
+    title: Why Are Linear RNNs More Parallelizable?
+    authors: [William Merrill, Hongjian Jiang, Yanhong Li, Anthony Widjaja Lin, Ashish Sabharwal]
+    url: https://proceedings.mlr.press/v306/merrill26a.html
+    verified: "2026-10-29"
+    source_status: Official_PMLR306_linked_completePDF31pages_Def1_Def3_Def4_Def10_andprecision_circuit_scope_primary_read_not_results_reproduction.
+    supported_claim: Relates_linear_nonlinear_recurrent_families_over_rational_arithmetic_andlog_orpolynomial_precision_to_circuitdepth_parallelization_withconditional_complexity_separations.
+    limitation: Not_this_fixedfinite_H4Q7_fixture_serial_MAC_or_energy_lowerbound_no_saturating_rounded_integer_semiring_equivalence_or_universal_impossibility_imported.
   recurrent_primary_completion_660_661:
     verified: "2026-10-29"
     evidence: outputs/p1r_activity/recurrent_bound_primary_completion_v1/result.json
