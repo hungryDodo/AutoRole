@@ -1,4 +1,17 @@
 research_sources:
+  freiburg_paid_context_route_702:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/freiburg_paid_context_route_decision_v1/result.json
+    status: ADMIT_FIXED_L16_STANDARD_FEASIBILITY_PILOT_NO_NOVELTY_CLAIM
+    scope: Primary_methods_and_fixed_next_native_protocol_only
+    primary_method_matrix: outputs/p1r_activity/freiburg_paid_context_route_decision_v1/method_matrix.json
+    native_values_read: 0
+    affine_fits: 0
+    optimizer_updates: 0
+    HTTP_attempts: 2
+    complete_primary_documents: 1
+    HTTP403_method_gaps: 1
+    limits: Consumed December development only; no new mechanism novelty, fresh confirmation, physical radio or energy claim
   freiburg_context_codec_701:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/freiburg_context_framing_compilation_v1/result.json
