@@ -1,0 +1,101 @@
+schema: autorole.wear-local-lag-sourcefree.v1
+status: PROSPECTIVE_NEW_RMS_LAG_FRONTEND_ONLY_NOT_EXECUTED
+goal: Full_publication_Goal_ACTIVE_conventional_prerequisite_notrole_novelty
+parents:
+  partial680: outputs/p1r_activity/wear_local_lag_contract_review_v1/result.json
+  contract: outputs/p1r_activity/wear_local_lag_contract_review_v1/revised_contract.json
+  addendum: outputs/p1r_activity/wear_local_lag_contract_review_v1/contract_addendum.json
+  reviewed680: outputs/p1r_activity/wear_local_lag_contract_review_v1/independent_review.json
+  packing678: outputs/p1r_activity/wear_waveform_conv_sourcefree_v1/pack_qualification.json
+  boundaries: Authenticate_existing_index_SHA_before_read_no_old_native_arrays_models_predictions_orcheckpoints
+purpose: >-
+  Qualify a newly specified conventional integer RMS lag-difference frontend on
+  synthetic histories only. Review680 remained partial on published coefficient
+  details; no replicated prior-method, native-quality or role claim is admitted.
+  This is a new source-free engineering phase, not additional HTTP within680.
+primary_recovery:
+  target: https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0184216&type=printable
+  known_size_bytes_from680_HTTP_header: 3499835
+  maximum_HTTP_attempts: 1
+  maximum_total_response_body_bytes: 4194304
+  discovery_queries: 0
+  redirects_or_hidden_retries: Forbidden_count_attempt_before_request_retainfailures
+  gate: >-
+    Only a complete verified PDF and actual equation pages can close the prior
+    coefficient gap. Failure does not become verification; retain partial680 and
+    report the gap even if the independent new frontend qualifies synthetically.
+frontend:
+  input: Exactly402byte_canonical_one_node_paid100tick_XYZ_validity_snapshot_no_othercontext
+  shared: Identical_pure_local_extractor_all_four_nodes_andFULL_CHEAP_modes
+  lags_logical_ticks: [10, 20, 30, 40, 50]
+  pairs: P_l_contains_only_bothvalid_original_logical_positions_t_and_tminusl_never_compress_gaps
+  energy_sum: S_l=sum_validpairs_sumXYZ_squared_signedint8_endpoint_difference
+  RMS_code: >-
+    n_l=0 gives0; otherwise q=isqrt(S_l//(12*n_l)); increment q exactly if
+    S_l>=3*n_l*(2*q+1)^2. All arithmetic exact integers, ties half-up, output0to127.
+  intermediates: Explicit_int64_no_float_sqrt_narrowing_or_signed_overflow
+  common15: >-
+    Per-axis mean, meanabs, scaledmeansquare, half-range in original q18 order
+    for indices0to11 plus pure-mask coverage/recency/span indices15to17.
+    Exclude original order-dependent total-variation indices12to14.
+  support5: round_half_away(127*n_l/(100-l))_same_for_all_families_ZERO_is_no_pairs
+  common_information: Declared_paid_masktiming_not_clockfree_no_extraabsolute_global_remote_or_future_clock
+  views: >-
+    Always materialize chronological and stable signed-XYZ-lex sorted full
+    observed triplets, returning them to the original valid positions. Preserve
+    full joint multiset, mask timeline and valid-pair support; pay all sorting,
+    both RMS branches and common-statistic work for all families.
+  serialized_joint: common15_chronologicalRMS5_sortedRMS5_support5_exact30signedbytes
+  learner_schemas:
+    CHRONOLOGICAL: common15_chronologicalRMS5_support5
+    SORTED_VALUES: common15_sortedRMS5_support5
+    BASE_PADDED: common15_zeroRMS5_support5
+  family_isolation: Every_selected_payload25bytes_no_otherfamily_RMS_no_free_preprocessing_forBASE
+  no_new_models: No_initializer_parameters_training_export_quality_metrics_or_optimizer_updates
+implementation_scope:
+  new_files: src/autorole/data/wear_lag.py_src/autorole/models/wear_lag_pack.c_tests/test_wear_lag.py
+  reuse: Existing_waveform_packing_and_integer_rounding_semantics_preserve_old_interface_outputs_andcounters
+  supporting_edits: Minimal_pack_reuse_or_main_guard_only_if_needed_keep_old_kernel_outputs_byteexact_and_existing_relevant_tests
+  counters: >-
+    Name and count actual state reads/clear, snapshot decode, common statistics,
+    both-view materialization and sort, all pair predicates and valid counts,
+    endpoint reads, subtraction/square/add, divisions, integer-root loop steps,
+    threshold products/comparisons, schema selection/zero padding and byte
+    stores. Freeze counter meanings before running synthetic fixture outcomes.
+  costs: Semantic_counts_and_named_typed_payloads_only_not_cycles_peakRAM_energy_radio_latency_orcompletefrontier
+qualification:
+  synthetic_histories: 128_new_explicit_deterministic_sourcefree_snapshots_not_native_replay_or_old_arrays
+  coverage: >-
+    Empty and partial/full windows, observed zeros versus invalid slots, reset,
+    wrap/terminal u16, signed extremes, duplicates/ties, CHEAP schedule and
+    unavailable positions, every lag and zero-pair case, rounding ties and
+    neighbors, sorted multiset invariance, common-mask equality and family isolation.
+  proof: All128_joint30byte_codes_andall_actual_cost_fields_C_Python_independent_scalar_exact
+  algebra: >-
+    Independently check exact RMS rounding with an alternate rational threshold
+    or exhaustive integer-square bracketing; actual generated fixtures allowed
+    only inside this newly frozen source-free phase.
+  witnesses: >-
+    Qualify680whole-window symbolic FULL and CHEAP witnesses as fresh synthetic
+    cases for revised RMS, retaining sorted/common equality. Do not claim
+    original squared-energy codes differ at the same amplitude.
+  guards: Reject_bad_state_length_range_ticks_masks_overflow_and_input_mutation_before_partial_output
+  result: Synthetic_frontend_instrument_qualified_only_if_all_codes_costs_boundaries_andrequired_checks_pass
+  next: Any_native_features_freshfits_orquality_comparison_requires_separate_prospective_protocol_noDEV_admission
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO_no_parallel_compute
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_actual_wall_seconds: 1800
+  maximum_stages: 64
+  maximum_retained_bytes: 134217728
+  maximum_actual_optimizer_updates: 0
+  HTTP_limits: One_known_primary_recovery_only_asabove_no_discovery_otherdownloads_or_redirects
+  exhaustion: INCOMPLETE_retainall_no_subset_gate_or_cap_relaxation
+retention:
+  output: outputs/p1r_activity/wear_local_lag_sourcefree_v1
+  records: Config_sources_actualRED_failures_commands_syntheticinputs_outputs_Ccountertraces_rawprimary_bodies_pagechecks_andindependentproofs
+  stores: Existing_ACTIVE_RESEARCH_STATE_source_register_EXPERIMENT_INDEX_only
+forbidden: Allnative_arrays_labels_features_parameters_predictions_checkpoints_fits_DEV_RESERVED18to23_otherdatasets_GPU_hardware_paidservices_andexternalsends
