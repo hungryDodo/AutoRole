@@ -480,6 +480,14 @@ snapshots and writes 34 feature bytes plus separately scoped operation counters.
 the existing float objective and integer exporter. These are sourcefree-qualified
 baseline instruments; native recording comparisons require their frozen task protocol.
 
+`data/wear_waveform.py` and `models/wear_waveform_pack.c` build both complete
+100-by-4 XYZ/validity views from the same snapshots and charge their common sorting
+work. `models/wear_waveform_conv.py` and its C kernel implement the shared
+100-to-20-to-4-to-1 convolution graph; `models/wear_waveform_training.py` binds int8
+inputs to sealed float64 optimizer checkpoints and converts only sampled batches.
+The waveform instrument has synthetic numerical qualification. Native quality,
+role effects, and physical costs require separate evidence and task protocols.
+
 Host code provides dataset adapters, simulation, training, quantization, export, capacity checks,
 and evidence validation. The nRF52840 firmware provides the shared local int8 runtime, bounded
 mailbox, role schedule, UART relay protocol, and optional direct-radio build path.
