@@ -25,6 +25,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider test
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_deployment_matched_training.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_waveform.py tests/test_wear_waveform_conv.py tests/test_wear_waveform_training.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_lag.py tests/test_wear_waveform.py tests/test_wear_logical.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_wear_lag_training.py tests/test_int8_mlp.py tests/test_int8_linear.py
 make index
 make index-local
 ```

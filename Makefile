@@ -120,6 +120,7 @@ UNIT_TESTS := \
 	tests/test_wear_waveform_conv.py \
 	tests/test_wear_waveform_training.py \
 	tests/test_wear_lag.py \
+	tests/test_wear_lag_training.py \
 	tests/test_deployment_matched_training.py \
 	tests/test_int8_mlp.py \
 	tests/test_paid_timeline.py \
