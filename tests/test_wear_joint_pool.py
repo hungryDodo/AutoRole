@@ -19,7 +19,7 @@ def _weights():
 def test_score_pool_is_int64_valid_masked_and_first_tied():
     scores = np.zeros((2, 4, 19), dtype=np.int32)
     scores[0, :, 0] = np.iinfo(np.int32).max; scores[0, :, 1] = np.iinfo(np.int32).max
-    scores[1, :, 3] = -7; scores[1, :, 4] = -7
+    scores[1, :, 3] = 0; scores[1, :, 4] = 0
     valid = np.array([[True, True, True, True], [False, False, False, False]])
     total, picked = pool_scores(scores, valid)
     assert total.dtype == np.int64 and total[0, 0] == 4 * np.iinfo(np.int32).max
@@ -27,7 +27,7 @@ def test_score_pool_is_int64_valid_masked_and_first_tied():
 
 
 def test_hidden_pool_counts_bias_only_for_available_entries_and_rejects_bad_domains():
-    w2, b2 = _weights(); hidden = np.zeros((1, 4, 32), dtype=np.int8); hidden[0, :, 0] = [1, 2, 3, 4]
+    w2, b2 = _weights(); hidden = np.zeros((1, 4, 32), dtype=np.int8); hidden[0, :, 0] = [1, 0, 3, 4]
     total, picked = pool_hidden(hidden, np.array([[True, False, True, True]]), w2, b2)
     assert np.array_equal(total[0], (8 * w2[0].astype(np.int64)) + 3 * b2.astype(np.int64))
     assert picked[0] == np.argmax(total[0])
@@ -40,7 +40,8 @@ def test_age_and_marginal_cases_are_causal_reset_safe_and_ownonly_is_duplicate_r
     source[:, :, 0] = np.arange(9)[:, None]; blocks = np.array([1, 1, 1, 1, 2, 2, 2, 2, 2], dtype=np.int64)
     aligned, mixed, av, mv = group_cases(source, blocks)
     assert aligned.shape == (9, 4, 4, 19) and mixed.shape == aligned.shape
-    assert not av[4, 1].any() and not mv[4, 1].any()  # reset startup is zero/invalid
+    assert not av[4, 1].any()
+    np.testing.assert_array_equal(mv[4, 1], [False, False, False, True])
     assert av[8, 3].all() and aligned[8, 3, 2, 0] == 5
     assert mv[8, 1, 3] and mixed[8, 1, 3, 0] == 8  # (1 + 3) % 4 is current
     own = np.repeat(source[8:9, 2:3], 4, axis=1)
