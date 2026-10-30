@@ -1,0 +1,35 @@
+schema: autorole.native-state-placement-admission.v1
+status: PROSPECTIVE_BOUNDED_FEASIBILITY_GATE_NOT_NEW_ROLE_OR_MODEL
+parent: outputs/p1r_activity/freiburg_task_loss_direct_v1/result.json
+question: Does_an_existing_qualified_native_sharedINT8_temporal_task_have_an_independently_justified_binding_resource_constraint_for_valuable_state_placement
+scope:
+  candidates: [CASAS_local_history_and_queue_ring, WEAR_masked_temporal_waveform, LOCATA_continuous_count]
+  reads: Existing_index_metadata_frozen_configs_implementation_contracts_and_noRF_runtime_metadata_only
+  no_numeric_admission: No_native_arrays_checkpoint_parameters_predictions_new_target_labels_fit_or_optimizer
+  no_search: No_HTTP_hardware_or_environmental_sourcehunt
+gate:
+  task: Qualified_native_labels_and_shared_local_INT8_state_path;positive_algorithm_gain_not_required_for_instrument_qualification
+  state: Explicit_causal_retained_state_andfair_direct_baseline_with_same_state_capacity_information_andcache_migration_capability
+  resources: Task_model_scoped_compute_receive_memory_measurements_orindependent_operational_limits;cadence_isnot_deadline_config_isnot_measurement_observedmax_isnot_WCET
+  scarcity: Constraint_binding_without_post_outcome_budget_manufacture
+  conditional_probe: Only_if_all_admission_fields_hold_freeze_one_native_optimistic_statebenefit_experiment_beforevalues
+  falsifier: Missing_task_model_or_independent_binding_limit_rejects_direction_now_without_more_document_qualification_or_sourcefree_instrument_substitution
+  interpretation: Failed_admission_not_universal_stateplacement_impossibility;no_novelty_from_missing_evidence
+evidence:
+  runtime_candidates: [autorole-p1r-message-aware-runtime-two-artifact-pilot-20260902, autorole-p1r-message-aware-shape-occupancy-audit-20260902]
+  native_candidates: [autorole-p1r-casas-local-history-v1-20261027, autorole-p1r-casas-queue-ring-v1-20261027, autorole-p1r-wear-masked-export-perception-pilot-v1-20261029, autorole-p1r-wear-paid-temporal-bins-fit-loro-v1-20261030, autorole-p1r-wear-waveform-conv-fit-loro-v1-20261030, autorole-p1r-locata-continuous-trace-v1-20261025]
+  boundary: Cached_native_model_quality_failures_remain;encoder_INT8_qualification_not_global_receiver_or_endtoend_INT8_qualification
+resources:
+  maximum_actual_wall_seconds: 1200
+  maximum_stages: 24
+  stage_wall_seconds: 25
+  stage_address_space_bytes: 1073741824
+  maximum_retained_bytes: 67108864
+  root_serial: true
+  threads: 1
+  nice: 19
+  IO: idle
+  minimum_available_RAM_GiB: 3
+  maximum_memory_PSI_avg10_percent: 0.1
+  HTTP_attempts: 0
+output: outputs/p1r_activity/native_state_placement_admission_v1
