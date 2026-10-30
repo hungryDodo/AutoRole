@@ -1,4 +1,22 @@
 research_sources:
+  conserved_permissions_710:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/conserved_permissions_route_review_v1/result.json
+    status: REJECT_GENERIC_CONSERVED_PERMISSION_ROUTE_NO_DISTINCT_RULE
+    scope: One_method_route_review_no_native_oralgorithm_experiment
+    search_queries: 3
+    host_HTTP_attempts: 3
+    host_HTTPS200_documents: 2
+    host_HTTP403_documents: 1
+    host_success_body_bytes: 156210
+    browser_scope: ADAPT_publisher_methods3point1to3point4_not_hostbody_orappendix_orcode_reproduction
+    new_native_array_reads: 0
+    fits: 0
+    optimizer_updates: 0
+    hardware_operations: 0
+    method_matrix: outputs/p1r_activity/conserved_permissions_route_review_v1/method_matrix.json
+    limits: Textual_contract_code_andprimary_method_review_only_2officialRFCcompletebodies156210B_selected_sections_plusADAPTbrowser_methods_with_host403preserved_no_retry.0newnative_values_labels_parameters_predictions_arrays_fits_orhardware_alloldclosures_intact;no_token_simulation_orcontroller_training_admitted. Futureexactcertificate_is_unverified_operation_not_model_quality_rescue_native_permission_orpaperclaim.
+    next: 'Evaluate ONE precise alternative operation: exact integer change certificates that retain a prior local inference/report only while a cheaply computed bound proves its output unchanged. Specify outward-safe bounds through int8 affine_ReLU_requantization_argmax andactual cache_update_compute_packet_costs; compare ordinary memoization event-triggered monitoring sparse_incremental_inference andraw_feature_offload with sameinformation. The certificate is a concrete stateful operation, not yet a novel role method. First check closest primary monitoring andcache methods; reject if already supplied or if checking costs as much as recomputation. Use sourcefree fixtures only until a separately frozen native protocol; preserve709negative_outputs_andallclosed_sources. Native causality_density_freshconfirmation_andfullpublication_Goal_remain_required. Define the consumer output precisely: preserving argmax does not preserve logits or probabilities. The absence of a current repository guard is not novelty. All controls may use cheap standby, exact memoization, sparse incremental updates, constant folding and raw-feature offload.'
   wear_joint_objective_709:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_joint_objective_fit_loro_v1/result.json
