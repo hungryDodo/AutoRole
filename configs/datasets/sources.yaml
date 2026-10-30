@@ -1,4 +1,40 @@
 research_sources:
+  uscrn_primary_contract_692:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/uscrn_primary_source_contract_v1/result.json
+    contract: outputs/p1r_activity/uscrn_primary_source_contract_v1/contract_matrix.json
+    qualification: outputs/p1r_activity/uscrn_primary_source_contract_v1/document_qualification.json
+    review: outputs/p1r_activity/uscrn_primary_source_contract_v1/independent_contract_review.json
+    scope: Partial_official_measurement_instrument_format_contract_no_sourcevalues_station_catalog_or_pilots
+    count_source_fields: primary_proof.json_queries_HTTP_attempts_retained_document_bytes_complete_transport_bodies_complete_primary_documents_semantic_errors_units_queries_retainedhostattempts_bytes_responses_documents_errors
+    HTTP_attempts: 4
+    retained_body_bytes: 78325
+    qualified_primary_documents: 3
+    semantic_metadata_errors: 1
+    primary_documents:
+    - id: instruments
+      url: https://www.ncei.noaa.gov/access/crn/instruments.html
+      document_type: HTML
+      body_SHA256: 62618ef18a3b003f1576723adf4c279ca2782aaf6d20d4ece785a55cf1b51df1
+      text_SHA256: 966129011bf8e8b365b2d97e55daf3bfaea8b2c48c716220d9588482bc39d255
+    - id: measurements
+      url: https://www.ncei.noaa.gov/access/crn/measurements.html
+      document_type: HTML
+      body_SHA256: 1de21c21dee576980b5a2af9811b1074a4398e6dc05a4db59c961b845a87b744
+      text_SHA256: 98cb5785b32e8b7882129962ff11e3cf16e14f60a82e5af4cc2378ac4d5b9378
+    - id: subhourly_format
+      url: https://www.ncei.noaa.gov/pub/data/uscrn/products/subhourly01/README.txt
+      document_type: text
+      body_SHA256: a86a32c6d8a0d1f5d3e2724e8e98b237cc714a64858da9a8822da900e9f4f5f3
+      text_SHA256: a86a32c6d8a0d1f5d3e2724e8e98b237cc714a64858da9a8822da900e9f4f5f3
+    rights: UNVERIFIED_ISO_endpoint_HTTP20038B_Unable_to_retrieve_NCEI_metadata_XML_no_blanket_publicdomain_or_license_assumption
+    supported: Nominal_USCRN_instruments_end5minUTC_fixedLST_hourlytransmission_centralofficialproducts_andretrospective_processing_descriptions_USRCRN_population_distinct
+    limits: 2s10slevels_unresolved_no_perstationcalibration_clockerror_arrivalrevisionhistory_spatialcohort_peerinformation_localint8_or_taskqualification
+    data_values_admitted: false
+    pilots_admitted: 0
+    full_source_contract_qualified: false
+    next: configs/tasks/record_availability_sourcefree_instrument_v1.yaml
+    next_boundary: Ordinary_SOURCEFREE_asofutility_only0HTTP_no692rightsretry_no_nativeadapter_or_sourceadmission
   paid_feedback_methods_691:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/paid_feedback_remote_estimation_methods_v1/result.json
