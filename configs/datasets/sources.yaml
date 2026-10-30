@@ -1,4 +1,35 @@
 research_sources:
+  l3das_primary_contract_689:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/l3das_primary_task_contract_v1/result.json
+    contract: outputs/p1r_activity/l3das_primary_task_contract_v1/contract_matrix.json
+    provider: outputs/p1r_activity/l3das_primary_task_contract_v1/provider_metadata.json
+    review: outputs/p1r_activity/l3das_primary_task_contract_v1/independent_contract_review.json
+    scope: Partial_primary_provider_contract_only_no_values_arrays_models_or_pilots
+    count_source_fields: primary_proof.json_HTTP_attempts_retained_document_bytes_complete_document_pages_units_attempts_bytes_pages
+    HTTP_attempts: 8
+    retained_body_bytes: 430495
+    primary_documents:
+    - id: l3das21_paper
+      url: https://arxiv.org/pdf/2104.05499v3
+      pages: 6
+      PDF_SHA256: d412267cfd5e11e759e7a192f17d382054117b34d683c2f4b41e6d9e2846c827
+      text_SHA256: 02160105226f0245f1abc888f69bc3867ef442c5aea9482d4b4bbd8f983e01e4
+    - id: l3das22_documentation
+      url: https://www.l3das.com/assets/file/L3DAS22_ICASSP_documentation.pdf
+      pages: 7
+      PDF_SHA256: 5dda4899c971c77fc23a051151f1eebf7489be822d55610f68139a3ca7efdd42
+      text_SHA256: c4d11dc734790796d93ae66fb43b2bd134fecfae1c669842406d560dd7b1192e
+    provider_commit: e27be2b1e5b3b3f34b7d9deede3c9fa6d060de3a
+    provider_paths:
+    - README.md
+    - preprocessing.py
+    - metrics.py
+    rights: 21primary_declares_suppliedmaterials_CC_BY4.0_provider22_RIRs_only_CC_BY4.0_all22taskaudio_code_rights_unverified_no_terms_acceptance
+    supported: Measured_RIR_convolved_task_lineage_two_fixed_fourcomponent_receivers0.2m_one_room_not_native_density_or_independent_versions
+    limits: Clock_calibration_causal_deadline_groups_22taskrights_and_evaluator_unqualified_providerwrapper_staticdefect_final22paper403_no_familywide_impossibility_orpaperclaim
+    data_values_admitted: false
+    next: configs/tasks/intel_native_task_boundary_audit_v1.yaml
   paid_context_policy_equivalence_688:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/paid_context_policy_equivalence_review_v1/result.json

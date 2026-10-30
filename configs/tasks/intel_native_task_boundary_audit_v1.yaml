@@ -1,0 +1,88 @@
+schema: autorole.intel-native-task-boundary-audit.v1
+status: PROSPECTIVE_METADATA_CODE_AND_PRIMARY_CONTRACT_AUDIT_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_boundary_audit_completion
+trigger:
+  evidence: outputs/p1r_activity/l3das_primary_task_contract_v1/result.json
+  required_status: PARTIAL_SOURCE_CONTRACT_NO_VALUES_ADMITTED
+  reason: L3DAS_measuredRIR_synthetic_lineage_does_not_qualify_fresh_native_widearea_causal_resource_evidence_inspect_existing_registered_spatial_source_boundaries_first
+question: >-
+  What has already been consumed or frozen for the registered Intel Berkeley
+  sensor source, and can its documented hardware, timing, coordinates and task
+  semantics support a separately specified native shared-int8 prerequisite?
+  Recover authoritative boundaries and code contracts before values or fits.
+scope:
+  source: Existing_configs/datasets/sources.yaml_datasets.intel_only
+  status: Source_fit_available_units_and_current_permission_boundaries_unverified
+  not: New_algorithm_or_assumption_of_fresh_confirmation
+admission:
+  allowed:
+    - Indexed689_contract_result_review_and_nextdecision_metadata
+    - Existing_Intel_source_register_and_scoped_EXPERIMENT_INDEX_ids_dates_configs_artifact_paths_committed_summaries_only
+    - Directly_relevant_committed_Intel_configs_reader_evaluator_source_docs_without_native_fixture_values
+    - Primary_provider_hardware_clock_rights_and_task_documents
+  prohibited: Raw_dataset_payload_reads_or_hashing_arrays_saved_parameters_predictions_checkpoints_perrecord_values_native_fixtures_fits_or_evaluation
+  closed_sources: Recover_and_preserve_all_existing_Intel_boundaries_no_LOCATA_R3_DiPCo_SensorScope_LibriWASN_NOTSOFAR_WEAR_DEV_RESERVED_or_other_closed_source_reopening
+  no_auto_download: Register_access_automatic_is_historical_metadata_not_new_task_admission
+  services: Anonymous_public_documents_only_no_login_tokens_terms_acceptance_restricted_services_or_external_contact
+local_audit:
+  search: rg_for_Intel_specific_code_config_docs_and_scoped_index_queries_not_full_historical_preload
+  record:
+    - Existing_source_versions_readings_coordinate_SHA_metadata_without_payload_read
+    - Indexed_prior_task_outcomes_consumption_and_frozen_unit_boundaries_from_metadata_only
+    - Exact_train_dev_test_node_date_topology_condition_boundaries_and_missing_original_configs
+    - Ingestion_units_timestamp_epoch_missingness_alignment_imputation_and_causality_contracts
+    - Shared_model_cost_interfaces_and_unfinished_validation
+  no_absence_inference: Missing_index_match_or_config_is_not_proof_of_unseen_or_permitted_units
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - 'site:db.csail.mit.edu/labdata "Intel" "54"'
+    - '"Intel Berkeley" "sensor data" "epoch" "timestamp"'
+    - '"Intel Berkeley" "dataset" "license" citation'
+    - '"Intel Berkeley" "sensor data" "Mica2Dot" calibration'
+  primary_domains: [db.csail.mit.edu, mit.edu, intel-research.net, berkeley.edu, proceedings.mlr.press, dl.acm.org, ieeexplore.ieee.org]
+  snippets: Leads_only_not_contract_evidence
+documents:
+  maximum_host_HTTP_attempts: 4
+  maximum_body_bytes_per_attempt: 4194304
+  maximum_total_body_bytes: 16777216
+  automatic_redirects: false
+  timeout_seconds_per_attempt: 18
+  retain: URL_status_headers_complete_or_capped_bytes_SHA_tool_versions_extractions_failures_and_code_config_versions
+contract:
+  required:
+    - Actual_rights_and_prior_authority_without_invented_license
+    - Hardware_local_input_homogeneity_calibration_and_measurement_validity_limits
+    - Coordinates_to_sensorID_mapping_geometry_vs_network_vs_consumed_information
+    - Timestamp_origin_clock_epoch_irregular_sampling_loss_alignment_uncertainty
+    - Causal_delivered_measurement_target_distinct_from_unverified_latent_physical_truth
+    - No_future_fill_interpolation_unpaid_localdata_or_hidden_truth_at_execution
+    - Independent_units_not_correlated_windows_consumed_units_never_relabelled_fresh
+    - Matched_static_direct_stateful_compiled_controls_and_full_sensing_compute_message_state_latency_handover_costs
+    - Qualified_int8_instrument_and_native_quality_before_role_learner
+decision:
+  closed_or_consumed: Preserve_exact_boundaries_new_hypothesis_does_not_automatically_reopen_units
+  unqualified_or_unknown: Retain_missing_fields_config_provenance_no_values_or_quality_claim
+  eligible: At_most_one_separately_frozen_sourcefree_instrument_or_source_admission_with_explicit_units_and_new_hypothesis_before_values
+  no_rescue: No_threshold_seed_weight_feature_filter_or_tasklabel_rescue_of_inspected_failed_protocols
+  full_mission: Audit_is_prerequisite_not_publication_completion_negative_findings_redirect_research
+verification:
+  independent: Bounded_metadata_code_information_boundary_and_primary_contract_review
+  numeric_claims: Source_fields_units_comparator_direction_and_artifact_checks
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/intel_native_task_boundary_audit_v1
+  stores: Existing_ACTIVE_RESEARCH_STATE_EXPERIMENT_INDEX_and_source_register_only
+  records: Scoped_index_metadata_code_contracts_primarybytes_boundarymatrix_independentreview_decision_nextprotocol
+boundary: No_payloads_or_closed_evaluations_admitted_no_assumption_Intel_supplies_newmethod_fresh_confirmation_or_publishable_result.
