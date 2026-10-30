@@ -119,7 +119,8 @@ resources:
   raw_source_readers: 0
   affine_fits: 0
   optimizer_updates: 0
-  threshold_calibrations: 2
+  unique_scalar_thresholds: 2
+  actual_scalar_quantile_computations_including_reference: 4
   HTTP_attempts: 0
   seed: Deterministic_native_no_seeds_sourcefree_fixture20261030
 output: outputs/p1r_activity/freiburg_paid_report_frontier_v1
