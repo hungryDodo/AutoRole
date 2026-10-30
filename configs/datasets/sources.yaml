@@ -1,4 +1,11 @@
 research_sources:
+  wear_lag_sourcefree_681:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/wear_local_lag_sourcefree_v1/result.json
+    scope: Frozen681_sourcefree_RMS_lag_frontend_only
+    result: Synthetic qualification only; Eq3 coefficient recovered, prior lag definition ambiguous
+    boundary: Not_replication_nativequality_novelty_role_resource_orpaperready; declared common mask clock not removed
+    next: configs/tasks/wear_lag_training_sourcefree_v1.yaml_PROSPECTIVE_NOTEXECUTED
   wear_local_lag_contract_680:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/wear_local_lag_contract_review_v1/result.json
@@ -215,6 +222,7 @@ research_sources:
     waveform_instrument_678: NEWsyntheticonly_fullwaveformCNN_qualified_102400packcodes931FDcoords9checkpoints_within1e-12_43776INT32_460800hidden_codes382actualupdates_no_nativequality_orroleclaim_oldclosures_rights_clock_densitylimits_unchanged_nextNEW48model_consumedFIT_protocol_NOTEXECUTED.
     waveform_loro_679: NEWconsumed8FIT48models_negative_CHRONOminusSORTEDminuspoint011799513145481104_4of8_122of576fidelityFAIL_FPalsonegative_allproofsPASS_fixedrecipeTERMINAL_noDEV_orroleclaim_nextdistinctlag_PRIMARY_STATIC_REVIEW_ONLY_no_nativeprobe_rights_clock_densitylimits_unchanged.
     local_lag_contract_680: Partial_primary_method_review_4queries4HTTP11321984B_onecompleteUNL127pages_PLOS_equation_UNVERIFIED_staticRMS_only_next681sourcefree128synthetic_plusoneknownPLOSrecovery4MiB_no_nativequality_orroleclaim.
+    lag_sourcefree_681: Qualified_sourcefree_RMS_lag_frontend_synthetic_only_Eq3known_priorlagambiguous_no_nativequality_role_orpaperclaim_next682prospective.
   uci_harth_provider_2023:
     title: HARTH
     url: https://archive.ics.uci.edu/dataset/779/harth

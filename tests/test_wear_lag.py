@@ -1,5 +1,7 @@
 import numpy as np
 import pytest
+import struct
+import subprocess
 
 from autorole.data.wear_lag import COST_FIELDS, FAMILIES, LAGS, features_from_snapshot, pack_from_snapshot
 from autorole.data.wear_logical import CausalAccelFrontend
@@ -58,3 +60,26 @@ def test_invalid_snapshot_and_family_rejected_without_partial_result():
         features_from_snapshot(valid, "wrong")
     assert LAGS == (10, 20, 30, 40, 50)
     assert FAMILIES == ("CHRONOLOGICAL", "SORTED_VALUES", "BASE_PADDED")
+
+
+def test_strict_c_cli_all_payloads_and_paid_counters(tmp_path):
+    binary = tmp_path / "lag_pack"
+    subprocess.run(["cc", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+                    "src/autorole/models/wear_lag_pack.c", "-o", str(binary)], check=True)
+    states = [snapshot([]), snapshot([(0, 0, 0)]),
+              snapshot([(-127, 127, 0)] * 50 + [(127, -127, 0)] * 50)]
+    incoming = tmp_path / "input"
+    incoming.write_bytes(b"".join(states))
+    for family in (None, *FAMILIES):
+        outgoing = tmp_path / (family or "JOINT")
+        command = [str(binary), str(incoming), str(outgoing)] + ([family] if family else [])
+        subprocess.run(command, check=True)
+        payload = 25 if family else 30
+        width = payload + 8 * len(COST_FIELDS)
+        wire = outgoing.read_bytes()
+        assert len(wire) == width * len(states)
+        for i, state in enumerate(states):
+            expected, cost = features_from_snapshot(state, family) if family else pack_from_snapshot(state)
+            record = wire[i * width:(i + 1) * width]
+            assert record[:payload] == expected.tobytes()
+            assert struct.unpack("<" + "Q" * len(COST_FIELDS), record[payload:]) == tuple(cost[k] for k in COST_FIELDS)

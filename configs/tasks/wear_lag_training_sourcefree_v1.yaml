@@ -1,0 +1,93 @@
+schema: autorole.wear-lag-training-sourcefree.v1
+status: PROSPECTIVE_25DIM_MLP_TRAIN_EXPORT_INSTRUMENT_ONLY_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_baseline_or_diagnostic_completion
+purpose: >-
+  Existing public trainers are sealed to18 or34 dimensions. Qualify a new25-D
+  state/initialization adapter around the existing dimension-generic gradient,
+  quantizer and C runtime before any native lag-feature fit. A conventional MLP
+  and a qualified frontend do not establish native quality or role novelty.
+parents:
+  frontend681: outputs/p1r_activity/wear_local_lag_sourcefree_v1/result.json
+  qualification681: outputs/p1r_activity/wear_local_lag_sourcefree_v1/qualification.json
+  reuse681: outputs/p1r_activity/wear_local_lag_sourcefree_v1/guard_and_reuse_qualification.json
+  implementation681: 4f744f0d77b2d4a79eb316ad87e8c59e07d520f4
+  admission: Authenticate_only_indexed681_metadata_and_committed_public_sources_before_read
+  no_old_arrays: No_old_synthetic_or_native_parameters_predictions_checkpoints_or_feature_arrays
+model:
+  architecture: mlp25-32relu6-19
+  shared: One_local_model_schema_for_allnodes_modes_andfeature_families
+  input: 25_signed_int8_codes_normalized_by127_batchwise_only
+  parameters: W1_float64_25x32_b1_32_W2_32x19_b2_19
+  initialization: PCG64_seed_fanin_normal_W1sd1oversqrt25_W2sd1oversqrt32_allbiaseszero
+  activation: ReLU6
+  export: Existing_quantize_mlp_Q30_127scale_and_dynamic_MODEL_DIM_Cruntime_no_new_quantizer
+  runtime_scope: C_final_INT32_parity_only_no_C_hidden_trace_claim_unless_separately_observed
+training:
+  seeds: [17, 29, 43]
+  fixed_batch_size: 32
+  qualification_updates_per_path: 40
+  maximum_public_steps: 4000
+  maximum_updates_per_advance: 500
+  optimizer: Adam_lr0point003_beta0point9_0point999_eps1e-8_globalnormclip5_halfL2_1e-4_weights_only
+  weighting: Equal_recording_mass_times_inverse_global_trainingclass_frequency_normalizedmeanone
+  sampling: Postinitialization_PCG64_uniformreplacement_no_reseed_on_resume
+  public_state: >-
+    Seal architecture, exact config, feature/label/ID/weight hashes, seed, step,
+    RNG state and every parameter/moment/velocity array. Reject missing/extra
+    keys, wrong shapes/dtypes, altered inputs and forged arrays before mutation;
+    zero-update validation may authenticate but must never reseal a modified state.
+  source_reuse: >-
+    Reuse qualified generic wear_training loss_gradient/predict_float and
+    int8_mlp quantizer/export; preserve existing18-D/34-D architecture APIs.
+synthetic:
+  records: 128
+  source: Newly_generated_explicit25code_vectors_labels_and_fictional_IDs_only
+  domain: Include_semantic_nonnegative_RMS_support_fields_andseparate_signed_extreme_arithmetic_stress_vectors
+  classes: 19_including_the_same_numeric_null_class_schema_no_native_label_read
+qualification:
+  gradients: All1459_parametercoordinates_centralFD_epsilon1e-6_awayReLU6knots_maxabsle2e-6_and_independent_float_graph
+  trajectories: >-
+    Three seeds each continuous40 updates, independently restored17+23 updates,
+    and a separate independently implemented40-update reference. Planned total
+    360 actual updates; all unit/test updates also count against512.
+  checkpoints: All9_at_steps0_17_40_compare_all12arrays_params_moments_velocity_exact_RNG_tapes_andhashbindings
+  tolerance: Prospectively_maxabsle1e-12_report_bitexact_separately_not_an_extra_gate
+  resume: Continuous_vs_serialized17plus23_bitexact_same_public_kernel_and_sampler
+  export_cases: All9_checkpoints256fresh25code_vectors_each_all43776finalINT32_C_Python_scalar_exact
+  integer_fields: Exported_weights_biases_scales_Q30_headers_and_boundchecks_independently_recomputed
+  floating_shadow: Genuine_unmodified_FP64_samecheckpoint_no_affine_reconstruction_or_corrected_parameters
+  guards: >-
+    Wrong feature family/source binding, dimension/class/ID mutation, RNG/tape,
+    config/step/batch changes, float32/NaN/overflow, forged seals, illegal -128,
+    C truncated inputs and altered headers fail before invalid state/output use.
+  costs: >-
+    Typed integer payloads and source-loop bounds only; quantify MLP MAC/bias
+    operations and data-dependent requantization bound without labeling them
+    measured energy, target latency, peak RAM, radio or a complete frontier.
+implementation_scope:
+  new_files: [src/autorole/models/wear_lag_training.py, tests/test_wear_lag_training.py]
+  supporting_edits: Focused_test_registration_only_preserve_generic_gradient_quantizer_Ckernels_andold_interfaces
+  dependencies: Existing_NumPy_andstandardlibrary_only
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO_no_parallel_compute
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_actual_wall_seconds: 1800
+  maximum_stages: 64
+  maximum_retained_bytes: 134217728
+  maximum_actual_optimizer_updates: 512
+  maximum_HTTP_attempts: 0
+  maximum_new_native_arrays_or_models: 0
+  exhaustion: INCOMPLETE_retainall_no_reduced_seed_checkpoint_orproof_gate_no_cap_relaxation
+retention:
+  output: outputs/p1r_activity/wear_lag_training_sourcefree_v1
+  records: Source_versions_actualRED_failures_syntheticvectors_labels_IDs_gradients_tapes_states_Cexports_outputs_and_independentproofs
+  stores: Existing_ACTIVE_RESEARCH_STATE_source_register_EXPERIMENT_INDEX_only
+boundary: >-
+  Source-free instrument only. No native input/labels/features/parameters/
+  predictions/checkpoints/fits, DEV, reserved18to23, other datasets, HTTP, GPU,
+  hardware, paid services, external messages, quality or role novelty claim.
+  Negative679 remains terminal. Any new consumed-FIT comparison of CHRONOLOGICAL,
+  SORTED_VALUES and BASE_PADDED needs a separate frozen protocol after qualification.
