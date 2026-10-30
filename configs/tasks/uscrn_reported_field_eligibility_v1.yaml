@@ -1,0 +1,84 @@
+schema: autorole.uscrn-reported-field-eligibility.v1
+status: PROSPECTIVE_REPORTED_FIELD_SOURCE_ELIGIBILITY_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_source_eligibility_completion
+trigger:
+  evidence: outputs/p1r_activity/record_availability_sourcefree_instrument_v1/result.json
+  required_status: SOURCEFREE_RECORD_CLOCK_INSTRUMENT_QUALIFIED
+  reason: Clock_utility_does_not_recover_USCRN_arrival_history_or_rights_separate_reported_field_validation_from_native_actor_replay
+question: >-
+  Can the final derived USCRN air-temperature product legitimately support a
+  bounded offline validation of Gaussian-field spatial and temporal statistics,
+  while retaining its processing history and reported-value semantics?
+  This is different from treating archive event timestamps as local actor
+  availability. Verify actual use conditions and the relevant processing
+  contract before specifying any native development cohort.
+hypothesis:
+  candidate: Final_reported_values_may_support_reported_field_statistics_without_claiming_latent_truth_or_historical_online_availability
+  falsifier: Unacceptable_or_unverified_use_conditions_or_unknown_processing_units_versions_or_population_mapping_preclude_native_admission
+  mission_boundary: Field_statistics_validation_alone_is_not_a_role_contribution_native_policy_efficacy_int8_qualification_or_goal_completion
+admission:
+  allowed:
+    - Indexed693_sourcefree_proof_implementation_review_andnextdecision_metadata
+    - Already_retained692_official_contracts_andprior_metadata_without_source_payloads
+    - Official_primary_use_policy_dataset_metadata_and_temperature_ingest_processing_documents
+  prohibited: Native_observations_station_lists_coordinate_arrays_sample_rows_data_archives_livefeeds_models_predictions_labels_fits_or_evaluations
+  first: Preserve_all_existing_source_closures_anddistinguish_USCRN_from_USRCRN_and_equipment_periods
+  no_retry: Do_not_repeat692_failed_NCEI_ISO_endpoint_or691_failed_feedback_documents
+  no_inference: Missing_prior_consumption_or_successful_clock_tests_are_not_rights_freshness_or_sourcefit
+  services: Anonymous_public_documents_only_no_accounts_tokens_terms_acceptance_or_external_contact
+search:
+  maximum_queries: 4
+  frozen_queries:
+    - 'site:ncei.noaa.gov USCRN "Use Constraints" "no restrictions"'
+    - 'site:noaa.gov environmental data freely use copyright'
+    - 'site:ncei.noaa.gov USCRN "CRN_Ingest_Functional_Spec" temperature'
+    - 'site:ncei.noaa.gov USCRN temperature quality reprocessing'
+  primary_domains: [noaa.gov, ncei.noaa.gov, data.noaa.gov, repository.library.noaa.gov, catalog.data.gov]
+  snippets: Leads_only_not_contract_evidence
+documents:
+  maximum_host_HTTP_attempts: 4
+  maximum_body_bytes_per_attempt: 6291456
+  maximum_total_body_bytes: 25165824
+  timeout_seconds_per_attempt: 18
+  automatic_redirects: false
+  retain: Exact_URL_status_headers_complete_or_capped_body_SHA_toolversions_extractions_failures_and_document_revision
+  identified_new_primary_lead: https://www.ncei.noaa.gov/pub/data/uscrn/documentation/program/CRN_Ingest_Functional_Spec.pdf
+contract:
+  required:
+    - Actual_dataset_use_conditions_attribution_liability_and_revision_expectations_no_blanket_government_license_assumption
+    - Archive_is_final_reported_derived_product_not_a_historical_asof_reception_stream
+    - Exact_temperature_input_channels_aggregation_QC_missingness_and_any_cross_time_future_dependencies
+    - Program_CRX_VN_vs_product_algorithm_version_vs_equipment_calibration_history_distinct
+    - Separate_physical_sampling_clock_end_of_period_UTC_and_actor_available_at_unknown
+    - USCRN_only_population_network_and_equipmentperiod_eligibility_before_any_roster_or_station_records
+    - Colocated_redundant_channels_not_independent_spatial_nodes_or_groundtruth_repetitions
+    - Pairwise_and_innovation_statistics_need_masks_training_only_fits_andnative_validation_not_only_marginal_similarity
+    - Physical_geometry_network_edges_and_consumed_information_distinct_no_measured_radio_or_energy_inference
+    - Spatial_scale_density_weather_dependence_andstationyear_grouping_not_automatic_statistical_independence
+decision:
+  unqualified: Retain_unknown_fields_no_native_admission_or_newmechanism
+  supported_partial: At_most_one_explicitly_frozen_bounded_source_metadata_or_development_admission_specification_before_values
+  source_spec_must_name: Exact_resources_units_fields_date_node_group_rules_limits_rights_gate_causal_cuts_retention_andno_fresh_confirmation_claim
+  no_native_replay: Clock_utility_success_does_not_allow_available_at_equals_event_time_or_final_QC_at_original_decision_time
+  no_goal_redefinition: Full_owner_goal_mechanism_comparisons_native_confirmation_int8_costs_andpublication_evidence_remain_required
+verification:
+  independent: Bounded_primary_rights_processing_and_taskclaim_boundary_review
+  numeric_claims: Source_fields_units_comparator_direction_andartifact_hashes
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_native_arrays_or_models: 0
+  maximum_numerical_task_cases: 0
+  exhaustion: INCOMPLETE_retainall_no_gate_or_budget_relaxation
+retention:
+  output: outputs/p1r_activity/uscrn_reported_field_eligibility_v1
+  stores: Existing_ACTIVE_RESEARCH_STATE_EXPERIMENT_INDEX_and_source_register_only
+  records: Primary_conditions_processing_claimboundary_matrix_review_decision_andexplicit_nextspec
+boundary: Eligibility_review_only_no_native_values_freshness_actoravailability_role_int8_physical_orpaper_claim.

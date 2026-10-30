@@ -1,4 +1,27 @@
 research_sources:
+  record_availability_sourcefree_693:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/record_availability_sourcefree_instrument_v1/result.json
+    proof: outputs/p1r_activity/record_availability_sourcefree_instrument_v1/qualification_proof.json
+    implementation_commit: 7b2832f7887c9aecff7e016df8fbdf84b6e173c1
+    static_review: outputs/p1r_activity/record_availability_sourcefree_instrument_v1/static_review.json
+    resolution: outputs/p1r_activity/record_availability_sourcefree_instrument_v1/review_resolution.json
+    scope: Ordinary_sourcefree_record_availability_revision_integrity_utility_only_no_native_source_admission
+    count_source_fields: qualification_proof.json_focused_tests_independent_reference_queries_pack_record_rows_permutation_orders_permutation_queries_badview_leak_counterexamples_synthetic_input_row_charge_conservative_total_query_charge_units_tests_queries_rows_orders_queries_cases_chargedrows_chargedqueries
+    focused_tests: 17
+    independent_exact_queries: 95
+    pack_record_rows: 17
+    permutation_orders: 24
+    badview_counterexamples: 2
+    charged_input_rows: 49
+    conservatively_charged_queries: 442
+    HTTP_attempts: 0
+    optimizer_updates: 0
+    native_values_admitted: false
+    native_pilots_admitted: 0
+    supported: Availability_before_revisionconflict_resolution_withdrawal_noresurrection_latestevent_age_andcanonical_snapshot_integrity_on_frozen_syntheticcases
+    limits: Caller_clock_andrevisionprovenance_assumed_no_nativearrivalhistory_rights_sourcefit_sharedint8_role_orphysicalquality_qualification
+    next: configs/tasks/uscrn_reported_field_eligibility_v1.yaml
   uscrn_primary_contract_692:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/uscrn_primary_source_contract_v1/result.json
