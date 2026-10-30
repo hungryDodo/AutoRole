@@ -1,0 +1,147 @@
+schema: autorole.wear-paid-temporal-bins-fit-loro.v1
+date: '2026-10-29'
+status: PROSPECTIVE_NEW_CONSUMED_FIT_RECORDING_HELDOUT_COMPARISON_NOT_EXECUTED
+prerequisite:
+  config: configs/tasks/wear_paid_temporal_bins_sourcefree_v1.yaml
+  result: outputs/p1r_activity/wear_paid_temporal_bins_sourcefree_v1/result.json
+  implementation_commit: 202f4114cbdcf2869d1b433556b92eb5d9c69fdd
+question: >-
+  Do four chronological bins of already-paid local history support better deployed
+  recording-held-out activity prediction than padded summary and sorted-triplet-bin
+  representations at the same fixed shared head and training budget?
+classification: Exploratory_development_on_previously_consumed_FIT_recordings_notfresh_confirmation
+new_factor: Representation_only_original_q18_preserved_plus16new_codes_same34dim_head
+not_reopening: Original85of384_andnew96of288_failures_andtheir_thresholds_recipes_remain_terminal
+
+admission:
+  existing_index: Authenticate_only_relevant_parent670_prepared_traces_features_metadata_and675_sourcefree_certificate
+  allowed_values: >-
+    Only existing original eight FIT prepared m0to1_n0to3.trace records, features.npz,
+    FIT_training.npz q/y/ids and their manifests/proofs. Trace record468bytes contains
+    originalq18 plus402byte_paid_state plus48byte_costs;extract402bytes[18:420].
+    Authenticate every admitted file SHA andsize against the existing evidence index
+    before decoding. Recompute q18 and require equality to both trace and master.
+  forbidden: ALL_CSV_events_newraw_downloads_old_native_model_parameters_predictions_DEV_RESERVED18to23_otherdatasets_HTTP_GPU_hardware
+  exposure: All_eight_recordings_ALREADYconsumed_no_claim_of_unseen_people_orindependent_confirmation
+  rights: CC_BY_NC_SA4_local_noncommercial_derivatives_only_no_data_or_models_inGit_orunapproved_redistribution
+  immutable: Preserve_original_raws_sources_masks_labels_nullclass19classes_andall_closed_boundaries
+
+fixed_data:
+  recording_order: [17, 2, 15, 11, 16, 14, 10, 6]
+  original_master_rows: 196408
+  original_readout_targets: 24551
+  node_order: [right_arm, right_leg, left_leg, left_arm]
+  mode_order: [FULL, CHEAP]
+  flatten: Recording_then_readout_then_mode_then_node_matching_original_master
+  history: Existing_paid100tick_int8_ring_andvalidmask_no_unpaid_beforewindow_orcrossblock_context
+  timing: Existing10000row_reset_first99unscored_readouts99plus50k_FULL_everytick_CHEAP_tickmod10eq9
+  unavailable: Attempt_AND_sourcefinite_triple_mask_no_imputation_source10_empty_leftarm_retained_no_physicaldropoutclaim
+  families: [SUMMARY_PADDED, TEMPORAL, SORTED]
+  transform: Exact_qualified202f4114_34code_transform_no_bin_window_feature_scaler_quantizer_changes
+  actor_exclusions: IDs_labels_future_absolute_tick_nodeID_modeID_oroutsidewindow_context
+
+folds:
+  rule: Eight_folds_each_hold_out_one_recording_all_its_modes_nodes_andtargets
+  holdout_order: [17, 2, 15, 11, 16, 14, 10, 6]
+  training: Remaining_seven_recordings_concatenated_in_original_recording_order
+  no_validation_orselection: Fixed_recipe_no_early_stopping_checkpointhunting_orhyperparameter_search
+  weights: Equal_recording_mass_times_inverse_global_classfrequency_using_trainingfold_labels_ONLY_normalize_meanone
+  zero_classes: Keep19outputs_even_if_a_trainingfold_has_noexample_ofaclass
+  interpretation: Recordingheldout_not_freshperson_generalization_repeatedsession_identity_notfullyqualified
+
+models:
+  number: 72
+  architecture: Fixed34_32ReLU6_19_shared_across_allfour_nodes_andboth_modes_withineach_fold_family_seed
+  seeds: [17, 29, 43]
+  pairing: Same_PCG64_initializer_andpostinitializer_batchtape_per_fold_seed_forallthree_families
+  initializer: W1_normal0_sd1oversqrt34_b1zero_W2normal0_sd1oversqrt32_b2zero
+  sampler: PCG64_uniformreplacement512_perstep_no_heldout_rows
+  updates_per_model: 4000
+  checkpoint_chunks: Eight500update_chunks_params_moments_velocity_andRNG_preserved
+  optimizer: Adam_lr0point003_beta0point9_0point999_eps1e-8_clipglobal5_halfL2_1e-4_Wonly
+  objective: Float64_weighted_arithmeticmean_stable_softmaxCE_plus_halfL2_Wonly
+  no_QAT_orwarmstart: Fresh_fixed34_float_PTQ_models_not_674_trainingoperator_rescue
+  quantizer: Existing_symmetric127_Q30_ReLU6_INT8_mlp_no_retuning
+
+evaluation:
+  deployment: Compile_all72_C_heads_andrequire_C_Python_independent_INT32_exact_on_allheldout_localvectors
+  probabilities: Stable_softmax_of_C_accumulators_times_bound_outputscale
+  shadow: Genuine_unquantized_fixed34_parameters_bound_to_the_same_export_checkpoint
+  local: Allfour_nodes_separately_no_node_selection_orclassfilter
+  fusion: Coverageweighted_mean_of_allfour_posteriors_using_original_q18_feature15_allzero_uniform19_andsecondary_equalmean
+  classes: Fixed19_macroF1_zero_division0_firstclass_argmax_NLL_floor1e-12nats_BrierSUM
+  primary: >-
+    For each recording and family compute deployed coverageweighted-fusion macroF1,
+    average equally over FULL and CHEAP and over the three paired seeds. For each
+    control separately compute recording-level TEMPORAL minus control. Positive
+    improvement favors TEMPORAL; all eight recordings receive equal aggregate weight.
+  representation_gate: Both_control_contrasts_mean_improvement_ge0point02_macroF1_andatleast6of8_strictlypositive_recording_differences
+  uncertainty: Fixed_PCG64_seed67517_2000_paired_recording_block_bootstrap_resamples_percentile95CI_descriptive_no_significance_orpopulation_confirmation_claim
+  bootstrap_details: >-
+    One common PCG64(67517) int64 indices[2000,8] tape for both contrasts;
+    percentile2point5_97point5 with linear interpolation. Conditional on the eight
+    stored LORO differences only. Overlapping training folds and unresolved repeated
+    sessions prevent retraining or population uncertainty interpretation.
+  fidelity: All864_family_seed_recording_mode_predictor_records_4locals_pluscoverageweighted_andequal_required_FPshadowminusINT8_F1loss_le0point01_andINT8minusFPshadow_NLLincrease_le0point05nats
+  secondary: Allpaired_NLL_Brier_F1_byrecording_mode_node_fusion_seed_andfloat_vsINT8_retained_no_secondary_rescue_ofprimary
+  attribution: Comparator_specific_representation_support_not_isolated_order_causality_orrole_resource_necessity
+
+independent_checks:
+  transform: All34codes_andoriginalq18_forall196408records_against_separate_scalar_reference_withno_newproducer_imports
+  data: Exact_master_q18_y_ids_flatten_alignment_trace_validmask_andalltargets_retained
+  optimizer: Every500step_checkpoint_all72models_params_moments_velocity_batchindices_andRNG_replayed_independently_float_tolerance1e-12_reportbitexact
+  export: Reconstruct_weights_biases_scales_Q30_headers_andall_INT32_outputs_exact
+  metrics: All864_fidelityrecords_allprimary_andsecondary_metrics_andpaired_recording_bootstrap_recomputed
+  invalid: Retainfailure_fixinstrument_withinprotocol_before_furtherinference_no_rawresult_overwrite_or_evaluation_boundary_change
+
+decisions:
+  budget_exhausted: INCOMPLETE_retain_allwork_no_reduced_fold_seed_family_gate_or_subset_conclusion
+  negative: Representation_gatefails_close_THIS_fixed34_fourbin_representation_recipe_no_bin_seed_step_weight_shadow_gate_quantizer_orparticipant_rescue
+  partial: Representation_gatepasses_but_anyfidelityfails_record_comparative_deployed_development_gain_only_baselineNOT_QUALIFIED
+  positive: Bothgatespass_record_development_perception_prerequisite_only_requires_new_costedrole_mechanism_protocol_beforepolicy_orfreshconfirmation
+  heldouts: This_task_NEVER_opens_DEV_RESERVED18to23_evenifpositive
+  full_goal: Conventional_local_baseline_notpaper_contribution_rolecausalmechanism_nativeconditions_density_completecosts_andfreshconfirmation_still_required
+
+costs:
+  count: All_sensing_attempts_observed_invalid_rows_402byte_paid_history_originalq18_decoder_bins_sorting_head_andfusion_calls
+  shared_head: 1696_denseMAC_1900_integerweightbias_bytes_plus4byte_Q30_constant_perlocalhead_proxy_only
+  extra_payload: AppendedTEMPORAL112_SORTED415byte_arraypayload_plus_common400byte_historydecode_andhostABI_objects_explicitlyreported_notmeasuredtargetRAM
+  fusion_boundary: Central_comparison_consumes_allfour_local_posteriors_no_unpaid_informationflow_orwire_resource_advantage_claim
+  excluded_claims: No_measured_cycles_physical_clock_radio_energy_density_orcomplete_resource_frontier_from_this_qualityprobe
+resources:
+  executor: Rootserial_thread1_nice19_idleIO_workers_static_only
+  per_stage_wall_seconds: 25
+  per_process_memory_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_memory_PSI_avg10_percent: 0.1
+  maximum_stages: 1024
+  maximum_actual_optimizer_updates: 576080
+  maximum_actual_wall_seconds: 7200
+  maximum_new_retained_bytes: 2147483648
+  maximum_HTTP_requests: 0
+  pretraining_feasibility: >-
+    After admitted feature preparation, reserve complete producer, independent replay,
+    evaluation andretention before continuing. Time the first planned 500update producer
+    and500update independent prefix (these are preserved planned updates, not extra fits).
+    Estimate remaining time from their measured elapsed time plus preparation already
+    consumed and a 25percent execution reserve; if it exceeds the actual7200second
+    campaign bound, record INCOMPLETE before further training, without changing the
+    scientific gates. Same requirement for projected retained bytes andstage count.
+  stage_plan: >-
+    At most80 preparation/featureproof stages using bounded rootserial groups; producer
+    288 stages of two preserved500update chunks; independent288 stages of1000updates
+    checking both500step checkpoints;72 export/evaluation and72 metricreplay stages;
+    24 sharedbatchtape/data stages;at most40 admission/feasibility/aggregation/validation
+    stages. Total planned864 stages <=1024; never parallel numerics or relax25second cap.
+  retention_reserve: >-
+    Uncompressed principal payload1247284704bytes:24 sharedint64 batchtapes393216000B,
+    576 producer12arraycheckpointpayloads24150528B,288 independentcheckpointpayloads
+    12075264B,3familyfeatures20033616B,paidstates78956016B,Ccosts47137920B,
+    floatandINT8probabilities537372288B,CINT32outputs134343072B. Reserve remaining
+    2GiB for sources commands binaries metadata andproofs before training; compression
+    is not required for this estimate andno intermediate evidence deletion is allowed.
+retention:
+  output: outputs/p1r_activity/wear_paid_temporal_bins_fit_loro_v1
+  records: All_config_sources_commands_raw_positive_negative_failed_checkpoints_shared24batchtapes_predictions_Coutputs_costs_andindependent_proofs
+  stores: Existing_ACTIVE_state_source_register_and_EXPERIMENT_INDEX_only
+  Goal: Remains_ACTIVE_after_any_development_outcome

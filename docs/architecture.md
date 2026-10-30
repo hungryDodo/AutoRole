@@ -472,6 +472,14 @@ surrogate; it does not differentiate the discontinuous integer objective.
 Training variables and optimizer state remain float64. Synthetic qualification
 does not establish native quality or a role/resource benefit.
 
+`data/wear_temporal_bins.py` and `models/wear_temporal_bins.c` consume canonical
+402-byte paid-history snapshots and preserve the original 18 features while adding
+16 chronological-bin, sorted-triplet-bin, or zero-padding codes. The C CLI streams
+snapshots and writes 34 feature bytes plus separately scoped operation counters.
+`models/wear_temporal_training.py` trains the fixed 34-32-ReLU6-19 host graph using
+the existing float objective and integer exporter. These are sourcefree-qualified
+baseline instruments; native recording comparisons require their frozen task protocol.
+
 Host code provides dataset adapters, simulation, training, quantization, export, capacity checks,
 and evidence validation. The nRF52840 firmware provides the shared local int8 runtime, bounded
 mailbox, role schedule, UART relay protocol, and optional direct-radio build path.
