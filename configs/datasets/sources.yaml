@@ -1,4 +1,32 @@
 research_sources:
+  casas_integer_native_cost_712:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/casas_integer_native_cost_v1/result.json
+    status: COMPLETE_EXACT_NATIVE_CONVENTIONAL_COST_BASELINES_ONLY
+    scope: Consumed_native_exact_integer_baseline_cost_experiment_not_task_orrole_gain
+    days: 14
+    ticks: 120960
+    nodes: 31
+    control_scope_pairs: 8
+    all31_C_score_values: 164989440
+    K2_C_score_values: 10644480
+    selected_Python_bigint_values: 2661120
+    K2_MACs:
+      dense37: 98461440
+      fold6: 15966720
+      incremental6: 1141371
+      memo_fold6: 1795134
+    all31_incremental_MACs: 9422160
+    offload_TX_RX_each_bytes: 294266
+    offload_aggregate_B12_overflow_ticks: 9647
+    activity_label_reads: 0
+    float_model_JSON_decodes: 0
+    fits: 0
+    optimizer_updates: 0
+    host_HTTP_attempts: 0
+    hardware_operations: 0
+    limits: Only_original_authenticated_HIST_integer_headers_andalready_consumedFIT_Nov5to18_ON_OFF_members120960x31;twoNPZmembers_no_labels_floatmodelJSON_DEV_R3_otherhomes_orclosedqualityoutcomes;alloldclosuresintact. Exactnumeric_andcanonicalpacketcomparison_to_originalC_notnewtaskquality;all31privateoutputduty_offloadgatewayextraq6_information_andB12overflow_explicit;logicalMACs_notphysicalradio_energy_latency_orpeakRAM.
+    next: Use the completed native integer cost frontier to admit one distinct paid-information/action mechanism, rather than another inference-call quota or instrument-qualification chain. First specify the actual task loss, locally available information, paid acquisition/report and slower persistent transition; identify an operation that is not exact compilation or renaming of cached direct state. Compare at most three concrete mechanisms under identical consumed splits, histories, capacities, update rates, seeds and evaluator, including ID-folded, memoized, incremental and raw-feature offload controls at their measured logical costs. The next native paired pilot must test a causal task/resource effect, with cross-node and own-history cuts, and charge all standby history, reports, receiving, switching and gateway state; all31 outputs and offloaded q6 are extra information unless explicitly matched. Check closest primary methods only when they decide that concrete operation. Do not reopen CASAS HIST quality, 706 capture, 709 WEAR or 711 scalar recipes by thresholds, new fees, subset selection or renamed state. Keep DEV/R3/otherhomes and all closed outcomes closed; freeze fresh confirmation only after a new mechanism has passed its consumed-data pilot. Full publication Goal remains ACTIVE_UNMET.
   integer_change_certificate_711:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/integer_change_certificate_v1/result.json

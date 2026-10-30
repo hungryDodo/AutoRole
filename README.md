@@ -13,6 +13,7 @@ existing evidence/source records; see [local integration](docs/researchops.md).
 
 - [AGENTS.md](AGENTS.md): the only mandatory agent startup file.
 - [Architecture](docs/architecture.md): current code and deployment boundary.
+- [Repository map](docs/repository_map.md): navigation across maintained code, entry points, and evidence boundaries.
 - [Datasets](docs/datasets.md): source, license, and preprocessing notes.
 - [Evidence](docs/evidence.md): result retention and index validation.
 - [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
