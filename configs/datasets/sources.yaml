@@ -1,4 +1,27 @@
 research_sources:
+  uscrn_reported_field_eligibility_694:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/uscrn_reported_field_eligibility_v1/result.json
+    contract: outputs/p1r_activity/uscrn_reported_field_eligibility_v1/contract_matrix.json
+    qualification: outputs/p1r_activity/uscrn_reported_field_eligibility_v1/document_qualification.json
+    review: outputs/p1r_activity/uscrn_reported_field_eligibility_v1/static_review.json
+    scope: Partial_official_reportedfield_useconditions_andrevisions_only_no_native_admission
+    count_source_fields: result.json_HTTP_attempts_retained_host_body_bytes_search_queries_browser_document_views_qualified_raw_host_documents_qualified_browser_primary_documents_qualified_complete_PDF_documents_units_attempts_bytes_queries_views_documents_documents_PDFs
+    HTTP_attempts: 4
+    retained_host_body_bytes: 37163
+    search_queries: 4
+    browser_document_views: 3
+    qualified_raw_host_documents: 1
+    qualified_browser_primary_documents: 1
+    qualified_complete_PDF_documents: 0
+    rights: Publishedcitation_publicdownload_liability_conditions_support_scoped_futurecatalogmetadata_read_inference_not_blanketlicense_oralllinkedassets
+    retention_gap: Browser_fullprimarytext_only_no_rawproviderHTML_status_headers;hostandbrowsercounters_separate
+    processing: Final_at_access_derivedvalues_mayrevise_exacttemperaturemethod_andnetworkequipmentperiod_population_unqualified
+    availability_lead: Dailyhourly_NOAAPORT_updates_described_unvisited_not_actorarrivalproof
+    native_values_admitted: false
+    native_pilots_admitted: 0
+    optimizer_updates: 0
+    next: configs/tasks/uscrn_station_catalog_metadata_v1.yaml
   record_availability_sourcefree_693:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/record_availability_sourcefree_instrument_v1/result.json
