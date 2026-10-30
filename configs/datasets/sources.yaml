@@ -1,4 +1,29 @@
 research_sources:
+  beaco2n_contract_to_pilot_697:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/beaco2n_contract_to_pilot_decision_v1/result.json
+    proof: outputs/p1r_activity/beaco2n_contract_to_pilot_decision_v1/primary_proof.json
+    contract: outputs/p1r_activity/beaco2n_contract_to_pilot_decision_v1/contract_matrix.json
+    review: outputs/p1r_activity/beaco2n_contract_to_pilot_decision_v1/static_review.json
+    fragment_resolution: outputs/p1r_activity/beaco2n_contract_to_pilot_decision_v1/fragment_classification_resolution.json
+    scope: Source_to_nativepilot_decision_NOT_ADMITTED_no_nativeprotocol_orcatalogrequest
+    count_source_fields: primary_proof.json_search_queries_HTTP_attempts_primary_document_attempts_metadata_HTTP_attempts_retained_host_body_bytes_complete_PDF_files_complete_document_pages_complete_returned_HTML_fragments_units_queries_attempts_attempts_attempts_bytes_PDFfiles_physicalpages_fragments
+    search_queries: 4
+    HTTP_attempts: 4
+    primary_document_attempts: 4
+    metadata_HTTP_attempts: 0
+    retained_host_body_bytes: 5533048
+    complete_PDF_files: 1
+    complete_document_pages:
+    - 15
+    complete_returned_HTML_fragments: 1
+    rights: ArticleCCBY3_only_currentdatasetconditions_unknown_no_prohibition_inferred
+    processing: Wholehour_startlabel_notavailable_at_historical_sharedmet_reference_posthoc_dependencies_not_currentversion_binding
+    population: Historical_nominalGMP343_not_currenteligible_nodeperiods_orindependentgroups
+    native_observations_admitted: false
+    native_pilots_admitted: 0
+    optimizer_updates: 0
+    next: configs/tasks/fesstval_contract_to_pilot_decision_v1.yaml
   uscrn_reported_field_methods_696:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/uscrn_reported_field_methods_v1/result.json
