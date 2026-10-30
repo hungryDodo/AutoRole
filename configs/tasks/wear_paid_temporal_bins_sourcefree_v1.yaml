@@ -1,0 +1,137 @@
+schema: autorole.wear-paid-temporal-bins-sourcefree.v1
+status: PROSPECTIVE_SOURCEFREE_INSTRUMENT_ONLY_NOT_EXECUTED
+date: '2026-10-29'
+kind: New_bounded_history_representation_contract_after_negative_training_operator_intervention
+parent_result: outputs/p1r_activity/wear_integer_forward_training_fit_intervention_v1/result.json
+
+scientific_question: >-
+  Can a small shared integer readout expose coarse chronological structure already present
+  in a paid local 100-tick ring, beyond the existing 18 summary features and a matched
+  order-discarding representation? This task qualifies the instrument on synthetic inputs
+  only. It does not answer the native-quality question or admit native fits.
+hypothesis_for_later_separate_protocol: >-
+  Appending four chronological bins of observed axis means and occupancy will improve
+  recording-held-out FIT activity quality over both padded summary and sorted-history
+  controls with the same shared 34-32ReLU6-19 head. This is a new representation hypothesis,
+  not reopening the failed 18-dimensional training schedule or claiming role novelty.
+rejected_diagnostic: >-
+  Exact-key collision entropy is not the next gate: high-dimensional unique keys do not
+  establish representation sufficiency or diagnose the value of temporal order.
+
+admitted_inputs:
+  source_code: Existing_public_frontend_training_quantizer_kernel_andtests_only
+  evidence_metadata: Parent674_result_andsource_provenance_JSON_without_loading_native_arrays
+  numeric: Explicit_synthetic_100tick_int8_triplets_andvalidity_only
+closed_inputs:
+  - ALL_native_CSV_events_traces_preparedNPZ_masterNPZ_parameters_orpredictions
+  - ALL_DEV_RESERVED18to23_andall_other_dataset_values
+  - HTTP_new_downloads_GPU_hardware_andauthor_code_execution
+immutable_boundaries:
+  - Original85of384_andnew96of288_fidelity_failures_stay_terminal_for_their_own_tasks
+  - No_step_seed_quantizer_shadow_gate_class_window_orparticipant_rescue
+  - No_native_admission_from_sourcefree_success
+
+instrument:
+  window: 100
+  axes: 3
+  input_codes: Signed_int8_minus127_to127_observed_triplets_invalid_payload_zeroized
+  validity: Explicit_100bit_semantic_mask_no_missing_value_imputation
+  source_clock: Logical_ticks_only_not_physical_online_availability
+  paid_history: Only_current_local_ring_all_sensing_attempts_andstate_storage_remain_paid
+  causal_order: Oldest_to_newest_reorder_using_next_tick_mod100_never_absolute_tick_as_feature
+  reset: Clear_ring_on_existing_exogenous_10000tick_block_boundary_no_crossblock_context
+  q18: Reuse_original_frontend_features_exactly_including_original_mean_absolute_successive_difference
+  bins: [[0, 25], [25, 50], [50, 75], [75, 100]]
+  mean: Per_axis_sum_over_observed_slots_divided_by_observed_count_round_half_away_fromzero
+  empty_bin: Three_zero_mean_codes_andzero_occupancy_explicit_mask_semantics
+  occupancy: Round_half_away_fromzero_127_times_observed_count_divided_by25
+  appended_layout: Bin_major_each_mean_x_mean_y_mean_z_occupancy_16_int8_codes
+  feature_dimension: 34
+  families:
+    SUMMARY_PADDED:
+      value: Original_q18_followed_by16_literal_zeros
+      role: Same_head_shape_control_for_added_representation
+    TEMPORAL:
+      value: Original_q18_followed_by16_codes_from_chronological_paid_ring
+      role: Coarse_order_sensitive_representation_candidate
+    SORTED:
+      value: >-
+        Keep_original_q18_andrelative_validmask. Signed_lexicographically_sort_observed
+        3axis_triplets_as_tuples_then_reassign_in_that_order_to_the_original_observed
+        chronological_slots;invalid_slots_remainzero. Compute_the_same16_bin_codes.
+      role: >-
+        Matched_raw_paid_history_head_dimension_andoccupancy_control_discarding
+        additional_order_beyond_original_q18;original_q18_already_contains_order_sensitive
+        absolute_differences_so_this_does_not_test_all_possible_temporal_information.
+  actor_exclusions: Labels_personID_bodysiteID_modeID_absolute_tick_future_oroutside_window_context
+  original_feature_reuse: Do_not_modify_original18dimensional_APIs_oranyold_artifacts
+
+shared_head:
+  architecture: Fixed34_32ReLU6_19_sameweights_across_nodes_modes_andall_familycases_within_a_fit
+  family_training: Separate_models_per_family_in_any_future_native_comparison_not_shared_between_families
+  training_instrument: New_fixed34_float_PTQ_path_reusing_generic_loss_andquantizer_semantics
+  old_failed_operator: No_warmstart_or_reuse_of674_candidate_training_as_a_rescue
+  quantizer_and_runtime: Existing_signed127_Q30_INT8_MLP_export_andC_kernel_unchanged
+  role: Conventional_baseline_instrument_not_newpersistent_rolemechanism
+
+sourcefree_checks:
+  deterministic_cases:
+    - All_invalid_andvalid_zero_codes_are_distinguished
+    - All_valid_constant_positive_negative_andmixed_axis_triplets
+    - Halfaway_rounding_positive_negative_ties_andfull_scale_extremes
+    - Each_bin_boundary_mask_gap_sparse_CHEAPpattern_andfullyempty_bin
+    - Ring_wrap_reset_andreadout_endpoints99_149_block9999
+    - Temporal_order_changes_with_same_multiset_andsame_validmask
+    - Sorted_control_invariant_to_permutation_ofobserved_triplets_when_original_q18_held_fixed
+    - Reversal_pair_same_recomputed_q18_multiset_mask_andSORTED_output_butdifferent_TEMPORAL_output
+    - Original_q18_matches_existing_frontend_includingnonadjacent_observed_differences
+  independent: Separate_scalar_reference_without_importing_newproducer_transform
+  transform_parity: All34featurecodes_exact_C_Python_andindependent_reference
+  optimizer_qualification: Initialization_batchtape_float_loss_gradient_Adam_checkpoint_resume_exact_on_synthetic_only
+  gradients: Deterministic_finite_differences_away_fromReLU6_knots_against_float_objective
+  export: Synthetic_34dim_models_C_Python_andindependent_INT32_exact_with_bound_headers_codes_scales
+  failure: Stop_on_any_semantic_parity_optimizer_orbinding_failure_retain_RED_andfix_before_native_admission
+
+cost_contract:
+  model_dimensions: Record_source_shapes_andderive_MAC_parameter_andscale_bytes_no_measuredcycle_claim
+  history: Existing402serialized_state_bytes_plusanyadditional_scratch_explicitly_accounted
+  transform: Count_slot_visits_integer_sums_divisions_sort_comparisons_moves_andtemporary_storage
+  controls: Include_SORTED_preprocessing_work_andSUMMARY_padding_no_unpaid_actor_context
+  scope: >-
+    Sourcefree operation andstorage counts only. Native task quality, wire format,
+    receiver computation, physical time, radio andenergy require separate matched evidence.
+
+later_native_design_requirements_not_admission:
+  units: Eight_originalFIT_recordings_only_each_held_out_once_fromtraining_allfour_nodes_andboth_modes_retained
+  evaluation: Paired_recording_level_comparisons_no_window_node_orseed_pseudoreplication
+  controls: Allthree_families_sameinitialization_batchtapes_steps_optimizer_head_andquantizer
+  weighting: Recompute_participantclass_weights_from_each_training_fold_only_no_heldout_label_leakage
+  frozen_before_values: Exact_fold_assignments_seeds_budget_primaryeffect_gates_andall_fidelity_checks
+  prior_evidence: Oldfits_descriptive_only_no_infold_training_as_generalization_comparator
+  interpretation: >-
+    TEMPORAL outperforming both controls supports this chronological-bin representation
+    over these two specified representations. SORTED compresses its multiset differently;
+    this comparison alone does not isolate temporal order as the cause or show necessity.
+  evidence_status: Previously_consumed_FIT_recordings_only_development_notfreshconfirmation
+  all_heldouts: DEV_RESERVED_and18to23_remainclosed_even_after_a_future_FITonly_positive
+  no_auto_campaign: Native_training_requires_its_own_frozen_protocol_after_instrument_qualification
+
+budget:
+  executor: Root_serial_thread1_nice19_idleIO_no_parallel_numerics
+  per_stage_wall_seconds: 25
+  per_process_memory_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_memory_PSI_avg10_percent: 0.1
+  maximum_stages: 96
+  maximum_actual_wall_seconds: 3600
+  maximum_new_retained_bytes: 134217728
+  maximum_synthetic_windows: 1024
+  maximum_training_updates_total: 800
+  maximum_HTTP_requests: 0
+  workers: Static_disjoint_authoring_orreview_only
+outputs:
+  directory: outputs/p1r_activity/wear_paid_temporal_bins_sourcefree_v1
+  retention: Append_only_config_source_commands_logs_failures_synthetic_inputs_outputs_andindependent_proofs
+  index: Existing_EXPERIMENT_INDEX_jsonl_only
+  result: Qualified_orfailed_sourcefree_instrument_no_native_quality_orpaperready_claim
+  goal: FullpublicationGoal_stays_ACTIVE_after_this_prerequisite
