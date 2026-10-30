@@ -1,5 +1,6 @@
 schema: autorole.integer-change-certificate.v1
 status: prospective_closest_work_and_ONE_bounded_sourcefree_correctness_cost_probe
+prospective_recipe_clarification: Before_host_documents_model_generation_or_numeric_work_define_inclusive_integer_draws_andindependent_tick0;no_seed_architecture_profile_threshold_orbudget_change
 parent: outputs/p1r_activity/conserved_permissions_route_review_v1/result.json
 question: Can_a_conventional_discrete_bound_safely_reuse_the_actual_integer_classifier_argmax_and_save_work_beyond_exact_memoization_andincremental_inference
 scope:
@@ -33,13 +34,13 @@ proof:
 fixtures:
   architecture: [18, 32, 19]
   bank_seeds: [71117, 71129, 71143]
-  generator: PCG64_integer_W1uniform_minus3_to3_b1minus64_to64_W2minus4_to4_b2minus32_to32_M2^24_w1scale6div64_outputscale1
+  generator: PCG64_in_order_integers_low_high_W1[-3,4)_b1[-64,65)_W2[-4,5)_b2[-32,33)_M2^24_w1scale6div64_outputscale1
   profiles: {balanced: b2_unchanged, margin: add512_to_class0_bias_before_any_values}
   streams: [repeat16, dense_jitter, sparse_jitter, independent]
   ticks_per_stream: 256
   input_bounds: [-127, 127]
-  stream_recipe: Shared_tape_per_seed_andprofile_initial_uniform_minus8to8;repeat16_new_uniform_minus8to8_every16ticks;dense_jitter_everycoordinate_uniform_minus1to1_eachstep_clipped;sparse_jitter_one_uniform_coordinate_plus_random_sign_eachstep_clipped;independent_allcoordinates_uniform_minus127to127
-  stream_seed: bank_seed_plus100000_times_stream_index_plus1_no_profile_specific_draws
+  stream_recipe: Shared_tape_between_biasprofiles;repeat_dense_sparse_tick0_integers[-8,9);repeat16_redraw_atpositive_multiples16;dense_steps1plus_integers[-1,2)_allcoordinates_clipped;sparse_steps1plus_one_uniform_coordinate_then_sign_2timesintegers[0,2)minus1_clipped;independent_integers[-127,128)_allcoordinates_EVERYtick_including0_no_small_initial_draw
+  stream_seed: bank_seed_plus100000_times_parenthesized_stream_index_plus1;stream_indices0to3_in_list_order
   main_cases: 24
   total_main_rows: 6144
   no_selection: Allseeds_profiles_streams_retained_no_newbias_scale_threshold_stream_orbudget_rescue
