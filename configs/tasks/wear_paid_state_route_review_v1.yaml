@@ -1,0 +1,74 @@
+schema: autorole.wear-paid-state-route-review.v1
+status: PROSPECTIVE_PRIMARY_METHODS_AND_ROUTE_REVIEW_NOT_EXECUTED
+owner_goal: Full_publication_Goal_ACTIVE_not_diagnostic_or_baseline_completion
+trigger:
+  result: outputs/p1r_activity/wear_lag_fit_loro_v2/result.json
+  independent: outputs/p1r_activity/wear_lag_fit_loro_v2/independent_aggregation.json
+  diagnosis: outputs/p1r_activity/wear_lag_fit_loro_v2/diagnosis.json
+  costs: outputs/p1r_activity/wear_lag_fit_loro_v2/cost_accounting.json
+  facts: >-
+    Fixed684recipe is closed: CHRONOminusSORTED macroF1 gain0.022496771000605785,
+    8of8 positive, passes; CHRONOminusBASE gain0.019044696431517398,7of8,
+    below0.02;127of864 fidelity rows fail. FP64 gains0.020480220862035693
+    versusSORTED and0.018934818434173037 versusBASE also do not pass both
+    representation gates. Do not infer quantization-only failure or universal
+    absence of temporal value. These are consumed-FIT development facts.
+question: >-
+  Which persistent role/resource mechanism can be distinguished from matched
+  generic state, direct fusion, event-triggered control and exact compilation,
+  with actually acquired history and paid information transfer? Identify one
+  bounded decisive probe rather than another feature or threshold sweep.
+admission:
+  allowed: Indexed684_result_independent_aggregation_diagnosis_cost_and_guard_metadata_and_committed_source_interfaces_only
+  historical: Targeted_indexed_closest_work_metadata_and_primary_PDFs_relevant_to658to662_and672to681_not_entire_ledgers
+  authenticate: Every_existing_artifact_against_its_exact_EXPERIMENT_INDEX_row_before_read
+  closed: Native_arrays_saved_parameters_checkpoints_predictions_probabilities_sourceCSV_events_DEV_RESERVED18to23_R3_other_closed_results
+  no_native_computation: No_newfits_or_rescoring_old_native_models_no_newdataset_values
+primary_verification:
+  maximum_query_strings: 4
+  maximum_document_HTTP_attempts: 4
+  maximum_bytes_per_attempt: 4194304
+  maximum_total_document_bytes: 16777216
+  count: Record_queries_and_each_document_attempt_including_failures_redirects_and_truncation
+  allowed_sources: Primary_author_publisher_official_proceedings_or_arXiv_only
+  search_perspectives: Current_mainstream_persistent_sensor_scheduling_costed_event_triggering_and_adversarial_generic_state_or_compilation_collision
+  completion: Verify_actual_method_information_timing_state_and_cost_details_not_titles_or_search_snippets
+  failures: Retain_failed_partial_documents_do_not_claim_complete_methods_or_novelty_from_missing_retrieval
+  cached: Hash_authenticate_exact_prior_primary_PDFs_before_use_no_opaque_prose_as_source
+routes:
+  maximum: 3
+  anchors:
+    - Paid_acquisition_persistence_and_switch_history_with_identical_recurrent_direct_control
+    - Costed_crossnode_predictive_state_or_handover_with_exact_samegraph_compilation_control
+    - Alternative_mechanism_only_if_verified_closest_work_and_native_measurement_contract_supply_a_distinct_falsifiable_delta
+  required: Problem_mechanism_observable_information_falsifier_closestwork_exactdelta_controls_decisiveprobe_resourcecosts_failureboundary
+  fatal_flaws_first: Existing_refutation_identical_closestwork_unavailable_prerequisite_invalid_measurement_or_simple_control_equivalence_shortcircuits_scoring
+  fairness: Same_information_history_state_capacity_update_rate_and_total_sensing_compute_communication_latency_switch_budgets
+  acquisition_contract: No_unpaid_postswitch_history_implicit_oracle_labels_or_free_crossnode_state
+  physical_contract: Body_positions_are_not_topology_density_reachability_or_radio_energy_measurements
+  novelty_contract: Conventional_RMS_MLP_CNN_RNN_quantization_or_two_clocks_and_role_labels_alone_are_not_contributions
+  closed_recipe: No684_lag_seed_step_width_weight_quantizer_shadow_threshold_or_recording_subset_rescue
+  output: Rank_at_most3_routes_reject_fatal_flaws_then_select_one_bounded_falsifiable_probe_with_explicit_admission
+  no_automatic_admission: This_review_alone_does_not_open_DEV_newnative_values_role_training_or_hardware
+resources:
+  mode: Rootserial_one_numerical_thread_nice19_idleIO
+  maximum_actual_wall_seconds: 1800
+  maximum_retained_bytes: 134217728
+  maximum_stages: 48
+  per_stage_wall_seconds: 25
+  per_stage_address_space_bytes: 1073741824
+  minimum_available_memory_bytes: 3221225472
+  maximum_PSI_memory_avg10_percent: 0.1
+  maximum_optimizer_updates: 0
+  maximum_newnative_arrays_or_models: 0
+  GPU_hardware_paid_services_external_messages: prohibited
+  exhaustion: INCOMPLETE_retain_gaps_no_budget_relaxation_or_unverified_novelty_claim
+retention:
+  output: outputs/p1r_activity/wear_paid_state_route_review_v1
+  records: Query_strings_primary_bytes_metadata_pageanchors_methodcontracts_route_cards_rejections_and_next_decision
+  stores: Existing_ACTIVE_RESEARCH_STATE_source_register_and_single_EXPERIMENT_INDEX_only
+boundary: >-
+  A research decision stage within the publication Goal, not Goal completion.
+  Preserve all prior negative and positive facts and source rights. A proposed
+  mechanism must earn a new frozen causal probe; it does not inherit admission
+  from standard local inference or from favorable pairwise development scores.
