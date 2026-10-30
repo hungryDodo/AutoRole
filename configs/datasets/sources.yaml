@@ -1,4 +1,21 @@
 research_sources:
+  native_information_foundation_707:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/native_information_foundation_audit_v1/result.json
+    status: NO_SUPPORTED_RETAINED_NATIVE_INFORMATION_FOUNDATION_IN_AUDITED_SET
+    scope: Finite_retained_candidate_metadata_and_contract_audit_only
+    candidate_records: 25
+    families: 10
+    contract_records: 28
+    present_snapshots: 26
+    missing_contracts: 2
+    opaque_raw_SHA: 25
+    native_payloads: 0
+    fits: 0
+    HTTP_attempts: 0
+    hardware_operations: 0
+    limits: Finite_retained_evidence_admission_only_no_native_efficacy_impossibility_novelty_role_or_paperclaim
+    next: Conduct ONE bounded primary-method and retained-training-contract audit for a conventional shared-node perception foundation. Verify that the previous WEAR baseline independently supervised each permitted local view with the global class label and that the four logical views contain distinct authorized information. Audit a loss-only comparison of averaged per-view class loss versus pooled task loss under one fixed shared encoder, fixed pooling/readout and identical deployed integer graph, causal cuts, views, FIT splits, parameter count, initialization and training budgets; disclose differing training work. Do not infer physical synchronization, four physical homogeneous sensors, acquisition savings or novelty from four logical views. End this single audit with ONE frozen matched-objective development experiment or rejection; no new controller/acquisition probe or extended qualification chain. Reject before implementation if the old loss already equals the proposed objective, information or architecture differs across arms, or full encoder/pooling/readout integer fidelity cannot be meaningfully qualified. If admitted, require native task improvement, an appropriate cross-view alignment control and all integer-fidelity gates; retain all earlier negative recipes and closed DEV/other-source boundaries. Consumed FIT remains nonconfirmatory. This is a new training-objective hypothesis, not node/seed/threshold/fusion rescue or a role contribution. Full publication Goal ACTIVE_UNMET.
   casas_paid_capture_706:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/casas_paid_capture_headroom_v1/result.json
