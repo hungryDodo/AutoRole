@@ -109,11 +109,13 @@ UNIT_TESTS := \
 	tests/test_dipco_local_timeline.py \
 	tests/test_int8_linear.py \
 	tests/test_wear_logical.py \
+	tests/test_wear_temporal_bins.py \
 	tests/test_wear_source.py \
 	tests/test_wear_perception.py \
 	tests/test_wear_masked.py \
 	tests/test_wear_evaluation.py \
 	tests/test_wear_training.py \
+	tests/test_wear_temporal_training.py \
 	tests/test_deployment_matched_training.py \
 	tests/test_int8_mlp.py \
 	tests/test_paid_timeline.py \
