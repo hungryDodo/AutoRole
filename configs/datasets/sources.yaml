@@ -1,4 +1,21 @@
 research_sources:
+  freiburg_paid_report_700:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_activity/freiburg_paid_report_frontier_v1/result.json
+    diagnosis: outputs/p1r_activity/freiburg_paid_report_frontier_v1/diagnosis.json
+    review: outputs/p1r_activity/freiburg_paid_report_frontier_v1/static_review.json
+    status: PAID_REPORT_FIXED_EPOCH_RECIPE_FAIL
+    scope: Existing_consumedFreiburg_SepNov_scalarcalibration_Dec4block12arm_standardcontrol_frontier_no_newraw_source_or_fits
+    unique_thresholds: 2
+    actual_scalar_quantile_computations_including_reference: 4
+    affine_fits: 0
+    raw_source_reads: 0
+    optimizer_updates: 0
+    HTTP_attempts: 0
+    native_integer_C_head_forwards_exact: 354792
+    metric_source_fields: result.primary.RMSE_reduction_degC_DIRECT_HISTORYminusEPOCH_positivebetter;result.arms.*.equal_node_RMSE_degC_lowerbetter;costs.payload_bytes_published_anddelivered_B;priority_evaluations_count
+    claim: Fixed_epoch_recipe_negative_fullindependent_native_trace_andgates_not_role_orpaperready
+    next: configs/tasks/freiburg_context_framing_compilation_v1.yaml
   freiburg_fit_forecast_699:
     verified: '2026-10-30'
     evidence: outputs/p1r_activity/freiburg_fit_forecast_int8_v1/reviewed_result.json
