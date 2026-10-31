@@ -1,0 +1,33 @@
+schema: autorole.gas-full-archive-acquisition.v1
+status: OWNER_AUTHORIZED_ONE_FULL_TRANSFER_CATALOGUE_ONLY
+proposal: configs/tasks/gas_full_archive_acquisition_proposal_v1.yaml
+owner_reply: 允许清理_uv_缓存并下载
+authorization_record: outputs/p1r_spatial/gas_full_archive_acquisition_v1/owner_authorization.json
+scientific_protocol: configs/tasks/gas_paid_context_integrated_pilot_v1.yaml
+scientific_frozen_commit: 50bad072
+numeric_binding: configs/tasks/gas_pipeline_numeric_binding_v1.yaml
+source: https://archive.ics.uci.edu/static/public/251/gas+sensor+arrays+in+open+sampling+settings.zip
+destination: /data/datasets/autorole_uci251_20261031_full_archive_v1/gas_sensor_arrays_open_sampling_uci251.zip
+destination_selection: Existing_user_writable_datasets_mount_1point8TB_free_new_private_directory_no_further_cleanup
+owner_scope:
+  cleaned_cache_only: /home/dodo/.cache/uv
+  prior_root_volume_space_insufficient_after_actual_cleanup: true
+  full_transfer_attempts: 1
+  maximum_body_bytes: 8589934592
+  maximum_full_transfer_seconds: 7200
+  minimum_destination_free_bytes: 9663676416
+  maximum_address_space_bytes: 1073741824
+  numeric_workers_during_transfer: 0
+  io_priority: idle
+  nice: 19
+  retries: 0
+  redirects: Forbidden
+  tls: Verified
+boundaries:
+  earlier_719_requests: 2_stopped_archive_requests0bodyB_preserved_not_reset_or_relabelled
+  new_authority: Explicit_owner_resource_reply_overrides_prior_no_fullarchive_limit_for_ONE_attempt_only_not_retroactive_originalcompliance
+  compressed_confirmation_bytes: May_be_carried_inside_fullZIP_but_member_bodies_never_opened_or_decoded
+  stage: Transfer_and_ZIP_catalogue_only;no_sensor_values_models_fits_or_policy_admission
+  evidence: Ownerreply_cleanup_resourcegate_headers_received_retained_bytes_SHA256_catalogue_and_failures_retained;external_raw_archive_referenced_by_local_hash_pointer_not_Git
+  physical: No_hardware_radio_power_or_measured_timing_claim
+publication_goal: ACTIVE_UNMET
