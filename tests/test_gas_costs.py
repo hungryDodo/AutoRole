@@ -102,11 +102,11 @@ def test_runtime_memory_multiplicities_and_gate_MAC_identity_are_source_bound():
     from autorole.models.gas_training import export, initialize
     cheap, full = [export(kind, initialize(kind, 0)["params"]) for kind in ("cheap", "full")]
     q = np.zeros((60, 9, 32), dtype=np.int8)
-    for mode, kwargs, model_bytes, state_bytes in [("FULL", {}, 9*1536+16, 9*232+418),
-                                                   ("BEST_STATIC", {"static_node":2}, 1536+16, 232+418)]:
+    for mode, kwargs, model_bytes, state_bytes in [("FULL", {}, 9*1516+16, 9*232+418),
+                                                   ("BEST_STATIC", {"static_node":2}, 1516+16, 232+418)]:
         rollout = rollout_policy(q, cheap, full, mode=mode, **kwargs)
         report = cost_report_from_rollout(rollout, binding={"arm":mode,"seed":0,"trial_id":"generated"})
-        assert report["schema"] == "autorole.gas-typed-cost-report.v3"
+        assert report["schema"] == "autorole.gas-typed-cost-report.v4"
         assert report["axes"]["model_bytes"]["value"] == model_bytes
         assert report["axes"]["persistent_state_bytes"]["value"] == state_bytes
         assert not report["coverage"]["complete"]
@@ -116,6 +116,56 @@ def test_runtime_memory_multiplicities_and_gate_MAC_identity_are_source_bound():
         bad = deepcopy(rollout); bad["logical_memory"]["persistent_state_bytes_total"] += 1
         with pytest.raises(ValueError, match="totals disagree"):
             cost_report_from_rollout(bad, binding=report["binding"])
+        bad = deepcopy(rollout)
+        bad["logical_memory"]["model_static"]["full"]["node_runtime_parameters"]["total_bytes"] += 1
+        with pytest.raises(ValueError):
+            cost_report_from_rollout(bad, binding=report["binding"])
+        bad = deepcopy(rollout)
+        bad["logical_memory"]["model_static"]["full"]["export_host_receiver_metadata"]["components"]["output_scale_f64"] = 7
+        with pytest.raises(ValueError):
+            cost_report_from_rollout(bad, binding=report["binding"])
+
+
+def test_node_runtime_payloads_are_separate_from_export_host_receiver_metadata():
+    from autorole.models.gas_gate import export_gate
+    from autorole.models.gas_policy_accounting import logical_memory_record, model_static_bytes
+    from autorole.models.gas_training import export, initialize
+
+    cheap, full = [export(kind, initialize(kind, 0)["params"]) for kind in ("cheap", "full")]
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=100000)
+    records = {kind: model_static_bytes(model, kind) for kind, model in
+               {"cheap": cheap, "full": full, "gate": gate}.items()}
+    assert records["cheap"]["node_runtime_parameters"]["components"] == {"W_i8": 320, "bias_i32": 40}
+    assert records["cheap"]["node_runtime_parameters"]["total_bytes"] == 360
+    assert records["full"]["node_runtime_parameters"]["components"] == {
+        "W1_i8": 1024, "b1_i32": 128, "W2_i8": 320, "b2_i32": 40,
+        "hidden_multiplier_q30_i32": 4,
+    }
+    assert records["full"]["node_runtime_parameters"]["total_bytes"] == 1516
+    assert records["gate"]["node_runtime_parameters"]["components"] == {
+        "weights_i8": 30, "bias_i32": 4, "fit_logit_max_abs_accumulator_i32": 4,
+    }
+    assert records["gate"]["node_runtime_parameters"]["total_bytes"] == 38
+    assert "output_scale_f64" in records["full"]["export_host_receiver_metadata"]["components"]
+    assert records["full"]["node_runtime_parameters"]["consumer_symbols"]["hidden_multiplier_q30_i32"] == [
+        "int8_incremental.IncrementalMLP.infer._multiplier", "int8_mlp.c:MODEL_HIDDEN_MULTIPLIER_Q30",
+    ]
+    for record in records.values():
+        runtime = record["node_runtime_parameters"]["total_bytes"]
+        metadata = record["export_host_receiver_metadata"]["total_bytes"]
+        assert record["total_bytes"] == runtime + metadata == sum(record["components"].values())
+
+    memory = logical_memory_record(cheap_model=cheap, full_model=full, gate_model=gate,
+                                   needs_cheap=True, needs_full=True, mode="LOCAL_CACHE")
+    assert memory["model_static_bytes_total"] == 9 * (360 + 1516 + 38)
+    assert memory["runtime_configuration"] == {"gate_strict_threshold_i32": 4}
+    assert memory["runtime_configuration_bytes_per_node"] == 4
+    assert memory["runtime_configuration_bytes_total"] == 9*4
+    assert memory["shared_model_metadata_bytes_total"] == 16+16+28
+    assert memory["metadata_bytes_if_copied_per_node"] == 9*(16+16+28)
+    assert memory["policy_state"] == {
+        "last_full_input_i8": 32, "last_full_output_i32": 40, "valid_u8": 1,
+    }
 
 
 def test_aggregate_feedback_cannot_hide_redistributed_node_delivery():

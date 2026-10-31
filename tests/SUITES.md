@@ -39,6 +39,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider test
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_costs.py tests/test_gas_statistics.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_frontend.py tests/test_gas_streaming.py tests/test_gas_gate.py tests/test_gas_wire.py tests/test_gas_policy.py tests/test_gas_policy_compiled.py tests/test_gas_costs.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_deployment.py tests/test_gas_wire.py tests/test_gas_policy.py tests/test_gas_policy_compiled.py tests/test_gas_costs.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_buffers.py tests/test_gas_policy.py tests/test_gas_policy_compiled.py tests/test_gas_costs.py tests/test_gas_deployment.py
 make index
 make index-local
 ```

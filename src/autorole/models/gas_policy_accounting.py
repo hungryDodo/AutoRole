@@ -51,31 +51,83 @@ def _array_bytes(model: Mapping[str, object], name: str, dtype: np.dtype) -> int
 
 
 def model_static_bytes(model: Mapping[str, object], kind: str) -> dict[str, object]:
-    """Deployment bytes for the exact quantized arrays and scalar metadata.
+    """Classify local integer payload separately from export/receiver metadata.
 
-    Shapes are compile-time model metadata (not charged as per-node scalar
-    storage); the named scalar fields are the serialized runtime values.
+    This is a typed artifact/accounting record, not an assertion about C
+    allocation, ``sizeof`` or physical RAM.  Shapes remain compile-time
+    constants.  ``node_runtime_parameters`` contains exactly values consumed
+    by local integer execution; float scales and validation-only fields remain
+    visible in ``export_host_receiver_metadata`` instead of being hidden in a
+    node-runtime total.
     """
     if kind == "cheap":
-        components = {"W_i8": _array_bytes(model, "W", np.int8),
-                      "bias_i32": _array_bytes(model, "bias", np.int32),
-                      "input_scale_f64": 8, "weight_scale_f64": 8}
+        runtime = {"W_i8": _array_bytes(model, "W", np.int8),
+                   "bias_i32": _array_bytes(model, "bias", np.int32)}
+        metadata = {"input_scale_f64": 8, "weight_scale_f64": 8}
+        runtime_consumers = {
+            "W_i8": ["int8_incremental.IncrementalAffine.infer._weights", "int8_head.c:MODEL_WEIGHTS"],
+            "bias_i32": ["int8_incremental.IncrementalAffine.infer._bias", "int8_head.c:MODEL_BIAS"],
+        }
+        metadata_consumers = {
+            "input_scale_f64": ["gas_policy._rollout_policy_rows:cheap_scale", "int8_linear.dequantize_logits"],
+            "weight_scale_f64": ["gas_policy._rollout_policy_rows:cheap_scale", "int8_linear.dequantize_logits"],
+        }
     elif kind == "full":
-        components = {"W1_i8": _array_bytes(model, "W1", np.int8),
-                      "b1_i32": _array_bytes(model, "b1", np.int32),
-                      "W2_i8": _array_bytes(model, "W2", np.int8),
-                      "b2_i32": _array_bytes(model, "b2", np.int32),
-                      "w1_scale_f64": 8, "hidden_multiplier_q30_i64": 8,
-                      "output_scale_f64": 8}
+        runtime = {"W1_i8": _array_bytes(model, "W1", np.int8),
+                   "b1_i32": _array_bytes(model, "b1", np.int32),
+                   "W2_i8": _array_bytes(model, "W2", np.int8),
+                   "b2_i32": _array_bytes(model, "b2", np.int32),
+                   "hidden_multiplier_q30_i32": 4}
+        metadata = {"w1_scale_f64": 8, "output_scale_f64": 8}
+        runtime_consumers = {
+            "W1_i8": ["int8_incremental.IncrementalMLP.infer._w1", "int8_mlp.c:MODEL_W1"],
+            "b1_i32": ["int8_incremental.IncrementalMLP.infer._b1", "int8_mlp.c:MODEL_B1"],
+            "W2_i8": ["int8_incremental.IncrementalMLP.infer._w2", "int8_mlp.c:MODEL_W2"],
+            "b2_i32": ["int8_incremental.IncrementalMLP.infer._b2", "int8_mlp.c:MODEL_B2"],
+            "hidden_multiplier_q30_i32": ["int8_incremental.IncrementalMLP.infer._multiplier", "int8_mlp.c:MODEL_HIDDEN_MULTIPLIER_Q30"],
+        }
+        metadata_consumers = {
+            "w1_scale_f64": ["int8_mlp._validate", "gas_training.loss_gradient"],
+            "output_scale_f64": ["gas_policy._rollout_policy_rows:full_scale", "int8_mlp.dequantize_mlp_logits"],
+        }
     elif kind == "gate":
-        components = {"weights_i8": _array_bytes(model, "weights", np.int8),
-                      "bias_i32": 4, "input_scale_f64": 8, "weight_scale_f64": 8,
-                      "output_scale_f64": 8, "fit_logit_max_abs_accumulator_i32": 4}
+        runtime = {"weights_i8": _array_bytes(model, "weights", np.int8),
+                   "bias_i32": 4, "fit_logit_max_abs_accumulator_i32": 4}
+        metadata = {"input_scale_f64": 8, "weight_scale_f64": 8, "output_scale_f64": 8}
         if "accumulator_bound" in model:
-            components["accumulator_bound_i32"] = 4
+            metadata["accumulator_bound_i32"] = 4
+        runtime_consumers = {
+            "weights_i8": ["gas_gate.gate_action", "gas_gate.c:gas_gate_accumulate"],
+            "bias_i32": ["gas_gate.gate_action", "gas_gate.c:gas_gate_accumulate"],
+            "fit_logit_max_abs_accumulator_i32": ["gas_gate.encode_features", "gas_gate.c:gas_gate_feature_codes"],
+        }
+        metadata_consumers = {
+            "input_scale_f64": ["gas_gate.export_gate:export provenance convention"],
+            "weight_scale_f64": ["gas_gate.export_gate"],
+            "output_scale_f64": ["gas_gate._model validation"],
+        }
+        if "accumulator_bound_i32" in metadata:
+            metadata_consumers["accumulator_bound_i32"] = ["gas_gate._model validation"]
     else:
         raise ValueError("unknown gas model kind")
-    return {"components": components, "total_bytes": sum(components.values())}
+    components = {**runtime, **metadata}
+    return {
+        "node_runtime_parameters": {
+            "components": runtime,
+            "total_bytes": sum(runtime.values()),
+            "consumer_symbols": runtime_consumers,
+            "classification": "local integer runtime parameter payload",
+        },
+        "export_host_receiver_metadata": {
+            "components": metadata,
+            "total_bytes": sum(metadata.values()),
+            "consumer_symbols": metadata_consumers,
+            "classification": "export, host validation/dequantization, or receiver metadata",
+        },
+        "components": components,
+        "total_bytes": sum(components.values()),
+        "node_runtime_total_bytes": sum(runtime.values()),
+    }
 
 
 def logical_memory_record(*, cheap_model: Mapping[str, object], full_model: Mapping[str, object],
@@ -101,7 +153,7 @@ def logical_memory_record(*, cheap_model: Mapping[str, object], full_model: Mapp
     policy_state: dict[str, int] = {}
     if mode == "LOCAL_CACHE":
         policy_state = {"last_full_input_i8": 32, "last_full_output_i32": 40,
-                        "last_full_tick_u32": 4, "valid_u8": 1}
+                        "valid_u8": 1}
     elif mode == "LOCAL_EXIT":
         policy_state = {"last_full_tick_u32": 4}
     full_nodes = 1 if mode == "BEST_STATIC" and needs_full else 9 if needs_full else 0
@@ -111,16 +163,31 @@ def logical_memory_record(*, cheap_model: Mapping[str, object], full_model: Mapp
     belief_nodes = 9 if mode in {"DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"} else 0
     multiplicities = {"cheap": cheap_nodes, "full": full_nodes, "gate": gate_nodes,
                       "belief": belief_nodes, "policy": policy_nodes}
-    model_total = sum(models[name]["total_bytes"] * multiplicities[name]
+    model_total = sum(models[name]["node_runtime_total_bytes"] * multiplicities[name]
                       for name in models)
+    metadata_shared = sum(record["export_host_receiver_metadata"]["total_bytes"] for record in models.values())
+    metadata_if_copied = sum(models[name]["export_host_receiver_metadata"]["total_bytes"] * multiplicities[name] for name in models)
+    artifact_shared = sum(record["total_bytes"] for record in models.values())
     state_total = (kernel_state.get("cheap_incremental", 0) * cheap_nodes
                    + kernel_state.get("full_incremental", 0) * full_nodes
                    + 19 * belief_nodes + sum(policy_state.values()) * policy_nodes)
     per_active_template = sum(kernel_state.values()) + (19 if belief_nodes else 0) + sum(policy_state.values())
-    return {"scope": "deployment_type_bytes; excludes_reference_python_widened_arrays",
+    runtime_configuration = ({"gate_strict_threshold_i32": 4} if gate_model is not None else {})
+    return {"scope": "typed logical parameter/state record; excludes compiled allocation, sizeof and physical RAM",
             "model_static": models,
             "multiplicities": multiplicities,
             "model_static_bytes_total": model_total,
+            "shared_model_metadata_bytes_total": metadata_shared,
+            "metadata_bytes_if_copied_per_node": metadata_if_copied,
+            "logical_artifact_payload_bytes_shared": artifact_shared,
+            "ownership_domains": {"model_static_bytes_total": "node-runtime parameter payload summed over deployed node copies",
+                                  "shared_model_metadata_bytes_total": "one active-model metadata bank; not node execution storage",
+                                  "metadata_bytes_if_copied_per_node": "hypothetical full-export copies; excluded from runtime payload",
+                                  "logical_artifact_payload_bytes_shared": "one typed model payload per active kind; not serialized file size"},
+            "runtime_configuration": runtime_configuration,
+            "runtime_configuration_bytes_per_node": sum(runtime_configuration.values()),
+            "runtime_configuration_bytes_total": sum(runtime_configuration.values()) * gate_nodes,
+            "runtime_configuration_ownership": "one strict-threshold parameter per gate node; not measured ABI storage",
             "kernel_persistent_state": kernel_state,
             "belief_state": ({"probability_codes_u8": 10, "generation_tick_u32": 4,
                               "valid_u8": 1, "last_decision_tick_u32": 4} if belief_nodes else {}),
@@ -131,4 +198,4 @@ def logical_memory_record(*, cheap_model: Mapping[str, object], full_model: Mapp
             "persistent_state_bytes_total": state_total}
 
 
-__all__ = ["add", "empty_policy_counters", "logical_memory_record"]
+__all__ = ["add", "empty_policy_counters", "logical_memory_record", "model_static_bytes"]

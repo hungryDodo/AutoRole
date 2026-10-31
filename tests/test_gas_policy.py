@@ -47,7 +47,7 @@ def test_local_cache_holds_report_but_pays_cheap_and_cost_coverage():
     assert counters["local_cache_l1_abs_sign_comparisons"] == 59 * 9 * 32
     assert counters["local_cache_l1_reduction_adds"] == 59 * 9 * 32
     assert counters["local_cache_threshold_comparisons"] == 60 * 9
-    assert counters["local_cache_state_write_bytes"] == 9 * (32 + 40 + 4 + 1)
+    assert counters["local_cache_state_write_bytes"] == 9 * (32 + 40 + 1)
     assert counters["local_cache_state_read_bytes"] == 9 + 59 * 9 * (1 + 32 + 40)
 
 
@@ -81,6 +81,27 @@ def test_context_modes_allocate_canonical_belief_state_only_when_used():
     memory = rollout_policy(q, cheap, full, mode="HELD_CONTEXT_H8", gate_model=gate, threshold=0)["logical_memory"]
     assert memory["multiplicities"]["belief"] == 9
     assert sum(memory["belief_state"].values()) == 19
+
+
+def test_runtime_buffers_hand_count_current_packet_pending_and_one_shot_lifetimes():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    cheap_trace = rollout_policy(q, cheap, full, mode="CHEAP")
+    cheap_buffers = cheap_trace["runtime_buffer_record"]
+    assert cheap_buffers["logical_highwater_bytes"] == 9 * 32 + 46
+    assert cheap_buffers["per_tick"][0]["peak_components"] == {
+        "current_q_row": 288, "receiver_prediction": 0,
+        "pending_feedback_payload": 0, "retained_score_packets": 46}
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
+    h1 = rollout_policy(q, cheap, full, mode="DIRECT_CONTEXT_H1", gate_model=gate, threshold=0)
+    assert h1["runtime_buffer_record"]["logical_highwater_bytes"] == 288 + 46
+    assert h1["runtime_buffer_record"]["per_tick"][-1]["tick"] == 81
+    one_shot = rollout_policy(q, cheap, full, mode="CONTEXT_ONLY")
+    rows = one_shot["runtime_buffer_record"]["per_tick"]
+    assert rows[0]["peak_bytes"] == 334
+    assert all(row["peak_bytes"] == 170 for row in rows[1:])
+    assert all(row["end_live_components"]["receiver_prediction"] == 170 for row in rows[:59])
+    assert rows[-1]["end_live_components"]["receiver_prediction"] == 0
+    assert one_shot["runtime_buffer_record"]["aliases_final_empty"]
 
 
 def test_every_native_actor_mode_uses_canonical_wire_without_labels():

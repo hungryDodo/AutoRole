@@ -1,4 +1,18 @@
 research_sources:
+  gas_payload_liveness_727:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_payload_liveness_preflight_v1/result.json
+    status: SOURCEFREE_PARAMETER_DOMAINS_AND_ORDERED_PAYLOAD_LIFETIMES_VERIFIED_FULL_COSTS_PENDING
+    scope: Logical parameter domains and partial host actor liveness only
+    focused_checks: 78
+    parent_actor_modes: 9
+    known_host_payload_subset_bytes: 334
+    cost_coverage: INCOMPLETE
+    compiled_allocation_proved: false
+    native_values: 0
+    new_method_admitted: false
+    limits: 727_sourcefree78checks9parent_actor_source_replays_540readouts4860actions_exact_same_numericprimitives_notisolatedhistorical_or_native. Runtimeparameterdomains360/1516/38B_metadata_shared_notnodecopies_threshold4Bpergate_cache73B. Orderedhostpayload_events_alias_finalrelease_H8equal_known334Bsubset_excludes_frontendwrapper_kernel_NumPyscratch_ABI_physicalRAM. CostINCOMPLETE_concreteCincrementalpath_missing_0HTTP0native0fits0CONFdecode_no_thirdGET_orclosedroute_reopen.
+    next: 'Advance from payload bookkeeping to concrete executable evidence: implement/reuse a bounded C exact-incremental cheap/full kernel path and account for its explicit state, caller buffers and scratch, because dense C output parity alone does not prove incremental C allocation or costs. Finish remaining operation-vector and frontend/wrapper lifetime scope before any full-cost pass. Node parameter payload/shared metadata and replayed host-actor buffer lifetimes are now explicit; they are not physical RAM/energy/latency. A complete native archive is still absent and the owner-path question remains unanswered; two authorized downloads are terminal, no third request/retry/cache cleanup/CONFdecode. Preserve50bad task/models/splits/thresholds and all prior closures. Full publication Goal ACTIVE_UNMET; no native opportunity or novel mechanism admitted.'
   gas_deployment_binding_726:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_deployment_binding_preflight_v1/result.json

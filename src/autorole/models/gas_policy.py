@@ -14,6 +14,7 @@ import hashlib
 
 from .gas_gate import encode_features, gate_action
 from .gas_policy_accounting import add as _count, empty_policy_counters, logical_memory_record
+from .gas_buffers import RuntimeBufferTracker
 from .int8_incremental import IncrementalAffine, IncrementalMLP
 
 
@@ -124,7 +125,6 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     # sentinel-capable previous-full tick; the other modes allocate neither.
     cache_input = np.zeros((9, 32), dtype=np.int8) if mode == "LOCAL_CACHE" else None
     cache_output = np.zeros((9, 10), dtype=np.int32) if mode == "LOCAL_CACHE" else None
-    cache_tick = np.zeros(9, dtype=np.uint32) if mode == "LOCAL_CACHE" else None
     cache_valid = np.zeros(9, dtype=np.uint8) if mode == "LOCAL_CACHE" else None
     local_exit_tick = np.zeros(9, dtype=np.uint32) if mode == "LOCAL_EXIT" else None
     ticks: list[dict[str, object]] = []; pending: list[object] = []; held_prediction = None
@@ -135,13 +135,16 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     supplied, missing = _instrumentation(instrumentation)
     row_iterator = iter(rows)
     input_feature_digest = hashlib.sha256()
+    buffers = RuntimeBufferTracker()
     for offset in range(60):
         tick = 21 + offset
+        buffers.begin_tick(tick)
         # Logical delivery is before the next decision only; no same-tick feedback enters a branch.
         if uses_belief:
             for packet in pending:
                 for belief in beliefs: belief.receive(packet, tick)
         pending = []
+        buffers.set_count("pending_feedback_payload", 0)
         contexts = ([_state_fields(belief.before_decision(tick)) for belief in beliefs] if uses_belief
                     else [(audit_codes, 8, None)] * 9)
         reports: list[object] = []; actions: list[dict[str, object]] = []
@@ -161,11 +164,12 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 if current_q.shape != (9, 32) or current_q.dtype != np.int8 or np.any(current_q == -128):
                     raise ValueError("streamed readout must be current [9, 32] int8 codes without -128")
                 input_feature_digest.update(current_q.tobytes())
+                buffers.set_count("current_q_row", 1)
             branch, output, scale, sent = "cheap", None, cheap_scale, True
             use_full = mode in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
             use_cheap = mode not in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
             if mode == "LOCAL_CACHE":
-                assert cache_input is not None and cache_output is not None and cache_tick is not None and cache_valid is not None
+                assert cache_input is not None and cache_output is not None and cache_valid is not None
                 # The valid byte gates the first refresh.  A subsequent L1
                 # check reads 32 cached codes and explicitly charges each
                 # subtract/absolute/add/comparison primitive.
@@ -204,9 +208,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 if full[node] is None: raise RuntimeError("full kernel was not instantiated for an actual call")
                 output, scale, branch = full[node].infer(current_q[node]), full_scale, "full"
                 if mode == "LOCAL_CACHE":
-                    assert cache_input is not None and cache_output is not None and cache_tick is not None and cache_valid is not None
-                    cache_input[node], cache_output[node], cache_tick[node], cache_valid[node] = current_q[node], output, tick, 1
-                    _count(typed_policy_counters, local_cache_state_write_bytes=77, local_cache_refreshes=1)
+                    assert cache_input is not None and cache_output is not None and cache_valid is not None
+                    cache_input[node], cache_output[node], cache_valid[node] = current_q[node], output, 1
+                    _count(typed_policy_counters, local_cache_state_write_bytes=73, local_cache_refreshes=1)
                 elif mode == "LOCAL_EXIT":
                     assert local_exit_tick is not None
                     local_exit_tick[node] = tick
@@ -221,8 +225,13 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             actions.append({"active": True, "branch": branch, "full": bool(use_full), "cheap": bool(use_cheap), "gain": None if gain is None else int(gain)})
             if sent:
                 packet = wire.encode_score(tick, node, 1 if branch == "full" else 0, output)
+                # Receiver ingest is immediate; ``reports`` is audit-only and
+                # deliberately does not make nine packets production-live.
+                buffers.set_count("retained_score_packets", 1)
                 reports.append(packet); cost["score_messages"] += 1; cost["score_tx_application_bytes"] += 46; cost["score_rx_application_bytes"] += 46
                 receiver.ingest(packet, tick)
+                buffers.set_count("retained_score_packets", 0)
+        buffers.set_count("current_q_row", 0)
         # Cache fusion is explicit even when no fresh LOCAL_CACHE report arrived.
         if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} and offset > 0:
             fused = held_prediction
@@ -230,29 +239,45 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             required = () if mode == "LOCAL_CACHE" else tuple(a for a in range(9) if actions[a]["active"])
             fused = receiver.fuse(decision_tick=tick, required_current_nodes=required,
                                   active_nodes=tuple(range(9)) if mode == "LOCAL_CACHE" else None)
+            buffers.set_count("receiver_prediction", 1)
             if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"}:
                 held_prediction = fused
+                buffers.alias("held_prediction", "receiver_prediction")
         feedback_packet = None
         if mode in _CONTEXT and (mode == "DIRECT_CONTEXT_H1" or offset % 8 == 0):
             packet = receiver.feedback(tick, fused)
             pending.append(packet); cost["feedback_messages"] += 9; cost["feedback_tx_application_bytes"] += 9 * 15; cost["feedback_rx_application_bytes"] += 9 * 15
+            buffers.set_count("pending_feedback_payload", len(pending))
             feedback_packet = packet
         ticks.append({"tick": tick, "contexts": [{"codes": c.tolist(), "age": age, "generation_tick": generation} for c, age, generation in contexts],
                       "actions": actions, "score_messages": reports, "feedback_message": feedback_packet,
                       "report_count": len(reports), "receiver_prediction": fused})
+        if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} and offset == 59:
+            buffers.release_alias("held_prediction")
+            buffers.set_count("receiver_prediction", 0)
+        elif mode not in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"}:
+            buffers.set_count("receiver_prediction", 0)
+        buffers.end_tick()
     terminal_deliveries = []
     # The frozen H1 schedule sends after t80. Charge and explicitly deliver
     # those queued packets at t81 without sensing, inference or a new readout.
     if uses_belief:
+        if pending:
+            buffers.begin_tick(81)
         for packet in pending:
             for node, belief in enumerate(beliefs):
                 belief.receive(packet, 81)
                 terminal_deliveries.append({"node_id": node, "delivery_tick": 81,
                                             "generation_tick": wire.decode_feedback(packet)["generation_tick"]})
+        if pending:
+            buffers.set_count("pending_feedback_payload", 0)
+            buffers.end_tick()
     selected_gate = local_gate_model if mode == "LOCAL_EXIT" else gate_model if mode in _CONTEXT else None
     result = {"mode": mode, "ticks": ticks, "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
               "selected_static_node": static_node if mode == "BEST_STATIC" else None,
               "input_feature_sha256": input_feature_digest.hexdigest(),
+              "runtime_buffer_record": buffers.record(mode=mode, selected_static_node=static_node if mode == "BEST_STATIC" else None,
+                                                       input_feature_sha256=input_feature_digest.hexdigest()),
               "typed_policy_counters": typed_policy_counters,
               "logical_memory": logical_memory_record(cheap_model=cheap_model, full_model=full_model,
                   gate_model=selected_gate, needs_cheap=needs_cheap, needs_full=needs_full, mode=mode),

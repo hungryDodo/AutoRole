@@ -13,6 +13,7 @@ import numpy as np
 
 from autorole.data.gas_streaming import GasStreamingFrontend
 from .gas_policy_accounting import empty_policy_counters
+from .gas_buffer_validation import execution_schedule, validate_buffer_record
 
 
 AXES = (
@@ -193,13 +194,40 @@ def _runtime_parts(rollout, policy):
         multiplicities = _counter_map(memory.get("multiplicities"), "multiplicities")
         if set(multiplicities) != {"cheap", "full", "gate", "belief", "policy"} or any(v > 9 for v in multiplicities.values()):
             raise ValueError("model/state multiplicities must specify all deployed components")
-        models_total = 0
+        models_total = metadata_shared = metadata_if_copied = artifact_shared = 0
         for kind, record in model.items():
             if kind not in {"cheap", "full", "gate"}: raise ValueError("unknown model component")
             components = _counter_map(record["components"], "model components")
             if _number(record["total_bytes"], "model total") != sum(components.values()):
                 raise ValueError("model byte components disagree")
-            models_total += record["total_bytes"] * multiplicities[kind]
+            classified = {}
+            for field in ("node_runtime_parameters", "export_host_receiver_metadata"):
+                part = _mapping(record.get(field), field)
+                part_components = _counter_map(part.get("components"), field+".components")
+                if _number(part.get("total_bytes"), field+".total") != sum(part_components.values()):
+                    raise ValueError("classified model components disagree with total")
+                consumers = _mapping(part.get("consumer_symbols"), "consumer symbols")
+                if (set(consumers) != set(part_components) or any(not isinstance(v,list) or not v
+                    or any(not isinstance(s,str) or not s for s in v) for v in consumers.values())):
+                    raise ValueError("classified model fields need explicit consumer symbols")
+                classified[field] = part_components
+            runtime, metadata = classified["node_runtime_parameters"], classified["export_host_receiver_metadata"]
+            if (set(runtime) & set(metadata) or {**runtime,**metadata} != components
+                    or _number(record.get("node_runtime_total_bytes"), "runtime model total") != sum(runtime.values())):
+                raise ValueError("model runtime/metadata partition disagrees")
+            models_total += sum(runtime.values()) * multiplicities[kind]
+            metadata_shared += sum(metadata.values())
+            metadata_if_copied += sum(metadata.values()) * multiplicities[kind]
+            artifact_shared += sum(components.values())
+        configuration = _counter_map(memory.get("runtime_configuration"), "runtime configuration")
+        expected_configuration = {"gate_strict_threshold_i32":4} if multiplicities["gate"] else {}
+        if (configuration != expected_configuration
+                or _number(memory.get("runtime_configuration_bytes_per_node"), "configuration per node") != sum(configuration.values())
+                or _number(memory.get("runtime_configuration_bytes_total"), "configuration total") != sum(configuration.values())*multiplicities["gate"]
+                or _number(memory.get("shared_model_metadata_bytes_total"), "shared metadata") != metadata_shared
+                or _number(memory.get("metadata_bytes_if_copied_per_node"), "hypothetical metadata copies") != metadata_if_copied
+                or _number(memory.get("logical_artifact_payload_bytes_shared"), "shared artifact payload") != artifact_shared):
+            raise ValueError("model parameter ownership-domain totals disagree")
         kernel_state = _counter_map(memory["kernel_persistent_state"], "kernel state")
         belief = _counter_map(memory["belief_state"], "belief state")
         policy_state = _counter_map(memory["policy_state"], "policy state")
@@ -225,6 +253,11 @@ def _derive(rollout, binding):
     frontend_record = rollout.get("frontend_record")
     mode, feature_digest = rollout.get("mode"), rollout.get("input_feature_sha256")
     static_node = rollout.get("selected_static_node")
+    buffer_record = rollout.get("runtime_buffer_record")
+    buffer_schedule = execution_schedule(rollout) if buffer_record is not None else None
+    if buffer_record is not None:
+        buffer_record = validate_buffer_record(buffer_record, mode=mode, static_node=static_node,
+                                               feature_digest=feature_digest, schedule=buffer_schedule, policy=policy)
     frontend = {}
     if frontend_record is not None:
         if binding["arm"].split(":")[0] != mode:
@@ -338,8 +371,8 @@ def _derive(rollout, binding):
                                              ["kernel_counters.*.persistent_state_bytes"], ["wire/cache/local-cache state record"])
     axes["peak_live_buffers"] = _axis(None, "bytes", ["unimplemented typed source"], ["frontend/policy peak-live-buffer record"])
     if memory:
-        axes["model_bytes"] = _axis(memory["model_static_bytes_total"] + 16, "declared_deployment_bytes",
-                                    ["logical_memory.model_static_bytes_total", "ReceiverCache.state_accounting.branch_scales_float64"],
+        axes["model_bytes"] = _axis(memory["model_static_bytes_total"] + memory["runtime_configuration_bytes_total"] + 16, "node_parameter_configuration_and_receiver_payload_bytes",
+                                    ["logical_memory.model_static_bytes_total", "logical_memory.runtime_configuration_bytes_total", "ReceiverCache.state_accounting.branch_scales_float64"],
                                     ["compiled allocation and runtime-field liveness"])
         axes["persistent_state_bytes"] = _axis(memory["persistent_state_bytes_total"] + 418, "declared_deployment_bytes",
                                                ["logical_memory.persistent_state_bytes_total", "ReceiverCache.state_accounting.array_bytes+control_guard_bytes"],
@@ -348,12 +381,17 @@ def _derive(rollout, binding):
             axes["persistent_state_bytes"]["value"] += frontend["logical_state_bytes"]
             axes["persistent_state_bytes"]["source_fields"].append("frontend_record.totals.logical_state_bytes")
             axes["persistent_state_bytes"]["missing_components"] = ["pending packets and held prediction state"]
+    if buffer_record is not None:
+        axes["peak_live_buffers"] = _axis(buffer_record["logical_highwater_bytes"], "known_host_actor_payload_highwater_bytes",
+                                          ["runtime_buffer_record.per_tick.events", "runtime_buffer_record.logical_highwater_bytes"],
+                                          ["node frontend outputs", "wrapper and NumPy/kernel scratch", "compiled stack and allocation"])
+        axes["persistent_state_bytes"]["missing_components"] = ["persistent versus transient classification and compiled allocation"]
     missing = [name for name in AXES if not axes[name]["complete"]]
     axes = {name: axes[name] for name in AXES}
     gate_scalars = {"local_macs": axes["MACs"]["value"], "application_tx_bytes": axes["TX_application_bytes"]["value"],
                     "feedback_tx_bytes": policy["feedback_tx_application_bytes"]}
     derived = {**gate_scalars, "application_rx_bytes": axes["RX_application_bytes"]["value"], "messages": axes["messages"]["value"]}
-    return {"schema": "autorole.gas-typed-cost-report.v3", "binding": binding, "gate_scalars": gate_scalars,
+    return {"schema": "autorole.gas-typed-cost-report.v4", "binding": binding, "gate_scalars": gate_scalars,
             "derived": derived, "axes": axes,
             "coverage": {"complete": False, "missing_required_components": missing,
                          "scope": "logical primitive counts only; not Python instruction, power, latency, cycle, or peak-RAM claims"},
@@ -362,7 +400,8 @@ def _derive(rollout, binding):
                                        "receiver_counters": deepcopy(receiver), "node_feedback_counters": deepcopy(nodes),
                                        "frontend_instrumentation": deepcopy(instrumentation),
                                        "typed_policy_counters": deepcopy(typed), "logical_memory": deepcopy(memory),
-                                       "mode": mode, "selected_static_node": static_node, "input_feature_sha256": feature_digest, "frontend_record": deepcopy(frontend_record)}}
+                                       "mode": mode, "selected_static_node": static_node, "input_feature_sha256": feature_digest, "frontend_record": deepcopy(frontend_record),
+                                       "runtime_buffer_record": deepcopy(buffer_record), "buffer_schedule": deepcopy(buffer_schedule)}}
 
 
 def cost_report_from_rollout(rollout, *, binding):
@@ -374,7 +413,7 @@ def cost_report_from_rollout(rollout, *, binding):
 def validate_cost_report(report):
     """Reject tampering, opaque completion, invalid counts, or broken identities."""
     report = _mapping(report, "report")
-    if report.get("schema") != "autorole.gas-typed-cost-report.v3":
+    if report.get("schema") != "autorole.gas-typed-cost-report.v4":
         raise ValueError("unknown cost report schema")
     raw = _mapping(report.get("raw_rollout_counters"), "raw_rollout_counters")
     rollout = {"costs": {"policy_kernel": raw.get("policy_kernel"),
@@ -384,7 +423,8 @@ def validate_cost_report(report):
                "node_feedback_counters": raw.get("node_feedback_counters"),
                "typed_policy_counters": raw.get("typed_policy_counters", {}), "logical_memory": raw.get("logical_memory", {}),
                "mode": raw.get("mode"), "selected_static_node": raw.get("selected_static_node"),
-               "input_feature_sha256": raw.get("input_feature_sha256"), "frontend_record": raw.get("frontend_record")}
+               "input_feature_sha256": raw.get("input_feature_sha256"), "frontend_record": raw.get("frontend_record"),
+               "runtime_buffer_record": raw.get("runtime_buffer_record"), "buffer_schedule": raw.get("buffer_schedule")}
     expected = _derive(rollout, report.get("binding"))
     coverage = _mapping(report.get("coverage"), "report.coverage")
     _counter_map(report.get("gate_scalars"), "report.gate_scalars")

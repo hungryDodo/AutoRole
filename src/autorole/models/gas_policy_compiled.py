@@ -16,6 +16,7 @@ from autorole.data.gas_wire import (
 )
 from .gas_gate import encode_features, gate_action
 from .gas_policy_accounting import empty_policy_counters, logical_memory_record
+from .gas_buffers import RuntimeBufferTracker
 from .gas_policy import _codes, _instrumentation, _kernel_cost
 from .int8_incremental import IncrementalAffine, IncrementalMLP
 
@@ -41,8 +42,10 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             "score_rx_application_bytes": 0, "feedback_tx_application_bytes": 0,
             "feedback_rx_application_bytes": 0, "score_messages": 0, "feedback_messages": 0}
     pending, ticks = None, []
+    buffers = RuntimeBufferTracker()
     for offset in range(60):
         tick = 21 + offset
+        buffers.begin_tick(tick)
         if pending is not None:
             row = decode_feedback(pending)
             for node in range(9):
@@ -62,7 +65,9 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
                 generations[node], valid[node] = row["generation_tick"], 1
                 last_decision[node] = tick
             pending = None
+            buffers.set_count("pending_feedback_payload", 0)
         contexts, reports, actions = [], [], []
+        buffers.set_count("current_q_row", 1)
         for node in range(9):
             if last_decision[node] >= 0 and tick < last_decision[node]:
                 raise ValueError("compiled decision tick rewinds")
@@ -84,30 +89,39 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             selected = full[node].infer(q[offset, node]) if refine else current_cheap
             branch = 1 if refine else 0
             packet = encode_score(tick, node, branch, selected)
+            buffers.set_count("retained_score_packets", 1)
             receiver.ingest(packet, tick)
             reports.append(packet)
+            buffers.set_count("retained_score_packets", 0)
             actions.append({"active": True, "branch": "full" if refine else "cheap",
                             "full": bool(refine), "cheap": True, "gain": int(gain)})
             cost["gate_macs"] += 30
             cost["score_messages"] += 1
             cost["score_tx_application_bytes"] += 46
             cost["score_rx_application_bytes"] += 46
+        buffers.set_count("current_q_row", 0)
         fused = receiver.fuse(decision_tick=tick, required_current_nodes=tuple(range(9)))
+        buffers.set_count("receiver_prediction", 1)
         feedback = None
         if offset % 8 == 0:
             feedback = receiver.feedback(tick, fused)
             pending = feedback
+            buffers.set_count("pending_feedback_payload", 1)
             cost["feedback_messages"] += 9
             cost["feedback_tx_application_bytes"] += 135
             cost["feedback_rx_application_bytes"] += 135
         ticks.append({"tick": tick, "contexts": contexts, "actions": actions,
                       "score_messages": reports, "feedback_message": feedback,
                       "report_count": 9, "receiver_prediction": fused})
+        buffers.set_count("receiver_prediction", 0)
+        buffers.end_tick()
     if pending is not None:
         raise AssertionError("H8 final feedback must already be delivered by t80")
     return {"mode": "HELD_CONTEXT_H8", "ticks": ticks, "input_feature_sha256": hashlib.sha256(q.tobytes()).hexdigest(),
             "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
             "typed_policy_counters": typed_policy_counters,
+            "runtime_buffer_record": buffers.record(mode="HELD_CONTEXT_H8", selected_static_node=None,
+                                                     input_feature_sha256=hashlib.sha256(q.tobytes()).hexdigest()),
             "logical_memory": logical_memory_record(cheap_model=cheap_model, full_model=full_model,
                 gate_model=gate_model, needs_cheap=True, needs_full=True, mode="HELD_CONTEXT_H8"),
             "costs": {"policy_kernel": cost, "frontend_instrumentation": supplied,
