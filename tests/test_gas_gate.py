@@ -1,0 +1,77 @@
+from pathlib import Path
+import ctypes
+import shutil
+import subprocess
+
+import numpy as np
+import pytest
+
+from autorole.models.gas_gate import (accumulate_gate, age_feature_code, encode_features, export_gate,
+    fit_ridge_gate, gate_action, initial_probability_codes, probability_feature_codes,
+    quantize_probabilities, threshold_accumulator)
+
+
+def _oracle_even(n, d):
+    sign = -1 if n < 0 else 1; q, r = divmod(abs(n), d)
+    return sign * (q + int(2 * r > d or (2 * r == d and q & 1)))
+
+
+def test_feature_boundaries_initial_context_identity_age_and_negative_half_tie():
+    assert initial_probability_codes().tolist() == [26] * 10
+    assert probability_feature_codes(np.full(10, 26, dtype=np.uint8)).tolist() == [-101] * 10
+    assert age_feature_code(4) == 64 and age_feature_code(8) == 127
+    assert age_feature_code(9) == age_feature_code(256) == 127
+    features = encode_features(np.array([-1] + [0] * 9, dtype=np.int32), initial_probability_codes(), 8, 3, 254)
+    assert features[:10].tolist() == [0] * 10  # -127/254 = -0.5, nearest-even is zero.
+    assert features[20] == 127 and features[21:].tolist() == [0, 0, 0, 127, 0, 0, 0, 0, 0]
+    assert quantize_probabilities(np.full(10, 26 / 255)).tolist() == [26] * 10
+
+
+def test_fit_standardization_is_folded_back_to_raw_code_prediction():
+    x = np.array([[i - 4, 2 * i - 8] + [0] * 28 for i in range(9)], dtype=np.int8)
+    y = np.array([.2 * row[0] - .05 * row[1] + .3 for row in x], dtype=np.float64)
+    fitted = fit_ridge_gate(x, y)
+    raw = (x.astype(float) / 127.) @ fitted["weights"] + fitted["bias"]
+    standardized_weights = fitted["weights"] * fitted["standardization_scale"]
+    standardized_bias = fitted["bias"] + fitted["standardization_mean"] @ fitted["weights"]
+    standardized = ((x.astype(float) / 127. - fitted["standardization_mean"]) / fitted["standardization_scale"]) @ standardized_weights + standardized_bias
+    np.testing.assert_allclose(raw, standardized, rtol=0, atol=1e-12)
+
+
+def test_export_strict_tie_threshold_and_invalid_or_overflow_models():
+    model = export_gate({"weights": np.r_[1.0, np.zeros(29)], "bias": 0.0}, fit_logit_max_abs_accumulator=100)
+    codes = np.r_[np.array([1], dtype=np.int8), np.zeros(29, dtype=np.int8)]
+    accumulator = accumulate_gate(model, codes)
+    assert gate_action(model, codes, accumulator) == (accumulator, False)
+    assert gate_action(model, codes, int(accumulator) - 1) == (accumulator, True)
+    assert threshold_accumulator(model, 0.0) == 0
+    with pytest.raises(ValueError): encode_features(np.zeros(10, dtype=np.int32), np.zeros(10, dtype=np.uint8), -1, 0, 1)
+    with pytest.raises(ValueError): encode_features(np.zeros(10, dtype=np.int32), np.zeros(10, dtype=np.uint8), 0, 0, 0)
+    poisoned = dict(model); poisoned["bias"] = np.iinfo(np.int32).max; poisoned["weights"] = [127] * 30
+    with pytest.raises(ValueError, match="bound"): accumulate_gate(poisoned, codes)
+
+
+def test_ridge_to_export_preserves_feature_units_not_one_over127_slope():
+    codes = np.zeros((11, 30), dtype=np.int8)
+    codes[:, 0] = np.arange(-100, 101, 20, dtype=np.int16).astype(np.int8)
+    fitted = fit_ridge_gate(codes, .5 * codes[:, 0].astype(float) / 127.)
+    model = export_gate(fitted, fit_logit_max_abs_accumulator=100)
+    predicted = np.array([accumulate_gate(model, row) for row in codes]) * model["output_scale"]
+    assert np.max(np.abs(predicted - .5 * codes[:, 0].astype(float) / 127.)) < .005
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="C compiler unavailable")
+def test_c_api_matches_independent_integer_oracle_and_strict_tie(tmp_path):
+    source, library = Path(__file__).resolve().parents[1] / "src/autorole/models/gas_gate.c", tmp_path / "gas_gate.so"
+    subprocess.run(["cc", "-std=c11", "-shared", "-fPIC", "-Wall", "-Wextra", "-Werror", str(source), "-o", str(library)], check=True, timeout=10)
+    c = ctypes.CDLL(str(library))
+    c.gas_gate_feature_codes.argtypes = [ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_uint8), ctypes.c_uint32, ctypes.c_uint8, ctypes.c_int32, ctypes.POINTER(ctypes.c_int8)]
+    score = np.array([-1, 1, 254] + [0] * 7, dtype=np.int32); probability = np.array([26, 255, 0] + [17] * 7, dtype=np.uint8); actual = np.empty(30, dtype=np.int8)
+    assert c.gas_gate_feature_codes(score.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)), probability.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)), 4, 8, 254, actual.ctypes.data_as(ctypes.POINTER(ctypes.c_int8))) == 1
+    expected = np.array([max(-127, min(127, _oracle_even(127 * int(v), 254))) for v in score] + [_oracle_even(254 * int(v), 255) - 127 for v in probability] + [64] + [0] * 8 + [127], dtype=np.int8)
+    np.testing.assert_array_equal(actual, expected)
+    c.gas_gate_action.argtypes = [ctypes.POINTER(ctypes.c_int8), ctypes.POINTER(ctypes.c_int8), ctypes.c_int32, ctypes.c_int32, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int)]
+    weights, output, action = np.array([1, -2] + [0] * 28, dtype=np.int8), ctypes.c_int32(), ctypes.c_int()
+    tie = 3 + int(actual[0]) - 2 * int(actual[1])
+    assert c.gas_gate_action(actual.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)), weights.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)), 3, tie, ctypes.byref(output), ctypes.byref(action)) == 1
+    assert action.value == 0

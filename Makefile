@@ -134,6 +134,10 @@ UNIT_TESTS := \
 	tests/test_wear_lag_training.py \
 	tests/test_deployment_matched_training.py \
 	tests/test_gas_frontend.py \
+	tests/test_gas_training.py \
+	tests/test_gas_gate.py \
+	tests/test_gas_catalogue.py \
+	tests/test_gas_records.py \
 	tests/test_gas_archive_acquisition.py \
 	tests/test_int8_incremental.py \
 	tests/test_int8_mlp.py \

@@ -1,9 +1,9 @@
 """Exact source-free integer primitives for the prospective gas frontend.
 
 These functions intentionally do not parse UCI rows.  The provider prose has
-conflicting 91/92-column descriptions, so native rows must first pass the
-separate exact-92 schema gate before their eight resistance channels can enter
-this frontend.
+conflicting 91/92-column descriptions. Native rows must first resolve a complete
+nine-board layout and its markers before resistance channels enter this frontend;
+the exact-92 helper below is only one candidate-width check, not qualification.
 """
 from collections import deque
 from decimal import Decimal, InvalidOperation

@@ -1,4 +1,19 @@
 research_sources:
+  gas_pipeline_sourcefree_preflight_720:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_pipeline_sourcefree_preflight_v1/result.json
+    status: SOURCEFREE_TRAINING_GATE_SELECTION_VERIFIED_OWNER_AUTHORIZED_FULL_TRANSFER_RUNNING
+    scope: Sourcefree_training_gate_metadata_engineering_plus_explicit_owner_resource_reply
+    focused_checks: 38
+    generated_C_model_accumulators: 5760
+    generated_C_feature_cases: 512
+    generated_C_gate_actions: 2048
+    new_native_arrays: 0
+    native_fits: 0
+    new_method_admitted: false
+    owner_resource_choice: AUTHORIZED_cleanupuv_ONE8GiB2h
+    limits: 720_sourcefree_generated_fixtures_only_0nativearrays0nativefits0providerHTTP_inTHISengineeringprofile;38checks_include_generated_record_rows_notnativequalification.50badscientificsettings_preserved_numericbindingprospective_exactrational_gatefeatures_offlinethreshold_ageclip_andshadow_scope_explicit. Sourceencoderalone_doesnotprove_pastcontext_controller_wire_cost_compiled_andnativegates_unfinished. Ownerresourcechoice_RECEIVEDnotpending;approvedcleanup_andonefullarchive_run_inSEPARATEauthorized_acquisition_profile_external_private_store;719twofailedrequestsremainterminal_no_retrocompliance_no_autoretry_orCONFdecode.
+    next: Owner explicitly authorized uv cache cleanup and ONE <=8GiB/7200s full UCI251 archive attempt. Cleanup completed; rootvolume stayed below9GiB so selected existing user-writable /data/datasets, created private dataset directory and launched session17479 under configs/tasks/gas_full_archive_acquisition_v1.yaml. Poll SAME live handle; do not restart on observation timeout, follow redirects, retry source or run numeric jobs while transfer is active. Retain full/partial external bytes and source hash/header/failure evidence; compressed confirmation bytes may travel in ZIP but NO confirmation member decoding. On successful EOF, inspect catalogue and apply frozen120-member day selection BEFORE sensor values. Sourcefree shared32-10/32-32-10 training, integer gate and metadata/row transforms are implemented and generated tests pass, but native firstFIT schema and full controller/wire/cost/evaluator/compiled-twin implementation admission remain outstanding. Do not equate download or these fixtures with model usefulness, context gain, new role mechanism or paper evidence. Preserve all scientific50bad settings, prospective numericbinding and prior closures; full original publication Goal ACTIVE_UNMET.
   gas_paid_context_integrated_pilot_719:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_paid_context_integrated_pilot_v1/result.json
