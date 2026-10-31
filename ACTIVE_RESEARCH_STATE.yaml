@@ -1,7 +1,7 @@
 schema: autorole.active_research_state.v1
 updated_at: '2026-10-30'
 status: ACTIVE
-phase: P1R_GAS_NATIVE_TASK_SUPPORTED_INTEGRATED_PROTOCOL_CODE_CATALOGUE_ONLY
+phase: P1R_GAS_INTEGRATED_PILOT_IMPLEMENTATION_AND_CATALOGUE_IN_PROGRESS
 branch: research/p1-data-semantics-20260901
 head_at_state_update: f25e32fe
 active_goal: Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes with variable spatial density, one shared local int8 model, centralized training and distributed execution, fast decisions and a slower persistent role/resource state. Evaluate task quality, sensing, communication, compute and latency against matched static, direct and compiled controls. Use native topology when available; otherwise use theory-grounded Gaussian-field synthesis and validate it against native sources. Keep physical position, network reachability and actually consumed information flow distinct. Iterate result review, root-cause diagnosis, primary-source research, route adjustment and bounded experiments toward an A-class contribution.
@@ -24,7 +24,7 @@ operating_method:
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
   current_priority: Construct ONE integrated UCI251 early-gas-identification pilot under configs/tasks/gas_paid_context_integrated_pilot_v1.yaml; implement and sourcefree-validate the integer frontend, shared cheap/full training binding, paid belief gate, exact full-MLP incremental/cache controls, complete typed costs and independent C/reference replay BEFORE opening sensor values. Catalogue-only ZIP range inspection may establish the fixed gas/day split; no full archive download or other provider/source fallback. Keep all30 confirmation member bodies unopened even if development succeeds. If catalogue and implementation gates pass, validate actual92-versus91 row layout on the first selected FIT member before transforming all60FIT/30DEVELOPMENT trials, then evaluate all joint usefulness/fidelity/context/cost/confound gates in THIS one protocol; no model-only qualification authorizes another controller. This is an opportunity experiment with known components, not an admitted new role algorithm. No new provider/document retry, capraise, source reopening, R2/R3 or hardware; all prior closures and full publication Goal ACTIVE_UNMET remain.
-  last_goal_turn: PROGRESS718_UCI251_nine_repeatedmodules_task_supported_integrated_protocol_reviewed_code_catalogueONLY_no_nativevalues_newmethod_GoalACTIVE
+  last_goal_turn: PROGRESS719_implement_integer_frontend_incremental_controls_and_bounded_catalogue_before_native_values
 latest_decision:
   status: PRIMARY_TASK_SUPPORTED_CODE_AND_CATALOGUE_ONLY_NATIVE_VALUES_NOT_ADMITTED
   evidence_id: autorole-p1r-gas-paid-preperception-contract-v1-20261030
@@ -174,15 +174,15 @@ ranked_hypotheses:
   status: REJECT_UNSPECIFIED_PREDICATE_CERTIFICATE_ALGEBRA_REFINEMENT
   next_probe: No_fallback_711scalarbound_orartificialprofile_campaign
 current_experiment:
-  id: gas_paid_preperception_contract_v1
-  stage: COMPLETE_SOURCE_CONTRACT_AND_PROSPECTIVE_INTEGRATED_DESIGN_NO_NATIVEVALUES
+  id: gas_paid_context_integrated_pilot_v1
+  stage: IMPLEMENTATION_SOURCEFREE_GATES_AND_CATALOGUE_IN_PROGRESS_NO_NATIVEVALUES
   live_job: null
-  config: configs/tasks/gas_paid_preperception_contract_v1.yaml
-  frozen_design_commit: f25e32fea484977df8702ebbe786893972e6fa1c
-  activation_commit: f25e32fea484977df8702ebbe786893972e6fa1c
-  parent_result: outputs/p1r_spatial/tasktrained_paid_operation_routes_v1/reconciled_result.json
+  config: configs/tasks/gas_paid_context_integrated_pilot_v1.yaml
+  frozen_design_commit: 50bad072
+  activation_commit: 50bad072
+  parent_result: outputs/p1r_spatial/gas_paid_preperception_contract_v1/result.json
   next_probe: Construct ONE integrated UCI251 early-gas-identification pilot under configs/tasks/gas_paid_context_integrated_pilot_v1.yaml; implement and sourcefree-validate the integer frontend, shared cheap/full training binding, paid belief gate, exact full-MLP incremental/cache controls, complete typed costs and independent C/reference replay BEFORE opening sensor values. Catalogue-only ZIP range inspection may establish the fixed gas/day split; no full archive download or other provider/source fallback. Keep all30 confirmation member bodies unopened even if development succeeds. If catalogue and implementation gates pass, validate actual92-versus91 row layout on the first selected FIT member before transforming all60FIT/30DEVELOPMENT trials, then evaluate all joint usefulness/fidelity/context/cost/confound gates in THIS one protocol; no model-only qualification authorizes another controller. This is an opportunity experiment with known components, not an admitted new role algorithm. No new provider/document retry, capraise, source reopening, R2/R3 or hardware; all prior closures and full publication Goal ACTIVE_UNMET remain.
-  maximum_cost: 1800actualseconds32stages25s1GiB32MiB_4queries4hostHTTP_0datasetpayload0arrays0fits0hardware
+  maximum_cost: 7200actualseconds900stages25s1GiB512MiBretained_200archiveHTTP128MiBbody_1numericthread_nohardware_noCONFbody
 source_boundaries:
   tasktrained_paid_operation_routes_717: 717_onlyprimarydocuments_providerJSON_andCASAScodeconfig_read_no_new_native_audio_annotationarray_weights_models_fits_simulations_hardware. PriorLibriWASNv2_registeredprefixandCSVexposure_frozen10scollectionSTOP_no_retry_sweep_capraise_andannotationunderestimate_units_refclock_gaps_intact;v1metadata_onlydoesnotauthorizev2reopening. Initialsourcepairproposalpreservedthenexplicitreconciledresultwithdrawn. A_questionconditional_no_source_model_novelty_ornativeadmission;B_Cnofallback_all716713714709706Freiburg_R2R3_otherclosurespreserved. Newgasleadunverified_notOrebroreopening_no_secondprovidercontract.
   locata_decoder_side_phase_codec_716: Only714cached_consumed_R1_q8_codes_cuts_fixedtriple_micgeometry_andtruth_VAD_evaluatoronly;all523casepolicies_receiveONLYselectedowncodes_no_unselected_orlabels_currentanchoratdecoderonly.0newPCM_modelparameters_fits_hardware_R2R3_orothercloseddata.512allocationselection_first128only_persistedbeforeassessmentmetricsandrefs;all256actualdataTXvs50eligiblelast128quality_scopeexplicit. Nonlearnedprojection_plusfloatingphasecodec_nottrainedNN_CTDE_ornewrole.2primaryHTTP2completePDFs13_25p_1282928B_2queries_allrawwebretained_browser429_checkgaps_separate. Fixedmodulocodec/timingfamily_retired_notuniversal_LOCATA_orcoding_impossibility.
