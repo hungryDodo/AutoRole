@@ -15,6 +15,18 @@ NODES = 9
 CHANNELS = 8
 
 
+def _count(counters, name, amount=1):
+    """Optionally retain one documented logical primitive counter."""
+    if counters is None:
+        return
+    if not isinstance(counters, dict) or isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
+        raise ValueError("counters must be a mutable mapping of nonnegative integer counts")
+    old = counters.get(name, 0)
+    if isinstance(old, bool) or not isinstance(old, int) or old < 0:
+        raise ValueError("counter values must be nonnegative integers")
+    counters[name] = old + amount
+
+
 def _i64(value: int, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not I64_MIN <= value <= I64_MAX:
         raise OverflowError(f"{name} is outside signed int64")
@@ -29,17 +41,33 @@ def _sub(a: int, b: int, name: str) -> int:
     return _i64(_i64(a, name) - _i64(b, name), name)
 
 
-def _round_even_ratio(numerator: int, denominator: int) -> int:
+def _round_even_ratio(numerator: int, denominator: int, *, counters=None) -> int:
     """Round a signed rational with positive denominator, exactly and evenly."""
     if denominator <= 0:
         raise ValueError("rational denominator must be positive")
     magnitude, remainder = divmod(abs(numerator), denominator)
-    if 2 * remainder > denominator or (2 * remainder == denominator and magnitude & 1):
+    _count(counters, "integer_divisions")
+    _count(counters, "ratio_rounding_half_checks")
+    # ``2*remainder`` can exceed signed int64 even when both inputs are valid.
+    # Compare against its complement instead, matching the C kernel.
+    complement = denominator - remainder
+    _count(counters, "rounding_complement_subtracts")
+    _count(counters, "ratio_nearest_even_branches")
+    above = remainder > complement
+    equal = False
+    if not above:
+        _count(counters, "ratio_nearest_even_branches")
+        equal = remainder == complement
+        if equal: _count(counters, "rounding_parity_checks")
+    if above or (equal and magnitude & 1):
         magnitude += 1
+        _count(counters, "rounding_increment_adds")
+    _count(counters, "rounding_sign_comparisons")
+    if numerator < 0: _count(counters, "rounding_negates")
     return magnitude if numerator >= 0 else -magnitude
 
 
-def quantize_ratio(S: int, n: int, B: int, N: int) -> int:
+def quantize_ratio(S: int, n: int, B: int, N: int, *, counters=None) -> int:
     """Return the specified clipped int8 code from exact signed-int64 inputs.
 
     ``S,n`` are one-bin resistance sum/count and ``B,N`` are the causal
@@ -47,16 +75,20 @@ def quantize_ratio(S: int, n: int, B: int, N: int) -> int:
     individually guarded; no wider temporary silently rescues an invalid row.
     """
     S, n, B, N = (_i64(S, "S"), _i64(n, "n"), _i64(B, "B"), _i64(N, "N"))
+    _count(counters, "ratio_calls")
     if S < 0 or n <= 0 or B <= 0 or N <= 0:
         raise ValueError("S must be nonnegative and n, B, N must be positive")
     difference = _sub(_mul(S, N, "S*N"), _mul(n, B, "n*B"), "S*N-n*B")
     numerator = _mul(127, difference, "127*(S*N-n*B)")
     denominator = _mul(2, _mul(n, B, "n*B"), "2*n*B")
-    rounded = _round_even_ratio(numerator, denominator)
+    _count(counters, "ratio_multiplications", 5)
+    _count(counters, "ratio_subtracts")
+    _count(counters, "ratio_clamps", 2)
+    rounded = _round_even_ratio(numerator, denominator, counters=counters)
     return max(-127, min(127, rounded))
 
 
-def provider_kohm_to_microkohm(value: str | Decimal | int) -> int:
+def provider_kohm_to_microkohm(value: str | Decimal | int, *, counters=None) -> int:
     """Parse a provider decimal kOhm token as integer micro-kOhm, ties-even.
 
     Float input is deliberately rejected: a binary float is not an exact
@@ -65,6 +97,7 @@ def provider_kohm_to_microkohm(value: str | Decimal | int) -> int:
     """
     if isinstance(value, (float, bool)):
         raise TypeError("provider resistance must be a decimal token, not float")
+    _count(counters, "decimal_parse_calls")
     try:
         parsed = Decimal(value)
     except (InvalidOperation, TypeError, ValueError) as exc:
@@ -74,6 +107,7 @@ def provider_kohm_to_microkohm(value: str | Decimal | int) -> int:
     # Decimal arithmetic uses the ambient precision.  Preserve digits beyond a
     # half tie by doing decimal scaling as integer coefficient/exponent math.
     _, digits, exponent = parsed.as_tuple()
+    _count(counters, "decimal_digits", len(digits))
     if len(digits) > 1024:
         raise ValueError("provider decimal exceeds the 1024-digit parser bound")
     if parsed.adjusted() + 6 > 18:
@@ -81,11 +115,14 @@ def provider_kohm_to_microkohm(value: str | Decimal | int) -> int:
     coefficient = int("".join(map(str, digits)))
     exponent += 6
     if exponent >= 0:
+        _count(counters, "decimal_scale_nonnegative_branches")
         result = coefficient * 10 ** exponent
     elif -exponent > len(digits) + 1:
+        _count(counters, "decimal_scale_tiny_branches")
         result = 0
     else:
-        result = _round_even_ratio(coefficient, 10 ** -exponent)
+        _count(counters, "decimal_scale_fractional_branches")
+        result = _round_even_ratio(coefficient, 10 ** -exponent, counters=counters)
     return _i64(result, "decimal micro-kOhm")
 
 

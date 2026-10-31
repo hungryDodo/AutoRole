@@ -6,12 +6,13 @@ that belief is from the past; the numeric codec alone cannot prove its origin.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from typing import Any
 
 import numpy as np
 
 from .int8_affine import round_div_even
+from .gas_policy_accounting import add as _count
 
 FEATURES, LOGITS = 30, 10
 _I32, _I64 = np.iinfo(np.int32), np.iinfo(np.int64)
@@ -41,13 +42,18 @@ def quantize_probabilities(probabilities: object) -> np.ndarray:
     return np.rint(255.0 * p).astype(np.uint8)
 
 
-def probability_feature_codes(probability_codes: object) -> np.ndarray:
+def probability_feature_codes(probability_codes: object, *, counters: MutableMapping[str, int] | None = None) -> np.ndarray:
     p = _vector(probability_codes, "probability_codes", LOGITS, 0, 255)
+    _count(counters, gate_feature_probability_multiplications=LOGITS,
+           gate_feature_probability_divisions=LOGITS, gate_feature_probability_roundings=LOGITS,
+           gate_feature_probability_adds=LOGITS)
     return np.asarray([round_div_even(int(value) * 254, 255) - 127 for value in p], dtype=np.int8)
 
 
-def age_feature_code(age: object) -> np.int8:
+def age_feature_code(age: object, *, counters: MutableMapping[str, int] | None = None) -> np.int8:
     age = min(8, _integer(age, "age", 0, 0xffffffff))
+    _count(counters, gate_feature_age_multiplications=1, gate_feature_age_divisions=1,
+           gate_feature_age_roundings=1, gate_feature_age_clamp_comparisons=1)
     return np.int8(round_div_even(age * 127, 8))
 
 
@@ -56,7 +62,8 @@ def initial_probability_codes() -> np.ndarray:
 
 
 def encode_features(cheap_accumulators: object, probability_codes: object, age: object,
-                    node_id: object, fit_logit_max_abs_accumulator: object) -> np.ndarray:
+                    node_id: object, fit_logit_max_abs_accumulator: object, *,
+                    counters: MutableMapping[str, int] | None = None) -> np.ndarray:
     """Build frozen 10+10+1+9 INT8 features with exact FIT-scale rationals.
 
     A shared cheap output scale cancels in ``127 * accumulator / FIT_max``;
@@ -66,6 +73,9 @@ def encode_features(cheap_accumulators: object, probability_codes: object, age: 
     scores = _vector(cheap_accumulators, "cheap_accumulators", LOGITS, _I32.min, _I32.max)
     maximum = _integer(fit_logit_max_abs_accumulator, "fit_logit_max_abs_accumulator", 1, _I32.max)
     node = _integer(node_id, "node_id", 0, 8)
+    _count(counters, gate_feature_logit_multiplications=LOGITS, gate_feature_logit_divisions=LOGITS,
+           gate_feature_logit_roundings=LOGITS, gate_feature_logit_clamp_comparisons=2 * LOGITS,
+           gate_feature_identity_comparisons=9, gate_feature_identity_writes=9)
     logits = []
     for score in scores:
         value = int(score)
@@ -73,8 +83,8 @@ def encode_features(cheap_accumulators: object, probability_codes: object, age: 
             raise ValueError("logit feature product overflow")
         logits.append(min(127, max(-127, round_div_even(127 * value, maximum))))
     identity = np.zeros(9, dtype=np.int8); identity[node] = 127
-    return np.concatenate((np.asarray(logits, dtype=np.int8), probability_feature_codes(probability_codes),
-                           np.asarray([age_feature_code(age)], dtype=np.int8), identity))
+    return np.concatenate((np.asarray(logits, dtype=np.int8), probability_feature_codes(probability_codes, counters=counters),
+                           np.asarray([age_feature_code(age, counters=counters)], dtype=np.int8), identity))
 
 
 def fit_ridge_gate(features: object, gains_nats: object, *, ridge: float = 0.001) -> dict[str, Any]:
@@ -143,8 +153,10 @@ def export_gate(fitted: Mapping[str, object], *, fit_logit_max_abs_accumulator: 
     return model
 
 
-def accumulate_gate(model: Mapping[str, object], feature_codes: object) -> np.int32:
+def accumulate_gate(model: Mapping[str, object], feature_codes: object, *,
+                    counters: MutableMapping[str, int] | None = None) -> np.int32:
     w, b, _, _ = _model(model); x = _vector(feature_codes, "feature_codes", FEATURES, -127, 127)
+    _count(counters, gate_macs=FEATURES, gate_bias_adds=1)
     total = b + sum(int(a) * int(v) for a, v in zip(x, w, strict=True))
     if not _I32.min <= total <= _I32.max: raise ValueError("int32 accumulator overflow")
     return np.int32(total)
@@ -167,8 +179,10 @@ def threshold_accumulator(model: Mapping[str, object], threshold_nats: object) -
     return np.int32(min(_I32.max, max(_I32.min, value)))
 
 
-def gate_action(model: Mapping[str, object], feature_codes: object, threshold: object) -> tuple[np.int32, bool]:
-    accumulator = accumulate_gate(model, feature_codes)
+def gate_action(model: Mapping[str, object], feature_codes: object, threshold: object, *,
+                counters: MutableMapping[str, int] | None = None) -> tuple[np.int32, bool]:
+    accumulator = accumulate_gate(model, feature_codes, counters=counters)
+    _count(counters, gate_strict_threshold_comparisons=1)
     return accumulator, bool(int(accumulator) > _integer(threshold, "threshold", _I32.min, _I32.max))
 
 

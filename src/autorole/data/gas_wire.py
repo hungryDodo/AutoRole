@@ -139,11 +139,17 @@ class ReceiverCache:
         self._branch = np.zeros(NODES, dtype=np.uint8)
         self._tick = np.zeros(NODES, dtype=np.uint32)
         self._valid = np.zeros(NODES, dtype=np.uint8)
-        self._last_ingest_tick, self._last_decision_tick = None, None
+        self._last_decision_tick = None
         self._counts = {"score_rx_packets": 0, "score_rx_bytes": 0, "score_decode_fields": 0,
                         "cache_state_writes": 0, "fusion_values": 0, "branch_scale_multiplies": 0,
                         "fusion_adds": 0, "softmax_exp": 0, "softmax_divisions": 0,
-                        "feedback_tx_packets": 0, "feedback_tx_bytes": 0}
+                        "feedback_tx_packets": 0, "feedback_tx_bytes": 0,
+                        "fusion_calls": 0, "mean_divisions": 0,
+                        "softmax_max_comparisons": 0, "softmax_shift_subtracts": 0,
+                        "softmax_sum_adds": 0, "probability_code_multiplies": 0,
+                        "probability_code_rounds": 0, "state_read_bytes": 0,
+                        "state_write_bytes": 0, "branch_scale_metadata_read_bytes": 0,
+                        "causal_guard_comparisons": 0}
 
     @staticmethod
     def _nodes(nodes, name):
@@ -165,15 +171,22 @@ class ReceiverCache:
         if len(set(nodes)) != len(nodes): raise ValueError("duplicate node report in one cut")
         if any(self._valid[row["node_id"]] and int(self._tick[row["node_id"]]) >= row["tick"] for row in rows):
             raise ValueError("node report duplicates or rewinds")
+        # Logical causal guards and declared-array traffic for accepted calls.
+        # Parsing/type/range checks, set construction, Python/NumPy machinery,
+        # tracing and counter updates are outside this validated-input model.
+        valid_count = sum(bool(self._valid[row["node_id"]]) for row in rows)
+        had_decision = self._last_decision_tick is not None
+        self._counts["causal_guard_comparisons"] += len(rows) + valid_count + int(had_decision)
+        self._counts["state_read_bytes"] += len(rows) + 4 * valid_count + 4 * int(had_decision)
         for row in rows:
             node = row["node_id"]
             self._acc[node], self._branch[node], self._tick[node], self._valid[node] = (
                 row["acc"], row["branch"], row["tick"], 1)
-        self._last_ingest_tick = decision_tick
         self._last_decision_tick = decision_tick
         self._counts["score_rx_packets"] += len(rows); self._counts["score_rx_bytes"] += len(rows) * SCORE_BYTES
         self._counts["score_decode_fields"] += len(rows) * 13
         self._counts["cache_state_writes"] += len(rows) * (CLASSES * 4 + 1 + 4 + 1)
+        self._counts["state_write_bytes"] += len(rows) * (CLASSES * 4 + 1 + 4 + 1) + 4
         return tuple({**row, "acc": row["acc"].copy()} for row in rows)
 
     def fuse(self, *, decision_tick, required_current_nodes=(), active_nodes=None):
@@ -191,12 +204,24 @@ class ReceiverCache:
             raise ValueError("cache cannot use future reports")
         if required and any(int(self._tick[node]) != decision_tick for node in required):
             raise ValueError("required current reports are unavailable")
+        had_decision = self._last_decision_tick is not None
         logits = self._acc[list(active)].astype(np.float64) * self._scales[self._branch[list(active)], None]
         mean = logits.mean(axis=0); shifted = mean - mean.max(); exp = np.exp(shifted); probabilities = exp / exp.sum()
         self._counts["fusion_values"] += len(active) * CLASSES
         self._counts["branch_scale_multiplies"] += len(active) * CLASSES
         self._counts["fusion_adds"] += (len(active) - 1) * CLASSES
         self._counts["softmax_exp"] += CLASSES; self._counts["softmax_divisions"] += CLASSES
+        self._counts["fusion_calls"] += 1
+        self._counts["mean_divisions"] += CLASSES
+        self._counts["softmax_max_comparisons"] += CLASSES - 1
+        self._counts["softmax_shift_subtracts"] += CLASSES
+        self._counts["softmax_sum_adds"] += CLASSES - 1
+        self._counts["probability_code_multiplies"] += CLASSES
+        self._counts["probability_code_rounds"] += CLASSES
+        self._counts["state_read_bytes"] += len(active) * (CLASSES * 4 + 1 + 4 + 1) + len(required) * 4 + 4 * int(had_decision)
+        self._counts["branch_scale_metadata_read_bytes"] += len(active) * 8
+        self._counts["state_write_bytes"] += 4
+        self._counts["causal_guard_comparisons"] += len(active) + len(required) + int(had_decision)
         self._last_decision_tick = decision_tick
         return {"mean_logits": mean, "probabilities": probabilities,
                 "probability_codes": quantize_probabilities(probabilities).copy()}
@@ -208,6 +233,14 @@ class ReceiverCache:
         return packet
 
     def logical_counts(self): return dict(self._counts)
+
+    @staticmethod
+    def accounting_scope():
+        return {"arithmetic": "Accepted-call scalar mathematical fusion, stable softmax and probability rounding; floating work is separate from local integer MACs",
+                "state_traffic": "Declared cache arrays, decision clock and branch scales; excludes decode/caller/intermediate buffers",
+                "causal_guards": "Executed clock, source timestamp and required-current timestamp comparisons",
+                "excludes": "Type/range/schema checks, active-set construction, Python/NumPy internals, tracing/instrumentation, allocator and temporary buffers",
+                "complete_deployment_cost": False}
 
     @staticmethod
     def state_accounting():

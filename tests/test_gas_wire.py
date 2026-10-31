@@ -79,3 +79,25 @@ def test_duplicate_same_cut_future_and_exact_state_bytes_are_rejected():
                                                ("acc_int32", "branch_uint8", "tick_uint32", "valid_uint8")) == 414
     belief_bytes = CausalBeliefState.state_accounting()
     assert belief_bytes["total_declared_bytes"] == belief_bytes["array_bytes"] + belief_bytes["control_guard_bytes"] == 19
+
+
+def test_receiver_primitive_counts_follow_actual_fusion_and_cached_reads():
+    cache = ReceiverCache([.25, .5])
+    cache.ingest([encode_score(21, 0, CHEAP, _acc(4)), encode_score(21, 1, FULL, _acc(4))], 21)
+    cache.fuse(decision_tick=21, required_current_nodes=(0, 1))
+    c = cache.logical_counts()
+    assert c["fusion_calls"] == 1 and c["branch_scale_multiplies"] == 20
+    assert c["fusion_adds"] == 10 and c["mean_divisions"] == 10
+    assert c["softmax_max_comparisons"] == 9 and c["softmax_shift_subtracts"] == 10
+    assert c["softmax_sum_adds"] == 9 and c["softmax_exp"] == c["softmax_divisions"] == 10
+    assert c["probability_code_multiplies"] == c["probability_code_rounds"] == 10
+    assert c["state_read_bytes"] == 106 and c["state_write_bytes"] == 100
+    assert c["branch_scale_metadata_read_bytes"] == 16 and c["causal_guard_comparisons"] == 7
+    cache.fuse(decision_tick=22, active_nodes=(0, 1))
+    c = cache.logical_counts()
+    assert c["state_read_bytes"] == 202 and c["state_write_bytes"] == 104
+    assert c["fusion_calls"] == 2 and c["causal_guard_comparisons"] == 10
+    before = c.copy()
+    with pytest.raises(ValueError): cache.fuse(decision_tick=20, active_nodes=(0,))
+    assert cache.logical_counts() == before
+    assert not cache.accounting_scope()["complete_deployment_cost"]

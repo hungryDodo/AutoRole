@@ -1,4 +1,17 @@
 research_sources:
+  gas_runtime_accounting_725:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_runtime_accounting_preflight_v1/result.json
+    status: SOURCEFREE_STREAMING_POLICY_RECEIVER_PRIMITIVES_VERIFIED_COSTS_INCOMPLETE
+    scope: Generated_runtime_primitives_and_deployment_type_records_only
+    focused_checks: 74
+    generated_codes_compared: 17280
+    mismatches: 0
+    cost_coverage: INCOMPLETE
+    native_values: 0
+    new_method_admitted: false
+    limits: 725_generated_only_streaming_first20baseline_t21to80_optionalprestim_skip_unused_work_74checks_17280hoststream_codes_equal_all9costs_andflatH8_same_v2INCOMPLETE.GateMACcountonce19Bbelief_BESTSTATICfull1_not9_receiverfloatworkseparate;typedlogicalprimitives_not_allCPUinstructions_orphysicalRAM.0HTTP0nativevalues0fits0CONFdecode;pending_frontendbinding_beliefguards_temporaries_compiledliveness_nativeadmission;no_third_download_orclosedroute_reopening.
+    next: 'Finish remaining gas instrumentation and execution integration: bind streaming frontend records to actual policy/node horizons and source units; count belief guard/copy work, pending feedback/held receiver prediction and transient buffer liveness; audit compiled model metadata/runtime allocation. Keep v2 typed reports INCOMPLETE until coverage is demonstrated, then wire a bounded firstFIT/native runner without opening confirmation. The generated streaming/gate/cache/receiver checks establish implementation only; all native schema/model/fidelity/opportunity claims remain unqualified. Await any owner-provided complete archive path; both full-download authorizations are consumed, sessions17479/31738 terminal, no third request/retry/cleanup/CONFdecode. Preserve50bad scientific settings and every prior closure; full publication Goal ACTIVE_UNMET.'
   gas_measurement_preflight_724:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_measurement_preflight_v1/result.json

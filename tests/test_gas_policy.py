@@ -37,6 +37,41 @@ def test_local_cache_holds_report_but_pays_cheap_and_cost_coverage():
     assert result["kernel_counters"]["cheap"]["invocations"] == 9 * 60
     assert result["costs"]["policy_kernel"]["score_tx_application_bytes"] == 9 * 46
     assert not result["costs"]["cost_coverage"]["complete"]
+    counters = result["typed_policy_counters"]
+    # First tick refreshes each node.  Every later tick performs the 32-code
+    # L1 scan, then returns its cached ten-int32 full output.
+    assert counters["local_cache_refreshes"] == 9
+    assert counters["local_cache_l1_subtracts"] == 59 * 9 * 32
+    # The reduction starts at zero, so the 32 absolute differences produce
+    # 32 accumulator additions; sign comparisons implement absolute value.
+    assert counters["local_cache_l1_abs_sign_comparisons"] == 59 * 9 * 32
+    assert counters["local_cache_l1_reduction_adds"] == 59 * 9 * 32
+    assert counters["local_cache_threshold_comparisons"] == 60 * 9
+    assert counters["local_cache_state_write_bytes"] == 9 * (32 + 40 + 4 + 1)
+    assert counters["local_cache_state_read_bytes"] == 9 + 59 * 9 * (1 + 32 + 40)
+
+
+def test_policy_allocates_only_mode_consumed_state_and_reports_typed_memory():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
+    cheap_trace = rollout_policy(q, cheap, full, mode="CHEAP")
+    exit_trace = rollout_policy(q, cheap, full, mode="LOCAL_EXIT", local_gate_model=gate, local_threshold=0)
+    for trace in (cheap_trace, exit_trace):
+        memory = trace["logical_memory"]
+        assert memory["belief_state"] == {"probability_codes_u8": 10, "generation_tick_u32": 4,
+                                           "valid_u8": 1, "last_decision_tick_u32": 4}
+        assert memory["model_static"]["cheap"]["components"]["W_i8"] == 32 * 10
+    assert cheap_trace["logical_memory"]["policy_state"] == {}
+    assert "full" not in cheap_trace["logical_memory"]["model_static"]
+    assert exit_trace["logical_memory"]["policy_state"] == {"last_full_tick_u32": 4}
+    assert "last_full_input_i8" not in exit_trace["logical_memory"]["policy_state"]
+
+
+def test_best_static_memory_has_one_full_kernel_but_nine_belief_states():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    memory = rollout_policy(q, cheap, full, mode="BEST_STATIC", static_node=0)["logical_memory"]
+    assert memory["multiplicities"] == {"cheap": 0, "full": 1, "gate": 0, "belief": 9, "policy": 0}
+    assert sum(memory["belief_state"].values()) == 19
 
 
 def test_every_native_actor_mode_uses_canonical_wire_without_labels():

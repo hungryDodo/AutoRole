@@ -9,6 +9,7 @@ import pytest
 from autorole.models.gas_gate import (accumulate_gate, age_feature_code, encode_features, export_gate,
     fit_ridge_gate, gate_action, initial_probability_codes, probability_feature_codes,
     quantize_probabilities, threshold_accumulator)
+from autorole.models.gas_policy_accounting import add
 
 
 def _oracle_even(n, d):
@@ -49,6 +50,33 @@ def test_export_strict_tie_threshold_and_invalid_or_overflow_models():
     with pytest.raises(ValueError): encode_features(np.zeros(10, dtype=np.int32), np.zeros(10, dtype=np.uint8), 0, 0, 0)
     poisoned = dict(model); poisoned["bias"] = np.iinfo(np.int32).max; poisoned["weights"] = [127] * 30
     with pytest.raises(ValueError, match="bound"): accumulate_gate(poisoned, codes)
+
+
+def test_gate_typed_primitives_are_hand_counted_and_strict_at_tie():
+    model = export_gate({"weights": np.r_[1.0, np.zeros(29)], "bias": 0.0}, fit_logit_max_abs_accumulator=254)
+    counters = {}
+    features = encode_features(np.array([-1] + [0] * 9, dtype=np.int32), initial_probability_codes(), 4, 8, 254,
+                               counters=counters)
+    accumulator, selected = gate_action(model, features, 0, counters=counters)
+    assert (int(accumulator), selected) == (0, False)  # strict threshold tie
+    assert counters == {
+        "gate_feature_logit_multiplications": 10, "gate_feature_logit_divisions": 10,
+        "gate_feature_logit_roundings": 10, "gate_feature_logit_clamp_comparisons": 20,
+        "gate_feature_probability_multiplications": 10, "gate_feature_probability_divisions": 10,
+        "gate_feature_probability_roundings": 10, "gate_feature_probability_adds": 10,
+        "gate_feature_age_multiplications": 1, "gate_feature_age_divisions": 1,
+        "gate_feature_age_roundings": 1, "gate_feature_age_clamp_comparisons": 1,
+        "gate_feature_identity_comparisons": 9, "gate_feature_identity_writes": 9,
+        "gate_macs": 30, "gate_bias_adds": 1, "gate_strict_threshold_comparisons": 1,
+    }
+
+
+@pytest.mark.parametrize("increment", [True, np.bool_(False), 1.5])
+def test_typed_counter_rejects_nonintegral_or_boolean_increment(increment):
+    with pytest.raises(ValueError):
+        add({}, gate_macs=increment)
+    with pytest.raises(ValueError):
+        add({"gate_macs": increment}, gate_macs=1)
 
 
 def test_ridge_to_export_preserves_feature_units_not_one_over127_slope():

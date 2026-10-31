@@ -24,7 +24,7 @@ def test_independent_flattened_states_match_actions_bytes_predictions_and_known_
             assert x[key] == y[key]
         for key in x["receiver_prediction"]:
             np.testing.assert_array_equal(x["receiver_prediction"][key], y["receiver_prediction"][key])
-    for key in ("kernel_counters", "costs", "receiver_counters", "node_feedback_counters", "terminal_feedback_deliveries"):
+    for key in ("kernel_counters", "typed_policy_counters", "logical_memory", "costs", "receiver_counters", "node_feedback_counters", "terminal_feedback_deliveries"):
         assert a[key] == b[key]
     assert a["costs"]["cost_coverage"]["complete"] is False
     binding = {"arm": f"HELD_CONTEXT_H8:{threshold}", "seed": 0, "trial_id": "generated"}

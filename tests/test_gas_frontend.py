@@ -54,6 +54,22 @@ def test_boolean_counts_are_not_physical_sample_counts():
         quantize_ratio(1, True, 1, 1)
 
 
+def test_ratio_counter_primitives_cover_ties_negative_and_large_valid_i64_rounding():
+    counters = {}
+    assert quantize_ratio(128, 1, 127, 1, counters=counters) == 0
+    assert quantize_ratio(126, 1, 127, 1, counters=counters) == 0
+    denominator = 2 * ((1 << 62) - 1)
+    difference = (denominator - 1) // 127
+    assert quantize_ratio(((1 << 62) - 1) + difference, 1, (1 << 62) - 1, 1, counters=counters) == 1
+    assert counters["ratio_calls"] == 3 and counters["ratio_multiplications"] == 15
+    assert counters["ratio_subtracts"] == 3 and counters["ratio_clamps"] == 6
+    assert counters["ratio_nearest_even_branches"] == 5  # two ties pay2 each; above-half short-circuits after1
+
+
+def test_tiny_positive_provider_token_can_round_to_zero_microkohm():
+    assert provider_kohm_to_microkohm("0.0000001") == 0
+
+
 def test_red_fixture_naive_parenthesization_would_fail():
     row = (1, 2, 1, 1)
     naive = 127 * ((row[0] * row[3]) // row[1] - row[2]) // (2 * row[2])
@@ -79,6 +95,8 @@ def test_c_cli_matches_independent_fraction_fixtures(tmp_path):
     subprocess.run([compiler, "-std=c11", "-Wall", "-Wextra", "-Werror",
                     str(root / "src/autorole/data/gas_frontend.c"), "-o", str(binary)], check=True)
     rows = [(127, 1, 127, 1), (130, 1, 127, 1), (1, 2, 1, 1), (1000, 1, 1, 1), (27, 3, 45, 5)]
+    baseline = (1 << 62) - 1; delta = ((1 << 63) - 1 - 1000) // 127
+    rows += [(baseline + sign * delta, 1, baseline, 1) for sign in (-1, 1)]
     payload = "".join("%d %d %d %d\n" % row for row in rows)
     got = subprocess.run([str(binary)], input=payload, text=True, capture_output=True, check=True).stdout.splitlines()
     assert [int(item) for item in got] == [_oracle(*row) for row in rows]

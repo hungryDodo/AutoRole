@@ -1,0 +1,162 @@
+"""Per-node causal gas frontend; it never charges unread future seconds."""
+from __future__ import annotations
+
+import numpy as np
+
+from .gas_frontend import CHANNELS, I64_MAX, provider_kohm_to_microkohm, quantize_ratio
+
+
+_COUNTERS = (
+    "samples", "channel_parses", "decimal_parse_calls", "decimal_digits",
+    "decimal_scale_nonnegative_branches", "decimal_scale_tiny_branches", "decimal_scale_fractional_branches",
+    "bin_sum_adds", "bin_count_adds", "baseline_sum_adds", "baseline_count_adds", "finished_seconds",
+    "ratio_calls", "integer_divisions", "ratio_rounding_half_checks", "buffer_reads_bytes",
+    "ratio_nearest_even_branches", "ratio_multiplications", "ratio_subtracts", "ratio_clamps",
+    "ratio_source_reads_bytes", "history_reads_bytes", "feature_output_writes_bytes",
+    "buffer_writes_bytes", "logical_state_bytes", "raw_tail_reserved_bytes", "raw_tail_occupied_bytes",
+    "rounding_complement_subtracts", "rounding_parity_checks", "rounding_increment_adds",
+    "rounding_sign_comparisons", "rounding_negates", "control_scalar_reads_bytes", "control_scalar_writes_bytes",
+)
+
+
+def _fresh_counts():
+    return {name: 0 for name in _COUNTERS}
+
+
+class GasStreamingFrontend:
+    """Causal one-node 8-channel frontend with explicit second boundaries.
+
+    Call :meth:`consume_sample` exactly for the samples intentionally sensed in
+    the current second, then :meth:`finish_second`.  It emits a 32-code
+    prestimulus feature after bin19 and readout features 21..80 after bins20..79.
+    Stopping calls is the only supported way to model an off/one-shot node.
+    """
+    def __init__(self, *, emit_prestimulus=True):
+        if not isinstance(emit_prestimulus, bool):
+            raise ValueError("emit_prestimulus must be boolean")
+        self._emit_prestimulus = emit_prestimulus
+        self._counter = _fresh_counts()
+        self._second = 0
+        self._current_sum = [0] * CHANNELS
+        self._current_count = 0
+        self._baseline_sum = [0] * CHANNELS
+        self._baseline_count = 0
+        self._raw_tail = []
+        self._codes = []
+        self._baseline_ready = False
+        accounting = self.state_accounting()
+        self._counter["logical_state_bytes"] = accounting["peak_declared_array_bytes"]
+        self._counter["raw_tail_reserved_bytes"] = accounting["fixed_ring_capacity_bytes"]
+
+    @staticmethod
+    def state_accounting():
+        """Logical arrays only; no Python-object or physical-RAM assertion."""
+        components = {"current_sums_i64_and_count_u16": 8 * 8 + 2,
+                      "baseline_sums_i64": 8 * 8, "baseline_count_u16": 2,
+                      "raw_tail_four_bins": 4 * (8 * 8 + 2), "feature_history_i8": 4 * 8,
+                      "second_u8": 1, "baseline_ready_u8": 1, "emit_prestimulus_u8": 1}
+        peak = sum(components.values())
+        return {"components": components, "array_bytes": peak, "peak_declared_array_bytes": peak,
+                "fixed_ring_capacity_bytes": components["raw_tail_four_bins"],
+                "live_after_raw_tail_release_bytes": peak - components["raw_tail_four_bins"],
+                "total_declared_bytes": peak,
+                "excludes": "Python/Decimal interpreter, validation internals, allocator overhead, and physical RAM"}
+
+    @property
+    def counters(self):
+        return dict(self._counter)
+
+    @property
+    def second(self):
+        return self._second
+
+    def consume_sample(self, resistance_tokens):
+        self._counter["control_scalar_reads_bytes"] += 1
+        if self._second >= 80:
+            raise ValueError("readout horizon ends after bin79")
+        if not isinstance(resistance_tokens, (tuple, list)) or len(resistance_tokens) != CHANNELS:
+            raise ValueError("one sample must have exactly eight resistance tokens")
+        values = [provider_kohm_to_microkohm(token, counters=self._counter) for token in resistance_tokens]
+        for channel, value in enumerate(values):
+            if self._current_sum[channel] > I64_MAX - value:
+                raise OverflowError("one-second resistance sum exceeds signed int64")
+            self._current_sum[channel] += value
+        self._current_count += 1
+        self._counter["samples"] += 1; self._counter["channel_parses"] += CHANNELS
+        self._counter["bin_sum_adds"] += CHANNELS; self._counter["bin_count_adds"] += 1
+        self._counter["buffer_reads_bytes"] += CHANNELS * 8 + 2
+        self._counter["buffer_writes_bytes"] += CHANNELS * 8 + 2
+
+    def _append_code_bin(self, sums, count):
+        self._counter["ratio_source_reads_bytes"] += CHANNELS * (8 + 2 + 8 + 2)
+        self._counter["buffer_reads_bytes"] += CHANNELS * (8 + 2 + 8 + 2)
+        code = [quantize_ratio(sums[channel], count, self._baseline_sum[channel], self._baseline_count,
+                               counters=self._counter) for channel in range(CHANNELS)]
+        self._codes.append(tuple(code))
+        if len(self._codes) > 4: self._codes.pop(0)
+        self._counter["buffer_writes_bytes"] += CHANNELS
+
+    def _feature(self):
+        if len(self._codes) != 4:
+            raise RuntimeError("four causal code bins are required")
+        self._counter["buffer_reads_bytes"] += 4 * CHANNELS
+        self._counter["history_reads_bytes"] += 4 * CHANNELS
+        self._counter["buffer_writes_bytes"] += 4 * CHANNELS
+        self._counter["feature_output_writes_bytes"] += 4 * CHANNELS
+        return np.asarray([value for row in self._codes for value in row], dtype=np.int8)
+
+    def finish_second(self):
+        """Close one 90..110-sample bin and emit any now-causal feature."""
+        if not 90 <= self._current_count <= 110:
+            raise ValueError("finished second must contain 90 through 110 samples")
+        sums, count, second = tuple(self._current_sum), self._current_count, self._second
+        self._counter["control_scalar_reads_bytes"] += 1
+        self._counter["control_scalar_writes_bytes"] += 1
+        self._counter["finished_seconds"] += 1
+        self._counter["buffer_reads_bytes"] += CHANNELS * 8 + 2
+        self._current_sum, self._current_count = [0] * CHANNELS, 0
+        self._counter["buffer_writes_bytes"] += CHANNELS * 8 + 2
+        self._second += 1
+        if second < 20:
+            for channel, value in enumerate(sums):
+                if self._baseline_sum[channel] > I64_MAX - value:
+                    raise OverflowError("baseline resistance sum exceeds signed int64")
+                self._baseline_sum[channel] += value
+            self._baseline_count += count
+            self._counter["baseline_sum_adds"] += CHANNELS; self._counter["baseline_count_adds"] += 1
+            self._counter["buffer_reads_bytes"] += CHANNELS * 8 + 2
+            self._counter["buffer_writes_bytes"] += CHANNELS * 8 + 2
+            if second >= (16 if self._emit_prestimulus else 17):
+                self._raw_tail.append((sums, count))
+                self._counter["raw_tail_occupied_bytes"] += CHANNELS * 8 + 2
+                self._counter["buffer_writes_bytes"] += CHANNELS * 8 + 2
+            if second != 19:
+                return None
+            if self._baseline_count <= 0 or any(value <= 0 for value in self._baseline_sum):
+                raise ValueError("baseline must be positive")
+            self._baseline_ready = True
+            self._counter["control_scalar_writes_bytes"] += 1
+            for old_sums, old_count in self._raw_tail:
+                self._counter["buffer_reads_bytes"] += CHANNELS * 8 + 2
+                self._append_code_bin(old_sums, old_count)
+            result = {"prestimulus_tick": 20, "q32": self._feature()} if self._emit_prestimulus else None
+            self._raw_tail.clear()
+            self._counter["raw_tail_reserved_bytes"] = self._counter["raw_tail_occupied_bytes"] = 0
+            return result
+        self._counter["control_scalar_reads_bytes"] += 1
+        if not self._baseline_ready:
+            raise RuntimeError("baseline is not available")
+        self._append_code_bin(sums, count)
+        return {"readout_tick": second + 1, "q32": self._feature()}
+
+    @staticmethod
+    def accounting_scope():
+        return {"samples": "One own-node8channel sample row; channel_parses counts individual resistance values",
+                "traffic": "Logical fixed-capacity i64/u16/i8 array and scalar model; counters describe kernel accesses, not CPU memory transactions",
+                "rounding": "Ratio clamps/roundings are compound events; branch, division and complement arithmetic separately counted",
+                "parser": "Decimal calls, digits and scale branches; Decimal/string/bigint internals excluded",
+                "scheduler": "Caller owns validated timestamps/bin membership and explicit policy stopping; emit_prestimulus=False skips unused t20 readout/bin16 quantization",
+                "complete_deployment_cost": False}
+
+
+__all__ = ["GasStreamingFrontend"]

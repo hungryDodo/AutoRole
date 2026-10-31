@@ -12,6 +12,7 @@ from importlib import import_module
 import numpy as np
 
 from .gas_gate import encode_features, gate_action
+from .gas_policy_accounting import add as _count, empty_policy_counters, logical_memory_record
 from .int8_incremental import IncrementalAffine, IncrementalMLP
 
 
@@ -104,11 +105,16 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
     beliefs = [wire.CausalBeliefState() for _ in range(9)]
     cheap_scale, full_scale = float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]), float(full_model["output_scale"])
     receiver = wire.ReceiverCache([cheap_scale, full_scale])
-    last_full_input = [None] * 9
-    last_full_output = [None] * 9
-    last_full_tick = [None] * 9
+    # Only LOCAL_CACHE retains full input/output.  LOCAL_EXIT needs just its
+    # sentinel-capable previous-full tick; the other modes allocate neither.
+    cache_input = np.zeros((9, 32), dtype=np.int8) if mode == "LOCAL_CACHE" else None
+    cache_output = np.zeros((9, 10), dtype=np.int32) if mode == "LOCAL_CACHE" else None
+    cache_tick = np.zeros(9, dtype=np.uint32) if mode == "LOCAL_CACHE" else None
+    cache_valid = np.zeros(9, dtype=np.uint8) if mode == "LOCAL_CACHE" else None
+    local_exit_tick = np.zeros(9, dtype=np.uint32) if mode == "LOCAL_EXIT" else None
     ticks: list[dict[str, object]] = []; pending: list[object] = []; held_prediction = None
-    cost = {"gate_macs": 0, "gate_feature_code_ops": 0, "score_tx_application_bytes": 0,
+    typed_policy_counters = empty_policy_counters()
+    cost = {"gate_macs": 0, "score_tx_application_bytes": 0,
             "score_rx_application_bytes": 0, "feedback_tx_application_bytes": 0,
             "feedback_rx_application_bytes": 0, "score_messages": 0, "feedback_messages": 0}
     supplied, missing = _instrumentation(instrumentation)
@@ -130,8 +136,21 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
             use_full = mode in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
             use_cheap = mode not in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
             if mode == "LOCAL_CACHE":
-                delta = 999 if last_full_input[node] is None else int(np.abs(q[offset, node].astype(np.int16) - last_full_input[node].astype(np.int16)).sum())
-                use_full, use_cheap, sent = offset == 0 or delta > cache_threshold, True, offset == 0 or delta > cache_threshold
+                assert cache_input is not None and cache_output is not None and cache_tick is not None and cache_valid is not None
+                # The valid byte gates the first refresh.  A subsequent L1
+                # check reads 32 cached codes and explicitly charges each
+                # subtract/absolute/add/comparison primitive.
+                typed_policy_counters["local_cache_state_read_bytes"] += 1
+                if cache_valid[node]:
+                    typed_policy_counters["local_cache_state_read_bytes"] += 32
+                    _count(typed_policy_counters, local_cache_l1_subtracts=32,
+                           local_cache_l1_abs_sign_comparisons=32, local_cache_l1_reduction_adds=32)
+                    delta = int(np.abs(q[offset, node].astype(np.int16) - cache_input[node].astype(np.int16)).sum())
+                else:
+                    delta = 999
+                _count(typed_policy_counters, local_cache_threshold_comparisons=1)
+                refresh = delta > cache_threshold
+                use_full, use_cheap, sent = refresh, True, refresh
             cheap_output = cheap[node].infer(q[offset, node]) if use_cheap else None
             gain = None
             if mode in _CONTEXT | {"LOCAL_EXIT"}:
@@ -140,18 +159,33 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                     # UINT8 128 maps exactly to signed feature code zero, making
                     # the local-ablation probability block truly zero.
                     context_codes = np.full(10, 128, dtype=np.uint8)
-                    age = 8 if last_full_tick[node] is None else min(8, tick - last_full_tick[node])
+                    assert local_exit_tick is not None
+                    typed_policy_counters["local_exit_tick_state_read_bytes"] += 4
+                    age = 8 if local_exit_tick[node] == 0 else min(8, tick - int(local_exit_tick[node]))
                 gain_features = encode_features(cheap_output, context_codes, age, node,
-                                                (local_gate_model if mode == "LOCAL_EXIT" else gate_model)["fit_logit_max_abs_accumulator"])
+                                                (local_gate_model if mode == "LOCAL_EXIT" else gate_model)["fit_logit_max_abs_accumulator"],
+                                                counters=typed_policy_counters)
                 gain, use_full = gate_action(local_gate_model if mode == "LOCAL_EXIT" else gate_model, gain_features,
-                                             local_threshold if mode == "LOCAL_EXIT" else threshold)
-                cost["gate_macs"] += 30; cost["gate_feature_code_ops"] += 30
+                                             local_threshold if mode == "LOCAL_EXIT" else threshold,
+                                             counters=typed_policy_counters)
+                # Kept as a scalar compatibility aggregate.  The detailed
+                # schema above is normative and must not be summed again.
+                cost["gate_macs"] += 30
             if use_full:
                 if full[node] is None: raise RuntimeError("full kernel was not instantiated for an actual call")
                 output, scale, branch = full[node].infer(q[offset, node]), full_scale, "full"
-                last_full_input[node], last_full_output[node], last_full_tick[node] = q[offset, node].copy(), output.copy(), tick
+                if mode == "LOCAL_CACHE":
+                    assert cache_input is not None and cache_output is not None and cache_tick is not None and cache_valid is not None
+                    cache_input[node], cache_output[node], cache_tick[node], cache_valid[node] = q[offset, node], output, tick, 1
+                    _count(typed_policy_counters, local_cache_state_write_bytes=77, local_cache_refreshes=1)
+                elif mode == "LOCAL_EXIT":
+                    assert local_exit_tick is not None
+                    local_exit_tick[node] = tick
+                    typed_policy_counters["local_exit_tick_state_write_bytes"] += 4
             elif mode == "LOCAL_CACHE":
-                output, scale, branch = last_full_output[node], full_scale, "cached_full"
+                assert cache_output is not None
+                typed_policy_counters["local_cache_state_read_bytes"] += 40
+                output, scale, branch = cache_output[node].copy(), full_scale, "cached_full"
             else:
                 output = cheap_output
             if output is None: raise RuntimeError("policy selected no report output")
@@ -185,7 +219,11 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
             belief.receive(packet, 81)
             terminal_deliveries.append({"node_id": node, "delivery_tick": 81,
                                         "generation_tick": wire.decode_feedback(packet)["generation_tick"]})
+    selected_gate = local_gate_model if mode == "LOCAL_EXIT" else gate_model if mode in _CONTEXT else None
     result = {"mode": mode, "ticks": ticks, "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
+              "typed_policy_counters": typed_policy_counters,
+              "logical_memory": logical_memory_record(cheap_model=cheap_model, full_model=full_model,
+                  gate_model=selected_gate, needs_cheap=needs_cheap, needs_full=needs_full, mode=mode),
               "costs": {"policy_kernel": cost, "frontend_instrumentation": supplied,
                         "cost_coverage": {"complete": False, "missing_required_typed_fields": missing,
                                           "no_physical_energy_latency_or_memory_claim": True}},
