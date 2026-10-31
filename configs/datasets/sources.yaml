@@ -1,4 +1,41 @@
 research_sources:
+  locata_decoder_side_phase_codec_716:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/locata_decoder_side_phase_codec_v1/result.json
+    status: NEGATIVE_CLOSE_FIXED_MODULO_PHASE_DECODER_SIDE_RECIPE
+    scope: Consumed_native_known_codec_rate_quality_operation_notnewrole_method
+    recordings: 1
+    microphones_acquired: 3
+    cuts: 256
+    training_single_active_cuts: 54
+    assessment_single_active_cuts: 50
+    cases: 523
+    independent_bit_allocations: 512
+    typed_numeric_fields_independent: 19874
+    metric: Rank2_reflection_equivalent_MAE_degrees_lowerbetter
+    side2_MAE_degrees: 65.01029365465604
+    uniform4_MAE_degrees: 31.260919356360322
+    raw_MAE_degrees: 31.251518608979303
+    side4_MAE_degrees: 65.29363950797146
+    side2_anduniform4_full256_dataTX_bytes: 11520
+    raw_full256_dataTX_bytes: 28416
+    joint_gate: false
+    primary_HTTP_attempts: 2
+    complete_PDFs: 2
+    complete_PDF_pages:
+    - 13
+    - 25
+    complete_PDF_bytes: 1282928
+    web_search_queries: 2
+    source_HTTP_attempts: 0
+    raw_PCM_reads: 0
+    new_parameter_decodes: 0
+    fits: 0
+    hardware_operations: 0
+    new_method_admitted: false
+    immediate_next_native_pilot_identified: false
+    limits: Only714cached_consumed_R1_q8_codes_cuts_fixedtriple_micgeometry_andtruth_VAD_evaluatoronly;all523casepolicies_receiveONLYselectedowncodes_no_unselected_orlabels_currentanchoratdecoderonly.0newPCM_modelparameters_fits_hardware_R2R3_orothercloseddata.512allocationselection_first128only_persistedbeforeassessmentmetricsandrefs;all256actualdataTXvs50eligiblelast128quality_scopeexplicit. Nonlearnedprojection_plusfloatingphasecodec_nottrainedNN_CTDE_ornewrole.2primaryHTTP2completePDFs13_25p_1282928B_2queries_allrawwebretained_browser429_checkgaps_separate. Fixedmodulocodec/timingfamily_retired_notuniversal_LOCATA_orcoding_impossibility.
+    next: Retire THIS consumed-R1 scalar-phase/modulo/paid-witness/timing family from current method search and retain rawq8 and independent uniform4 as strong engineering controls. Close716 fixed hard modulo reconstruction; do not rescue it with bit width, predictor, grid, bins, thresholds, learned aliases/confidence, cosmetic atan2 distillation or soft-alias decoding already covered by known bin-merging decoding work. The current evidence does not identify an immediately defensible new full-Goal pilot. The next research action is to formulate at most THREE independently motivated paid operations whose behavior requires shared task-trained perception AND causally held persistent distributed state, specifying what data/state a matched direct controller must actually pay to obtain and which causal cut would falsify the claimed advantage. Use the verified negative task/resource frontier as the constraint, not as a reason to manufacture a role label or impose a weak baseline. Check each closest primary mechanism and choose ONE concrete native intervention only if an actual operation/algorithm survives; otherwise record the exact collision and continue scientific route selection, without another phase-codec repair or qualification-only source/simulator chain. No new route is admitted by716; do not equate existing nonlearned projection with trained perception or the independent phase-coding baseline with new role research. Preserve all frozen evaluation boundaries, R2/R3 and other closed data/recipes; fresh independent recording/topology confirmation, trained shared-int8/CTDE and full resource evidence remain unmet. Full publication Goal stays ACTIVE_UNMET.
   paid_observation_timing_route_715:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/paid_observation_timing_route_v1/result.json
