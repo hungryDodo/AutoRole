@@ -12,6 +12,70 @@ CHEAP, FULL, FEEDBACK_TYPE = 0, 1, 2
 SCORE_FORMAT, FEEDBACK_FORMAT = "<IBB10i", "<IB10B"
 SCORE_BYTES, FEEDBACK_BYTES = struct.calcsize(SCORE_FORMAT), struct.calcsize(FEEDBACK_FORMAT)
 
+# The first four fields predate the primitive accounting extension and remain
+# unchanged for consumers that already bind them.  The remaining fields count
+# only accepted CausalBeliefState operations; rejected schema/timestamp calls
+# leave this mapping untouched.
+BELIEF_COUNTER_FIELDS = (
+    "feedback_rx_packets", "feedback_rx_bytes", "feedback_decode_fields",
+    "belief_state_writes", "belief_receive_calls", "belief_before_decision_calls",
+    "belief_timestamp_comparisons", "belief_valid_checks", "belief_age_subtracts",
+    "belief_age_clamps", "belief_codes_copied_bytes",
+    "belief_declared_state_read_bytes", "belief_declared_state_write_bytes",
+    "belief_caller_copy_bytes", "belief_last_decision_clock_updates",
+)
+
+
+def empty_belief_counters():
+    """Return the normalized accepted-call counter schema for one node.
+
+    Declared state is codes[10] plus generation/valid/last-decision control
+    fields (4/1/4 bytes).  Reads count only fields inspected or copied by a
+    successful transition; ``caller_copy`` separately counts the returned
+    codes[10] copy.  Parsing, type/range checks, dict construction, Python/
+    NumPy machinery, temporary decoded rows, and rejected calls are excluded.
+    """
+    return {field: 0 for field in BELIEF_COUNTER_FIELDS}
+
+
+def record_belief_receive(counters, *, had_last_decision, had_valid):
+    """Append work for one already-validated feedback delivery.
+
+    ``had_last_decision`` and ``had_valid`` describe the pre-transition state.
+    The generation-current comparison is always executed; rewind and
+    duplicate-generation comparisons execute only when their guards exist.
+    """
+    counters["feedback_rx_packets"] += 1
+    counters["feedback_rx_bytes"] += FEEDBACK_BYTES
+    counters["feedback_decode_fields"] += 12
+    counters["belief_state_writes"] += CLASSES + 5
+    counters["belief_receive_calls"] += 1
+    counters["belief_timestamp_comparisons"] += 1 + int(had_last_decision) + int(had_valid)
+    counters["belief_valid_checks"] += 1
+    counters["belief_codes_copied_bytes"] += CLASSES
+    counters["belief_declared_state_read_bytes"] += 1 + 4 * int(had_last_decision) + 4 * int(had_valid)
+    counters["belief_declared_state_write_bytes"] += CLASSES + 4 + 1 + 4
+    counters["belief_last_decision_clock_updates"] += 1
+
+
+def record_belief_before_decision(counters, *, had_last_decision, valid):
+    """Append work for one already-validated context read.
+
+    A valid context executes the generation visibility comparison and one age
+    subtraction/clamp.  Every returned context copies codes[10] once from
+    declared state and once into its caller-owned result.
+    """
+    counters["belief_before_decision_calls"] += 1
+    counters["belief_timestamp_comparisons"] += int(had_last_decision) + int(valid)
+    counters["belief_valid_checks"] += 1
+    counters["belief_age_subtracts"] += int(valid)
+    counters["belief_age_clamps"] += int(valid)
+    counters["belief_codes_copied_bytes"] += CLASSES
+    counters["belief_declared_state_read_bytes"] += CLASSES + 1 + 4 * int(had_last_decision) + 4 * int(valid)
+    counters["belief_declared_state_write_bytes"] += 4
+    counters["belief_caller_copy_bytes"] += CLASSES
+    counters["belief_last_decision_clock_updates"] += 1
+
 
 def _integer(value, name, lo, hi):
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)):
@@ -86,8 +150,7 @@ class CausalBeliefState:
     def reset(self):
         self._codes = initial_probability_codes().copy()
         self._generation, self._valid, self._last_decision_tick = 0, False, None
-        self._counts = {"feedback_rx_packets": 0, "feedback_rx_bytes": 0,
-                        "feedback_decode_fields": 0, "belief_state_writes": 0}
+        self._counts = empty_belief_counters()
 
     def receive(self, packet, decision_tick):
         row = decode_feedback(packet)
@@ -98,26 +161,59 @@ class CausalBeliefState:
             raise ValueError("feedback is current or future at this decision")
         if self._valid and row["generation_tick"] <= self._generation:
             raise ValueError("feedback generation is duplicate or rewinds")
+        record_belief_receive(
+            self._counts,
+            had_last_decision=self._last_decision_tick is not None,
+            had_valid=self._valid,
+        )
         self._codes = row["codes"].copy()
         self._generation, self._valid = row["generation_tick"], True
         self._last_decision_tick = decision_tick
-        self._counts["feedback_rx_packets"] += 1; self._counts["feedback_rx_bytes"] += FEEDBACK_BYTES
-        self._counts["feedback_decode_fields"] += 12; self._counts["belief_state_writes"] += CLASSES + 5
 
     def before_decision(self, tick):
         tick = _integer(tick, "tick", 0, 0xffffffff)
         if self._last_decision_tick is not None and tick < self._last_decision_tick:
             raise ValueError("decision tick rewinds")
         if not self._valid:
+            record_belief_before_decision(
+                self._counts, had_last_decision=self._last_decision_tick is not None,
+                valid=False,
+            )
             self._last_decision_tick = tick
             return {"probability_codes": self._codes.copy(), "age": 8, "generation_tick": None}
         if tick <= self._generation:
             raise ValueError("feedback cannot be exposed at generation tick")
+        record_belief_before_decision(
+            self._counts, had_last_decision=self._last_decision_tick is not None,
+            valid=True,
+        )
         self._last_decision_tick = tick
         return {"probability_codes": self._codes.copy(), "age": min(8, tick - self._generation),
                 "generation_tick": self._generation}
 
     def logical_counts(self): return dict(self._counts)
+
+    @staticmethod
+    def accounting_scope():
+        return {
+            "accepted_input": (
+                "Only receive/before_decision calls that pass packet, range, "
+                "causal-order and generation guards update primitive counters"
+            ),
+            "state_traffic": (
+                "Declared codes[10], generation_u32, valid_u8 and "
+                "last-decision_u32 reads/writes; returned codes are caller copies"
+            ),
+            "timestamp_comparisons": (
+                "Only integer comparisons whose optional guards are present "
+                "on the accepted transition"
+            ),
+            "excludes": (
+                "Rejected calls, packet parsing/type/range/schema checks, dict "
+                "construction, Python/NumPy internals, allocation and temporaries"
+            ),
+            "complete_deployment_cost": False,
+        }
 
     @staticmethod
     def state_accounting():

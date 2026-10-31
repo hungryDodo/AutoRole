@@ -55,22 +55,31 @@ def test_policy_allocates_only_mode_consumed_state_and_reports_typed_memory():
     cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
     gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
     cheap_trace = rollout_policy(q, cheap, full, mode="CHEAP")
+    full_trace = rollout_policy(q, cheap, full, mode="FULL")
     exit_trace = rollout_policy(q, cheap, full, mode="LOCAL_EXIT", local_gate_model=gate, local_threshold=0)
-    for trace in (cheap_trace, exit_trace):
+    for trace in (cheap_trace, full_trace, exit_trace):
         memory = trace["logical_memory"]
-        assert memory["belief_state"] == {"probability_codes_u8": 10, "generation_tick_u32": 4,
-                                           "valid_u8": 1, "last_decision_tick_u32": 4}
-        assert memory["model_static"]["cheap"]["components"]["W_i8"] == 32 * 10
+        assert memory["belief_state"] == {} and memory["multiplicities"]["belief"] == 0
+        assert all(not any(value for value in row.values()) for row in trace["node_feedback_counters"])
+    assert cheap_trace["logical_memory"]["model_static"]["cheap"]["components"]["W_i8"] == 32 * 10
     assert cheap_trace["logical_memory"]["policy_state"] == {}
     assert "full" not in cheap_trace["logical_memory"]["model_static"]
     assert exit_trace["logical_memory"]["policy_state"] == {"last_full_tick_u32": 4}
     assert "last_full_input_i8" not in exit_trace["logical_memory"]["policy_state"]
 
 
-def test_best_static_memory_has_one_full_kernel_but_nine_belief_states():
+def test_best_static_memory_has_one_full_kernel_and_no_belief_state():
     cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
     memory = rollout_policy(q, cheap, full, mode="BEST_STATIC", static_node=0)["logical_memory"]
-    assert memory["multiplicities"] == {"cheap": 0, "full": 1, "gate": 0, "belief": 9, "policy": 0}
+    assert memory["multiplicities"] == {"cheap": 0, "full": 1, "gate": 0, "belief": 0, "policy": 0}
+    assert memory["belief_state"] == {}
+
+
+def test_context_modes_allocate_canonical_belief_state_only_when_used():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
+    memory = rollout_policy(q, cheap, full, mode="HELD_CONTEXT_H8", gate_model=gate, threshold=0)["logical_memory"]
+    assert memory["multiplicities"]["belief"] == 9
     assert sum(memory["belief_state"].values()) == 19
 
 

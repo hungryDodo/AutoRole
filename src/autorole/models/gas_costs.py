@@ -8,8 +8,10 @@ from __future__ import annotations
 from copy import deepcopy
 from collections.abc import Mapping
 import numbers
+import re
 import numpy as np
 
+from autorole.data.gas_streaming import GasStreamingFrontend
 from .gas_policy_accounting import empty_policy_counters
 
 
@@ -94,6 +96,92 @@ def _sum_kernel(kernel, key):
     return sum(part.get(key, 0) for part in kernel.values())
 
 
+def validate_frontend_record(record, *, mode, input_feature_sha256, static_node=None):
+    """Check executed scheduler/counter identities, without source authentication."""
+    record = deepcopy(dict(_mapping(record, "frontend_record")))
+    if record.get("schema") != "autorole.gas-frontend-execution.v1" or record.get("mode") != mode:
+        raise ValueError("frontend schema/mode binding differs from actor")
+    horizon = 21 if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} else 80
+    rows = 1 if horizon == 21 else 60
+    if mode == "BEST_STATIC":
+        node = _number(static_node, "actor static node")
+        if node > 8: raise ValueError("invalid selected static node")
+        if _number(record.get("static_node"), "record static node") != node:
+            raise ValueError("frontend static node differs from actor parameter")
+        selected = [node]
+    else:
+        selected = list(range(9))
+    nodes = record.get("selected_nodes")
+    if not isinstance(nodes, list) or [_number(n, "selected node") for n in nodes] != selected:
+        raise ValueError("frontend selected node binding differs from policy")
+    if record.get("selected_node_ids") != selected or _number(record.get("horizon_seconds"), "horizon") != horizon:
+        raise ValueError("frontend horizon/node alias differs from policy")
+    if (_number(record.get("readout_horizon"), "readout horizon") != 60
+            or _number(record.get("generated_readout_rows"), "feature rows") != rows
+            or record.get("readout_ticks") != list(range(21, 21 + rows))):
+        raise ValueError("frontend readout binding differs from actor schedule")
+    for field in ("consumed_input_sha256", "features_sha256"):
+        if not isinstance(record.get(field), str) or not re.fullmatch(r"[0-9a-f]{64}", record[field]):
+            raise ValueError("frontend digest must be SHA256 hex")
+    if (record.get("normalized_consumed_input_sha256") != record["consumed_input_sha256"]
+            or record.get("generated_q_sha256") != record["features_sha256"]
+            or input_feature_sha256 != record["features_sha256"]):
+        raise ValueError("frontend digest differs from actual actor inputs")
+    units = {"bin_index": "seconds_0_through_79", "samples": "eight_channel_sample_rows",
+             "channel_parses": "individual_decimal_resistance_values", "q": "int8_codes_9x32", "digests": "sha256_hex"}
+    if (record.get("units") != units or record.get("source_authentication") != "not_claimed"
+            or record.get("scope") != GasStreamingFrontend.accounting_scope()
+            or record.get("declared_state") != GasStreamingFrontend.state_accounting()):
+        raise ValueError("frontend units/state/scope are not the executed frontend contract")
+    per_node = _mapping(record.get("per_node"), "per_node frontend records")
+    keys = {str(node) for node in selected}
+    if set(per_node) != keys: raise ValueError("frontend node records differ from selected nodes")
+    aggregate = {}
+    samples = {}
+    counter_keys = set(GasStreamingFrontend().counters)
+    for node, data in per_node.items():
+        c = _counter_map(data.get("counters"), "frontend node counters")
+        if set(c) != counter_keys: raise ValueError("frontend node counter schema is partial")
+        counts = data.get("samples_per_bin")
+        if not isinstance(counts, list) or len(counts) != horizon:
+            raise ValueError("frontend samples_per_bin differs from policy horizon")
+        counts = [_number(value, "samples per bin") for value in counts]
+        if any(not 90 <= value <= 110 for value in counts): raise ValueError("frontend bin requires90through110samples")
+        samples[node] = counts
+        n, ratios, features = sum(counts), 8 * (horizon - 17), horizon - 20
+        expected = {"samples": n, "channel_parses": 8*n, "decimal_parse_calls": 8*n,
+                    "bin_sum_adds": 8*n, "bin_count_adds": n, "baseline_sum_adds": 160,
+                    "baseline_count_adds": 20, "finished_seconds": horizon, "ratio_calls": ratios,
+                    "ratio_multiplications": 5*ratios, "ratio_subtracts": ratios, "ratio_clamps": 2*ratios,
+                    "ratio_source_reads_bytes": 20*ratios, "history_reads_bytes": 32*features,
+                    "feature_output_writes_bytes": 32*features, "raw_tail_reserved_bytes": 0,
+                    "raw_tail_occupied_bytes": 0, "logical_state_bytes": record["declared_state"]["total_declared_bytes"],
+                    "buffer_reads_bytes": 66*(n+horizon+20+3)+20*ratios+32*features,
+                    "buffer_writes_bytes": 66*(n+horizon+20+3)+ratios+32*features,
+                    "control_scalar_reads_bytes": n+horizon+features, "control_scalar_writes_bytes": horizon+1}
+        if any(c[k] != value for k, value in expected.items()):
+            raise ValueError("frontend counters disagree with executed bin/sample identities")
+        if (sum(c[k] for k in ("decimal_scale_nonnegative_branches", "decimal_scale_tiny_branches", "decimal_scale_fractional_branches")) != 8*n
+                or c["decimal_digits"] < 8*n or c["integer_divisions"] != ratios+c["decimal_scale_fractional_branches"]
+                or c["ratio_rounding_half_checks"] != c["integer_divisions"]
+                or not c["integer_divisions"] <= c["ratio_nearest_even_branches"] <= 2*c["integer_divisions"]
+                or c["rounding_complement_subtracts"] != c["integer_divisions"]
+                or c["rounding_sign_comparisons"] != c["integer_divisions"]
+                or c["rounding_parity_checks"] > c["integer_divisions"]
+                or c["rounding_increment_adds"] > c["integer_divisions"] or c["rounding_negates"] > ratios):
+            raise ValueError("frontend parser/rounding source identities disagree")
+        for key, value in c.items(): aggregate[key] = aggregate.get(key, 0) + value
+    if len({tuple(counts) for counts in samples.values()}) != 1:
+        raise ValueError("selected nodes must share the qualified native row counts")
+    if (record.get("per_node_counters") != {k: v["counters"] for k, v in per_node.items()}
+            or record.get("per_node_samples_per_bin") != samples
+            or record.get("consumed_bins_per_selected_node") != {key: horizon for key in keys}
+            or _counter_map(record.get("totals"), "frontend totals") != aggregate
+            or record.get("aggregate_counters") != aggregate):
+        raise ValueError("frontend totals/aliases disagree with per-node execution")
+    return record
+
+
 def _runtime_parts(rollout, policy):
     typed = _counter_map(rollout.get("typed_policy_counters", {}), "typed_policy_counters")
     if typed and (set(typed) != set(empty_policy_counters()) or typed["gate_macs"] != policy["gate_macs"]):
@@ -115,8 +203,10 @@ def _runtime_parts(rollout, policy):
         kernel_state = _counter_map(memory["kernel_persistent_state"], "kernel state")
         belief = _counter_map(memory["belief_state"], "belief state")
         policy_state = _counter_map(memory["policy_state"], "policy state")
-        if belief != {"probability_codes_u8": 10, "generation_tick_u32": 4, "valid_u8": 1, "last_decision_tick_u32": 4}:
-            raise ValueError("belief state must retain the canonical19bytes including clock guard")
+        context = rollout.get("mode") in {"DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"}
+        expected_belief = {"probability_codes_u8": 10, "generation_tick_u32": 4, "valid_u8": 1, "last_decision_tick_u32": 4} if context else {}
+        if belief != expected_belief or multiplicities["belief"] != (9 if context else 0):
+            raise ValueError("belief allocation differs from the mode that consumes feedback")
         per_node = sum(kernel_state.values()) + sum(belief.values()) + sum(policy_state.values())
         total = (kernel_state.get("cheap_incremental", 0) * multiplicities["cheap"]
                  + kernel_state.get("full_incremental", 0) * multiplicities["full"]
@@ -132,6 +222,20 @@ def _derive(rollout, binding):
     binding = _binding(binding)
     policy, kernel, receiver, nodes, instrumentation = _rollout_parts(rollout)
     typed, memory = _runtime_parts(rollout, policy)
+    frontend_record = rollout.get("frontend_record")
+    mode, feature_digest = rollout.get("mode"), rollout.get("input_feature_sha256")
+    static_node = rollout.get("selected_static_node")
+    frontend = {}
+    if frontend_record is not None:
+        if binding["arm"].split(":")[0] != mode:
+            raise ValueError("frontend policy mode differs from result binding")
+        frontend_record = validate_frontend_record(frontend_record, mode=mode, input_feature_sha256=feature_digest, static_node=static_node)
+        frontend = frontend_record["totals"]
+        expected_instrumentation = {"sensing_samples": frontend["channel_parses"], "sensing_sample_rows": frontend["samples"],
+                                    "decimal_parse_frontend_work": frontend["decimal_parse_calls"],
+                                    "buffer_reads_bytes": frontend["buffer_reads_bytes"], "buffer_writes_bytes": frontend["buffer_writes_bytes"]}
+        if instrumentation != expected_instrumentation:
+            raise ValueError("frontend scalar instrumentation disagrees with execution record")
     score_messages = policy["score_messages"]
     feedback_messages = policy["feedback_messages"]
     if policy["score_tx_application_bytes"] != score_messages * 46:
@@ -155,17 +259,19 @@ def _derive(rollout, binding):
         raise ValueError("node feedback receive identities disagree")
 
     axes = {}
-    frontend = (("Sensing_samples", "sensing_samples", "samples"),
+    frontend_axes = (("Sensing_samples", "sensing_samples", "individual_channel_values"),
                 ("decimal_parse_frontend_work", "decimal_parse_frontend_work", "logical_parse_operations"))
-    for axis, source, unit in frontend:
+    for axis, source, unit in frontend_axes:
         if source in instrumentation:
-            axes[axis] = _axis(instrumentation[source], unit, [f"frontend_instrumentation.{source}"])
+            axes[axis] = _axis(instrumentation[source], unit, [f"frontend_instrumentation.{source}"],
+                               () if frontend else ("bound frontend_record",))
         else:
             axes[axis] = _axis(None, unit, [f"frontend_instrumentation.{source}"], ["frontend implementation record"])
     reads, writes = "buffer_reads_bytes", "buffer_writes_bytes"
     if reads in instrumentation and writes in instrumentation:
         axes["buffer_reads_writes_bytes"] = _axis(instrumentation[reads] + instrumentation[writes], "bytes",
-                                                    [f"frontend_instrumentation.{reads}", f"frontend_instrumentation.{writes}"])
+                                                    [f"frontend_instrumentation.{reads}", f"frontend_instrumentation.{writes}"],
+                                                    ("temporary/kernel/wire buffers",) if frontend else ("bound frontend_record", "other buffer traffic"))
     else:
         axes["buffer_reads_writes_bytes"] = _axis(None, "bytes", [f"frontend_instrumentation.{reads}", f"frontend_instrumentation.{writes}"], ["frontend buffer traffic record"])
     axes["MACs"] = _axis(_sum_kernel(kernel, "macs") + policy["gate_macs"], "integer_MACs",
@@ -185,6 +291,27 @@ def _derive(rollout, binding):
         axes["comparisons"] = _axis(_sum_kernel(kernel, "comparisons") + sum(v for k, v in typed.items() if k.endswith("comparisons")),
                                     "integer_comparisons", ["kernel_counters.*.comparisons", "typed_policy_counters.*comparisons"],
                                     ["frontend and belief guards", "rounding subprimitives", "receiver guards separately retained"])
+    if frontend:
+        axes["adds"]["value"] += sum(frontend[k] for k in ("bin_sum_adds", "bin_count_adds", "baseline_sum_adds", "baseline_count_adds", "rounding_increment_adds"))
+        axes["adds"]["source_fields"].append("frontend_record.totals.*_adds")
+        axes["comparisons"]["value"] += sum(frontend[k] for k in ("ratio_clamps", "ratio_nearest_even_branches", "rounding_sign_comparisons"))
+        axes["comparisons"]["source_fields"].append("frontend_record.totals.ratio_clamps+ratio_nearest_even_branches+rounding_sign_comparisons")
+        traffic = (_sum_kernel(kernel, "state_read_bytes") + _sum_kernel(kernel, "state_write_bytes")
+                   + sum(v for k, v in typed.items() if k.endswith(("state_read_bytes", "state_write_bytes")))
+                   + receiver.get("state_read_bytes", 0) + receiver.get("state_write_bytes", 0)
+                   + sum(row.get(k, 0) for row in nodes for k in
+                         ("belief_declared_state_read_bytes", "belief_declared_state_write_bytes", "belief_caller_copy_bytes"))
+                   + frontend["control_scalar_reads_bytes"] + frontend["control_scalar_writes_bytes"])
+        axes["buffer_reads_writes_bytes"]["value"] += traffic
+        axes["buffer_reads_writes_bytes"]["source_fields"] += ["kernel_counters.*.state_*_bytes", "typed_policy_counters.*state_*_bytes",
+                                                               "receiver_counters.state_*_bytes", "node_feedback_counters.*.belief_declared_state_*_bytes",
+                                                               "node_feedback_counters.*.belief_caller_copy_bytes", "frontend_record.totals.control_scalar_*_bytes"]
+    belief_subtracts = sum(row.get("belief_age_subtracts", 0) for row in nodes)
+    belief_comparisons = sum(row.get("belief_timestamp_comparisons", 0) + row.get("belief_valid_checks", 0) for row in nodes)
+    axes["adds"]["value"] += belief_subtracts
+    axes["comparisons"]["value"] += belief_comparisons
+    axes["adds"]["source_fields"].append("node_feedback_counters.*.belief_age_subtracts")
+    axes["comparisons"]["source_fields"] += ["node_feedback_counters.*.belief_timestamp_comparisons", "node_feedback_counters.*.belief_valid_checks"]
     for name, unit, reason in (
         ("integer_divisions", "integer_divisions", "frontend/gate division record"),
         ("lookups", "logical_lookups", "frontend/gate lookup record"),
@@ -195,6 +322,9 @@ def _derive(rollout, binding):
         axes["integer_divisions"] = _axis(sum(v for k, v in typed.items() if k.endswith("divisions")),
                                            "integer_divisions", ["typed_policy_counters.*divisions"],
                                            ["frontend deployed sample record"])
+    if frontend:
+        axes["integer_divisions"] = _axis(sum(v for k, v in typed.items() if k.endswith("divisions")) + frontend["integer_divisions"],
+                                           "logical_quotient_remainder_calls", ["typed_policy_counters.*divisions", "frontend_record.totals.integer_divisions"])
     axes["softmax_log_exp"] = _axis(receiver.get("softmax_exp", 0), "floating_softmax_exp_calls",
                                       ["receiver_counters.softmax_exp"], ["softmax log/division and evaluator record"])
     axes["TX_application_bytes"] = _axis(policy["score_tx_application_bytes"] + policy["feedback_tx_application_bytes"], "application_bytes",
@@ -214,12 +344,16 @@ def _derive(rollout, binding):
         axes["persistent_state_bytes"] = _axis(memory["persistent_state_bytes_total"] + 418, "declared_deployment_bytes",
                                                ["logical_memory.persistent_state_bytes_total", "ReceiverCache.state_accounting.array_bytes+control_guard_bytes"],
                                                ["streaming frontend state", "pending packets and held prediction state"])
+        if frontend:
+            axes["persistent_state_bytes"]["value"] += frontend["logical_state_bytes"]
+            axes["persistent_state_bytes"]["source_fields"].append("frontend_record.totals.logical_state_bytes")
+            axes["persistent_state_bytes"]["missing_components"] = ["pending packets and held prediction state"]
     missing = [name for name in AXES if not axes[name]["complete"]]
     axes = {name: axes[name] for name in AXES}
     gate_scalars = {"local_macs": axes["MACs"]["value"], "application_tx_bytes": axes["TX_application_bytes"]["value"],
                     "feedback_tx_bytes": policy["feedback_tx_application_bytes"]}
     derived = {**gate_scalars, "application_rx_bytes": axes["RX_application_bytes"]["value"], "messages": axes["messages"]["value"]}
-    return {"schema": "autorole.gas-typed-cost-report.v2", "binding": binding, "gate_scalars": gate_scalars,
+    return {"schema": "autorole.gas-typed-cost-report.v3", "binding": binding, "gate_scalars": gate_scalars,
             "derived": derived, "axes": axes,
             "coverage": {"complete": False, "missing_required_components": missing,
                          "scope": "logical primitive counts only; not Python instruction, power, latency, cycle, or peak-RAM claims"},
@@ -227,7 +361,8 @@ def _derive(rollout, binding):
             "raw_rollout_counters": {"policy_kernel": deepcopy(policy), "kernel_counters": deepcopy(kernel),
                                        "receiver_counters": deepcopy(receiver), "node_feedback_counters": deepcopy(nodes),
                                        "frontend_instrumentation": deepcopy(instrumentation),
-                                       "typed_policy_counters": deepcopy(typed), "logical_memory": deepcopy(memory)}}
+                                       "typed_policy_counters": deepcopy(typed), "logical_memory": deepcopy(memory),
+                                       "mode": mode, "selected_static_node": static_node, "input_feature_sha256": feature_digest, "frontend_record": deepcopy(frontend_record)}}
 
 
 def cost_report_from_rollout(rollout, *, binding):
@@ -239,7 +374,7 @@ def cost_report_from_rollout(rollout, *, binding):
 def validate_cost_report(report):
     """Reject tampering, opaque completion, invalid counts, or broken identities."""
     report = _mapping(report, "report")
-    if report.get("schema") != "autorole.gas-typed-cost-report.v2":
+    if report.get("schema") != "autorole.gas-typed-cost-report.v3":
         raise ValueError("unknown cost report schema")
     raw = _mapping(report.get("raw_rollout_counters"), "raw_rollout_counters")
     rollout = {"costs": {"policy_kernel": raw.get("policy_kernel"),
@@ -247,7 +382,9 @@ def validate_cost_report(report):
                            "cost_coverage": {"complete": False}},
                "kernel_counters": raw.get("kernel_counters"), "receiver_counters": raw.get("receiver_counters"),
                "node_feedback_counters": raw.get("node_feedback_counters"),
-               "typed_policy_counters": raw.get("typed_policy_counters", {}), "logical_memory": raw.get("logical_memory", {})}
+               "typed_policy_counters": raw.get("typed_policy_counters", {}), "logical_memory": raw.get("logical_memory", {}),
+               "mode": raw.get("mode"), "selected_static_node": raw.get("selected_static_node"),
+               "input_feature_sha256": raw.get("input_feature_sha256"), "frontend_record": raw.get("frontend_record")}
     expected = _derive(rollout, report.get("binding"))
     coverage = _mapping(report.get("coverage"), "report.coverage")
     _counter_map(report.get("gate_scalars"), "report.gate_scalars")
@@ -260,4 +397,4 @@ def validate_cost_report(report):
     return expected
 
 
-__all__ = ["AXES", "cost_report_from_rollout", "validate_cost_report"]
+__all__ = ["AXES", "cost_report_from_rollout", "validate_cost_report", "validate_frontend_record"]

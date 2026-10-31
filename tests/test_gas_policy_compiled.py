@@ -36,3 +36,26 @@ def test_flattened_module_never_reinvokes_candidate_actor():
     tree = ast.parse(source.read_text())
     assert not any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                    and node.func.id == "rollout_policy" for node in ast.walk(tree))
+
+
+def test_flattened_h8_emits_the_complete_normalized_belief_counter_schema():
+    q = np.zeros((60, 9, 32), dtype=np.int8)
+    cheap = export("cheap", initialize("cheap", 0)["params"])
+    full = export("full", initialize("full", 0)["params"])
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=100000)
+    rollout = rollout_compiled_h8(q, cheap, full, gate_model=gate, threshold=0)
+    node_counts = rollout["node_feedback_counters"]
+    assert len(node_counts) == 9
+    assert all(counts == node_counts[0] for counts in node_counts)
+    assert node_counts[0] == {
+        "feedback_rx_packets": 8, "feedback_rx_bytes": 120,
+        "feedback_decode_fields": 96, "belief_state_writes": 120,
+        "belief_receive_calls": 8, "belief_before_decision_calls": 60,
+        "belief_timestamp_comparisons": 141, "belief_valid_checks": 68,
+        "belief_age_subtracts": 59, "belief_age_clamps": 59,
+        "belief_codes_copied_bytes": 680,
+        "belief_declared_state_read_bytes": 1200,
+        "belief_declared_state_write_bytes": 392,
+        "belief_caller_copy_bytes": 600,
+        "belief_last_decision_clock_updates": 68,
+    }

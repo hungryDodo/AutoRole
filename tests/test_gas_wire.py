@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from autorole.data.gas_wire import (
-    CHEAP, FEEDBACK_BYTES, FULL, SCORE_BYTES, CausalBeliefState, ReceiverCache,
+    BELIEF_COUNTER_FIELDS, CHEAP, FEEDBACK_BYTES, FULL, SCORE_BYTES, CausalBeliefState, ReceiverCache,
     decode_feedback, decode_score, encode_feedback, encode_score,
 )
 
@@ -42,6 +42,49 @@ def test_uniform_delayed_context_reset_and_immutable_copy():
     with pytest.raises(ValueError, match="duplicate"): state.receive(packet, 23)
     with pytest.raises(ValueError, match="rewinds"): state.before_decision(21)
     state.reset(); assert state.before_decision(23)["probability_codes"].tolist() == [26] * 10
+
+
+def test_belief_primitive_accounting_counts_only_accepted_causal_transitions():
+    state = CausalBeliefState()
+    state.before_decision(21)       # initial uniform context
+    state.before_decision(21)       # equal-timestamp context is legal
+    state.receive(encode_feedback(21, np.full(10, 33, dtype=np.uint8)), 22)
+    state.before_decision(22)       # delivered feedback is now causal
+    counts = state.logical_counts()
+    assert tuple(counts) == BELIEF_COUNTER_FIELDS
+    assert counts == {
+        "feedback_rx_packets": 1, "feedback_rx_bytes": 15,
+        "feedback_decode_fields": 12, "belief_state_writes": 15,
+        "belief_receive_calls": 1, "belief_before_decision_calls": 3,
+        "belief_timestamp_comparisons": 5, "belief_valid_checks": 4,
+        "belief_age_subtracts": 1, "belief_age_clamps": 1,
+        "belief_codes_copied_bytes": 40,
+        "belief_declared_state_read_bytes": 50,
+        "belief_declared_state_write_bytes": 31,
+        "belief_caller_copy_bytes": 30,
+        "belief_last_decision_clock_updates": 4,
+    }
+    before = counts.copy()
+    with pytest.raises(ValueError, match="current or future"):
+        state.receive(encode_feedback(22, np.full(10, 34, dtype=np.uint8)), 22)
+    with pytest.raises(ValueError, match="rewinds"):
+        state.before_decision(21)
+    assert state.logical_counts() == before
+
+
+def test_terminal_next_tick_feedback_is_counted_without_exposing_it_early():
+    state = CausalBeliefState()
+    state.before_decision(80)
+    packet = encode_feedback(80, np.full(10, 31, dtype=np.uint8))
+    with pytest.raises(ValueError, match="current or future"):
+        state.receive(packet, 80)
+    state.receive(packet, 81)
+    terminal = state.before_decision(81)
+    assert terminal["generation_tick"] == 80 and terminal["age"] == 1
+    counts = state.logical_counts()
+    assert counts["feedback_rx_packets"] == 1
+    assert counts["belief_receive_calls"] == 1
+    assert counts["belief_before_decision_calls"] == 2
 
 
 def test_branch_scale_current_receipts_and_cached_receipts_are_separate():

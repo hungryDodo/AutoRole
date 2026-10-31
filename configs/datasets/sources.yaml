@@ -1,4 +1,17 @@
 research_sources:
+  gas_deployment_binding_726:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_deployment_binding_preflight_v1/result.json
+    status: SOURCEFREE_LAZY_FRONTEND_BINDING_AND_BELIEF_GUARDS_VERIFIED_FULL_COSTS_PENDING
+    scope: Generated_source_execution_binding_and_belief_guard_accounting_only
+    focused_checks: 74
+    generated_reference_policies: 9
+    cost_coverage: INCOMPLETE
+    source_authentication: false
+    native_values: 0
+    new_method_admitted: false
+    limits: 726_generated_only_lazyactualselectedbins_qdigest_mode_staticparam_horizon_commonrowcounter_v3binding_74checks_9Fractionarrayrefs_exact_H8flatmatched;7noncontext_modes0beliefallocwork_2contextmodescanonical19B9states.Receiver60readouts_ordinary80bins60q_oneshot21bins1q_no_unreadfuture/offnodeaccess.0sourceHTTP0native0fits0CONFdecode_sourceauthNOTclaimed_FULLcost_INCOMPLETE_pendingheld_transientbuffers_compiledliveness;no_thirdGET_orretiredroute_reopening.
+    next: 'Complete remaining runtime measurement gaps: pending feedback/held receiver prediction and transient-buffer liveness, compiled allocation/runtime model metadata and compound operation scope. The v3 report now binds actual frontend horizons and units and counts belief guards/copies; it still must not pass the full cost gate. Then integrate bounded source admission/firstFIT and native experiment execution when a complete archive is available, preserving50bad models/splits/thresholds and all prior closures. Both download authorizations are consumed; sessions17479/31738 terminal, partials preserved, no third source request/retry/cache cleanup/CONFdecode. Owner complete-archive-path question remains unanswered at this checkpoint. Full publication Goal ACTIVE_UNMET; generated binding parity is not native efficacy or a new role method.'
   gas_runtime_accounting_725:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_runtime_accounting_preflight_v1/result.json

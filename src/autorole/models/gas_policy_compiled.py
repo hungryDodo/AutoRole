@@ -3,9 +3,17 @@
 This does not call rollout_policy. Shared pure validation, numerical kernels
 and canonical wire operations are specifications, not a second actor execution.
 """
+import hashlib
 import numpy as np
 
-from autorole.data.gas_wire import ReceiverCache, decode_feedback, encode_score
+from autorole.data.gas_wire import (
+    ReceiverCache,
+    decode_feedback,
+    empty_belief_counters,
+    encode_score,
+    record_belief_before_decision,
+    record_belief_receive,
+)
 from .gas_gate import encode_features, gate_action
 from .gas_policy_accounting import empty_policy_counters, logical_memory_record
 from .gas_policy import _codes, _instrumentation, _kernel_cost
@@ -21,8 +29,12 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
     codes = np.full((9, 10), 26, dtype=np.uint8)
     generations = np.zeros(9, dtype=np.uint32)
     valid = np.zeros(9, dtype=np.uint8)
-    deliveries = [{"feedback_rx_packets": 0, "feedback_rx_bytes": 0,
-                   "feedback_decode_fields": 0, "belief_state_writes": 0} for _ in range(9)]
+    # The flattened state deliberately does not instantiate CausalBeliefState.
+    # Its independent arrays nevertheless account for the same accepted causal
+    # transitions and use -1 solely as the host representation of no prior
+    # u32 decision-clock update.
+    last_decision = np.full(9, -1, dtype=np.int64)
+    deliveries = [empty_belief_counters() for _ in range(9)]
     supplied, missing = _instrumentation(instrumentation)
     typed_policy_counters = empty_policy_counters()
     cost = {"gate_macs": 0, "score_tx_application_bytes": 0,
@@ -33,20 +45,35 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
         tick = 21 + offset
         if pending is not None:
             row = decode_feedback(pending)
-            if row["generation_tick"] >= tick:
-                raise ValueError("compiled feedback cannot be current or future")
             for node in range(9):
+                if last_decision[node] >= 0 and tick < last_decision[node]:
+                    raise ValueError("compiled decision tick rewinds")
+                if row["generation_tick"] >= tick:
+                    raise ValueError("compiled feedback cannot be current or future")
                 if valid[node] and row["generation_tick"] <= generations[node]:
                     raise ValueError("compiled feedback generation rewinds")
+            for node in range(9):
+                record_belief_receive(
+                    deliveries[node],
+                    had_last_decision=last_decision[node] >= 0,
+                    had_valid=bool(valid[node]),
+                )
                 codes[node] = row["codes"]
                 generations[node], valid[node] = row["generation_tick"], 1
-                deliveries[node]["feedback_rx_packets"] += 1
-                deliveries[node]["feedback_rx_bytes"] += 15
-                deliveries[node]["feedback_decode_fields"] += 12
-                deliveries[node]["belief_state_writes"] += 15
+                last_decision[node] = tick
             pending = None
         contexts, reports, actions = [], [], []
         for node in range(9):
+            if last_decision[node] >= 0 and tick < last_decision[node]:
+                raise ValueError("compiled decision tick rewinds")
+            if valid[node] and tick <= generations[node]:
+                raise ValueError("compiled feedback cannot be exposed at generation tick")
+            record_belief_before_decision(
+                deliveries[node],
+                had_last_decision=last_decision[node] >= 0,
+                valid=bool(valid[node]),
+            )
+            last_decision[node] = tick
             age = min(8, tick - int(generations[node])) if valid[node] else 8
             contexts.append({"codes": codes[node].tolist(), "age": age,
                              "generation_tick": int(generations[node]) if valid[node] else None})
@@ -78,7 +105,7 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
                       "report_count": 9, "receiver_prediction": fused})
     if pending is not None:
         raise AssertionError("H8 final feedback must already be delivered by t80")
-    return {"mode": "HELD_CONTEXT_H8", "ticks": ticks,
+    return {"mode": "HELD_CONTEXT_H8", "ticks": ticks, "input_feature_sha256": hashlib.sha256(q.tobytes()).hexdigest(),
             "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
             "typed_policy_counters": typed_policy_counters,
             "logical_memory": logical_memory_record(cheap_model=cheap_model, full_model=full_model,

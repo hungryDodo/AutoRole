@@ -102,11 +102,11 @@ def test_runtime_memory_multiplicities_and_gate_MAC_identity_are_source_bound():
     from autorole.models.gas_training import export, initialize
     cheap, full = [export(kind, initialize(kind, 0)["params"]) for kind in ("cheap", "full")]
     q = np.zeros((60, 9, 32), dtype=np.int8)
-    for mode, kwargs, model_bytes, state_bytes in [("FULL", {}, 9*1536+16, 9*(232+19)+418),
-                                                   ("BEST_STATIC", {"static_node":2}, 1536+16, 232+9*19+418)]:
+    for mode, kwargs, model_bytes, state_bytes in [("FULL", {}, 9*1536+16, 9*232+418),
+                                                   ("BEST_STATIC", {"static_node":2}, 1536+16, 232+418)]:
         rollout = rollout_policy(q, cheap, full, mode=mode, **kwargs)
         report = cost_report_from_rollout(rollout, binding={"arm":mode,"seed":0,"trial_id":"generated"})
-        assert report["schema"] == "autorole.gas-typed-cost-report.v2"
+        assert report["schema"] == "autorole.gas-typed-cost-report.v3"
         assert report["axes"]["model_bytes"]["value"] == model_bytes
         assert report["axes"]["persistent_state_bytes"]["value"] == state_bytes
         assert not report["coverage"]["complete"]

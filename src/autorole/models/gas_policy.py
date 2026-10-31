@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from importlib import import_module
 
 import numpy as np
+import hashlib
 
 from .gas_gate import encode_features, gate_action
 from .gas_policy_accounting import add as _count, empty_policy_counters, logical_memory_record
@@ -31,7 +32,7 @@ def _codes(q: object) -> np.ndarray:
 def _wire():
     """Load the sole canonical wire implementation at rollout time."""
     wire = import_module("autorole.data.gas_wire")
-    required = ("encode_score", "decode_score", "encode_feedback", "decode_feedback", "CausalBeliefState", "ReceiverCache")
+    required = ("encode_score", "decode_score", "encode_feedback", "decode_feedback", "CausalBeliefState", "ReceiverCache", "empty_belief_counters")
     if any(not hasattr(wire, name) for name in required):
         raise RuntimeError("gas_wire canonical API is incomplete")
     return wire
@@ -80,6 +81,19 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                    local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                    static_node: int | None = None, cache_threshold: int | None = None,
                    instrumentation: Mapping[str, int] | None = None) -> dict[str, object]:
+    """Roll the frozen actor from its historical validated ndarray input."""
+    return _rollout_policy_rows(iter(_codes(q)), cheap_model, full_model, mode=mode,
+                                gate_model=gate_model, threshold=threshold,
+                                local_gate_model=local_gate_model, local_threshold=local_threshold,
+                                static_node=static_node, cache_threshold=cache_threshold,
+                                instrumentation=instrumentation)
+
+
+def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_model: Mapping[str, object], *,
+                         mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
+                         local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
+                         static_node: int | None = None, cache_threshold: int | None = None,
+                         instrumentation: Mapping[str, int] | None = None) -> dict[str, object]:
     """Roll one 60-tick, nine-node trial under a named frozen control.
 
     Reports/actions are retained per node and tick.  `contexts[t,n]` is always
@@ -87,7 +101,6 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
     current remote score.  The independent flattened H8 twin is supplied by a
     separate module; this trace explicitly leaves it pending.
     """
-    q = _codes(q)
     if mode not in _MODES: raise ValueError("unknown gas policy mode")
     if mode == "BEST_STATIC" and (not isinstance(static_node, int) or not 0 <= static_node < 9):
         raise ValueError("BEST_STATIC requires static_node in [0, 8]")
@@ -102,7 +115,9 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
     needs_full = mode != "CHEAP" and mode != "CONTEXT_ONLY"
     cheap = [IncrementalAffine(cheap_model) if needs_cheap else None for _ in range(9)]
     full = [IncrementalMLP(full_model) if needs_full and (mode != "BEST_STATIC" or node == static_node) else None for node in range(9)]
-    beliefs = [wire.CausalBeliefState() for _ in range(9)]
+    uses_belief = mode in _CONTEXT
+    beliefs = [wire.CausalBeliefState() for _ in range(9)] if uses_belief else []
+    audit_codes = np.full(10, 26, dtype=np.uint8)
     cheap_scale, full_scale = float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]), float(full_model["output_scale"])
     receiver = wire.ReceiverCache([cheap_scale, full_scale])
     # Only LOCAL_CACHE retains full input/output.  LOCAL_EXIT needs just its
@@ -118,20 +133,34 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
             "score_rx_application_bytes": 0, "feedback_tx_application_bytes": 0,
             "feedback_rx_application_bytes": 0, "score_messages": 0, "feedback_messages": 0}
     supplied, missing = _instrumentation(instrumentation)
+    row_iterator = iter(rows)
+    input_feature_digest = hashlib.sha256()
     for offset in range(60):
         tick = 21 + offset
         # Logical delivery is before the next decision only; no same-tick feedback enters a branch.
-        for packet in pending:
-            for belief in beliefs: belief.receive(packet, tick)
+        if uses_belief:
+            for packet in pending:
+                for belief in beliefs: belief.receive(packet, tick)
         pending = []
-        contexts = [_state_fields(belief.before_decision(tick)) for belief in beliefs]
+        contexts = ([_state_fields(belief.before_decision(tick)) for belief in beliefs] if uses_belief
+                    else [(audit_codes, 8, None)] * 9)
         reports: list[object] = []; actions: list[dict[str, object]] = []
+        current_q = None
         for node in range(9):
             active = mode not in {"BEST_STATIC"} or node == static_node
             one_shot = mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} and offset > 0
             if one_shot or not active:
                 actions.append({"active": False, "branch": "OFF", "full": False, "cheap": False, "gain": None})
                 continue
+            if current_q is None:
+                try:
+                    current_q = next(row_iterator)
+                except StopIteration as exc:
+                    raise ValueError("policy readout stream ended before required actor tick") from exc
+                current_q = np.asarray(current_q)
+                if current_q.shape != (9, 32) or current_q.dtype != np.int8 or np.any(current_q == -128):
+                    raise ValueError("streamed readout must be current [9, 32] int8 codes without -128")
+                input_feature_digest.update(current_q.tobytes())
             branch, output, scale, sent = "cheap", None, cheap_scale, True
             use_full = mode in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
             use_cheap = mode not in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
@@ -145,13 +174,13 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                     typed_policy_counters["local_cache_state_read_bytes"] += 32
                     _count(typed_policy_counters, local_cache_l1_subtracts=32,
                            local_cache_l1_abs_sign_comparisons=32, local_cache_l1_reduction_adds=32)
-                    delta = int(np.abs(q[offset, node].astype(np.int16) - cache_input[node].astype(np.int16)).sum())
+                    delta = int(np.abs(current_q[node].astype(np.int16) - cache_input[node].astype(np.int16)).sum())
                 else:
                     delta = 999
                 _count(typed_policy_counters, local_cache_threshold_comparisons=1)
                 refresh = delta > cache_threshold
                 use_full, use_cheap, sent = refresh, True, refresh
-            cheap_output = cheap[node].infer(q[offset, node]) if use_cheap else None
+            cheap_output = cheap[node].infer(current_q[node]) if use_cheap else None
             gain = None
             if mode in _CONTEXT | {"LOCAL_EXIT"}:
                 context_codes, age, _ = contexts[node]
@@ -173,10 +202,10 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                 cost["gate_macs"] += 30
             if use_full:
                 if full[node] is None: raise RuntimeError("full kernel was not instantiated for an actual call")
-                output, scale, branch = full[node].infer(q[offset, node]), full_scale, "full"
+                output, scale, branch = full[node].infer(current_q[node]), full_scale, "full"
                 if mode == "LOCAL_CACHE":
                     assert cache_input is not None and cache_output is not None and cache_tick is not None and cache_valid is not None
-                    cache_input[node], cache_output[node], cache_tick[node], cache_valid[node] = q[offset, node], output, tick, 1
+                    cache_input[node], cache_output[node], cache_tick[node], cache_valid[node] = current_q[node], output, tick, 1
                     _count(typed_policy_counters, local_cache_state_write_bytes=77, local_cache_refreshes=1)
                 elif mode == "LOCAL_EXIT":
                     assert local_exit_tick is not None
@@ -214,13 +243,16 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
     terminal_deliveries = []
     # The frozen H1 schedule sends after t80. Charge and explicitly deliver
     # those queued packets at t81 without sensing, inference or a new readout.
-    for packet in pending:
-        for node, belief in enumerate(beliefs):
-            belief.receive(packet, 81)
-            terminal_deliveries.append({"node_id": node, "delivery_tick": 81,
-                                        "generation_tick": wire.decode_feedback(packet)["generation_tick"]})
+    if uses_belief:
+        for packet in pending:
+            for node, belief in enumerate(beliefs):
+                belief.receive(packet, 81)
+                terminal_deliveries.append({"node_id": node, "delivery_tick": 81,
+                                            "generation_tick": wire.decode_feedback(packet)["generation_tick"]})
     selected_gate = local_gate_model if mode == "LOCAL_EXIT" else gate_model if mode in _CONTEXT else None
     result = {"mode": mode, "ticks": ticks, "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
+              "selected_static_node": static_node if mode == "BEST_STATIC" else None,
+              "input_feature_sha256": input_feature_digest.hexdigest(),
               "typed_policy_counters": typed_policy_counters,
               "logical_memory": logical_memory_record(cheap_model=cheap_model, full_model=full_model,
                   gate_model=selected_gate, needs_cheap=needs_cheap, needs_full=needs_full, mode=mode),
@@ -228,7 +260,8 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                         "cost_coverage": {"complete": False, "missing_required_typed_fields": missing,
                                           "no_physical_energy_latency_or_memory_claim": True}},
               "receiver_counters": receiver.logical_counts(),
-              "node_feedback_counters": [belief.logical_counts() for belief in beliefs],
+              "node_feedback_counters": ([belief.logical_counts() for belief in beliefs] if uses_belief
+                                         else [wire.empty_belief_counters() for _ in range(9)]),
               "terminal_feedback_deliveries": terminal_deliveries,
               "compiled_h8_twin": None}
     return result

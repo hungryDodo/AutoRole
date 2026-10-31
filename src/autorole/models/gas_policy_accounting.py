@@ -108,21 +108,22 @@ def logical_memory_record(*, cheap_model: Mapping[str, object], full_model: Mapp
     cheap_nodes = 9 if needs_cheap else 0
     gate_nodes = 9 if gate_model is not None else 0
     policy_nodes = 9 if policy_state else 0
+    belief_nodes = 9 if mode in {"DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"} else 0
     multiplicities = {"cheap": cheap_nodes, "full": full_nodes, "gate": gate_nodes,
-                      "belief": 9, "policy": policy_nodes}
+                      "belief": belief_nodes, "policy": policy_nodes}
     model_total = sum(models[name]["total_bytes"] * multiplicities[name]
                       for name in models)
     state_total = (kernel_state.get("cheap_incremental", 0) * cheap_nodes
                    + kernel_state.get("full_incremental", 0) * full_nodes
-                   + 19 * 9 + sum(policy_state.values()) * policy_nodes)
-    per_active_template = sum(kernel_state.values()) + 19 + sum(policy_state.values())
+                   + 19 * belief_nodes + sum(policy_state.values()) * policy_nodes)
+    per_active_template = sum(kernel_state.values()) + (19 if belief_nodes else 0) + sum(policy_state.values())
     return {"scope": "deployment_type_bytes; excludes_reference_python_widened_arrays",
             "model_static": models,
             "multiplicities": multiplicities,
             "model_static_bytes_total": model_total,
             "kernel_persistent_state": kernel_state,
-            "belief_state": {"probability_codes_u8": 10, "generation_tick_u32": 4,
-                             "valid_u8": 1, "last_decision_tick_u32": 4},
+            "belief_state": ({"probability_codes_u8": 10, "generation_tick_u32": 4,
+                              "valid_u8": 1, "last_decision_tick_u32": 4} if belief_nodes else {}),
             "policy_state": policy_state,
             "gate_transient_scratch": {"feature_codes_i8": 30, "accumulator_i32": 4} if gate_model is not None else {},
             "persistent_state_bytes": per_active_template,
