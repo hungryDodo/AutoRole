@@ -1,4 +1,33 @@
 research_sources:
+  locata_paid_witness_calibration_714:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/locata_paid_witness_calibration_v1/result.json
+    status: NEGATIVE_CLOSE_FIXED_PAID_WITNESS_CENTERED_RESIDUAL_RECIPE
+    scope: Consumed_native_paid_witness_feedback_operation_intervention_not_newmethod_admission
+    recordings: 1
+    microphones: 15
+    cuts: 256
+    assessment_single_active_cuts: 50
+    arms: 13
+    metric: rank2_reflection_equivalent_angular_MAE_degrees_lower_better
+    candidate_MAE_degrees: 40.31708725303841
+    noaudit_static_MAE_degrees: 31.251518608979303
+    probe3_risk_MAE_degrees: 32.46176235857896
+    static_minus_candidate_degrees: -9.065568644059105
+    joint_gate: false
+    typed_numeric_fields_independent: 455
+    source_HTTP_attempts: 0
+    primary_HTTP_attempts: 2
+    complete_primary_PDFs: 1
+    complete_primary_PDF_bytes: 329444
+    full2026methods_verified: false
+    raw_PCM_reads: 0
+    new_parameter_decodes: 0
+    fits: 0
+    optimizer_updates: 0
+    hardware_operations: 0
+    limits: Only713consumed_R1_cached_codes_cuts_micgeometry_sourceposes_andVAD_evaluatoronly;rawPCM_samples_sign_bankparameters_notdecoded_no_fits. AllR2R3_otherclosedboundaries_intact. Final13arm_amendment_after_cached_decode_beforeany714nativepolicyoutcome_old11sourcefreeexact_originalclockretained. Candidate37Bnodeframes_and7Bchangedgrants_actualapplicationbytes_partialgatewaywork_not_radio_energy_cycles_latency_orpeakRAM. Nonlearned_int8projection_nottrainedNN_CTDE_orfreshrecordingconfirmation. Two_primaryHTTP_attempts_onecompleteDOG12p_PDF_one2026PDF404emptygap_no_retry_or_novelty_clearance.
+    next: 'Close714 fixed mandatory-fourth-audit centered-residual/roster/EWMA recipe; no alpha, threshold, pool, roster, bins, grid, likelihood or score-only rescue and no reopening713/709/706/Freiburg or closed data. Next distinct question: can task-predictive scheduling decide WHEN to buy an extra observation under a conserved extra-observation budget, rather than requiring one every fourth cut, and beat periodic acquisition plus a strong direct stateful scheduler? Keep the inherited representation and task decoder fixed; use only causally acquired history and explicitly paid context, with proposals, grants, node acquisition, delivery, remaining budget and per-cut peak limits charged. Before native scheduling outcomes, verify decision-relevant closest methods including the unresolved2026full-method gap and freeze ONE paired consumed-R1 timing-intervention protocol with equal total extra observations, information/history/capacity/update allowances, a direct scheduler using the identical value estimate and budget state, periodic and lower-acquisition controls and an exact compiled twin. Generic adaptive timing is prior art, not novelty; identify an actual structural delta or reject the route before major implementation. A learned replacement of the old centered score is not this operation, and four strict training-audit comparisons do not qualify a learnable future-value target. Execute the bounded native intervention if admitted, not another qualification-only chain; preserve fresh recording confirmation, shared trained-int8/CTDE, variable-density and full resource evidence as unmet publication requirements. Full publication Goal remains ACTIVE_UNMET.'
   locata_paid_phase_selection_713:
     verified: '2026-10-30'
     next_primary_work_url: https://link.springer.com/article/10.1186/s13636-026-00475-0
