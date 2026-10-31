@@ -52,3 +52,9 @@ def test_every_native_actor_mode_uses_canonical_wire_without_labels():
     for mode, kwargs in arguments.items():
         trace = rollout_policy(q, cheap, full, mode=mode, **kwargs)
         assert len(trace["ticks"]) == 60 and trace["compiled_h8_twin"] is None
+        from autorole.models.gas_costs import cost_report_from_rollout
+        report = cost_report_from_rollout(trace, binding={"arm": mode, "seed": 0, "trial_id": "generated"})
+        assert report["gate_scalars"]["local_macs"] == sum(
+            part.get("macs", 0) for part in trace["kernel_counters"].values()) + trace["costs"]["policy_kernel"]["gate_macs"]
+        assert report["derived"]["application_rx_bytes"] == report["derived"]["application_tx_bytes"]
+        assert not report["coverage"]["complete"]

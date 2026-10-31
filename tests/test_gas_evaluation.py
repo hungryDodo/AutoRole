@@ -47,7 +47,10 @@ def test_all_joint_numeric_gates_and_unproven_proof_defaults():
     assert absent["selected_H8"] == arm_id("HELD_CONTEXT_H8", 0.) and not absent["joint_pass"]
     result = _evaluate(rows, c_parity=True, c_action_mismatches=0,
                                   compiled_equal=True, fidelity_by_seed=_proof())
-    assert result["joint_pass"] and result["publication_ready"] is False
+    assert not result["joint_pass"] and result["publication_ready"] is False
+    assert all(value for gate, value in result["gates"].items() if gate != "cost_coverage_complete")
+    assert not result["gates"]["cost_coverage_complete"]
+    assert result["cost_validation"]["missing_reports"] == len(rows)
     proof = _proof(); proof[2]["FULL"]["nll_degradation"] = .03
     assert not _evaluate(rows, c_parity=True, c_action_mismatches=0,
                                     compiled_equal=True, fidelity_by_seed=proof)["joint_pass"]
@@ -100,3 +103,25 @@ def test_fit_cache_binding_and_literal_parity_are_required():
     invalid = _evaluate(rows, c_parity="FAILED", c_action_mismatches=0,
                         compiled_equal=True, fidelity_by_seed=_proof())
     assert not invalid["gates"]["integer_fidelity_each_seed"]
+
+
+def test_report_binding_and_scalar_cost_tampering_reject():
+    from autorole.models.gas_costs import cost_report_from_rollout
+    from autorole.models.gas_policy import rollout_policy
+    from autorole.models.gas_training import export, initialize
+    cheap = export("cheap", initialize("cheap", 0)["params"])
+    full = export("full", initialize("full", 0)["params"])
+    rollout = rollout_policy(np.zeros((60, 9, 32), dtype=np.int8), cheap, full, mode="FULL")
+    rows = _rows(); row = rows[0]
+    report = cost_report_from_rollout(rollout, binding={key: row[key] for key in ("arm", "seed", "trial_id")})
+    row["cost_report"] = report
+    # Diagnostic scalars may never override the actual execution totals.
+    with pytest.raises(ValueError, match="scalar gate cost"):
+        _evaluate(rows)
+    row.update(report["gate_scalars"])
+    result = _evaluate(rows)
+    assert not result["gates"]["cost_coverage_complete"]
+    assert result["cost_validation"]["incomplete_reports"] == 1
+    row["cost_report"]["binding"]["trial_id"] = "another_trial"
+    with pytest.raises(ValueError, match="binding"):
+        _evaluate(rows)

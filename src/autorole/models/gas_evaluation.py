@@ -1,7 +1,10 @@
 """Frozen numerical gas-pilot comparisons; underlying evidence is not authenticated here."""
 from collections import defaultdict
 from datetime import datetime
+from numbers import Real
 import numpy as np
+
+from .gas_costs import validate_cost_report
 
 SEEDS = (0, 1, 2)
 THRESHOLDS = (0., .005, .02, .1)
@@ -39,11 +42,14 @@ def arm_id(mode, threshold=None):
     return mode
 
 
-def _index(rows):
+def _index(rows, *, require_costs=True):
     groups = defaultdict(dict)
     for row in rows:
-        if row["seed"] not in SEEDS or isinstance(row["seed"], (bool, np.bool_)):
+        if (not isinstance(row["seed"], (int, np.integer))
+                or row["seed"] not in SEEDS or isinstance(row["seed"], (bool, np.bool_))):
             raise ValueError("every frozen seed0,1,2 must be retained")
+        if not isinstance(row["trial_id"], str) or not row["trial_id"]:
+            raise ValueError("trial_id must be a nonempty recorded identity")
         key = (row["seed"], row["trial_id"])
         if key in groups[row["arm"]]:
             raise ValueError("duplicate seed/trial result")
@@ -54,8 +60,10 @@ def _index(rows):
         if len(row["day"]) != 8 or not row["day"].isascii():
             raise ValueError("recorded day must be ASCII YYYYMMDD")
         datetime.strptime(row["day"], "%Y%m%d")
-        for field in ("nll_nats", "accuracy", "local_macs", "application_tx_bytes", "feedback_tx_bytes"):
-            if not np.isfinite(row[field]) or row[field] < 0:
+        fields = ("nll_nats", "accuracy") + (("local_macs", "application_tx_bytes", "feedback_tx_bytes") if require_costs else ())
+        for field in fields:
+            if (isinstance(row[field], (bool, np.bool_)) or not isinstance(row[field], Real)
+                    or not np.isfinite(row[field]) or row[field] < 0):
                 raise ValueError("metrics/costs must be finite nonnegative")
         if row["accuracy"] > 1:
             raise ValueError("accuracy must be a fraction")
@@ -92,7 +100,23 @@ def evaluate_joint_gates(rows, *, c_parity=False, c_action_mismatches=None,
                          compiled_equal=False, fidelity_by_seed=None,
                          fit_selected_cache_threshold=_UNBOUND_CACHE):
     """Select only H8; missing parity/cost/compiled evidence cannot pass."""
-    groups = _index(rows)
+    normalized, cost_validation = [], {"missing_reports": 0, "incomplete_reports": 0, "complete_reports": 0}
+    for original in rows:
+        row = dict(original)
+        if "cost_report" not in row:
+            cost_validation["missing_reports"] += 1
+        else:
+            report = validate_cost_report(row["cost_report"])
+            if report["binding"] != {key: row[key] for key in ("arm", "seed", "trial_id")}:
+                raise ValueError("typed cost report binding differs from evaluated trial/arm/seed")
+            for field, value in report["gate_scalars"].items():
+                if field in row and (isinstance(row[field], (bool, np.bool_)) or row[field] != value):
+                    raise ValueError("scalar gate cost differs from typed rollout cost report")
+                row[field] = value
+            row["cost_report"] = report
+            cost_validation["complete_reports" if report["coverage"]["complete"] else "incomplete_reports"] += 1
+        normalized.append(row)
+    groups = _index(normalized)
     if fit_selected_cache_threshold is _UNBOUND_CACHE:
         raise ValueError("FIT-selected cache threshold binding is required")
     if fit_selected_cache_threshold is not None and fit_selected_cache_threshold not in (0, 16, 64):
@@ -134,7 +158,7 @@ def evaluate_joint_gates(rows, *, c_parity=False, c_action_mismatches=None,
             np.isfinite(fid[seed][arm]["nll_degradation"]) and np.isfinite(fid[seed][arm]["accuracy_loss"])
             and fid[seed][arm]["nll_degradation"] <= .02 and fid[seed][arm]["accuracy_loss"] <= .02
             for arm in required_fidelity) for seed in SEEDS)
-    coverage = all(row.get("cost_coverage_complete") is True for group in groups.values() for row in group.values())
+    coverage = cost_validation["missing_reports"] == cost_validation["incomplete_reports"] == 0
     gates = {"full_usefulness": bool(useful), "prestimulus_confound": bool(confound),
              "H8_quality_eligible": selected is not None,
              "integer_fidelity_each_seed": bool(fidelity and c_parity is True
@@ -152,6 +176,7 @@ def evaluate_joint_gates(rows, *, c_parity=False, c_action_mismatches=None,
                 and candidate["feedback_tx_bytes"] <= .2 * summary[direct]["feedback_tx_bytes"])
     return {"selected_H8": selected, "best_eligible_H1": direct, "best_eligible_contextfree": strongest_local,
             "summary": summary, "gates": gates, "joint_pass": all(gates.values()), "publication_ready": False,
+            "cost_validation": cost_validation,
             "scope": "Numerical gates only; source/parity/cost evidence must independently qualify"}
 
 

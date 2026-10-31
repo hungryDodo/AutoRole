@@ -8,6 +8,7 @@ from autorole.models.gas_gate import export_gate
 from autorole.models.gas_policy import rollout_policy
 from autorole.models.gas_policy_compiled import rollout_compiled_h8
 from autorole.models.gas_training import export, initialize
+from autorole.models.gas_costs import cost_report_from_rollout
 
 
 @pytest.mark.parametrize("threshold", [-10000, 0, 10000])
@@ -26,6 +27,8 @@ def test_independent_flattened_states_match_actions_bytes_predictions_and_known_
     for key in ("kernel_counters", "costs", "receiver_counters", "node_feedback_counters", "terminal_feedback_deliveries"):
         assert a[key] == b[key]
     assert a["costs"]["cost_coverage"]["complete"] is False
+    binding = {"arm": f"HELD_CONTEXT_H8:{threshold}", "seed": 0, "trial_id": "generated"}
+    assert cost_report_from_rollout(a, binding=binding) == cost_report_from_rollout(b, binding=binding)
 
 
 def test_flattened_module_never_reinvokes_candidate_actor():

@@ -1,4 +1,17 @@
 research_sources:
+  gas_measurement_preflight_724:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_measurement_preflight_v1/result.json
+    status: SOURCEFREE_COST_SOURCE_BINDING_AND_DAY_ANALYSIS_VERIFIED_COSTS_INCOMPLETE
+    scope: Generated_measurement_source_binding_and_exploratory_analysis_only
+    focused_checks: 44
+    typed_axes: 17
+    cost_coverage: INCOMPLETE
+    scalar_reference_draws: 2000
+    native_values: 0
+    new_method_admitted: false
+    limits: 724_sourcefree_only_44checks_17typedaxis_partialreports_actualMACandwireidentities_all9actors3flatcases_evaluator_no_opaque_costcompletion.2000fixedpairedcalendardaydraws_missingclasses_unavailable_noredraw_conditionalquantiles_only;independent_scalar_NLLaccuracy_macroF1all2000_LT1e-12.0HTTP0nativevalues0fits0CONFdecode;fullfrontendgatecache_receiver_modelmemory_peakbuffer_COSTS_INCOMPLETE_no_native_admission_ornewmethod;both_authorized_GETs_terminal_no_thirdrequest.
+    next: 'Continue actual gas measurement implementation: instrument frontend decimal parsing/baseline/bin/rolling-buffer work; gate feature arithmetic and local-cache state; receiver operations and model/live-buffer memory. Bind these source records into the typed report and compare all nine controls and flat H8 under generated checks before native admission. The report is currently INCOMPLETE and must not pass the cost gate; scalar/boolean declarations are insufficient. Secondary metrics and fixed2000 day-cluster analysis are implemented and scalar-replayed, but no native data or task result exists. Both archive sessions17479/31738 remain terminal; preserve partials, no third request/retry/cleanup/CONFdecode is authorized. Preserve50bad scientific settings and all previous closures; full publication Goal ACTIVE_UNMET.'
   gas_full_archive_terminal_723:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_full_archive_terminal_replay_v1/result.json
