@@ -1,0 +1,30 @@
+schema: autorole.gas-full-archive-terminal-replay.v1
+status: prospective_local_evidence_replay_only
+parent: outputs/p1r_spatial/gas_full_archive_recovery_v1/result.json
+objective: Independently_verify_both_retained_partial_files_and_close_the_authorized_recovery_without_any_additional_source_request
+scope:
+  HTTP_requests: 0
+  archive_member_bodies_opened: 0
+  confirmation_member_decoding: 0
+  task_model_fits: 0
+  allowed_reads: Existing_terminal_JSON_private_file_size_SHA256_and_ZIP_central_directory_only
+  archive_mutation: Forbidden
+  source_inference: A_transport_failure_is_not_a_gas_task_negative
+checks:
+  identity: Preserve_both_exact_paths_sizes_hashes_owner_replies_launch_profiles_and_terminal_session_ids
+  catalogue: Test_complete_ZIP_directory_without_decompressing_any_member
+  accounting: Report_per_attempt_and_cumulative_application_bytes_elapsed_seconds_and_cumulative_authorized_cap
+  retry: Both_authorized_full_GETs_consumed_no_third_attempt_or_automatic_restart
+budget:
+  maximum_actual_wall_seconds: 1200
+  maximum_stages: 16
+  maximum_child_seconds: 25
+  maximum_address_space_bytes: 1073741824
+  maximum_retained_bytes: 16777216
+  numeric_workers: 1
+  numeric_threads: 1
+  nice: 19
+  io_priority: idle
+  pressure: Defer_below3GiB_availableRAM_or_PSI_some_avg10_above0point1percent
+next: Complete_remaining_sourcefree_cost_secondary_metric_and_frozen_day_cluster_analysis_instrumentation_before_any_native_task_admission
+publication_goal: ACTIVE_UNMET
