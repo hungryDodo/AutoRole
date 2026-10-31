@@ -1,4 +1,27 @@
 research_sources:
+  paid_observation_timing_route_715:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/paid_observation_timing_route_v1/result.json
+    status: REJECT_UNSPECIFIED_TIMING_MECHANISM_BEFORE_NATIVE_EXECUTION
+    scope: One_route_primarymethod_commitment_decision_not_native_result
+    routes: 1
+    web_search_queries: 4
+    first_two_raw_search_results_retained: false
+    primary_HTTP_attempts: 3
+    complete_PDFs: 2
+    complete_PDF_pages:
+    - 5
+    - 8
+    complete_PDF_bytes: 2372341
+    complete_HTML_bytes: 252167
+    full2026methods_verified: false
+    new_native_payload_decodes: 0
+    new_model_parameter_decodes: 0
+    fits: 0
+    optimizer_updates: 0
+    hardware_operations: 0
+    limits: 715_only714parentresult_opaqueSHA_andprimarymethods_read_no_new_native_arrays_modelparameters_fits_simulation_orhardware. All714713andotherfixedclosures_R2R3_preserved.4searchqueries_first2rawtranscriptonlygap_last2rawretained_3primaryHTTP_oneeach_no_retries_2completePDFs1completeHTML.2026completeearlypublisherpage_abstractplusadmin_only_no_methodverification_no_retry714PDF. One_route_rejected_beforeexecution_notglobal_timing_impossibility_ornewcompression_admission.
+    next: 'Reject715 timing route as currently specified: changing the acquisition action space and naming persistent budget ownership supplies no defined new operation beyond ordinary budgeted scheduling and the identical direct stateful controller. Do not implement a score/threshold replacement or a new timing pilot on this contract. The next distinct scientific question is distributed encoding with already-paid decoder-side measurements: can a node encode its own observation without knowing another node current signal, while a receiver uses its paid anchor observation to reduce transmitted bytes at fixed spatial task quality? Verify closest distributed/task-oriented source-coding primary methods and name the exact structural delta before major implementation; ordinary Slepian-Wolf/Wyner-Ziv or independent quantization alone is not a role contribution. If a concrete operation survives, freeze and execute ONE actual consumed-R1 byte-serialized rate-quality pilot with fixed acquisition and decoder, independent compression, cache/delta and exact compiled controls, all headers/synchronization/decoder work charged, and no free current side information at the encoder. If not, retain the precise collision and redirect; no qualification-only source or simulator chain. Preserve714/713 fixed-recipe closures and allR2/R3/other closed boundaries; no rawPCM/model/fits under715. Shared trained-int8/CTDE, variable density, fresh-recording confirmation and full resource evidence remain required and unmet. Full publication Goal remains ACTIVE_UNMET.'
   locata_paid_witness_calibration_714:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/locata_paid_witness_calibration_v1/result.json
