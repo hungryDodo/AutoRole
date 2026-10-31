@@ -1,7 +1,7 @@
 schema: autorole.active_research_state.v1
 updated_at: '2026-10-30'
 status: ACTIVE
-phase: P1R_GAS_TRANSPORT_STOPPED_PRIMITIVES_VERIFIED_OWNER_RESOURCE_CHOICE_PENDING
+phase: P1R_GAS_SOURCEFREE_TRAINING_GATE_AND_SELECTION_IMPLEMENTATION_IN_PROGRESS
 branch: research/p1-data-semantics-20260901
 head_at_state_update: 22e0fdf4
 active_goal: Build defensible evidence for widely deployed homogeneous resource-constrained sensing nodes with variable spatial density, one shared local int8 model, centralized training and distributed execution, fast decisions and a slower persistent role/resource state. Evaluate task quality, sensing, communication, compute and latency against matched static, direct and compiled controls. Use native topology when available; otherwise use theory-grounded Gaussian-field synthesis and validate it against native sources. Keep physical position, network reachability and actually consumed information flow distinct. Iterate result review, root-cause diagnosis, primary-source research, route adjustment and bounded experiments toward an A-class contribution.
@@ -24,7 +24,7 @@ operating_method:
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
   current_priority: Owner resource choice is pending for the prepared one-attempt8GiB/7200s full UCI251 archive proposal; do not clean uv cache or start full transfer without explicit owner reply. Current HEAD+single amended range acquisition is STOPPED after timeout then HTTP200 ignoredRange, total2requests0bodyB; no endpoint/provider retry or another automatic amendment. If owner authorizes, honor exact cleanup/storage scope, recheck >=9GiB free and execute scripts/data/acquire_gas_full_archive.py with recorded reply and durable evidence; one I/O transfer only, reserved confirmation members never decoded. If owner supplies an existing archive/path, validate catalogue without opening values. Independently finish the frozen shared32-to10/32-to32-to10 QAT binding, integer gain gate, wire/replay policies and full typed evaluator using sourcefree fixtures; current primitives do not complete that pipeline. All catalogue/split/firstFITschema/usefulness/int8/C/context/cost/confound gates remain; no native values until implementation admission. No scientific task falsification or new role algorithm from transport/preflight results. All prior closures and full publication Goal remain ACTIVE_UNMET.
-  last_goal_turn: PROGRESS719_integer_primitives_Cparity_and_guarded_download_proposal_complete_2archiveattempts0B_owner_resourcechoice_pending_NO_nativevalues
+  last_goal_turn: PROGRESS720_sourcefree_training_gate_metadata_implementation_NO_network_cleanup_or_nativevalues_owner_resourcechoice_pending
 latest_decision:
   status: TRANSPORT_STOPPED_SOURCEFREE_PRIMITIVES_PASS_OWNER_RESOURCE_CHOICE_PENDING
   evidence_id: autorole-p1r-gas-paid-context-integrated-pilot-v1-20261030
