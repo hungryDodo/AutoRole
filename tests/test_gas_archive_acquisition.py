@@ -139,3 +139,24 @@ def test_known_content_length_at_exact_cap_is_valid(tmp_path, monkeypatch):
                                 opener=lambda *a, **k: Reply(body, {"Content-Length": str(len(body))}),
                                 disk_usage=disk)
     assert result["complete"] and result["received_bytes"] == len(body)
+
+
+def test_longer_socket_wait_is_bounded_and_forwarded_without_new_retry(tmp_path):
+    seen = []
+    def capture(request, timeout):
+        seen.append(timeout)
+        return Reply(b"not ZIP")
+    result = instrument.acquire(tmp_path / "one.zip", AUTH, opener=capture, disk_usage=disk,
+                                socket_timeout_seconds=120)
+    assert seen == [120] and not result["complete"] and result["attempts"] == 1
+    for value in (0, 301, float("inf"), True):
+        with pytest.raises(ValueError, match="timeout"):
+            instrument.acquire(tmp_path / "never.zip", AUTH, opener=capture, disk_usage=disk,
+                               socket_timeout_seconds=value)
+    assert seen == [120]
+
+
+def test_recovery_requires_a_new_owner_reply_before_partial_file_access(tmp_path):
+    from scripts.data.recover_gas_full_archive import validate_recovery_authorization
+    with pytest.raises(ValueError, match="new explicit"):
+        validate_recovery_authorization(AUTH, {}, tmp_path / "not_opened")

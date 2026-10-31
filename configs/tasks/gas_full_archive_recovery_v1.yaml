@@ -1,0 +1,33 @@
+schema: autorole.gas-full-archive-recovery.v1
+status: OWNER_AUTHORIZED_ONE_ADDITIONAL_ATTEMPT
+proposal: configs/tasks/gas_full_archive_recovery_proposal_v1.yaml
+owner_reply: 允许一次受限补试
+authorization_record: outputs/p1r_spatial/gas_full_archive_recovery_v1/owner_authorization.json
+prior_result: outputs/p1r_spatial/gas_full_archive_acquisition_v1/result.json
+prior_partial_sha256: 7c32604b2a8b3a995bbe039b3ec5aba051a3aa9c7380d4a50c93211d0d2f8fd9
+prior_retained_bytes: 319815680
+prior_elapsed_seconds: 335.1600251402706
+destination: /data/datasets/autorole_uci251_20261031_full_archive_v1/gas_sensor_arrays_open_sampling_uci251.recovery.zip
+bounds:
+  additional_full_GET_attempts: 1
+  new_body_bytes_cap: 8589934592
+  new_whole_operation_seconds: 7200
+  cumulative_body_bytes_cap_including_original_partial_and_unknown_socket_partial: 9663676416
+  socket_read_timeout_seconds: 120
+  address_space_bytes: 1073741824
+  numeric_workers_during_transfer: 0
+  nice: 19
+  io_priority: idle
+  automatic_retries: 0
+  redirects: Forbidden
+  TLS: Verified
+  further_cache_cleanup: Forbidden
+evidence:
+  preserve_original_partial: true
+  previous_time_and_bytes: Report_with_new_actuals_no_relabelling_or_hidden_reset
+  result_path_reserved_before_network: true
+  failure: Retain_partial_hash_and_error_then_stop_no_more_retry
+boundaries:
+  members: Compressed_bytes_only_until_EOF_catalogue_then_frozen_selection_and_implementation_gates;noCONFmember_decoding
+  scientific: Same50bad_task_models_seeds_day_splits_thresholds_joint_gates_no_native_value_admission_from_transfer
+publication_goal: ACTIVE_UNMET

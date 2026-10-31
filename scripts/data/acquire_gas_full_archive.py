@@ -53,10 +53,13 @@ def operation_deadline(seconds):
 
 
 def acquire(destination: Path, authorization: dict, *, opener=canonical_open,
-            disk_usage=shutil.disk_usage, clock=time.monotonic) -> dict:
+            disk_usage=shutil.disk_usage, clock=time.monotonic,
+            socket_timeout_seconds=20) -> dict:
     """One stream only, conditional on a separately recorded owner reply."""
     if (authorization.get("source") != "explicit_owner_reply"
-            or authorization.get("scope") != "uci251_full_archive_8GiB_7200s"
+            or authorization.get("scope") not in (
+                "uci251_full_archive_8GiB_7200s",
+                "uci251_one_recovery_8GiB_7200s_after_terminal_timeout")
             or not authorization.get("quoted_reply")):
         raise ValueError("explicit owner resource authorization is required")
     if destination.exists() or not destination.parent.is_dir():
@@ -69,16 +72,21 @@ def acquire(destination: Path, authorization: dict, *, opener=canonical_open,
             raise ValueError("repository archive destination must be ignored by Git")
     if disk_usage(destination.parent).free < MIN_FREE:
         raise ValueError("destination needs at least 9 GiB free; no cleanup is automatic")
+    if (isinstance(socket_timeout_seconds, bool)
+            or not isinstance(socket_timeout_seconds, (int, float))
+            or not 1 <= socket_timeout_seconds <= 300):
+        raise ValueError("socket timeout must be finite within1to300seconds")
     result = {"complete": False, "url": URL, "received_bytes": 0, "retained_bytes": 0,
               "member_bodies_opened": 0, "attempts": 1, "authorization": authorization,
               "numeric_work_launched": False}
+    result["socket_timeout_seconds"] = socket_timeout_seconds
     digest = hashlib.sha256()
     received_digest = hashlib.sha256()
     started = clock()
     try:
         with operation_deadline(WALL_SECONDS):
             request = urllib.request.Request(URL, headers={"Accept-Encoding": "identity"})
-            with opener(request, timeout=20) as response:
+            with opener(request, timeout=socket_timeout_seconds) as response:
                 result.update(status=response.status, headers=dict(response.headers), final_url=response.url)
                 if (response.status != 200 or response.url != URL
                         or response.headers.get("Content-Encoding") not in (None, "", "identity")):
