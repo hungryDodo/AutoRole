@@ -1,4 +1,34 @@
 research_sources:
+  tasktrained_paid_operation_routes_717:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/tasktrained_paid_operation_routes_v1/reconciled_result.json
+    status: CONDITIONAL_ROUTE_A_ONLY_PRIOR_SOURCE_CONSTRAINTS_NO_NATIVE_ADMISSION
+    scope: Three_route_primarymethod_andONEprovider_contract_review_initialnewpairingwithdrawn
+    routes: 3
+    selected_question: A_paid_decoder_context_before_useful_localperception
+    new_method_admitted: false
+    native_experiment_admitted: false
+    primary_HTTP_attempts: 4
+    web_search_queries: 6
+    new_complete_PDFs: 3
+    new_complete_PDF_pages:
+    - 15
+    - 6
+    - 5
+    new_complete_PDF_bytes: 4002254
+    cached_complete_PDF_pages: 12
+    cached_complete_PDF_bytes: 1124706
+    provider_metadata_bytes: 10834
+    provider_version: 1.0.0
+    provider_latest_verified: false
+    prior_LibriWASN_constraints_reconciled: true
+    new_native_arrays: 0
+    new_annotation_arrays: 0
+    new_model_payloads: 0
+    fits: 0
+    hardware_operations: 0
+    limits: 717_onlyprimarydocuments_providerJSON_andCASAScodeconfig_read_no_new_native_audio_annotationarray_weights_models_fits_simulations_hardware. PriorLibriWASNv2_registeredprefixandCSVexposure_frozen10scollectionSTOP_no_retry_sweep_capraise_andannotationunderestimate_units_refclock_gaps_intact;v1metadata_onlydoesnotauthorizev2reopening. Initialsourcepairproposalpreservedthenexplicitreconciledresultwithdrawn. A_questionconditional_no_source_model_novelty_ornativeadmission;B_Cnofallback_all716713714709706Freiburg_R2R3_otherclosurespreserved. Newgasleadunverified_notOrebroreopening_no_secondprovidercontract.
+    next: 'Keep ONLY routeA as a conditional scientific question: paid past decoder context may influence whether useful current shared-int8 perception executes. NO source/model/policy experiment is admitted. Retain B/C rejections and all716codec/timing713714709706Freiburg closures. Reconcile existing source records BEFORE any new provider work. LibriWASN is NOT a fresh source discovery: the existing v2 record has unresolved CSV units/referenceclock and underestimating-activity warnings, and its frozen10s audio-prefix collectionSTOP/no_retry_no_capraise remains binding. Do not switch to v1 or rename the already-proposed0/1/2plus overlap target to bypass those limits. A cannot use the cheap CASAS linear H30 model as a manufactured expensive workload. Next specify ONE integrated operation/task/resource experiment only for a naturally useful shared task-trained cheap/full model on an actually homogeneous native source with defensible labels and timing; include one-vs-multiple-event task benefit, all sensing/buffering/bidirectionalcontext/refinement costs, int8/Cfidelity, a matched directcontextgate/localexit/cheapaggregation/full/exactcache andcompiled controls, and independent splits BEFORE values. One concrete, currently UNVERIFIED lead is a homogeneous gas-plume sensor-array classification task, where nonlinear sensor dynamics and persistent crossnode field context could make refinement useful; consult the primary source for actual repeated node hardware/locations/clock/groundtruth/rights and reject if these assumptions are absent. This lead is not an admitted new source or confirmed catalogue identity. At most ONE new provider contract after existing-register checks; no multi-source fallback or standalone qualification chain, no arrays/fits until the complete integrated protocol is frozen. No new novelty follows from earlyexit, learnedcostgating or combined known components. Keep full original publication Goal ACTIVE_UNMET; fresh confirmation and full trained-int8/resource evidence remain outstanding.'
   locata_decoder_side_phase_codec_716:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/locata_decoder_side_phase_codec_v1/result.json
