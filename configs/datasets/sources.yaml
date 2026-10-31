@@ -1,4 +1,27 @@
 research_sources:
+  gas_policy_sourcefree_preflight_722:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_policy_sourcefree_preflight_v1/result.json
+    status: SOURCEFREE_WIRE_ACTORS_FLATTENED_TWIN_NUMERIC_GATES_VERIFIED_COSTS_INCOMPLETE_RECOVERY_RUNNING
+    scope: Generated_wire_actor_evaluator_knowncounter_engineering_only
+    focused_checks: 29
+    cost_coverage: INCOMPLETE
+    native_arrays: 0
+    new_method_admitted: false
+    limits: 722_generated_sourcefree_wire_actor_evaluator_flatH8_only_29checks_knowncounterequality_notcompletecostproof.Source720models/splitsunchanged;FITcachebinding_required;allcontrolsretained;costcoverageINCOMPLETE_secondary_bootstrap_nativefidelity_pending.Original17479terminal_NEWowner_authorized31738recovery_running_no_numericjobs_duringIO_nofurtherretry_orCONFdecode_no_nativeadmission_ornewmethod.
+    next: Poll SAME owner-authorized recovery handle31738, now launched with120s socket wait, one8GiB/7200s attempt, cumulative9GiB cap and original305MiB partial retained. No numerical jobs during active I/O, no further cache cleanup, automatic retry or confirmation-member decoding. Session17479 is terminal and must not be restarted. On successful archive EOF, retain local hash/header/private external pointer, catalogue and fixed120-member/day selection before any values. Complete remaining full typed frontend/receiver/gate/model-memory costs, secondary metrics, frozen day-cluster bootstrap and native fidelity binding; current actor/wire/evaluator/independent-flat-H8 tests cover generated fixtures only and costcoverage stays INCOMPLETE. Do not start native model/task campaign until implementation and firstFIT schema gates are satisfied; preserve50badscientificsettings and all prior closures. Generic gate/cache/state components are not a new role algorithm, native efficacy or independent confirmation. Full publication Goal ACTIVE_UNMET.
+  gas_full_archive_acquisition_721:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_full_archive_acquisition_v1/result.json
+    status: TERMINAL_READ_TIMEOUT_PARTIAL_RETAINED_NO_CATALOGUE
+    scope: Authorized_full_source_transfer_failure_not_task_result
+    canonical_full_attempts: 1
+    retained_bytes: 319815680
+    sha256: 7c32604b2a8b3a995bbe039b3ec5aba051a3aa9c7380d4a50c93211d0d2f8fd9
+    elapsed_seconds: 335.1600251402706
+    complete_catalogue: false
+    member_bodies_opened: 0
+    limits: 721_single_owner_authorized_fullGET_terminal335point160025s_readtimeout20s_319815680B_partialSHA7c32604b_preserved_independenthashsize_and_missingcatalogue_verified_0memberopening0CONFdecode.No_autoretry;NEWownerreply_allowsONErecoveryonly_pernewprofile_cumulative9GiB_priorbytesandtime_retained_no_othercleanup_no_science_relabel.
   gas_pipeline_sourcefree_preflight_720:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_pipeline_sourcefree_preflight_v1/result.json

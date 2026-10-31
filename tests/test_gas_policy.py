@@ -1,0 +1,54 @@
+import numpy as np
+
+from autorole.models.gas_gate import export_gate
+from autorole.models.gas_policy import rollout_policy
+
+
+def _models():
+    cheap = {"W": np.zeros((32, 10), dtype=np.int8), "bias": np.arange(10, dtype=np.int32),
+             "input_scale": 1 / 127, "weight_scale": 1 / 127, "dimension": 32, "n_classes": 10}
+    full = {"W1": np.zeros((32, 1), dtype=np.int8), "b1": np.zeros(1, dtype=np.int32), "w1_scale": 6.0,
+            "hidden_multiplier_q30": 1 << 30, "W2": np.zeros((1, 10), dtype=np.int8), "b2": np.arange(10, dtype=np.int32),
+            "dimension": 32, "hidden": 1, "n_classes": 10, "output_scale": 1.0}
+    return cheap, full
+
+
+def test_context_h1_h8_delivery_counts_and_causal_future_perturbation():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
+    h1 = rollout_policy(q, cheap, full, mode="DIRECT_CONTEXT_H1", gate_model=gate, threshold=0)
+    h8 = rollout_policy(q, cheap, full, mode="HELD_CONTEXT_H8", gate_model=gate, threshold=0)
+    assert h1["costs"]["policy_kernel"]["feedback_messages"] == 60 * 9
+    assert h8["costs"]["policy_kernel"]["feedback_messages"] == 8 * 9
+    assert len(h1["terminal_feedback_deliveries"]) == 9
+    assert not h8["terminal_feedback_deliveries"]
+    assert sum(node["feedback_rx_bytes"] for node in h1["node_feedback_counters"]) == 60 * 9 * 15
+    changed = q.copy(); changed[40:, 0, 0] = 127
+    replay = rollout_policy(changed, cheap, full, mode="HELD_CONTEXT_H8", gate_model=gate, threshold=0)
+    for tick in range(40):
+        assert replay["ticks"][tick]["contexts"] == h8["ticks"][tick]["contexts"]
+
+
+def test_local_cache_holds_report_but_pays_cheap_and_cost_coverage():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    result = rollout_policy(q, cheap, full, mode="LOCAL_CACHE", cache_threshold=64)
+    assert result["ticks"][0]["report_count"] == 9
+    assert all(row["report_count"] == 0 for row in result["ticks"][1:])
+    assert result["kernel_counters"]["cheap"]["invocations"] == 9 * 60
+    assert result["costs"]["policy_kernel"]["score_tx_application_bytes"] == 9 * 46
+    assert not result["costs"]["cost_coverage"]["complete"]
+
+
+def test_every_native_actor_mode_uses_canonical_wire_without_labels():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
+    arguments = {
+        "FULL": {}, "CHEAP": {}, "BEST_STATIC": {"static_node": 2},
+        "CONTEXT_ONLY": {}, "CONTEXT_ONLY_FULL": {}, "LOCAL_CACHE": {"cache_threshold": 0},
+        "LOCAL_EXIT": {"local_gate_model": gate, "local_threshold": 0},
+        "DIRECT_CONTEXT_H1": {"gate_model": gate, "threshold": 0},
+        "HELD_CONTEXT_H8": {"gate_model": gate, "threshold": 0},
+    }
+    for mode, kwargs in arguments.items():
+        trace = rollout_policy(q, cheap, full, mode=mode, **kwargs)
+        assert len(trace["ticks"]) == 60 and trace["compiled_h8_twin"] is None

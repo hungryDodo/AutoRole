@@ -138,6 +138,10 @@ UNIT_TESTS := \
 	tests/test_gas_gate.py \
 	tests/test_gas_catalogue.py \
 	tests/test_gas_records.py \
+	tests/test_gas_wire.py \
+	tests/test_gas_policy.py \
+	tests/test_gas_policy_compiled.py \
+	tests/test_gas_evaluation.py \
 	tests/test_gas_archive_acquisition.py \
 	tests/test_int8_incremental.py \
 	tests/test_int8_mlp.py \

@@ -1,0 +1,86 @@
+"""Independent flattened H8 state transitions using the same validated kernels.
+
+This does not call rollout_policy. Shared pure validation, numerical kernels
+and canonical wire operations are specifications, not a second actor execution.
+"""
+import numpy as np
+
+from autorole.data.gas_wire import ReceiverCache, decode_feedback, encode_score
+from .gas_gate import encode_features, gate_action
+from .gas_policy import _codes, _instrumentation, _kernel_cost
+from .int8_incremental import IncrementalAffine, IncrementalMLP
+
+
+def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, instrumentation=None):
+    q = _codes(q)
+    cheap = [IncrementalAffine(cheap_model) for _ in range(9)]
+    full = [IncrementalMLP(full_model) for _ in range(9)]
+    receiver = ReceiverCache([float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]),
+                              float(full_model["output_scale"])])
+    codes = np.full((9, 10), 26, dtype=np.uint8)
+    generations = np.zeros(9, dtype=np.uint32)
+    valid = np.zeros(9, dtype=np.uint8)
+    deliveries = [{"feedback_rx_packets": 0, "feedback_rx_bytes": 0,
+                   "feedback_decode_fields": 0, "belief_state_writes": 0} for _ in range(9)]
+    supplied, missing = _instrumentation(instrumentation)
+    cost = {"gate_macs": 0, "gate_feature_code_ops": 0, "score_tx_application_bytes": 0,
+            "score_rx_application_bytes": 0, "feedback_tx_application_bytes": 0,
+            "feedback_rx_application_bytes": 0, "score_messages": 0, "feedback_messages": 0}
+    pending, ticks = None, []
+    for offset in range(60):
+        tick = 21 + offset
+        if pending is not None:
+            row = decode_feedback(pending)
+            if row["generation_tick"] >= tick:
+                raise ValueError("compiled feedback cannot be current or future")
+            for node in range(9):
+                if valid[node] and row["generation_tick"] <= generations[node]:
+                    raise ValueError("compiled feedback generation rewinds")
+                codes[node] = row["codes"]
+                generations[node], valid[node] = row["generation_tick"], 1
+                deliveries[node]["feedback_rx_packets"] += 1
+                deliveries[node]["feedback_rx_bytes"] += 15
+                deliveries[node]["feedback_decode_fields"] += 12
+                deliveries[node]["belief_state_writes"] += 15
+            pending = None
+        contexts, reports, actions = [], [], []
+        for node in range(9):
+            age = min(8, tick - int(generations[node])) if valid[node] else 8
+            contexts.append({"codes": codes[node].tolist(), "age": age,
+                             "generation_tick": int(generations[node]) if valid[node] else None})
+            current_cheap = cheap[node].infer(q[offset, node])
+            features = encode_features(current_cheap, codes[node], age, node,
+                                       gate_model["fit_logit_max_abs_accumulator"])
+            gain, refine = gate_action(gate_model, features, threshold)
+            selected = full[node].infer(q[offset, node]) if refine else current_cheap
+            branch = 1 if refine else 0
+            packet = encode_score(tick, node, branch, selected)
+            receiver.ingest(packet, tick)
+            reports.append(packet)
+            actions.append({"active": True, "branch": "full" if refine else "cheap",
+                            "full": bool(refine), "cheap": True, "gain": int(gain)})
+            cost["gate_macs"] += 30
+            cost["gate_feature_code_ops"] += 30
+            cost["score_messages"] += 1
+            cost["score_tx_application_bytes"] += 46
+            cost["score_rx_application_bytes"] += 46
+        fused = receiver.fuse(decision_tick=tick, required_current_nodes=tuple(range(9)))
+        feedback = None
+        if offset % 8 == 0:
+            feedback = receiver.feedback(tick, fused)
+            pending = feedback
+            cost["feedback_messages"] += 9
+            cost["feedback_tx_application_bytes"] += 135
+            cost["feedback_rx_application_bytes"] += 135
+        ticks.append({"tick": tick, "contexts": contexts, "actions": actions,
+                      "score_messages": reports, "feedback_message": feedback,
+                      "report_count": 9, "receiver_prediction": fused})
+    if pending is not None:
+        raise AssertionError("H8 final feedback must already be delivered by t80")
+    return {"mode": "HELD_CONTEXT_H8", "ticks": ticks,
+            "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
+            "costs": {"policy_kernel": cost, "frontend_instrumentation": supplied,
+                      "cost_coverage": {"complete": False, "missing_required_typed_fields": missing,
+                                        "no_physical_energy_latency_or_memory_claim": True}},
+            "receiver_counters": receiver.logical_counts(), "node_feedback_counters": deliveries,
+            "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
