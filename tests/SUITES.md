@@ -33,6 +33,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider test
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_freiburg_paid_context.py tests/test_int8_affine.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_freiburg_task_value.py tests/test_int8_affine.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_casas_capture.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_frontend.py tests/test_int8_incremental.py tests/test_gas_archive_acquisition.py
 make index
 make index-local
 ```
@@ -67,6 +68,9 @@ Historical per-experiment prose formerly appended here remains in Git history; t
 does not duplicate the experiment ledger.
 
 Core unit tests usually take seconds; the whole growing suite can take substantially longer.
+The gas primitive checks use generated rational/C fixtures, dense integer model references,
+fake archive streams and a loopback redirect server. They never contact UCI, clean caches,
+download the real archive or open reserved member bodies; they do not qualify a native model.
 Source integration depends on local data; hardware-host depends on the toolchain; long-run tests
 may need accelerators. Inspect the selected test/config and use observed elapsed time when
 planning a run, rather than assuming a fixed duration from this document.
