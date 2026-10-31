@@ -1,4 +1,17 @@
 research_sources:
+  gas_full_archive_terminal_723:
+    verified: '2026-10-30'
+    evidence: outputs/p1r_spatial/gas_full_archive_terminal_replay_v1/result.json
+    status: AUTHORIZED_RECOVERY_TERMINAL_INCOMPLETE_STREAM_PARTIALS_VERIFIED_NO_CATALOGUE
+    scope: Local_terminal_transport_evidence_not_task_result
+    cumulative_full_attempts: 2
+    cumulative_application_body_bytes: 729748367
+    cumulative_transfer_elapsed_seconds: 731.5705314083025
+    complete_catalogue: false
+    member_bodies_opened: 0
+    additional_retry_authorized: false
+    limits: 723_both_owner_authorized_fullGETs_TERMINAL_incomplete_no_catalogue_no_memberdecode_no_tasknegative.Original319815680B_and_recovery409932687B_hashes_independentlyverified_private600files_directoryowner700plussetgid_Noarchive_mutation.2attempts729748367applicationB731point570531s;no_thirdGET_autoretry_cleanup_orCONFdecode_authorized.Continue_sourcefree_fullcost_andanalysis_gaps_only_before_nativeadmission.
+    next: 'Both full-archive sessions17479 and31738 are terminal; preserve both partials and hashes. No third archive request, automatic retry, further cache cleanup or confirmation decoding is authorized. Native UCI251 catalogue/member selection and model campaign remain unavailable. Progress independent sourcefree engineering: complete source-bound typed frontend/gate/kernel/receiver/model-memory costs, frozen secondary metrics and paired day-cluster analysis, then deterministic generated-fixture checks before any native admission. Preserve50bad task/split/model settings and all prior closures; neither transfer failure nor generated parity is a scientific result or new role contribution. Full publication Goal ACTIVE_UNMET.'
   gas_policy_sourcefree_preflight_722:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_policy_sourcefree_preflight_v1/result.json
