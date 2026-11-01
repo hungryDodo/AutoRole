@@ -11,6 +11,7 @@ from .gas_policy import _instrumentation, _kernel_cost, _wire
 from .gas_policy_accounting import empty_policy_counters, logical_memory_record
 from .int8_incremental import IncrementalMLP
 from .int8_mlp import _validate
+from .gas_kernel_execution import KernelExecution, validate_kernel_library
 
 
 _MODE = "PRESTIMULUS_FULL"
@@ -53,20 +54,21 @@ def prestimulus_training_rows(q20_by_trial: object, labels: object) -> dict[str,
 
 
 def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
-                              instrumentation: Mapping[str, int] | None = None) -> dict[str, object]:
+                              instrumentation: Mapping[str, int] | None = None, kernel_library=None) -> dict[str, object]:
     """Run the fixed t20 full branch, then reuse its one fused prediction.
 
     ``full_model`` is supplied by the caller as the separately trained
     prestimulus model; this primitive neither trains nor substitutes an
     early-policy model.
     """
-    validate_prestimulus_model(full_model)
+    validate_kernel_library(kernel_library); validate_prestimulus_model(full_model)
     q = _q20(q20)
     digest = hashlib.sha256(q.tobytes()).hexdigest()
     wire = _wire()
-    full = [IncrementalMLP(full_model) for _ in range(9)]
+    execution = KernelExecution(kernel_library, _MODE) if kernel_library is not None else None
+    full = [execution.mlp(full_model, node) if execution else IncrementalMLP(full_model) for node in range(9)]
     scale = float(full_model["output_scale"])
-    receiver = wire.ReceiverCache([scale, scale])
+    receiver = wire.ReceiverCache([scale, scale], observe_buffers=kernel_library is not None)
     supplied, missing = _instrumentation(instrumentation)
     buffers = RuntimeBufferTracker()
     cost = {"gate_macs": 0, "score_tx_application_bytes": 0, "score_rx_application_bytes": 0,
@@ -104,7 +106,7 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
         if tick == 80:
             buffers.release_alias("held_prediction"); buffers.set_count("receiver_prediction", 0)
         buffers.end_tick()
-    return {"mode": _MODE, "selected_static_node": None, "input_feature_sha256": digest,
+    result = {"mode": _MODE, "selected_static_node": None, "input_feature_sha256": digest,
             "initialization": initialization, "ticks": ticks,
             "kernel_counters": {"cheap": _kernel_cost([]), "full": _kernel_cost(full)},
             "typed_policy_counters": empty_policy_counters(),
@@ -117,6 +119,9 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
             "receiver_counters": receiver.logical_counts(),
             "node_feedback_counters": [wire.empty_belief_counters() for _ in range(9)],
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
+    if execution is not None: result["kernel_execution_record"] = execution.record(digest)
+    if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
+    return result
 
 
 __all__ = ["prestimulus_training_rows", "rollout_prestimulus_full", "validate_prestimulus_model"]

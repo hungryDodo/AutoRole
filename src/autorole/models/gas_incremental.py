@@ -10,6 +10,7 @@ measured C memory accesses or a complete operation/cost vector.
 from __future__ import annotations
 
 import ctypes as ct
+import hashlib
 from pathlib import Path
 from typing import Mapping
 
@@ -84,7 +85,6 @@ class _BaseKernel:
     def __init__(self, library: "GasIncrementalLibrary", model: object, *, telemetry: bool):
         self._library, self._model, self._telemetry = library, model, telemetry
         self._counters = _Counters() if telemetry else None
-        self._output = (ct.c_int32 * C)()
 
     @property
     def counters(self) -> dict[str, int]:
@@ -95,7 +95,7 @@ class _BaseKernel:
 
     @property
     def outputs(self) -> np.ndarray:
-        return np.ctypeslib.as_array(self._output).copy()
+        return np.ctypeslib.as_array(self._state.output).copy()
 
 
 class GasIncrementalAffine(_BaseKernel):
@@ -111,7 +111,6 @@ class GasIncrementalAffine(_BaseKernel):
     def reset(self) -> None:
         self._library._cdll.gas_inc_affine_state_reset(ct.byref(self._state))
         if self._telemetry: self._library._cdll.gas_inc_affine_counters_reset(ct.byref(self._counters))
-        self._output = (ct.c_int32 * C)()
 
     def infer(self, q: object) -> np.ndarray:
         codes = np.ascontiguousarray(_input_codes(q, D)); output = (ct.c_int32 * C)()
@@ -119,8 +118,7 @@ class GasIncrementalAffine(_BaseKernel):
         if not self._library._cdll.gas_inc_affine_infer(ct.byref(self._model), ct.byref(self._state), ct.byref(self._workspace), counters,
                                                         codes.ctypes.data_as(ct.POINTER(ct.c_int8)), output):
             raise ValueError("C gas affine inference rejected input/model")
-        self._output = output
-        return self.outputs
+        return np.ctypeslib.as_array(output).copy()
 
     @property
     def state(self) -> dict[str, object]:
@@ -142,7 +140,6 @@ class GasIncrementalMLP(_BaseKernel):
     def reset(self) -> None:
         self._library._cdll.gas_inc_mlp_state_reset(ct.byref(self._state))
         if self._telemetry: self._library._cdll.gas_inc_mlp_counters_reset(ct.byref(self._counters))
-        self._output = (ct.c_int32 * C)()
 
     def infer(self, q: object) -> np.ndarray:
         codes = np.ascontiguousarray(_input_codes(q, D)); output = (ct.c_int32 * C)()
@@ -150,8 +147,7 @@ class GasIncrementalMLP(_BaseKernel):
         if not self._library._cdll.gas_inc_mlp_infer(ct.byref(self._model), ct.byref(self._state), ct.byref(self._workspace), counters,
                                                      codes.ctypes.data_as(ct.POINTER(ct.c_int8)), output):
             raise ValueError("C gas MLP inference rejected input/model")
-        self._output = output
-        return self.outputs
+        return np.ctypeslib.as_array(output).copy()
 
     @property
     def state(self) -> dict[str, object]:
@@ -171,8 +167,17 @@ class GasIncrementalLibrary:
         if not resolved.is_file():
             raise ValueError("gas incremental library path must name a file")
         self.path = resolved
+        self.sha256 = self._file_sha256()
         self._cdll = ct.CDLL(str(resolved))
         self._configure(); self._verify_sizes()
+        self.ensure_unchanged()
+
+    def _file_sha256(self) -> str:
+        return hashlib.sha256(self.path.read_bytes()).hexdigest()
+
+    def ensure_unchanged(self) -> None:
+        if self._file_sha256() != self.sha256:
+            raise RuntimeError("gas incremental library changed after explicit load")
 
     def _configure(self) -> None:
         lib = self._cdll

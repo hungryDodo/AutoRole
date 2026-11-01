@@ -144,3 +144,48 @@ def test_receiver_primitive_counts_follow_actual_fusion_and_cached_reads():
     with pytest.raises(ValueError): cache.fuse(decision_tick=20, active_nodes=(0,))
     assert cache.logical_counts() == before
     assert not cache.accounting_scope()["complete_deployment_cost"]
+
+
+@pytest.mark.parametrize("nodes", [1, 9])
+def test_opt_in_receiver_buffer_record_tracks_named_intermediates_and_transfer(nodes):
+    cache = ReceiverCache([.25, .5], observe_buffers=True)
+    reports = [encode_score(21, node, CHEAP if node % 2 == 0 else FULL, _acc(4 + node))
+               for node in range(nodes)]
+    cache.ingest(reports, 21)
+    fused = cache.fuse(decision_tick=21, required_current_nodes=tuple(range(nodes)))
+    raw = np.stack([_acc(4 + node) for node in range(nodes)]).astype(np.float64)
+    scales = np.asarray([.25 if node % 2 == 0 else .5 for node in range(nodes)])[:, None]
+    logits = raw * scales; mean = logits.mean(axis=0); shifted = mean - mean.max()
+    probabilities = np.exp(shifted) / np.exp(shifted).sum()
+    np.testing.assert_allclose(fused["mean_logits"], mean)
+    np.testing.assert_allclose(fused["probabilities"], probabilities)
+    np.testing.assert_array_equal(fused["probability_codes"], np.rint(255 * probabilities).astype(np.uint8))
+
+    record = cache.buffer_execution_record()
+    assert record["schema"] == "autorole.gas-receiver-buffers.v1" and record["enabled"]
+    assert len(record["fusions"]) == 1
+    fusion = record["fusions"][0]
+    assert fusion["decision_tick"] == 21 and fusion["active_nodes"] == list(range(nodes))
+    assert fusion["peak_payload_bytes"] == (320 if nodes == 1 else 1512)
+    assert fusion["logical_read_bytes"] == 258 * nodes + 656
+    assert fusion["logical_write_bytes"] == 209 * nodes + 506
+    assert fusion["transferred_output_bytes"] == 170
+    assert fusion["end_observer_owned_bytes"] == 0
+    assert record["totals"] == {
+        "logical_read_bytes": fusion["logical_read_bytes"],
+        "logical_write_bytes": fusion["logical_write_bytes"],
+        "logical_highwater_bytes": fusion["peak_payload_bytes"],
+    }
+    names = [event["component"] for event in fusion["events"]]
+    assert names.count("prob_scaled_f64") == 4 and names.count("prob_rounded_f64") == 4
+    assert names.count("codes_u8") == 3
+    assert [event["op"] for event in fusion["events"][-3:]] == ["transfer"] * 3
+
+
+def test_receiver_buffer_observer_default_has_metadata_but_no_fusions():
+    cache = ReceiverCache([1., 1.])
+    record = cache.buffer_execution_record()
+    assert record["enabled"] is False and record["fusions"] == []
+    assert record["totals"] == {
+        "logical_read_bytes": 0, "logical_write_bytes": 0, "logical_highwater_bytes": 0,
+    }

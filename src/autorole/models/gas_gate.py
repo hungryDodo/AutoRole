@@ -34,12 +34,36 @@ def _vector(value: object, name: str, length: int, lo: int, hi: int) -> np.ndarr
     return a.astype(np.int64, copy=False)
 
 
-def quantize_probabilities(probabilities: object) -> np.ndarray:
-    """Independently nearest-even encode ten probabilities as UINT8."""
+def quantize_probabilities(probabilities: object, *, buffer_observer=None) -> np.ndarray:
+    """Independently nearest-even encode ten probabilities as UINT8.
+
+    ``buffer_observer(op, component, bytes)`` is a private optional logical
+    dataflow hook.  It does not alter validation, rounding, or legacy output.
+    """
     p = np.asarray(probabilities, dtype=np.float64)
     if p.shape != (LOGITS,) or not np.isfinite(p).all() or np.any((p < 0) | (p > 1)):
         raise ValueError("probabilities must be ten finite values in [0, 1]")
-    return np.rint(255.0 * p).astype(np.uint8)
+    if buffer_observer is not None:
+        buffer_observer("read", "probabilities_f64", int(p.nbytes))
+    scaled = 255.0 * p
+    if buffer_observer is not None:
+        buffer_observer("allocate", "prob_scaled_f64", int(scaled.nbytes))
+        buffer_observer("write", "prob_scaled_f64", int(scaled.nbytes))
+        buffer_observer("read", "prob_scaled_f64", int(scaled.nbytes))
+    rounded = np.rint(scaled)
+    if buffer_observer is not None:
+        buffer_observer("allocate", "prob_rounded_f64", int(rounded.nbytes))
+        buffer_observer("write", "prob_rounded_f64", int(rounded.nbytes))
+        buffer_observer("release", "prob_scaled_f64", int(scaled.nbytes))
+        buffer_observer("read", "prob_rounded_f64", int(rounded.nbytes))
+    del scaled
+    codes = rounded.astype(np.uint8)
+    if buffer_observer is not None:
+        buffer_observer("allocate", "codes_u8", int(codes.nbytes))
+        buffer_observer("write", "codes_u8", int(codes.nbytes))
+        buffer_observer("release", "prob_rounded_f64", int(rounded.nbytes))
+    del rounded
+    return codes
 
 
 def probability_feature_codes(probability_codes: object, *, counters: MutableMapping[str, int] | None = None) -> np.ndarray:

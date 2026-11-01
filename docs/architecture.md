@@ -551,6 +551,16 @@ kernel substitution leaves the surrounding actor, frontend and receiver in Pytho
 Counter parity concerns the reference's abstract primitive/array-traffic schedule.
 Additional C state scans, validation, loop control and telemetry are excluded;
 `state_read_bytes` therefore does not measure executed C memory loads.
+Policy, flattened-H8 and prestimulus rollouts accept an optional already-loaded
+`kernel_library`.  Without it they retain the Python/v4 trace and numeric path
+unchanged.  With it, fixed-width C runners emit a separately bound execution
+record (library hash, ABI payload sizes, successful-call hashes/deltas and
+final instance state) and opt into the receiver-buffer observer.  The public
+validator checks per-call record/counter consistency and final-state hashes; it
+does not independently replay every numerical call.  The loaded host library
+reports ABI `sizeof` values separately. Workspace reservations plus named
+payload capacities remain partial evidence, excluding compiler stack and
+whole-process or physical RAM.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend
@@ -571,6 +581,10 @@ bound to the actual60×10prediction digest. Model/state axes describe logical da
 parameters and reserved capacities, rather than ABI allocation or simultaneous
 physical peaks. Missing model/workspace/parser/receiver traffic and scratch keep
 the full vector incomplete; a caller cannot override completeness.
+Version 5 marks fifteen logical categories complete when their named
+executed sources are present.  The two buffer/capacity axes remain incomplete:
+their known named payload/capacity subtotals are not a whole-memory or physical
+RAM measurement.
 
 Build success, host simulation, and static accounting do not establish radio reliability,
 latency, energy, or task quality. Those require separately retained measurements, all of which are

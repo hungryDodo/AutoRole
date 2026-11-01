@@ -9,6 +9,7 @@ from .gas_costs import AXES, _derive, _mapping, _number, _rollout_from_raw
 from .gas_logical_inventory import derive_inventory_axes
 from .gas_metric_work import prediction_digest, validate_metric_work
 from .gas_primitive_vector import derive_primitive_axes
+from .gas_execution_buffers import kernel_action_schedule, validate_execution_buffers
 
 
 _LOCAL_COUNTERS = ("local_cache_valid_comparisons", "local_exit_tick_zero_comparisons",
@@ -80,7 +81,7 @@ def _local_work(raw, record, binding, action_schedule):
     return record
 
 
-def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule):
+def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None):
     raw = legacy["raw_rollout_counters"]
     binding = legacy["binding"]
     if binding["arm"].split(":")[0] != raw["mode"]:
@@ -147,11 +148,21 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
     axes.update(derive_inventory_axes(raw, supplementary))
     axes["buffer_reads_writes_bytes"]["missing_components"] = ["model/input/output/workspace and gate scratch traffic", "receiver intermediate and wire encode/decode traffic", "sample/token/parser scratch traffic"]
     axes["peak_live_buffers"]["missing_components"] = ["receiver named intermediates", "kernel/gate workspace and caller buffer lifetimes", "sample/token/parser scratch ownership"]
+    execution_summary = None
+    if execution_buffers is not None:
+        execution_buffers, execution_summary = validate_execution_buffers(execution_buffers, raw, action_schedule)
+        axes["buffer_reads_writes_bytes"]["value"] += execution_summary["additional_receiver_traffic_bytes"]
+        axes["buffer_reads_writes_bytes"]["source_fields"].append("execution_buffers.receiver.fusions.events (temporary reads/writes and scales; excludes already-counted cache reads)")
+        axes["buffer_reads_writes_bytes"]["missing_components"] = ["executed kernel/model/caller and gate scratch traffic", "receiver ingest/encode/decode and feedback codec traffic", "sample/token/parser traffic"]
+        axes["peak_live_buffers"]["value"] = execution_summary["C_workspace_reservations_bytes"] + max(axes["peak_live_buffers"]["value"], execution_summary["receiver_named_payload_peak_bytes"])
+        axes["peak_live_buffers"]["unit"] = "known_C_workspace_and_host_payload_capacity_bytes"
+        axes["peak_live_buffers"]["source_fields"] += ["execution_buffers.kernel.workspace_bytes_total", "execution_buffers.receiver.totals.logical_highwater_bytes"]
+        axes["peak_live_buffers"]["missing_components"] = ["caller output/copy and gate buffer lifetimes", "receiver codec buffers", "sample/token/parser ownership"]
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
     missing = [name for name in AXES if not axes[name]["complete"]]
-    return {"schema": "autorole.gas-typed-cost-report.v5", "binding": binding,
+    result = {"schema": "autorole.gas-typed-cost-report.v5", "binding": binding,
             "gate_scalars": deepcopy(legacy["gate_scalars"]), "derived": deepcopy(legacy["derived"]), "axes": axes,
             "coverage": {"complete": not missing, "missing_required_components": missing,
                          "scope": "Source-backed accepted logical operations and typed payload capacities; evaluator domain explicit; no physical energy/latency/cycles/RAM or all-instruction claim"},
@@ -159,6 +170,10 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
             "raw_rollout_counters": deepcopy(raw), "supplementary_policy_work": supplementary,
             "evaluation_work": work, "evaluation_binding": deepcopy(evaluation_binding),
             "local_action_schedule": deepcopy(action_schedule)}
+    if execution_buffers is not None:
+        result["execution_buffers"] = execution_buffers
+        result["execution_buffer_summary"] = execution_summary
+    return result
 
 
 def cost_report_v5(rollout, *, binding, evaluation_record=None):
@@ -183,13 +198,17 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             raise ValueError("evaluation record requires the actual60rollout readouts")
         digest = prediction_digest(np.stack([row["receiver_prediction"]["mean_logits"] for row in rows]))
         evaluation_binding = {"input_logits_sha256": digest, "readout_ticks": list(range(21, 81))}
-    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule)
+    execution = None
+    if "kernel_execution_record" in rollout or "receiver_buffer_execution_record" in rollout:
+        execution = {"kernel": rollout.get("kernel_execution_record"), "receiver": rollout.get("receiver_buffer_execution_record"),
+                     "kernel_action_schedule": kernel_action_schedule(rollout)}
+    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution)
 
 
 def validate_cost_report_v5(report):
     raw = _mapping(report.get("raw_rollout_counters"), "v5 raw rollout counters")
     legacy = _derive(_rollout_from_raw(raw), report.get("binding"))
-    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"))
+    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"))
     if not _typed_equal(report, expected):
         raise ValueError("v5 cost report does not match derived component evidence")
     return expected

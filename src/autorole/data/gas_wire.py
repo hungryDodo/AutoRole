@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import struct
+from copy import deepcopy
 from collections.abc import Mapping
 import numpy as np
 
 from autorole.models.gas_gate import initial_probability_codes, quantize_probabilities
+from autorole.data.gas_receiver_buffers import ReceiverBufferObserver
 
 NODES, CLASSES = 9, 10
 CHEAP, FULL, FEEDBACK_TYPE = 0, 1, 2
@@ -226,8 +228,12 @@ class CausalBeliefState:
 
 class ReceiverCache:
     """Paid score cache.  It accepts packets but never invokes a model itself."""
-    def __init__(self, branch_scales):
+    def __init__(self, branch_scales, *, observe_buffers=False):
+        if not isinstance(observe_buffers, (bool, np.bool_)):
+            raise ValueError("observe_buffers must be boolean")
         self._scales = _scale_vector(branch_scales).copy()
+        self._observe_buffers = bool(observe_buffers)
+        self._buffer_fusions: list[dict[str, object]] = []
         self.reset()
 
     def reset(self):
@@ -236,6 +242,7 @@ class ReceiverCache:
         self._tick = np.zeros(NODES, dtype=np.uint32)
         self._valid = np.zeros(NODES, dtype=np.uint8)
         self._last_decision_tick = None
+        self._buffer_fusions.clear()
         self._counts = {"score_rx_packets": 0, "score_rx_bytes": 0, "score_decode_fields": 0,
                         "cache_state_writes": 0, "fusion_values": 0, "branch_scale_multiplies": 0,
                         "fusion_adds": 0, "softmax_exp": 0, "softmax_divisions": 0,
@@ -301,8 +308,99 @@ class ReceiverCache:
         if required and any(int(self._tick[node]) != decision_tick for node in required):
             raise ValueError("required current reports are unavailable")
         had_decision = self._last_decision_tick is not None
-        logits = self._acc[list(active)].astype(np.float64) * self._scales[self._branch[list(active)], None]
-        mean = logits.mean(axis=0); shifted = mean - mean.max(); exp = np.exp(shifted); probabilities = exp / exp.sum()
+        active_index = list(active)
+        observer = ReceiverBufferObserver(decision_tick, active) if self._observe_buffers else None
+        observe = observer.event if observer is not None else None
+        if observe is not None:
+            observe("read", "cache_acc_i32", 40 * len(active))
+        selected_acc = self._acc[active_index]
+        if observe is not None:
+            observe("allocate", "selected_acc_i32", selected_acc)
+            observe("write", "selected_acc_i32", selected_acc)
+            observe("read", "selected_acc_i32", selected_acc)
+        selected_float = selected_acc.astype(np.float64)
+        if observe is not None:
+            observe("allocate", "selected_float_f64", selected_float)
+            observe("write", "selected_float_f64", selected_float)
+            observe("release", "selected_acc_i32", selected_acc)
+        del selected_acc
+        if observe is not None:
+            observe("read", "cache_branch_u8", len(active))
+        selected_branch = self._branch[active_index]
+        if observe is not None:
+            observe("allocate", "selected_branch_u8", selected_branch)
+            observe("write", "selected_branch_u8", selected_branch)
+            observe("read", "selected_branch_u8", selected_branch)
+            observe("read", "branch_scales_f64", 8 * len(active))
+        scale_entries = self._scales[selected_branch]
+        if observe is not None:
+            observe("allocate", "scale_entries_f64", scale_entries)
+            observe("write", "scale_entries_f64", scale_entries)
+            observe("release", "selected_branch_u8", selected_branch)
+        del selected_branch
+        if observe is not None:
+            observe("read", "selected_float_f64", selected_float)
+            observe("read", "scale_entries_f64", scale_entries)
+        logits = selected_float * scale_entries[:, None]
+        if observe is not None:
+            observe("allocate", "logits_f64", logits)
+            observe("write", "logits_f64", logits)
+            observe("release", "selected_float_f64", selected_float)
+            observe("release", "scale_entries_f64", scale_entries)
+        del selected_float, scale_entries
+        if observe is not None:
+            observe("read", "logits_f64", logits)
+        mean = logits.mean(axis=0)
+        if observe is not None:
+            observe("allocate", "mean_f64", mean)
+            observe("write", "mean_f64", mean)
+            observe("release", "logits_f64", logits)
+        del logits
+        if observe is not None:
+            observe("read", "mean_f64", mean)
+        max_scalar = mean.max()
+        if observe is not None:
+            observe("allocate", "max_scalar_f64", max_scalar)
+            observe("write", "max_scalar_f64", max_scalar)
+            observe("read", "mean_f64", mean)
+            observe("read", "max_scalar_f64", max_scalar)
+        shifted = mean - max_scalar
+        if observe is not None:
+            observe("allocate", "shifted_f64", shifted)
+            observe("write", "shifted_f64", shifted)
+            observe("release", "max_scalar_f64", max_scalar)
+        del max_scalar
+        if observe is not None:
+            observe("read", "shifted_f64", shifted)
+        exp = np.exp(shifted)
+        if observe is not None:
+            observe("allocate", "exp_f64", exp)
+            observe("write", "exp_f64", exp)
+            observe("release", "shifted_f64", shifted)
+        del shifted
+        if observe is not None:
+            observe("read", "exp_f64", exp)
+        sum_scalar = exp.sum()
+        if observe is not None:
+            observe("allocate", "sum_scalar_f64", sum_scalar)
+            observe("write", "sum_scalar_f64", sum_scalar)
+            observe("read", "exp_f64", exp)
+            observe("read", "sum_scalar_f64", sum_scalar)
+        probabilities = exp / sum_scalar
+        if observe is not None:
+            observe("allocate", "probabilities_f64", probabilities)
+            observe("write", "probabilities_f64", probabilities)
+            observe("release", "exp_f64", exp)
+            observe("release", "sum_scalar_f64", sum_scalar)
+        del exp, sum_scalar
+        codes = quantize_probabilities(probabilities, buffer_observer=observe)
+        if observe is not None:
+            observe("transfer", "mean_f64", mean)
+            observe("transfer", "probabilities_f64", probabilities)
+            observe("transfer", "codes_u8", codes)
+            buffer_record = observer.record()
+        else:
+            buffer_record = None
         self._counts["fusion_values"] += len(active) * CLASSES
         self._counts["branch_scale_multiplies"] += len(active) * CLASSES
         self._counts["fusion_adds"] += (len(active) - 1) * CLASSES
@@ -319,8 +417,10 @@ class ReceiverCache:
         self._counts["state_write_bytes"] += 4
         self._counts["causal_guard_comparisons"] += len(active) + len(required) + int(had_decision)
         self._last_decision_tick = decision_tick
+        if buffer_record is not None:
+            self._buffer_fusions.append(buffer_record)
         return {"mean_logits": mean, "probabilities": probabilities,
-                "probability_codes": quantize_probabilities(probabilities).copy()}
+                "probability_codes": codes}
 
     def feedback(self, generation_tick, fused):
         if not isinstance(fused, dict) or "probability_codes" not in fused: raise ValueError("fused result requires probability codes")
@@ -329,6 +429,29 @@ class ReceiverCache:
         return packet
 
     def logical_counts(self): return dict(self._counts)
+
+    def buffer_execution_record(self):
+        """Return opt-in receiver intermediate-array observations.
+
+        Ingest/decode and feedback codec buffers are intentionally absent; this
+        is not a complete live-memory or physical allocator record.
+        """
+        fusions = deepcopy(self._buffer_fusions)
+        return {
+            "schema": "autorole.gas-receiver-buffers.v1",
+            "enabled": self._observe_buffers,
+            "fusions": fusions,
+            "totals": {
+                "logical_read_bytes": sum(row["logical_read_bytes"] for row in fusions),
+                "logical_write_bytes": sum(row["logical_write_bytes"] for row in fusions),
+                "logical_highwater_bytes": max((row["peak_payload_bytes"] for row in fusions), default=0),
+            },
+            "scope": {
+                "payload": "named fuse ndarray/reduction values and returned mean/probability/codes transfer",
+                "missing": "ingest/decode, feedback codec, indexing/allocator/Python/NumPy internals and physical RAM",
+                "complete_live_buffer_axis": False,
+            },
+        }
 
     @staticmethod
     def accounting_scope():

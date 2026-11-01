@@ -200,7 +200,8 @@ class _ReadoutStream:
 def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, object], full_model: Mapping[str, object], *,
                             mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                             local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
-                            static_node: int | None = None, cache_threshold: int | None = None) -> dict[str, object]:
+                            static_node: int | None = None, cache_threshold: int | None = None,
+                            kernel_library=None) -> dict[str, object]:
     """Run one policy from lazily consumed selected-node native bins.
 
     No instrumentation argument is accepted: the reported frontend scalars are
@@ -208,17 +209,20 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
     """
     zero_instrumentation = {"sensing_samples": 0, "decimal_parse_frontend_work": 0,
                             "buffer_reads_bytes": 0, "buffer_writes_bytes": 0}
+    from .gas_kernel_execution import validate_kernel_library
+    validate_kernel_library(kernel_library)
+    backend = {"kernel_library": kernel_library} if kernel_library is not None else {}
     if mode == "PRESTIMULUS_FULL":
         from .gas_prestimulus import rollout_prestimulus_full, validate_prestimulus_model
         validate_prestimulus_model(full_model)
     stream = _ReadoutStream(bins, mode=mode, static_node=static_node)
     if mode == "PRESTIMULUS_FULL":
-        trace = rollout_prestimulus_full(next(stream), full_model, instrumentation=zero_instrumentation)
+        trace = rollout_prestimulus_full(next(stream), full_model, instrumentation=zero_instrumentation, **backend)
     else:
         trace = _rollout_policy_rows(stream, cheap_model, full_model, mode=mode, gate_model=gate_model,
                                      threshold=threshold, local_gate_model=local_gate_model,
                                      local_threshold=local_threshold, static_node=static_node,
-                                     cache_threshold=cache_threshold, instrumentation=zero_instrumentation)
+                                     cache_threshold=cache_threshold, instrumentation=zero_instrumentation, **backend)
     record = stream.record(mode=mode, static_node=static_node)
     aggregate = record["aggregate_counters"]
     assert isinstance(aggregate, Mapping)

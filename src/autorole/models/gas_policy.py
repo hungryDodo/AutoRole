@@ -16,6 +16,7 @@ from .gas_gate import encode_features, gate_action
 from .gas_policy_accounting import add as _count, empty_policy_counters, logical_memory_record
 from .gas_buffers import RuntimeBufferTracker
 from .int8_incremental import IncrementalAffine, IncrementalMLP
+from .gas_kernel_execution import KernelExecution, validate_kernel_library
 
 
 _MODES = {"FULL", "CHEAP", "BEST_STATIC", "LOCAL_EXIT", "DIRECT_CONTEXT_H1",
@@ -81,20 +82,20 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                    mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                    local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                    static_node: int | None = None, cache_threshold: int | None = None,
-                   instrumentation: Mapping[str, int] | None = None) -> dict[str, object]:
+                   instrumentation: Mapping[str, int] | None = None, kernel_library=None) -> dict[str, object]:
     """Roll the frozen actor from its historical validated ndarray input."""
     return _rollout_policy_rows(iter(_codes(q)), cheap_model, full_model, mode=mode,
                                 gate_model=gate_model, threshold=threshold,
                                 local_gate_model=local_gate_model, local_threshold=local_threshold,
                                 static_node=static_node, cache_threshold=cache_threshold,
-                                instrumentation=instrumentation)
+                                instrumentation=instrumentation, kernel_library=kernel_library)
 
 
 def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_model: Mapping[str, object], *,
                          mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                          local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                          static_node: int | None = None, cache_threshold: int | None = None,
-                         instrumentation: Mapping[str, int] | None = None) -> dict[str, object]:
+                         instrumentation: Mapping[str, int] | None = None, kernel_library=None) -> dict[str, object]:
     """Roll one 60-tick, nine-node trial under a named frozen control.
 
     Reports/actions are retained per node and tick.  `contexts[t,n]` is always
@@ -102,6 +103,7 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     current remote score.  The independent flattened H8 twin is supplied by a
     separate module; this trace explicitly leaves it pending.
     """
+    validate_kernel_library(kernel_library)
     if mode not in _MODES: raise ValueError("unknown gas policy mode")
     if mode == "BEST_STATIC" and (not isinstance(static_node, int) or not 0 <= static_node < 9):
         raise ValueError("BEST_STATIC requires static_node in [0, 8]")
@@ -114,13 +116,14 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     wire = _wire()
     needs_cheap = mode not in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
     needs_full = mode != "CHEAP" and mode != "CONTEXT_ONLY"
-    cheap = [IncrementalAffine(cheap_model) if needs_cheap else None for _ in range(9)]
-    full = [IncrementalMLP(full_model) if needs_full and (mode != "BEST_STATIC" or node == static_node) else None for node in range(9)]
+    execution = KernelExecution(kernel_library, mode) if kernel_library is not None else None
+    cheap = [(execution.affine(cheap_model, node) if execution else IncrementalAffine(cheap_model)) if needs_cheap else None for node in range(9)]
+    full = [(execution.mlp(full_model, node) if execution else IncrementalMLP(full_model)) if needs_full and (mode != "BEST_STATIC" or node == static_node) else None for node in range(9)]
     uses_belief = mode in _CONTEXT
     beliefs = [wire.CausalBeliefState() for _ in range(9)] if uses_belief else []
     audit_codes = np.full(10, 26, dtype=np.uint8)
     cheap_scale, full_scale = float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]), float(full_model["output_scale"])
-    receiver = wire.ReceiverCache([cheap_scale, full_scale])
+    receiver = wire.ReceiverCache([cheap_scale, full_scale], observe_buffers=kernel_library is not None)
     # Only LOCAL_CACHE retains full input/output.  LOCAL_EXIT needs just its
     # sentinel-capable previous-full tick; the other modes allocate neither.
     cache_input = np.zeros((9, 32), dtype=np.int8) if mode == "LOCAL_CACHE" else None
@@ -307,6 +310,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                                          else [wire.empty_belief_counters() for _ in range(9)]),
               "terminal_feedback_deliveries": terminal_deliveries,
               "compiled_h8_twin": None}
+    if execution is not None: result["kernel_execution_record"] = execution.record(input_feature_digest.hexdigest())
+    if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if supplementary_work is not None:
         configuration = ({"cache_l1_threshold_i32": int(cache_threshold)} if mode == "LOCAL_CACHE"
                          else {"local_exit_threshold_i32": int(local_threshold)})

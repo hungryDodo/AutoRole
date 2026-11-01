@@ -1,4 +1,16 @@
 research_sources:
+  gas_kernel_receiver_buffers_732:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_kernel_receiver_buffers_preflight_v1/result.json
+    status: SOURCEFREE_ACTUAL_C_AND_RECEIVER_BUFFER_SUBTOTALS_VERIFIED_TWO_AXES_STILL_INCOMPLETE
+    scope: Executed C calls and receiver named payloads; two cost axes remain incomplete
+    focused_checks: 93
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: 732_generated_only_optinactualC_backend_and_observed_receiver_arrays_93checks_30reports3seeds10modes_allcallCvsPython_exact_512historicalreceiver_3flatH8_30oldv4v5exact. Actualcallbacks_andlastusedel_permodecalls_localactions_loadedSHA_ABI_workspace_andstridedcopy_bound;publicvalidator_recordconsistency_terminalhash_not_allcallreplay.15logicalaxescomplete_twoaxesINCOMPLETE_knowncapacity_notwholephysicalRAM_0HTTP0native0fits0optimizer0CONFdecode_no_thirdGET_or_scientificgatechange;all732stages_serial_prior731deviation_preserved.
+    next: 'Complete the two remaining logical traffic/lifetime inventories on the actual executed path: C model/input/workspace and caller output/copy traffic, gate feature/scratch, receiver ingest/feedback codec and token/parser ownership. Bind sources and lifetimes without double counting; preserve decoded-token versus raw-token boundary and the frozen scientific recipe. Retain15completed logical categories and derive full coverage only from validated missing-component records; do not equate known workspace reservations or named payload peaks with physical RAM. Native efficacy still requires a complete local archive; both authorized GETs terminal and consumed, no third request/endpoint/retry/cachecleanup or CONF decode. Preserve731resource deviation and732serial evidence. Full publication Goal ACTIVE_UNMET.'
   gas_logical_vector_731:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_logical_vector_preflight_v1/result.json

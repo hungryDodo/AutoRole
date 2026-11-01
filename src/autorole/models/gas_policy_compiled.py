@@ -19,14 +19,16 @@ from .gas_policy_accounting import empty_policy_counters, logical_memory_record
 from .gas_buffers import RuntimeBufferTracker
 from .gas_policy import _codes, _instrumentation, _kernel_cost
 from .int8_incremental import IncrementalAffine, IncrementalMLP
+from .gas_kernel_execution import KernelExecution, validate_kernel_library
 
 
-def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, instrumentation=None):
-    q = _codes(q)
-    cheap = [IncrementalAffine(cheap_model) for _ in range(9)]
-    full = [IncrementalMLP(full_model) for _ in range(9)]
+def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, instrumentation=None, kernel_library=None):
+    validate_kernel_library(kernel_library); q = _codes(q)
+    execution = KernelExecution(kernel_library, "HELD_CONTEXT_H8") if kernel_library is not None else None
+    cheap = [execution.affine(cheap_model, node) if execution else IncrementalAffine(cheap_model) for node in range(9)]
+    full = [execution.mlp(full_model, node) if execution else IncrementalMLP(full_model) for node in range(9)]
     receiver = ReceiverCache([float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]),
-                              float(full_model["output_scale"])])
+                              float(full_model["output_scale"])], observe_buffers=kernel_library is not None)
     codes = np.full((9, 10), 26, dtype=np.uint8)
     generations = np.zeros(9, dtype=np.uint32)
     valid = np.zeros(9, dtype=np.uint8)
@@ -117,7 +119,7 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
         buffers.end_tick()
     if pending is not None:
         raise AssertionError("H8 final feedback must already be delivered by t80")
-    return {"mode": "HELD_CONTEXT_H8", "ticks": ticks, "input_feature_sha256": hashlib.sha256(q.tobytes()).hexdigest(),
+    result = {"mode": "HELD_CONTEXT_H8", "ticks": ticks, "input_feature_sha256": hashlib.sha256(q.tobytes()).hexdigest(),
             "kernel_counters": {"cheap": _kernel_cost(cheap), "full": _kernel_cost(full)},
             "typed_policy_counters": typed_policy_counters,
             "runtime_buffer_record": buffers.record(mode="HELD_CONTEXT_H8", selected_static_node=None,
@@ -129,3 +131,6 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
                                         "no_physical_energy_latency_or_memory_claim": True}},
             "receiver_counters": receiver.logical_counts(), "node_feedback_counters": deliveries,
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
+    if execution is not None: result["kernel_execution_record"] = execution.record(result["input_feature_sha256"])
+    if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
+    return result
