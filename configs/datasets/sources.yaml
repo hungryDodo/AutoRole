@@ -1,4 +1,16 @@
 research_sources:
+  gas_wrapper_payload_729:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_wrapper_payload_preflight_v1/result.json
+    status: SOURCEFREE_WRAPPER_OWNERSHIP_COPY_TRAFFIC_VERIFIED_LOGICAL_GATE_COMPLETION_PENDING
+    scope: Sourcefree executed wrapper payloads and logical gate protocol audit
+    focused_checks: 54
+    parent_modes: 9
+    cost_coverage: INCOMPLETE
+    native_values: 0
+    new_method_admitted: false
+    limits: 729_generated_only_54checks9parent_source_streamed_modes540readouts4860actions_exact_except_newwrapperrecord. Actualq32release_before288Browtransfer_32Nread_288plus32Nwrite_no_frontenddoublecount_knownwrapper576or320B_combined576or334B_subset_notpeakimprovement_orphysicalRAM. FullcostINCOMPLETE_v4false_andmissingPRESTIMschedule_identified_frozenlogical17axes_unchanged_0HTTP0native0fits0CONFdecode_no_thirdGET.
+    next: 'Finish the frozen logical cost contract, not an all-C-instruction or physical-measurement surrogate: implement the required PRESTIMULUS_FULL t20/bins16..19 control with held readout and bound20bin costs; close remaining source-backed primitive/scratch inventories (including subtraction, requantization, receiver/evaluator and explicit zero lookup cases), then introduce versioned evidence-derived17-axis completeness while keeping evaluator and thresholds unchanged. Wrapper lifetime/traffic is now bound; sample/token/parser/digest and kernel scratch remain outside its known subset. Native trial data still needs a complete archive; both approved downloads terminal, no third GET/endpoint/retry/cachecleanup or CONF decode. Full publication Goal ACTIVE_UNMET.'
   gas_incremental_c_728:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_incremental_c_preflight_v1/result.json

@@ -38,6 +38,7 @@ class _ReadoutStream:
         self._samples_per_bin = {node: [] for node in self.selected}
         self._input_digest = hashlib.sha256()
         self._q_digest = hashlib.sha256()
+        self._wrapper_readouts: list[dict[str, object]] = []
 
     def __iter__(self):
         return self
@@ -46,19 +47,44 @@ class _ReadoutStream:
         if self._readouts >= 60:
             raise StopIteration
         target_second = 20 + self._readouts
+        features = None
+        produce_events = None
         while self._next_second <= target_second:
-            self._consume_bin(self._next_second)
+            produced = self._consume_bin(self._next_second)
+            if produced is not None:
+                features, produce_events = produced
             self._next_second += 1
+        if features is None or produce_events is None:
+            raise RuntimeError("frontend failed to retain the requested current feature")
         row = np.zeros((9, 32), dtype=np.int8)
-        for node, frontend in self.frontends.items():
-            # ``finish_second`` produces a readout for every bin after bin19.
-            # The latest row is retained by _consume_bin for this exact second.
-            row[node] = self._last_q[node]
+        tick = target_second + 1
+        events: list[dict[str, object]] = produce_events + [
+            {"event": "allocate_actor_row", "bytes": 288},
+        ]
+        for node in self.selected:
+            feature = features.pop(node)
+            row[node] = feature
+            events.append({"event": "copy_node_feature", "node_id": node, "bytes": 32})
+            del feature
+            events.append({"event": "release_node_feature", "node_id": node, "bytes": 32})
+        if features:
+            raise RuntimeError("frontend retained an unselected feature")
+        events.append({"event": "return_actor_row", "bytes": 288})
+        selected_bytes = 32 * len(self.selected)
+        self._wrapper_readouts.append({
+            "tick": tick,
+            "events": events,
+            "peak_payload_bytes": selected_bytes + 288,
+            "end_wrapper_owned_bytes": 0,
+            "transferred_actor_bytes": 288,
+            "copy_read_bytes": selected_bytes,
+            "copy_write_bytes": 288 + selected_bytes,
+        })
         self._q_digest.update(row.tobytes())
         self._readouts += 1
         return row
 
-    def _consume_bin(self, expected_second: int) -> None:
+    def _consume_bin(self, expected_second: int) -> tuple[dict[int, np.ndarray], list[dict[str, object]]] | None:
         try:
             item = next(self._bins)
         except StopIteration as exc:
@@ -71,6 +97,7 @@ class _ReadoutStream:
         if not isinstance(node_samples, Mapping):
             raise ValueError("native bin node_samples must be a mapping")
         last: dict[int, np.ndarray] = {}
+        produce_events: list[dict[str, object]] = []
         counts: dict[int, int] = {}
         for node, frontend in self.frontends.items():
             try:
@@ -97,12 +124,42 @@ class _ReadoutStream:
                 if outcome is None or outcome.get("readout_tick") != second + 1:
                     raise RuntimeError("frontend failed to emit current causal readout")
                 last[node] = outcome["q32"]
+                produce_events.append({"event": "produce_node_feature", "node_id": node, "bytes": 32})
+                # This array is frontend-produced; its production write is
+                # already counted by GasStreamingFrontend, not again here.
         if len(set(counts.values())) != 1:
             raise ValueError("selected nodes must provide equal sample rows in each current bin")
         for node, count in counts.items():
             self._samples_per_bin[node].append(count)
         if expected_second >= 20:
-            self._last_q = last
+            return last, produce_events
+        return None
+
+    def _wrapper_payload_record(self) -> dict[str, object]:
+        selected_bytes = 32 * len(self.selected)
+        copy_read = sum(int(row["copy_read_bytes"]) for row in self._wrapper_readouts)
+        copy_write = sum(int(row["copy_write_bytes"]) for row in self._wrapper_readouts)
+        transferred = sum(int(row["transferred_actor_bytes"]) for row in self._wrapper_readouts)
+        return {
+            "schema": "autorole.gas-wrapper-payloads.v1",
+            "mode": self._mode,
+            "selected_nodes": list(self.selected),
+            "features_sha256": self._q_digest.hexdigest(),
+            "per_readout": self._wrapper_readouts,
+            "totals": {
+                "copy_read_bytes": copy_read,
+                "copy_write_bytes": copy_write,
+                "transferred_actor_bytes": transferred,
+                "logical_highwater_bytes": selected_bytes + 288 if self._wrapper_readouts else 0,
+            },
+            "units": {"bytes": "logical_payload_bytes", "tick": "readout_tick"},
+            "scope": {
+                "payload": "current selected frontend q32 arrays until copied into one actor row",
+                "raw_source": "caller owns the native-bin iterable; token/normalization/digest/parser storage remains outside this subset",
+                "excludes": "sample/token/normalization/parser buffers, NumPy/Python internals, frontend persistent state, actor row after return, and audit-record storage",
+                "physical_memory_claim": False,
+            },
+        }
 
     def record(self, *, mode: str, static_node: int | None) -> dict[str, object]:
         counters = {str(node): frontend.counters for node, frontend in self.frontends.items()}
@@ -130,6 +187,7 @@ class _ReadoutStream:
                 "normalized_consumed_input_sha256": self._input_digest.hexdigest(),
                 "features_sha256": self._q_digest.hexdigest(), "generated_q_sha256": self._q_digest.hexdigest(),
                 "generated_q_digest_scope": "only feature rows actually consumed by the actor; one-shot binds t21 only",
+                "wrapper_payload_record": self._wrapper_payload_record(),
                 "source_authentication": "not_claimed"}
 
 

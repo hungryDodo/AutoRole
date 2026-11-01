@@ -7,6 +7,40 @@ import pytest
 from autorole.models.gas_costs import AXES, cost_report_from_rollout, validate_cost_report
 
 
+def test_wrapper_payload_traffic_peak_and_tamper_guards_are_source_bound():
+    from autorole.models.gas_deployment import rollout_streamed_policy
+    from autorole.models.gas_training import initialize, export
+    cheap = export("cheap", initialize("cheap", 0)["params"])
+    full = export("full", initialize("full", 0)["params"])
+    bins = ((s, {node: [["100"]*8 for _ in range(90)] for node in range(9)}) for s in range(21))
+    trace = rollout_streamed_policy(bins, cheap, full, mode="CONTEXT_ONLY")
+    binding = {"arm": "CONTEXT_ONLY", "seed": 0, "trial_id": "generated_wrapper"}
+    report = cost_report_from_rollout(trace, binding=binding)
+    legacy = deepcopy(trace)
+    del legacy["frontend_record"]["wrapper_payload_record"]
+    old = cost_report_from_rollout(legacy, binding=binding)
+    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - old["axes"]["buffer_reads_writes_bytes"]["value"] == 288+288+288
+    assert report["axes"]["peak_live_buffers"]["value"] == 576
+    assert old["axes"]["peak_live_buffers"]["value"] == 334
+    assert report["gate_scalars"] == old["gate_scalars"]
+    assert not report["coverage"]["complete"]
+    assert validate_cost_report(report) == report
+    mutations = [
+        lambda w: w["totals"].__setitem__("copy_read_bytes", 0),
+        lambda w: w["totals"].__setitem__("logical_highwater_bytes", 288),
+        lambda w: w.__setitem__("features_sha256", "0"*64),
+        lambda w: w["per_readout"][0]["events"].reverse(),
+        lambda w: w["per_readout"][0]["events"][0].__setitem__("node_id", True),
+        lambda w: w["per_readout"][0].__setitem__("end_wrapper_owned_bytes", 32),
+        lambda w: w["scope"].__setitem__("physical_memory_claim", True),
+    ]
+    for mutate in mutations:
+        bad = deepcopy(trace)
+        mutate(bad["frontend_record"]["wrapper_payload_record"])
+        with pytest.raises(ValueError, match="wrapper"):
+            cost_report_from_rollout(bad, binding=binding)
+
+
 def _rollout():
     return {
         "costs": {"policy_kernel": {

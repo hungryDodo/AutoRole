@@ -551,6 +551,12 @@ kernel substitution leaves the surrounding actor, frontend and receiver in Pytho
 Counter parity concerns the reference's abstract primitive/array-traffic schedule.
 Additional C state scans, validation, loop control and telemetry are excluded;
 `state_read_bytes` therefore does not measure executed C memory loads.
+The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
+copies them into a 288-byte actor row and releases each feature before transferring
+the row. `gas_wrapper_validation.py` checks these events against the bound frontend
+schedule. Cost reports add the zero/copy traffic once and combine the known wrapper
+and actor payload peaks; sample/token/parser/digest buffers and internal scratch
+remain outside that subset, so it does not establish complete peak memory.
 
 Build success, host simulation, and static accounting do not establish radio reliability,
 latency, energy, or task quality. Those require separately retained measurements, all of which are

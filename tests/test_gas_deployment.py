@@ -1,8 +1,12 @@
+import gc
+import weakref
+
 import numpy as np
 import pytest
 from copy import deepcopy
 
 from autorole.data.gas_streaming import GasStreamingFrontend
+from autorole.models import gas_deployment
 from autorole.models.gas_deployment import rollout_streamed_policy
 from autorole.models.gas_policy import rollout_policy
 from autorole.models.gas_costs import cost_report_from_rollout, validate_cost_report
@@ -99,6 +103,57 @@ def test_frontend_record_binds_actual_per_policy_counts(mode, kwargs, nodes, hor
         assert node["samples_per_bin"] == [90] * horizon
         assert node["counters"]["ratio_calls"] == 8 * (horizon - 17)
         assert node["counters"]["feature_output_writes_bytes"] == 32 * (horizon - 20)
+
+
+@pytest.mark.parametrize("mode,kwargs,nodes,readouts", [
+    ("CHEAP", {}, 9, 60),
+    ("BEST_STATIC", {"static_node": 3}, 1, 60),
+    ("CONTEXT_ONLY", {}, 9, 1),
+])
+def test_wrapper_payload_record_tracks_exact_current_feature_to_actor_row_handoff(mode, kwargs, nodes, readouts):
+    cheap, full = _models()
+    payload = rollout_streamed_policy(iter(_bins()), cheap, full, mode=mode, **kwargs)["frontend_record"]["wrapper_payload_record"]
+    assert payload["schema"] == "autorole.gas-wrapper-payloads.v1"
+    assert len(payload["per_readout"]) == readouts
+    first = payload["per_readout"][0]
+    assert first["peak_payload_bytes"] == 32 * nodes + 288
+    assert first["end_wrapper_owned_bytes"] == 0
+    assert first["transferred_actor_bytes"] == 288
+    assert first["copy_read_bytes"] == 32 * nodes
+    assert first["copy_write_bytes"] == 288 + 32 * nodes
+    events = first["events"]
+    assert [event["event"] for event in events[:nodes]] == ["produce_node_feature"] * nodes
+    assert [event["node_id"] for event in events[:nodes]] == payload["selected_nodes"]
+    assert events[nodes] == {"event": "allocate_actor_row", "bytes": 288}
+    assert events[-1] == {"event": "return_actor_row", "bytes": 288}
+    assert payload["totals"] == {
+        "copy_read_bytes": readouts * 32 * nodes,
+        "copy_write_bytes": readouts * (288 + 32 * nodes),
+        "transferred_actor_bytes": readouts * 288,
+        "logical_highwater_bytes": 32 * nodes + 288,
+    }
+
+
+def test_readout_stream_does_not_retain_frontend_features_between_actor_rows(monkeypatch):
+    produced = []
+    original = GasStreamingFrontend.finish_second
+
+    def tracked(frontend):
+        outcome = original(frontend)
+        if outcome is not None and "q32" in outcome:
+            produced.append(weakref.ref(outcome["q32"]))
+        return outcome
+
+    monkeypatch.setattr(GasStreamingFrontend, "finish_second", tracked)
+    stream = gas_deployment._ReadoutStream(iter(_bins()), mode="CHEAP", static_node=None)
+    first = next(stream)
+    assert first.shape == (9, 32) and not hasattr(stream, "_last_q")
+    gc.collect()
+    assert len(produced) == 9 and all(feature() is None for feature in produced)
+    second = next(stream)
+    assert second.shape == (9, 32)
+    gc.collect()
+    assert len(produced) == 18 and all(feature() is None for feature in produced)
 
 
 def test_bound_cost_report_uses_execution_record_and_rejects_metadata_or_scalar_tampering():

@@ -14,6 +14,7 @@ import numpy as np
 from autorole.data.gas_streaming import GasStreamingFrontend
 from .gas_policy_accounting import empty_policy_counters
 from .gas_buffer_validation import execution_schedule, validate_buffer_record
+from .gas_wrapper_validation import validate_wrapper_payload_record
 
 
 AXES = (
@@ -180,6 +181,10 @@ def validate_frontend_record(record, *, mode, input_feature_sha256, static_node=
             or _counter_map(record.get("totals"), "frontend totals") != aggregate
             or record.get("aggregate_counters") != aggregate):
         raise ValueError("frontend totals/aliases disagree with per-node execution")
+    if "wrapper_payload_record" in record:
+        record["wrapper_payload_record"] = validate_wrapper_payload_record(
+            record["wrapper_payload_record"], mode=mode, selected_nodes=selected,
+            readout_ticks=record["readout_ticks"], feature_digest=input_feature_sha256)
     return record
 
 
@@ -386,6 +391,16 @@ def _derive(rollout, binding):
                                           ["runtime_buffer_record.per_tick.events", "runtime_buffer_record.logical_highwater_bytes"],
                                           ["node frontend outputs", "wrapper and NumPy/kernel scratch", "compiled stack and allocation"])
         axes["persistent_state_bytes"]["missing_components"] = ["persistent versus transient classification and compiled allocation"]
+    wrapper = frontend_record.get("wrapper_payload_record") if frontend_record is not None else None
+    if wrapper is not None:
+        axes["buffer_reads_writes_bytes"]["value"] += sum(wrapper["totals"][key] for key in ("copy_read_bytes", "copy_write_bytes"))
+        axes["buffer_reads_writes_bytes"]["source_fields"].append("frontend_record.wrapper_payload_record.totals.copy_*_bytes")
+        if buffer_record is not None:
+            axes["peak_live_buffers"] = _axis(
+                max(buffer_record["logical_highwater_bytes"], wrapper["totals"]["logical_highwater_bytes"]),
+                "known_host_actor_and_wrapper_payload_highwater_bytes",
+                ["runtime_buffer_record.per_tick.events", "frontend_record.wrapper_payload_record.per_readout.events"],
+                ["frontend and NumPy/kernel internal scratch", "compiler stack and allocation"])
     missing = [name for name in AXES if not axes[name]["complete"]]
     axes = {name: axes[name] for name in AXES}
     gate_scalars = {"local_macs": axes["MACs"]["value"], "application_tx_bytes": axes["TX_application_bytes"]["value"],
