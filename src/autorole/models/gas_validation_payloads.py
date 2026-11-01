@@ -86,6 +86,9 @@ class _Operations:
         operands = [observer.describe(v, produced=False) for v in args]
         result = execute(op, args, kwargs)
         unknown_conversion = op == 'asarray' and not isinstance(args[0], np.ndarray) and operands[0]['kind'] == 'opaque'
+        if isinstance(result,np.ndarray)and self.record['site']in('gate_model_validation','receiver_scale_validation')and name in('weights_i8','scales'):
+            from .gas_joined_payloads import watch_array
+            watch_array(result,'validated_constructor_source','deployment',produced=not unknown_conversion)
         description = observer.describe(result, produced=not unknown_conversion)
         alias = isinstance(result, np.ndarray) and any(
             isinstance(value, np.ndarray) and np.shares_memory(result, value) for value in args)
@@ -123,6 +126,8 @@ class ValidationPayloadObserver:
         self._token = None
 
     def _owner(self, array, produced):
+        from .gas_joined_payloads import watch_array
+        watch_array(array,'validation_payload','audit_runtime',produced=produced)
         base = array
         while isinstance(base.base, np.ndarray):
             base = base.base
@@ -170,6 +175,9 @@ def validation_scope(site):
         yield _Operations()
         return
     call = dict(ordinal=len(observer.calls), site=site, events=[], outcome='returned', error=None)
+    from .gas_joined_payloads import active
+    joined=active()
+    if joined is not None:joined._emit('validation_begin',site=site,ordinal=call['ordinal'])
     observer.calls.append(call)
     try:
         yield _Operations(observer, call)
@@ -177,6 +185,8 @@ def validation_scope(site):
         call['outcome'] = 'raised'
         call['error'] = dict(type=type(error).__name__, message=str(error))
         raise
+    finally:
+        if joined is not None:joined._emit('validation_end',site=site,ordinal=call['ordinal'])
 
 
 __all__ = ['ValidationPayloadObserver', 'validation_scope']

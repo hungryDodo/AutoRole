@@ -11,6 +11,9 @@ Validation payload, independent replay and constructor-lifetime tests are in the
 same gas suite: `tests/test_gas_validation_payloads.py`,
 `tests/test_gas_validation_replay.py`, and `tests/test_gas_constructor_lifetimes.py`.
 
+The parser-work, byte-stream and joined-payload tests also belong to this suite.
+They check software/evidence contracts; generated layouts do not admit native data.
+
 The Makefile is the authoritative file-to-suite mapping. Every retained test belongs to exactly
 one layer; `tests/test_repository_hygiene.py` checks coverage and duplicate assignments.
 

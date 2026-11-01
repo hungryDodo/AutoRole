@@ -7,11 +7,16 @@ from numbers import Integral
 class SetupObserver:
     """Ordered named setup payload events; retained ctypes buffers are allowed."""
     def __init__(self):
+        from .gas_joined_payloads import namespace
+        self._joined_owner=namespace('setup')
         self._events: list[dict[str, object]] = []
         self._live: dict[str, int] = {}
         self._reads = self._writes = self._peak = 0
 
     def event(self, op: str, component: str, size: int) -> None:
+        from .gas_joined_payloads import buffer
+        domain='workspace'if component=='ctypes_workspace'else 'model'if component=='ctypes_model'else 'persistent'if component=='ctypes_state'else 'deployment'
+        buffer(self._joined_owner,op,component,size,domain)
         if isinstance(size, bool) or not isinstance(size, Integral) or size < 0:
             raise ValueError("setup payload bytes must be nonnegative integers")
         size = int(size)

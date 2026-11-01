@@ -71,6 +71,9 @@ class RuntimeBufferTracker:
         return dict(self._live)
 
     def _observe(self) -> None:
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined.runtime(self._live,tick=self._tick)
         total = self._total()
         if total >= self._peak_bytes:
             self._peak_bytes, self._peak_components = total, dict(self._live)

@@ -735,6 +735,17 @@ contiguous copies to last use, retaining their already charged traffic once.
 These observations do not turn retained audit arrays into deployment peaks or
 complete the remaining parser/interface and cross-domain cost reconciliation.
 
+The versioned byte stream now binds actual selected token parsing to frontend
+samples/features and unchanged actor outputs without fabricating Decimal calls.
+`JoinedPayloadTimeline` shares source events across row projection, validation,
+constructor, workspace, kernel, codec, receiver and caller ownership. Balanced
+row templates retain exact multiplicities and coexisting owners; transfer
+adoption prevents charging a packet or returned array twice. The prospective
+cost cut replaces reference parser arithmetic and traffic, separates source,
+audit and evaluator work, and preserves the old reports. Its named payload peak
+is independently replayed. Full admission still requires a source-bound split
+of algorithm and bookkeeping clock reads; every observed clock byte is retained.
+
 ## Deferred simulator visualization
 
 The planned demonstration is a client of the real simulator, not a second execution model. A

@@ -57,6 +57,9 @@ class CallerOwnership:
         self.events.append(dict(ordinal=len(self.events), event=event_name, **fields))
 
     def array(self, value, component, *, tick, node):
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined.caller('array',value=value,role=component)
         token = f'{component}:{tick}:{node}'
         if token in self._arrays:
             raise RuntimeError('duplicate caller copy')
@@ -82,6 +85,9 @@ class CallerOwnership:
                     known_coexisting_bytes=sum(base.values())+sum(entry['bytes'] for entry in live)+int(transient_bytes))
 
     def packet(self, operation, payload, *, kind, tick, node=None):
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined.caller('packet',operation=operation,payload=payload,kind=kind)
         identity = dict(kind=kind, tick=tick, node=node, bytes=len(payload),
                         sha256=hashlib.sha256(payload).hexdigest())
         if operation == 'acquire':
@@ -97,6 +103,9 @@ class CallerOwnership:
         self._event('packet', operation=operation, **identity)
 
     def prediction(self, operation, fused, *, tick):
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined.caller('prediction',operation=operation,fused=fused)
         identity = {name: array_identity(fused[name]) for name in
                     ('mean_logits', 'probabilities', 'probability_codes')}
         if operation == 'acquire':

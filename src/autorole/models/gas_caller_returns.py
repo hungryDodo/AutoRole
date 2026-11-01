@@ -31,6 +31,9 @@ class ReturnBufferObserver:
 
     def checkpoint(self, checkpoint: str, *, tick: int | None = None, node: int | None = None,
                    kind: str | None = None, call_ordinal: int | None = None) -> None:
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined._emit('checkpoint',site=checkpoint,tick=tick,node=node,kind=kind,call_ordinal=call_ordinal)
         tokens, live_bytes = self._live()
         event: dict[str, object] = {"event": "checkpoint", "checkpoint": checkpoint,
                                     "live_token_ids": tokens, "live_bytes": live_bytes}
@@ -42,6 +45,9 @@ class ReturnBufferObserver:
 
     def watch(self, output: object, *, kind: str, node: int, call_ordinal: int,
               output_sha256: str) -> None:
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined.adopt_array(output,'model_output','returned_output_i32')
         if not isinstance(output, np.ndarray) or output.shape != (10,) or output.dtype != np.int32:
             raise RuntimeError("observed kernel return must be exact int32[10]")
         token = f"{kind}:{node}:{call_ordinal}"

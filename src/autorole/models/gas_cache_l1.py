@@ -27,10 +27,14 @@ def _identity(value):
 
 class _Observer:
     def __init__(self):
+        from .gas_joined_payloads import namespace
+        self._joined_owner=namespace('cache_l1')
         self.events, self._live, self._refs = [], {}, []
         self.reads = self.writes = self.peak = 0
 
     def event(self, operation, field, value, *, borrowed=False):
+        from .gas_joined_payloads import buffer
+        buffer(self._joined_owner,operation,field,value)
         identity = _identity(value)
         row = {"ordinal": len(self.events), "operation": operation, "field": field,
                "borrowed": borrowed, **identity}

@@ -60,6 +60,8 @@ class WireBufferObserver:
     @contextmanager
     def operation(self, op: str, *, tick: int | None = None, node_id: int | None = None,
                   branch: int | None = None, packet: bytes | None = None):
+        from autorole.models.gas_joined_payloads import namespace,buffer
+        joined_owner=namespace('wire')
         if not isinstance(op, str) or not op:
             raise ValueError("wire operation must be named")
         call = {"call_ordinal": None, "op": op, "tick": None if tick is None else int(tick),
@@ -72,6 +74,7 @@ class WireBufferObserver:
         live: dict[str, int] = {}
 
         def event(kind: str, component: str, value, *, digest=False) -> None:
+            buffer(joined_owner,kind,component,value)
             size = self._bytes(value)
             if digest:
                 call["payload_sha256"][component] = self._digest(value)

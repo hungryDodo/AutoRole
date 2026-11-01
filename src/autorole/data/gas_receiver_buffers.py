@@ -9,6 +9,8 @@ from __future__ import annotations
 class ReceiverBufferObserver:
     """One accepted fusion's ordered typed-payload lifetime."""
     def __init__(self, decision_tick: int, active_nodes):
+        from autorole.models.gas_joined_payloads import namespace
+        self._joined_owner=namespace('receiver')
         self._decision_tick = int(decision_tick)
         self._active_nodes = [int(node) for node in active_nodes]
         self._live: dict[str, int] = {}
@@ -34,6 +36,8 @@ class ReceiverBufferObserver:
         return size
 
     def event(self, op: str, component: str, value) -> None:
+        from autorole.models.gas_joined_payloads import buffer
+        buffer(self._joined_owner,op,component,value)
         size = self._bytes(value)
         self._events.append({"op": op, "component": component, "bytes": size})
         if op == "allocate":

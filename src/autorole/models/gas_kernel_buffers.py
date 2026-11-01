@@ -4,10 +4,14 @@ from numbers import Integral
 
 class BridgeBufferObserver:
     def __init__(self):
+        from .gas_joined_payloads import namespace
+        self._joined_owner=namespace('bridge')
         self._events, self._live = [], {}
         self._peak = self._reads = self._writes = self._transferred = 0
 
     def event(self, op, name, size):
+        from .gas_joined_payloads import buffer
+        buffer(self._joined_owner,op,name,size)
         if isinstance(size, bool) or not isinstance(size, Integral) or size < 0:
             raise ValueError("bridge payload bytes must be nonnegative integers")
         size = int(size)

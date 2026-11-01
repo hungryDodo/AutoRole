@@ -13,6 +13,8 @@ class ConstructorLifetimes:
         self._references = []
 
     def observe(self, site, field, array, source):
+        from .gas_joined_payloads import watch_array
+        watch_array(array,'constructor.'+site,'deployment',produced=source is None or array is not source)
         copied = source is None or array is not source
         raw = array.tobytes()
         token = len(self.bindings)

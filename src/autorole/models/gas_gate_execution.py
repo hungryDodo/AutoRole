@@ -77,6 +77,9 @@ class GateExecution:
             ct.memmove(ct.addressof(fixed.weights), np.ascontiguousarray(weights).ctypes.data, FEATURES)
             fixed.bias, fixed.fit_max_abs_accumulator, fixed.threshold = bias, fit_maximum, threshold
             workspace = _Workspace()
+            from .gas_joined_payloads import active
+            joined=active()
+            if joined is not None:joined.allocate('gate_workspace',ct.sizeof(workspace),'workspace')
             self._models.append(fixed); self._workspaces.append(workspace)
             prefix = f"model[{node}]"
             initialization_events.extend((
