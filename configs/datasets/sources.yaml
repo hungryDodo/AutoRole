@@ -1,4 +1,16 @@
 research_sources:
+  gas_cost_domain_738:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_cost_domain_readiness_v1/result.json
+    status: FINITE_COST_DOMAIN_DEFINED_AUDITED_NATIVE_PREREQUISITES_UNMET
+    scope: Finite prospective logical cost domain and current readiness audit, no evidence closure or native run
+    focused_checks: 25
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: DOMAIN738_initial6c3628_formatfix66a136_25focusedchecksPASS_22finite_sourceanchoredcomponents17logicalaxesdefined_30retained737reports_revalidated_bothbufferaxesINCOMPLETE. Currentv5_nonempty_gap_assignments_andnoobservedcompletionhandler_audited_pinnedsource_notgeneralprogramproof. ReadinessCLIseparates_codeinventoryTrue_archivecatalogueFalse_actualcostclosureFalse;default_exit2_expected_auditonly_exit0doesnotupgrade_readiness. Independentcriticalreview_no_gatewaiver_inputnarrowing_orhistoricreport_relabel;P2dynamic_slice_wholeaxis_ASTambiguity_guarded. OneYAMLseparatorfailure_retained_fixedwithoutsciencechange;inittraffic_notcapacity_andnullable_control_representation_needsproof. No_newcostvalue_model_data_oralgorithm_0HTTP0native0fits0optimizer0CONFdecode_no_scientificnegative_orpaper_FullGoalACTIVE.
+    next: 'Implement the remaining finite constructor/caller ownership evidence as one cohesive slice against configs/tasks/gas_deployment_cost_domain_v1.yaml: actual initialization writes separate from capacities, context/cache copies, packet and held-prediction aliases and last use, then explicit evidence-driven closure with missing/tampered-component rejection. Keep deployed parser representation/compatibility as a bounded separate obligation; do not chase interpreter-wide instructions or erase real payloads,737audit totals or old incomplete reports. Existing17axes/scientific50bad thresholds and sealedconfirmation remain unchanged. Complete UCI251 archive/catalogue is independently unavailable; two downloads terminal/consumed, no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Nativequality novelty freshconfirmation and fullpublicationGoal ACTIVE_UNMET; preserve731resource deviation.'
   gas_raw_payload_737:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_raw_payload_preflight_v1/result.json

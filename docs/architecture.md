@@ -618,6 +618,16 @@ Python tuple storage. Bigint bit lengths are metadata and are not charged as
 packed-byte allocations. Non-ASCII numeric strings remain accepted with an
 unknown storage-width marker. Opaque Decimal, bigint, string, JSON and iterator
 work and other missing domains continue to prevent complete buffer coverage.
+The prospective `gas_deployment_cost_domain_v1.yaml` inventory separates22
+finite payload owners from source adaptation, training, evaluation and audit
+runtime. It preserves all17axes and every previous incomplete report; it is
+not an evidence-closure flag. `scripts/experiments/audit_gas_pilot_readiness.py`
+validates the inventory's code anchors, retained generated reports and indexed
+terminal archive metadata without opening archive bodies. Exit2 means the
+audit completed but native prerequisites are unmet; `--audit-only` changes the
+process status only. The existing joint evaluator and scientific gates remain
+authoritative. Neither a valid inventory nor code-source availability means a
+complete UCI catalogue, native performance or publication readiness.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend
