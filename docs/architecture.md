@@ -608,6 +608,16 @@ Persistent model/state capacity and already reserved
 workspaces are not added again as transient buffers. Host validation, other
 component constructors and raw-token/Decimal work remain missing; this subset
 does not complete either full buffer axis or establish physical memory use.
+Streamed rollouts can explicitly enable `observe_raw_payloads`. A separate
+record aggregates actual selected-node/bin parser signatures, parsed i64
+channel sums and result digests, plus ASCII normalization and JSON/frame
+temporaries. Its validator reconstructs the consumed int8 feature digest from
+the parsed sums and frozen ratio formula. Digit tuples use a declared uint8
+value representation; this describes surfaced logical values rather than
+Python tuple storage. Bigint bit lengths are metadata and are not charged as
+packed-byte allocations. Non-ASCII numeric strings remain accepted with an
+unknown storage-width marker. Opaque Decimal, bigint, string, JSON and iterator
+work and other missing domains continue to prevent complete buffer coverage.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

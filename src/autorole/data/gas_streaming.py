@@ -31,10 +31,11 @@ class GasStreamingFrontend:
     prestimulus feature after bin19 and readout features 21..80 after bins20..79.
     Stopping calls is the only supported way to model an off/one-shot node.
     """
-    def __init__(self, *, emit_prestimulus=True):
+    def __init__(self, *, emit_prestimulus=True, raw_observer=None):
         if not isinstance(emit_prestimulus, bool):
             raise ValueError("emit_prestimulus must be boolean")
         self._emit_prestimulus = emit_prestimulus
+        self._raw_observer = raw_observer
         self._counter = _fresh_counts()
         self._second = 0
         self._current_sum = [0] * CHANNELS
@@ -76,11 +77,21 @@ class GasStreamingFrontend:
             raise ValueError("readout horizon ends after bin79")
         if not isinstance(resistance_tokens, (tuple, list)) or len(resistance_tokens) != CHANNELS:
             raise ValueError("one sample must have exactly eight resistance tokens")
-        values = [provider_kohm_to_microkohm(token, counters=self._counter) for token in resistance_tokens]
+        if self._raw_observer is None:
+            values = [provider_kohm_to_microkohm(token, counters=self._counter) for token in resistance_tokens]
+        else:
+            values = [provider_kohm_to_microkohm(token, counters=self._counter,
+                                                  payload_observer=self._raw_observer)
+                      for token in resistance_tokens]
         for channel, value in enumerate(values):
             if self._current_sum[channel] > I64_MAX - value:
                 raise OverflowError("one-second resistance sum exceeds signed int64")
             self._current_sum[channel] += value
+        value_count = len(values)
+        del values
+        del value
+        if self._raw_observer is not None and self._raw_observer.sample_active:
+            self._raw_observer.consume_values(value_count)
         self._current_count += 1
         self._counter["samples"] += 1; self._counter["channel_parses"] += CHANNELS
         self._counter["bin_sum_adds"] += CHANNELS; self._counter["bin_count_adds"] += 1

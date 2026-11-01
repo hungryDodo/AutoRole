@@ -82,7 +82,7 @@ def _local_work(raw, record, binding, action_schedule):
     return record
 
 
-def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None):
+def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None, raw_payloads=None):
     raw = legacy["raw_rollout_counters"]
     binding = legacy["binding"]
     if binding["arm"].split(":")[0] != raw["mode"]:
@@ -205,6 +205,17 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
             reservations = execution_summary["C_workspace_reservations_bytes"] + execution_summary.get("host_payloads", {}).get("gate_workspace_reservations_bytes", 0)
             axes["peak_live_buffers"]["value"] = max(axes["peak_live_buffers"]["value"], reservations + setup["temporary_materialization_peak_bytes"])
             axes["peak_live_buffers"]["missing_components"][0] = "gate/frontend/receiver construction and other caller ownership"
+    raw_summary = None
+    if raw_payloads is not None:
+        from .gas_raw_validation import validate_raw_payloads
+        raw_payloads, raw_summary = validate_raw_payloads(raw_payloads, raw)
+        axes["buffer_reads_writes_bytes"]["value"] += raw_summary["additional_raw_traffic_bytes"]
+        axes["buffer_reads_writes_bytes"]["source_fields"].append("raw_payload_execution per-bin parser/normalization histograms; surfaced logical values and explicit ASCII frames")
+        reservations = 0 if execution_summary is None else execution_summary["C_workspace_reservations_bytes"] + execution_summary.get("host_payloads", {}).get("gate_workspace_reservations_bytes", 0)
+        axes["peak_live_buffers"]["value"] = max(axes["peak_live_buffers"]["value"], reservations+raw_summary["known_raw_phase_peak_bytes"])
+        axes["peak_live_buffers"]["source_fields"].append("raw_payload_execution known surfaced parser and ASCII normalization phases; opaque object storage excluded")
+        for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
+            axes[name]["missing_components"].append("opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths")
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
@@ -220,6 +231,9 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
     if execution_buffers is not None:
         result["execution_buffers"] = execution_buffers
         result["execution_buffer_summary"] = execution_summary
+    if raw_payloads is not None:
+        result["raw_payload_execution"] = raw_payloads
+        result["raw_payload_summary"] = raw_summary
     return result
 
 
@@ -259,13 +273,13 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             execution["caller_returns"] = rollout["caller_return_execution_record"]
         if "kernel_setup_execution_record" in rollout:
             execution["kernel_setup"] = rollout["kernel_setup_execution_record"]
-    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution)
+    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution, rollout.get("raw_payload_execution_record"))
 
 
 def validate_cost_report_v5(report):
     raw = _mapping(report.get("raw_rollout_counters"), "v5 raw rollout counters")
     legacy = _derive(_rollout_from_raw(raw), report.get("binding"))
-    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"))
+    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"), report.get("raw_payload_execution"))
     if not _typed_equal(report, expected):
         raise ValueError("v5 cost report does not match derived component evidence")
     return expected

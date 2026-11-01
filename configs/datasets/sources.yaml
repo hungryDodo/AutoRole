@@ -1,4 +1,16 @@
 research_sources:
+  gas_raw_payload_737:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_raw_payload_preflight_v1/result.json
+    status: SOURCEFREE_RAW_SURFACE_AND_DIGEST_PAYLOADS_VERIFIED_OPAQUE_PIPELINE_COSTS_INCOMPLETE
+    scope: Raw parser surface/ASCII digest subset only, opaque raw/other costs incomplete
+    focused_checks: 176
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: RAW737_frozen1855_176disjointchecksPASS_3generatedseeds10modes30reports14874actualbin_node_groups1338660rows10709280parservalues_1682705880additional_surface_andASCII_digest_RWbytes_exact_literal_JSON_struct_Fraction_reference. Everychannel_sum_resultSHA_normalizedinputSHA_signature_andhistcount_replayed;publicvalidator_reconstructs_actor_qSHA_fromparsed_sums_counts_andfrozenint64ratio.4Dplus16_is_declared_uint8digit_ASCIIcoefficient_i64_surface_not_tupleobject_or_Decimalbigint_internalstorage;known_raw_phase241B_subset_notphysicalRAM. strDecimalinttuple_subclassUnicode_ties_tiny1024_and1025reject_countererrorparity;Unicode_missingwidth_marker_preserved.30old_default_andC736traces_oldv4_defaultv5_priorCv5_exact_150historicalreports_2actualoldlibrawfallbacks_unknowncomponents_preserved.15logicalaxescomplete_twofullbufferaxesINCOMPLETE_opaque_raw_otherconstructors_validation_caller_pending.0HTTP0native0fits0optimizer0CONFdecode_no_newmethod_orpaper_FullGoalACTIVE.
+    next: 'Finish the remaining actual pipeline domains: gate/frontend/receiver construction, host validation and caller packet/prediction/context/cache-copy ownership/traffic. Keep737surfaced raw values and explicit ASCII digest payloads separate from still-opaque Decimal/bigint/string/JSON/iterator internals; choose a deployment parser implementation only with a justified compatible raw contract, never silently narrow accepted inputs or declare known subsets complete. Reuse736kernel setup735returns734gate/wire and15logical categories. Native UCI251 efficacy still requires a complete local archive; both downloads terminal/consumed, no third GET/endpoint/retry/cachecleanup or CONF decode. Preserve731resource deviation. Full publication Goal ACTIVE_UNMET.'
   gas_kernel_setup_736:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_kernel_setup_preflight_v1/result.json

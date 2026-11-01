@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping
 import numpy as np
 
 from autorole.data.gas_streaming import GasStreamingFrontend
+from autorole.data.gas_raw_payloads import RawPayloadObserver
 
 from .gas_policy import _rollout_policy_rows
 
@@ -28,12 +29,16 @@ def _selected_nodes(mode: str, static_node: int | None) -> tuple[int, ...]:
 
 class _ReadoutStream:
     """Generate one current [9,32] feature row only when the actor asks."""
-    def __init__(self, bins: Iterable[object], *, mode: str, static_node: int | None):
+    def __init__(self, bins: Iterable[object], *, mode: str, static_node: int | None, observe_raw_payloads: bool = False):
+        if type(observe_raw_payloads) is not bool:
+            raise ValueError("observe_raw_payloads must be boolean")
+        self.raw_observer = RawPayloadObserver() if observe_raw_payloads else None
         self._bins = iter(bins)
         self._mode = mode
         self._prestimulus = mode == "PRESTIMULUS_FULL"
         self.selected = _selected_nodes(mode, static_node)
-        self.frontends = {node: GasStreamingFrontend(emit_prestimulus=self._prestimulus) for node in self.selected}
+        raw_options = {"raw_observer": self.raw_observer} if self.raw_observer is not None else {}
+        self.frontends = {node: GasStreamingFrontend(emit_prestimulus=self._prestimulus, **raw_options) for node in self.selected}
         self._next_second = 0
         self._readouts = 0
         self._samples_per_bin = {node: [] for node in self.selected}
@@ -116,9 +121,33 @@ class _ReadoutStream:
                     raise ValueError("native bin must contain 90 through 110 samples")
                 if not isinstance(sample, (tuple, list)) or len(sample) != 8:
                     raise ValueError("one native sample must contain eight decimal tokens")
+                if self.raw_observer is not None:
+                    self.raw_observer.begin_sample(second, node, count-1)
                 normalized = [str(token) for token in sample]
-                self._input_digest.update(json.dumps([second, node, normalized], separators=(",", ":")).encode() + b"\n")
-                frontend.consume_sample(sample)
+                if self.raw_observer is None:
+                    self._input_digest.update(json.dumps([second, node, normalized], separators=(",", ":")).encode() + b"\n")
+                else:
+                    # The original tokens enter Decimal; normalization serves
+                    # only the existing source digest. Unicode storage remains
+                    # unknown rather than imposing a new ASCII input grammar.
+                    ascii_source = sum(str.__len__(s) for s in normalized if str.isascii(s))
+                    owned_ascii = sum(str.__len__(s) for s, token in zip(normalized, sample) if s is not token and str.isascii(s))
+                    nonascii = sum(not str.isascii(s) for s in normalized)
+                    text = json.dumps([second, node, normalized], separators=(",", ":"))
+                    encoded = text.encode(); json_bytes = len(encoded)
+                    del text
+                    framed = encoded + b"\n"; frame_bytes = len(framed)
+                    del encoded
+                    self._input_digest.update(framed)
+                    del framed, normalized
+                    self.raw_observer.normalization(ascii_source, owned_ascii, nonascii, json_bytes, frame_bytes)
+                if self.raw_observer is None:
+                    frontend.consume_sample(sample)
+                else:
+                    try:
+                        frontend.consume_sample(sample)
+                    finally:
+                        self.raw_observer.end_sample()
             outcome = frontend.finish_second()
             counts[node] = count
             is_readout = second == 19 if self._prestimulus else second >= 20
@@ -201,7 +230,7 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
                             mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                             local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                             static_node: int | None = None, cache_threshold: int | None = None,
-                            kernel_library=None) -> dict[str, object]:
+                            kernel_library=None, observe_raw_payloads: bool = False) -> dict[str, object]:
     """Run one policy from lazily consumed selected-node native bins.
 
     No instrumentation argument is accepted: the reported frontend scalars are
@@ -215,7 +244,7 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
     if mode == "PRESTIMULUS_FULL":
         from .gas_prestimulus import rollout_prestimulus_full, validate_prestimulus_model
         validate_prestimulus_model(full_model)
-    stream = _ReadoutStream(bins, mode=mode, static_node=static_node)
+    stream = _ReadoutStream(bins, mode=mode, static_node=static_node, observe_raw_payloads=observe_raw_payloads)
     if mode == "PRESTIMULUS_FULL":
         trace = rollout_prestimulus_full(next(stream), full_model, instrumentation=zero_instrumentation, **backend)
     else:
@@ -234,6 +263,9 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
         "buffer_writes_bytes": int(aggregate["buffer_writes_bytes"]),
     }
     trace["frontend_record"] = record
+    if stream.raw_observer is not None:
+        trace["raw_payload_execution_record"] = stream.raw_observer.record(mode=mode,
+            input_sha256=record["consumed_input_sha256"], features_sha256=record["features_sha256"])
     if trace["input_feature_sha256"] != record["features_sha256"]:
         raise AssertionError("actor and frontend feature digests disagree")
     return trace

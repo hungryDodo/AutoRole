@@ -142,6 +142,8 @@ UNIT_TESTS := \
 	tests/test_gas_caller_validation.py \
 	tests/test_gas_kernel_setup.py \
 	tests/test_gas_setup_validation.py \
+	tests/test_gas_raw_payloads.py \
+	tests/test_gas_raw_validation.py \
 	tests/test_gas_catalogue.py \
 	tests/test_gas_records.py \
 	tests/test_gas_wire.py \

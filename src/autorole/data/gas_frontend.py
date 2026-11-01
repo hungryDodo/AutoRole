@@ -88,7 +88,7 @@ def quantize_ratio(S: int, n: int, B: int, N: int, *, counters=None) -> int:
     return max(-127, min(127, rounded))
 
 
-def provider_kohm_to_microkohm(value: str | Decimal | int, *, counters=None) -> int:
+def provider_kohm_to_microkohm(value: str | Decimal | int, *, counters=None, payload_observer=None) -> int:
     """Parse a provider decimal kOhm token as integer micro-kOhm, ties-even.
 
     Float input is deliberately rejected: a binary float is not an exact
@@ -106,24 +106,57 @@ def provider_kohm_to_microkohm(value: str | Decimal | int, *, counters=None) -> 
         raise ValueError("provider resistance must be finite and positive")
     # Decimal arithmetic uses the ambient precision.  Preserve digits beyond a
     # half tie by doing decimal scaling as integer coefficient/exponent math.
-    _, digits, exponent = parsed.as_tuple()
+    sign, digits, exponent = parsed.as_tuple()
     _count(counters, "decimal_digits", len(digits))
     if len(digits) > 1024:
         raise ValueError("provider decimal exceeds the 1024-digit parser bound")
     if parsed.adjusted() + 6 > 18:
         raise OverflowError("decimal micro-kOhm is outside signed int64")
-    coefficient = int("".join(map(str, digits)))
+    if payload_observer is None:
+        coefficient = int("".join(map(str, digits)))
+    else:
+        # The observer path makes this source-value surface explicit.  It does
+        # not claim storage for the Python tuple, Decimal, or bigint objects.
+        coefficient_text = "".join(map(str, digits))
+        coefficient = int(coefficient_text)
+        del coefficient_text
+    if payload_observer is not None:
+        source_exponent = exponent
     exponent += 6
+    if payload_observer is not None:
+        denominator_bits_or_zero = 0
     if exponent >= 0:
+        if payload_observer is not None:
+            branch = "nonnegative_scale"
         _count(counters, "decimal_scale_nonnegative_branches")
         result = coefficient * 10 ** exponent
     elif -exponent > len(digits) + 1:
+        if payload_observer is not None:
+            branch = "tiny_scale"
         _count(counters, "decimal_scale_tiny_branches")
         result = 0
     else:
+        if payload_observer is not None:
+            branch = "fractional_scale"
         _count(counters, "decimal_scale_fractional_branches")
-        result = _round_even_ratio(coefficient, 10 ** -exponent, counters=counters)
-    return _i64(result, "decimal micro-kOhm")
+        if payload_observer is None:
+            result = _round_even_ratio(coefficient, 10 ** -exponent, counters=counters)
+        else:
+            denominator = 10 ** -exponent
+            denominator_bits_or_zero = denominator.bit_length()
+            result = _round_even_ratio(coefficient, denominator, counters=counters)
+    result = _i64(result, "decimal micro-kOhm")
+    if payload_observer is not None:
+        input_type = type(value).__name__
+        string_codepoints = str.__len__(value) if isinstance(value, str) else 0
+        string_is_ascii = str.isascii(value) if isinstance(value, str) else False
+        payload_observer.parser_observation(
+            input_type=input_type, string_codepoints=string_codepoints, string_is_ascii=string_is_ascii, sign=sign,
+            digit_count=len(digits), exponent=source_exponent,
+            coefficient_bit_length=coefficient.bit_length(),
+            denominator_bits_or_zero=denominator_bits_or_zero, branch=branch, result=result)
+        del digits
+    return result
 
 
 def require_exact_92_layout(fields) -> tuple:
