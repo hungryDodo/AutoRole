@@ -21,6 +21,7 @@ from .int8_linear import _validated_model
 from .int8_mlp import _validate
 from .gas_kernel_buffers import BridgeBufferObserver
 from .gas_kernel_setup import SetupObserver
+from .gas_constructor_lifetimes import observe_constructor_array
 
 
 D, H, C = 32, 32, 10
@@ -72,7 +73,7 @@ def _copy_array(destination: object, source: np.ndarray) -> None:
 
 
 def _copy_model_field(destination: object, source: np.ndarray, field: str, observer: SetupObserver | None) -> None:
-    contiguous = np.ascontiguousarray(source)
+    contiguous = observe_constructor_array('model_contiguous_copy', field, np.ascontiguousarray(source), source=source)
     copied = contiguous is not source
     if observer and contiguous is not source:
         observer.event("allocate", f"model_contiguous_{field}", source.nbytes)

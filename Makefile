@@ -155,6 +155,9 @@ UNIT_TESTS := \
 	tests/test_gas_ascii_member_validation.py \
 	tests/test_gas_member_byte_adapter.py \
 	tests/test_gas_cost_partition.py \
+	tests/test_gas_validation_payloads.py \
+	tests/test_gas_validation_replay.py \
+	tests/test_gas_constructor_lifetimes.py \
 	tests/test_gas_catalogue.py \
 	tests/test_gas_records.py \
 	tests/test_gas_wire.py \

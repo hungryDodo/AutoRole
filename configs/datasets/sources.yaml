@@ -1,4 +1,16 @@
 research_sources:
+  gas_validation_payloads_743:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_validation_payload_preflight_v1/result.json
+    status: SOURCEFREE_NAMED_VALIDATION_AND_CONSTRUCTOR_LIFETIMES_QUALIFIED_RESOURCE_DEVIATION_COST_NATIVE_PENDING
+    scope: Named validation/constructor arrays; sourcefree; not admitted costvector/native
+    focused_checks: 129
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: false
+    native_values: 0
+    new_method_admitted: false
+    limits: VALIDATION743_frozence88943c_129focusedchecksPASS_9namedvalidation_sites_30generatedactorpairs_3seeds10modes_all740actor_andv5reportfields_exact;independent_dispatcher_values_dtypes_aliases_logical_arraytraffic_templates_andweakstorage_replay_all30PASS_kernelinputdigests_match_Ccalls;59legacy5bef_value_error_parity_cases_4opaque_replay_residualcases_explicit;6constructor_cases_48bindings_30actual_producer_orcontiguouscopy_arrays_weakreleased_existingtraffic_charged_once;missedmultiplyRED_andcyclicsnapshot_bufferalias_replayissues_fixed;driverfailures_retained.RESOURCE_DEVIATION_3worker_pytest_runs_unprofiled_despite_nojobs_instruction_rootserial_reruns_do_noterase;campaign_fullycompliant_FALSE.No_new17axis_costvector_native_scientificefficacy_orpaper_admission;0sourceHTTP0native0fits0optimizer0CONFdecode_FullGoalACTIVE.
+    next: Derive one prospective deployment cost report joining742actual byte adapter,741digitwise parser,743qualified named validation/constructor arrays and739/740caller clocks/L1. Conserve all old raw/audit totals and distinguish actual digitwise primitives from reference-only Decimal counts and compiled backend units. Replay simultaneous production owners across parser/frontends/actor phases; audit retained borrowed objects are not deployment peaks. Resolve every explicit22component obligation with actual evidence and require real success plus omission/tamper rejection before all17axes. Preserve743unprofiled_worker_3test_runs_deviation_and731deviation; future numericjobs rootguardedserialonly. Native flat-row lookahead and complete-member all72/timestamps/tail/EOFCRC admission require verifiedcompleteUCI251 archive; no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Preserve50badscience,strongcontrols,generalAPI,legacyreports,andsealedCONF. FullpublicationGoal ACTIVE_UNMET.
   gas_member_adapter_partition_742:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_member_adapter_partition_preflight_v1/result.json

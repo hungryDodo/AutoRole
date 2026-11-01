@@ -41,11 +41,13 @@ def _empty_counters(state_bytes: int) -> dict[str, int]:
 
 
 def _input_codes(q: object, dimension: int) -> np.ndarray:
-    codes = np.asarray(q)
-    if codes.ndim != 1 or codes.shape != (dimension,) or codes.dtype != np.int8:
-        raise ValueError("q must be [D] int8")
-    if np.any(codes == -128):
-        raise ValueError("q must not contain -128")
+    from .gas_validation_payloads import validation_scope
+    with validation_scope('kernel_input_validation') as v:
+        codes = v.asarray('codes', q)
+        if codes.ndim != 1 or codes.shape != (dimension,) or codes.dtype != np.int8:
+            raise ValueError("q must be [D] int8")
+        if v.call('codes_any', 'any', v.call('codes_minus128', 'equal', codes, -128)):
+            raise ValueError("q must not contain -128")
     return codes
 
 

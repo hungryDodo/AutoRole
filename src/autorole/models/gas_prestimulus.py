@@ -20,9 +20,11 @@ _MODE = "PRESTIMULUS_FULL"
 
 
 def _q20(value: object) -> np.ndarray:
-    q = np.asarray(value)
-    if q.shape != (9, 32) or q.dtype != np.int8 or np.any(q == -128):
-        raise ValueError("q20 must be [9, 32] int8 codes without -128")
+    from .gas_validation_payloads import validation_scope
+    with validation_scope('prestimulus_row_validation') as v:
+        q = v.asarray('codes', value)
+        if q.shape != (9, 32) or q.dtype != np.int8 or v.call('codes_any','any',v.call('codes_minus128','equal',q,-128)):
+            raise ValueError("q20 must be [9, 32] int8 codes without -128")
     return q
 
 

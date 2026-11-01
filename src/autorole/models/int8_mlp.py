@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .int8_linear import quantize_head
+from .gas_validation_payloads import validation_scope
 
 
 _I32 = np.iinfo(np.int32)
@@ -55,22 +56,19 @@ def _validate(model):
     dimension = _count(model["dimension"], "dimension", 1, 512)
     hidden = _count(model["hidden"], "hidden", 1, 128)
     classes = _count(model["n_classes"], "n_classes", 2, 32)
-    w1, b1 = np.asarray(model["W1"]), np.asarray(model["b1"])
-    w2, b2 = np.asarray(model["W2"]), np.asarray(model["b2"])
-    if (w1.shape != (dimension, hidden) or w1.dtype != np.int8 or b1.shape != (hidden,) or b1.dtype != np.int32
-            or w2.shape != (hidden, classes) or w2.dtype != np.int8 or b2.shape != (classes,) or b2.dtype != np.int32
-            or np.any(w1 == -128) or np.any(w2 == -128) or not np.isfinite(model["w1_scale"])
-            or model["w1_scale"] <= 0 or not np.isfinite(model["output_scale"]) or model["output_scale"] <= 0):
-        raise ValueError("invalid quantized MLP")
-    multiplier = _count(model["hidden_multiplier_q30"], "hidden_multiplier_q30", 1, _I32.max)
-    if multiplier != _requant_multiplier(float(model["w1_scale"])):
-        raise ValueError("layer-1 Q30 multiplier disagrees with scale")
-    layer1_bound = np.abs(b1.astype(np.int64)) + 127 * np.abs(w1.astype(np.int64)).sum(axis=0)
-    layer2_bound = np.abs(b2.astype(np.int64)) + 127 * np.abs(w2.astype(np.int64)).sum(axis=0)
-    if np.any(layer1_bound > _I32.max) or np.any(layer2_bound > _I32.max):
-        raise ValueError("int32 accumulator bound exceeded")
-    if np.any(layer1_bound * np.int64(multiplier) + (1 << 29) > np.iinfo(np.int64).max):
-        raise ValueError("layer-1 Q30 product bound exceeded")
+    with validation_scope('mlp_model_validation') as v:
+        w1, b1 = v.asarray('w1', model["W1"]), v.asarray('b1', model["b1"])
+        w2, b2 = v.asarray('w2', model["W2"]), v.asarray('b2', model["b2"])
+        if (w1.shape != (dimension, hidden) or w1.dtype != np.int8 or b1.shape != (hidden,) or b1.dtype != np.int32
+                or w2.shape != (hidden, classes) or w2.dtype != np.int8 or b2.shape != (classes,) or b2.dtype != np.int32
+                or v.call('w1_any','any',v.call('w1_minus128','equal',w1,-128)) or v.call('w2_any','any',v.call('w2_minus128','equal',w2,-128)) or not np.isfinite(model["w1_scale"])
+                or model["w1_scale"] <= 0 or not np.isfinite(model["output_scale"]) or model["output_scale"] <= 0): raise ValueError("invalid quantized MLP")
+        multiplier = _count(model["hidden_multiplier_q30"], "hidden_multiplier_q30", 1, _I32.max)
+        if multiplier != _requant_multiplier(float(model["w1_scale"])): raise ValueError("layer-1 Q30 multiplier disagrees with scale")
+        layer1_bound = v.call('layer1_bound','add',v.call('b1_abs','absolute',v.call('b1_i64','astype',b1,dtype=np.int64)),v.call('w1_scaled','multiply',127,v.call('w1_sum','sum',v.call('w1_abs','absolute',v.call('w1_i64','astype',w1,dtype=np.int64)),axis=0)))
+        layer2_bound = v.call('layer2_bound','add',v.call('b2_abs','absolute',v.call('b2_i64','astype',b2,dtype=np.int64)),v.call('w2_scaled','multiply',127,v.call('w2_sum','sum',v.call('w2_abs','absolute',v.call('w2_i64','astype',w2,dtype=np.int64)),axis=0)))
+        if v.call('layer1_over','any',v.call('layer1_greater','greater',layer1_bound,_I32.max)) or v.call('layer2_over','any',v.call('layer2_greater','greater',layer2_bound,_I32.max)): raise ValueError("int32 accumulator bound exceeded")
+        if v.call('product_over','any',v.call('product_greater','greater',v.call('product_add','add',v.call('product_mul','multiply',layer1_bound,np.int64(multiplier)),1 << 29),np.iinfo(np.int64).max)): raise ValueError("layer-1 Q30 product bound exceeded")
     return dimension, hidden, classes, w1, b1, w2, b2, multiplier
 
 

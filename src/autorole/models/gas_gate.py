@@ -27,7 +27,15 @@ def _integer(value: object, name: str, lo: int, hi: int) -> int:
     return value
 
 
-def _vector(value: object, name: str, length: int, lo: int, hi: int) -> np.ndarray:
+def _vector(value: object, name: str, length: int, lo: int, hi: int, *, _validation=None) -> np.ndarray:
+    if _validation is not None:
+        v = _validation
+        a = v.asarray('weights_raw', value)
+        if (a.ndim != 1 or a.shape != (length,) or a.dtype.kind not in 'iu'
+                or v.call('weights_low_any','any',v.call('weights_low','less',a,lo))
+                or v.call('weights_high_any','any',v.call('weights_high','greater',a,hi))):
+            raise ValueError(f"{name} must be an integer [{length}] vector in [{lo}, {hi}]")
+        return v.call('weights_i64','astype',a,dtype=np.int64,copy=False)
     a = np.asarray(value)
     if a.ndim != 1 or a.shape != (length,) or a.dtype.kind not in "iu" or np.any(a < lo) or np.any(a > hi):
         raise ValueError(f"{name} must be an integer [{length}] vector in [{lo}, {hi}]")
@@ -40,9 +48,12 @@ def quantize_probabilities(probabilities: object, *, buffer_observer=None) -> np
     ``buffer_observer(op, component, bytes)`` is a private optional logical
     dataflow hook.  It does not alter validation, rounding, or legacy output.
     """
-    p = np.asarray(probabilities, dtype=np.float64)
-    if p.shape != (LOGITS,) or not np.isfinite(p).all() or np.any((p < 0) | (p > 1)):
-        raise ValueError("probabilities must be ten finite values in [0, 1]")
+    from .gas_validation_payloads import validation_scope
+    with validation_scope('receiver_probability_validation') as v:
+        p = v.asarray('probabilities', probabilities, dtype=np.float64)
+        if (p.shape != (LOGITS,) or not v.call('finite_all','all',v.call('finite','isfinite',p))
+                or v.call('range_any','any',v.call('range_or','logical_or',v.call('range_low','less',p,0),v.call('range_high','greater',p,1)))):
+            raise ValueError("probabilities must be ten finite values in [0, 1]")
     if buffer_observer is not None:
         buffer_observer("read", "probabilities_f64", int(p.nbytes))
     scaled = 255.0 * p
@@ -134,17 +145,19 @@ def fit_ridge_gate(features: object, gains_nats: object, *, ridge: float = 0.001
 
 def _model(model: Mapping[str, object]) -> tuple[np.ndarray, int, float, int]:
     if not isinstance(model, Mapping): raise ValueError("gate model must be a mapping")
-    try:
-        w = _vector(model["weights"], "weights", FEATURES, -127, 127).astype(np.int8)
-        b = _integer(model["bias"], "bias", _I32.min, _I32.max)
-        scale = float(model["output_scale"])
-        maximum = _integer(model["fit_logit_max_abs_accumulator"], "fit_logit_max_abs_accumulator", 1, _I32.max)
-    except (KeyError, TypeError, ValueError, OverflowError) as exc: raise ValueError("invalid gate model") from exc
-    if np.any(w == -128) or not np.isfinite(scale) or scale <= 0: raise ValueError("invalid gate model")
-    bound = abs(b) + 127 * int(np.abs(w.astype(np.int64)).sum())
-    if bound > _I32.max: raise ValueError("int32 accumulator bound exceeded")
-    if "accumulator_bound" in model and _integer(model["accumulator_bound"], "accumulator_bound", 0, _I32.max) != bound:
-        raise ValueError("accumulator_bound disagrees with model")
+    from .gas_validation_payloads import validation_scope
+    with validation_scope('gate_model_validation') as v:
+        try:
+            w = v.call('weights_i8','astype',_vector(model["weights"], "weights", FEATURES, -127, 127,_validation=v),dtype=np.int8)
+            b = _integer(model["bias"], "bias", _I32.min, _I32.max)
+            scale = float(model["output_scale"])
+            maximum = _integer(model["fit_logit_max_abs_accumulator"], "fit_logit_max_abs_accumulator", 1, _I32.max)
+        except (KeyError, TypeError, ValueError, OverflowError) as exc: raise ValueError("invalid gate model") from exc
+        if v.call('weights_any','any',v.call('weights_minus128','equal',w,-128)) or not np.isfinite(scale) or scale <= 0: raise ValueError("invalid gate model")
+        bound = abs(b) + 127 * int(v.call('weights_sum','sum',v.call('weights_abs','absolute',v.call('bound_weights_i64','astype',w,dtype=np.int64))))
+        if bound > _I32.max: raise ValueError("int32 accumulator bound exceeded")
+        if "accumulator_bound" in model and _integer(model["accumulator_bound"], "accumulator_bound", 0, _I32.max) != bound:
+            raise ValueError("accumulator_bound disagrees with model")
     return w, b, scale, maximum
 
 

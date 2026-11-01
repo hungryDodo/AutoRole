@@ -724,6 +724,17 @@ iterator must explicitly account for a retained boundary row before admission.
 and maps the 22 domain components to bound source snapshots. Complete mapping
 means an inventory with explicit obligations; it does not complete costs.
 
+Optional `ValidationPayloadObserver` records actual conversions, masks, widening,
+reductions and bounds at the finite model/input/gate/receiver validation sites,
+including the separate prestimulus row guard. Independent replay checks operation
+order, values, aliases, logical array traffic and weak array lifetimes. Identity
+conversions have no payload copy traffic; scalar results are not heap arrays.
+Bounded snapshots leave opaque, cyclic or large providers explicitly unreplayed.
+Constructor witnesses separately follow belief-code producers and actual model
+contiguous copies to last use, retaining their already charged traffic once.
+These observations do not turn retained audit arrays into deployment peaks or
+complete the remaining parser/interface and cross-domain cost reconciliation.
+
 ## Deferred simulator visualization
 
 The planned demonstration is a client of the real simulator, not a second execution model. A

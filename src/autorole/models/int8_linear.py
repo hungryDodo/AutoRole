@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+from .gas_validation_payloads import validation_scope
 
 
 _I32 = np.iinfo(np.int32)
@@ -59,14 +60,13 @@ def _validated_model(model):
     if not isinstance(model, dict) or not {"W", "bias", "input_scale", "weight_scale", "dimension"} <= model.keys():
         raise ValueError("quantized head fields are required")
     dimension = model["dimension"]; n_classes = _classes(model.get("n_classes", 3))
-    weights, bias = np.asarray(model["W"]), np.asarray(model["bias"])
-    if (not isinstance(dimension, (int, np.integer)) or not 1 <= dimension <= 512 or weights.shape != (dimension, n_classes)
-            or weights.dtype != np.int8 or bias.shape != (n_classes,) or bias.dtype != np.int32 or np.any(weights == -128)
-            or not np.isfinite(model["input_scale"]) or not np.isfinite(model["weight_scale"]) or model["input_scale"] <= 0 or model["weight_scale"] <= 0):
-        raise ValueError("invalid quantized head")
-    bounds = np.abs(bias.astype(np.int64)) + 127 * np.abs(weights.astype(np.int64)).sum(axis=0)
-    if np.any(bounds > _I32.max):
-        raise ValueError("int32 accumulator bound exceeded")
+    with validation_scope('affine_model_validation') as v:
+        weights, bias = v.asarray('weights',model["W"]),v.asarray('bias',model["bias"])
+        if (not isinstance(dimension, (int, np.integer)) or not 1 <= dimension <= 512 or weights.shape != (dimension, n_classes)
+                or weights.dtype != np.int8 or bias.shape != (n_classes,) or bias.dtype != np.int32 or v.call('weights_any','any',v.call('weights_minus128','equal',weights,-128))
+                or not np.isfinite(model["input_scale"]) or not np.isfinite(model["weight_scale"]) or model["input_scale"] <= 0 or model["weight_scale"] <= 0): raise ValueError("invalid quantized head")
+        bounds=v.call('bounds','add',v.call('bias_abs','absolute',v.call('bias_i64','astype',bias,dtype=np.int64)),v.call('weights_scaled','multiply',127,v.call('weights_sum','sum',v.call('weights_abs','absolute',v.call('weights_i64','astype',weights,dtype=np.int64)),axis=0)))
+        if v.call('bounds_over','any',v.call('bounds_greater','greater',bounds,_I32.max)): raise ValueError("int32 accumulator bound exceeded")
     return dimension, n_classes, weights, bias
 
 

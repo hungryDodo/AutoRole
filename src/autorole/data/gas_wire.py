@@ -188,9 +188,12 @@ def _scale_vector(scales):
         if set(scales) != {CHEAP, FULL}:
             raise ValueError("branch-scale mapping must have cheap and full keys")
         scales = [scales[CHEAP], scales[FULL]]
-    scales = np.asarray(scales, dtype=np.float64)
-    if scales.shape != (2,) or not np.isfinite(scales).all() or np.any(scales <= 0):
-        raise ValueError("scales must be two positive finite values")
+    from autorole.models.gas_validation_payloads import validation_scope
+    with validation_scope('receiver_scale_validation') as v:
+        scales = v.asarray('scales', scales, dtype=np.float64)
+        if (scales.shape != (2,) or not v.call('finite_all','all',v.call('finite','isfinite',scales))
+                or v.call('nonpositive_any','any',v.call('nonpositive','less_equal',scales,0))):
+            raise ValueError("scales must be two positive finite values")
     return scales
 
 
@@ -207,7 +210,8 @@ class CausalBeliefState(NullableClockOwner):
         self._reset("reset")
 
     def _reset(self, origin):
-        initial_codes = initial_probability_codes()
+        from autorole.models.gas_constructor_lifetimes import observe_constructor_array
+        initial_codes = observe_constructor_array('belief_initial_codes', 'initial_codes', initial_probability_codes())
         self._codes = initial_codes.copy()
         self._generation, self._valid, self._last_decision_tick = 0, False, None
         self._counts = empty_belief_counters()

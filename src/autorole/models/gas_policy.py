@@ -13,6 +13,7 @@ import numpy as np
 import hashlib
 
 from .gas_gate import encode_features, gate_action
+from .gas_validation_payloads import validation_scope
 from .gas_policy_accounting import add as _count, empty_policy_counters, logical_memory_record
 from .gas_buffers import RuntimeBufferTracker
 from .gas_caller_ownership import CallerOwnership, local_initialization_record, validate_ownership_backend
@@ -28,9 +29,10 @@ _CONTEXT = {"DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"}
 
 
 def _codes(q: object) -> np.ndarray:
-    q = np.asarray(q)
-    if q.ndim != 3 or q.shape[1:] != (9, 32) or q.dtype != np.int8 or q.shape[0] != 60 or np.any(q == -128):
-        raise ValueError("q must be frozen [60, 9, 32] int8 codes without -128")
+    with validation_scope('full_input_validation') as v:
+        q = v.asarray('codes', q)
+        if q.ndim != 3 or q.shape[1:] != (9, 32) or q.dtype != np.int8 or q.shape[0] != 60 or v.call('codes_any','any',v.call('codes_minus128','equal',q,-128)):
+            raise ValueError("q must be frozen [60, 9, 32] int8 codes without -128")
     return q
 
 
@@ -200,9 +202,10 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     current_q = next(row_iterator)
                 except StopIteration as exc:
                     raise ValueError("policy readout stream ended before required actor tick") from exc
-                current_q = np.asarray(current_q)
-                if current_q.shape != (9, 32) or current_q.dtype != np.int8 or np.any(current_q == -128):
-                    raise ValueError("streamed readout must be current [9, 32] int8 codes without -128")
+                with validation_scope('current_row_validation') as v:
+                    current_q = v.asarray('codes', current_q)
+                    if current_q.shape != (9, 32) or current_q.dtype != np.int8 or v.call('codes_any','any',v.call('codes_minus128','equal',current_q,-128)):
+                        raise ValueError("streamed readout must be current [9, 32] int8 codes without -128")
                 input_feature_digest.update(current_q.tobytes())
                 buffers.set_count("current_q_row", 1)
             branch, output, scale, sent = "cheap", None, cheap_scale, True

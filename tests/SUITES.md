@@ -7,6 +7,10 @@ tests/test_gas_cost_partition.py`. Full generated row/frontend/actor and retaine
 v5 partition checks are indexed as the member-adapter partition preflight;
 generated candidate layouts do not qualify native UCI251 data.
 
+Validation payload, independent replay and constructor-lifetime tests are in the
+same gas suite: `tests/test_gas_validation_payloads.py`,
+`tests/test_gas_validation_replay.py`, and `tests/test_gas_constructor_lifetimes.py`.
+
 The Makefile is the authoritative file-to-suite mapping. Every retained test belongs to exactly
 one layer; `tests/test_repository_hygiene.py` checks coverage and duplicate assignments.
 
