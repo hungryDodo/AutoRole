@@ -79,7 +79,7 @@ class GateExecution:
             workspace = _Workspace()
             from .gas_joined_payloads import active
             joined=active()
-            if joined is not None:joined.allocate('gate_workspace',ct.sizeof(workspace),'workspace')
+            if joined is not None:joined.allocate('gate_workspace',ct.sizeof(workspace),'workspace',source_ref=dict(record='gate_workspace',node=node))
             self._models.append(fixed); self._workspaces.append(workspace)
             prefix = f"model[{node}]"
             initialization_events.extend((
@@ -125,12 +125,12 @@ class GateExecution:
             raise ValueError("C gate requires exact uint8[10] probability codes")
         age = _integer(age, "age", 0, 0xffffffff); node = _integer(node, "node", 0, 8)
         tick = _integer(tick, "tick", 0, 0xffffffff)
-        observer = BridgeBufferObserver()
-        observer.event("read", "caller_cheap_accumulators_i32", 4 * LOGITS)
+        observer = BridgeBufferObserver(dict(record='gate_call', ordinal=len(self.calls), tick=tick, node=node))
+        observer.event("read", "caller_cheap_accumulators_i32", 4 * LOGITS,source_value=scores)
         cheap = np.copy(scores, order="C")
         observer.event("allocate", "gate_cheap_accumulators_i32", cheap.nbytes)
         observer.event("write", "gate_cheap_accumulators_i32", 4 * LOGITS)
-        observer.event("read", "caller_probability_codes_u8", LOGITS)
+        observer.event("read", "caller_probability_codes_u8", LOGITS,source_value=probabilities)
         probability = np.copy(probabilities, order="C")
         observer.event("allocate", "gate_probability_codes_u8", probability.nbytes)
         observer.event("write", "gate_probability_codes_u8", LOGITS)

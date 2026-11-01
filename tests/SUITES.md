@@ -20,6 +20,12 @@ and `tests/test_gas_validation_dataflow.py`. They bind unchanged typed accesses
 and finite source recipes; a balanced owner ledger alone does not establish
 source-complete peak coverage.
 
+`tests/test_gas_joined_row_owners.py` checks external-row lifetime recipes;
+`tests/test_gas_owner_sources.py` checks opt-in source identity, exact borrowed
+decoder/packet owners, and refusal to invent identity for equal cloned values.
+Source-owned report qualification also authenticates prior generated evidence
+through its frozen Git index; it does not admit native data or physical memory.
+
 The Makefile is the authoritative file-to-suite mapping. Every retained test belongs to exactly
 one layer; `tests/test_repository_hygiene.py` checks coverage and duplicate assignments.
 

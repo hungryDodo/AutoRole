@@ -757,6 +757,17 @@ conditions. A balanced timeline can still accept a recomputed external-domain
 relabeling; complete peak/full17 admission requires an independent expected-owner
 bijection and lifetime-order checks. Generated layouts do not admit native data.
 
+Optional source witnesses now attach namespace/call identities to concrete
+global owners and resolve ndarray-base/byte identities for borrowed reads.
+The source-owned verifier authenticates a generated execution through the
+frozen Git index, binds source order and validation/checkpoint intervals,
+checks exact producer aliases and weak/audit-transfer last use, and validates
+the parser/adapter row lifetime recipe against original bytes. The resulting
+deployment/workspace peak is a union of unique named owners. Separate source
+marker copies and offline evaluator peaks remain partial. Full logical cost
+qualification applies only to actually checked source-witness-v2 units; old
+source-v1 records keep their incomplete status. No physical RAM claim follows.
+
 ## Deferred simulator visualization
 
 The planned demonstration is a client of the real simulator, not a second execution model. A

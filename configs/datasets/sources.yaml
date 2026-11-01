@@ -1,4 +1,16 @@
 research_sources:
+  gas_owner_source_746:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_owner_source_bijection_preflight_v1/result.json
+    status: PARTIAL_SOURCE_OWNER_V2_QUALIFICATION_THREE_DECLARED_DEPLOYMENT_COST_CASES_FULL30_NATIVE_PENDING
+    scope: Three generated source-v2 deployment-cost cases; full30/native pending
+    focused_checks: 108
+    cost_coverage: THREE_DECLARED17AXIS_CASES_ONLY
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: OWNER746_frozen62c3ba03_108focusedchecksPASS_30sourcev1_actualjoins_3seeds10modes_all744core_and740actorfields_exact_butNOTv2qualified;3freshsourcev2_seed0_PRESTIMULUS_FULL_LOCAL_CACHE_HELD_CONTEXT_H8_full_declared_deployment17axis_cases_PASS_authenticatedGit744_reference_sourceowner_bijection_order_intervals_exactaliases_borrowedpointers_andweak_auditlastuse_withsame744core;7coordinated_namespace_return_release_Vstorage_same80Bprediction_alias_andmissingconsumer_owner_rejectionsPASS_notstalehashonly;source_marker_copy_and_offlineevaluator_peaks_separate_partial_notphysicalRAM;sourcev2_full30qualification_PENDING_notallseedsvalidated;initialaudittransfer_perarrayclock_assumption_RED_fixedactual3arraybatch_order_failedrunretained;rootexclusive_locked746serialPASS_prior731743745deviations_preserved;0sourceHTTP0native0fits0CONFdecode_no_scientific_efficacy_novelty_orpaperadmission_GoalACTIVE.
+    next: Complete fresh source-witness-v2 qualification for all3seeds10modes with authenticated744 anchors, strict row recipes, source-order/checkpoint/validation intervals, exact same-size producer aliases, borrowed-read identities, and weak/audit-transfer last use. Only seed0 PRESTIMULUS_FULL/LOCAL_CACHE/HELD_CONTEXT_H8 currently pass the v3 declared deployment17axis report; do not upgrade the30initial source-v1 records or assume the remaining27v2 cases pass. Retain separate source-marker and offline-evaluator peak limitations. Preserve every oldreport and731743745deviation; all future numerical stages exclusive-root-locked. Then progress native UCI251 complete catalogue/schema/all72/timestamps/tail/EOFCRC/flatrowlookahead before the frozen scientific pilot. No thirdGET/endpoint/retry/cachecleanup/CONFdecode; preserve50badscience,strongcontrols,sealedCONF. FullpublicationGoal ACTIVE_UNMET.
   gas_joined_domain_binding_745:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_joined_domain_binding_preflight_v1/result.json

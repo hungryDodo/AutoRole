@@ -17,7 +17,10 @@ class _Observed:
         call_ordinal = len(self._owner.calls)
         self._owner.return_observer.checkpoint("before_kernel", kind=self._kind, node=self._node,
                                                call_ordinal=call_ordinal)
-        before = self._runner.counters; out = self._runner.infer(q); after = self._runner.counters
+        from .gas_joined_payloads import source_scope
+        before = self._runner.counters
+        with source_scope('kernel_call', ordinal=call_ordinal, kind=self._kind, node=self._node): out = self._runner.infer(q)
+        after = self._runner.counters
         output_sha256 = hashlib.sha256(out.tobytes()).hexdigest()
         call = {"ordinal": call_ordinal, "kind": self._kind, "node": self._node,
             "input_sha256": hashlib.sha256(q.tobytes()).hexdigest(), "output_sha256": output_sha256,
@@ -45,7 +48,9 @@ class KernelExecution:
     def affine(self, model, node): return self._make("affine", model, node)
     def mlp(self, model, node): return self._make("mlp", model, node)
     def _make(self, kind, model, node):
-        runner = getattr(self.library, kind)(model, observe_payload=True) if self.observe_payload else getattr(self.library, kind)(model)
+        from .gas_joined_payloads import source_scope
+        with source_scope('kernel_setup', kind=kind, node=node):
+            runner = getattr(self.library, kind)(model, observe_payload=True) if self.observe_payload else getattr(self.library, kind)(model)
         self.instances.append((kind, node, runner)); return _Observed(runner, self, kind, node)
     def record(self, digest):
         self.library.ensure_unchanged(); path = Path(self.library.path); cdll = self.library._cdll

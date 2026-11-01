@@ -18,6 +18,9 @@ class ConstructorLifetimes:
         copied = source is None or array is not source
         raw = array.tobytes()
         token = len(self.bindings)
+        from .gas_joined_payloads import active
+        joined=active()
+        if joined is not None:joined.bind_array_source(array,dict(record='constructor',token=token))
         entry = dict(token=token, site=site, field=field, bytes=array.nbytes, dtype=array.dtype.str,
                      shape=list(array.shape), sha256=hashlib.sha256(raw).hexdigest(), hex=raw.hex(),
                      aliases_source=not copied, added_traffic_bytes=0)
@@ -27,6 +30,7 @@ class ConstructorLifetimes:
             self.events.append(dict(operation='observe', token=token, bytes=array.nbytes))
             def release(_):
                 size = self.live.pop(token)
+                if joined is not None and joined.sources is not None:joined.sources.release(dict(record='constructor',token=token))
                 self.events.append(dict(operation='weak_release', token=token, bytes=size))
             self._references.append(weakref.ref(array, release))
 

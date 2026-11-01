@@ -59,14 +59,18 @@ class CallerOwnership:
     def array(self, value, component, *, tick, node):
         from .gas_joined_payloads import active
         joined=active()
-        if joined is not None:joined.caller('array',value=value,role=component)
+        if joined is not None:
+            joined.caller('array',value=value,role=component)
+            joined.bind_array_source(value,dict(record='caller',ordinal=len(self.events),field=component))
         token = f'{component}:{tick}:{node}'
         if token in self._arrays:
             raise RuntimeError('duplicate caller copy')
         identity = dict(token=token, component=component, tick=tick, node=node,
                         **array_identity(value))
+        source_ref=dict(record='caller',ordinal=len(self.events),field=component)
         def released(_):
             self._arrays.pop(token)
+            if joined is not None and joined.sources is not None:joined.sources.release(source_ref,caller_release_ordinal=len(self.events))
             self._event('weak_release', **identity)
         self._arrays[token] = (weakref.ref(value, released), identity)
         self._event('array', **identity)
@@ -87,7 +91,9 @@ class CallerOwnership:
     def packet(self, operation, payload, *, kind, tick, node=None):
         from .gas_joined_payloads import active
         joined=active()
-        if joined is not None:joined.caller('packet',operation=operation,payload=payload,kind=kind)
+        if joined is not None:
+            joined.caller('packet',operation=operation,payload=payload,kind=kind)
+            joined.bind_bytes_source(payload,dict(record='caller',ordinal=len(self.events),field=kind))
         identity = dict(kind=kind, tick=tick, node=node, bytes=len(payload),
                         sha256=hashlib.sha256(payload).hexdigest())
         if operation == 'acquire':
@@ -105,7 +111,10 @@ class CallerOwnership:
     def prediction(self, operation, fused, *, tick):
         from .gas_joined_payloads import active
         joined=active()
-        if joined is not None:joined.caller('prediction',operation=operation,fused=fused)
+        if joined is not None:
+            joined.caller('prediction',operation=operation,fused=fused)
+            for field in('mean_logits','probabilities','probability_codes'):
+                joined.bind_array_source(fused[field],dict(record='caller',ordinal=len(self.events),field=field))
         identity = {name: array_identity(fused[name]) for name in
                     ('mean_logits', 'probabilities', 'probability_codes')}
         if operation == 'acquire':

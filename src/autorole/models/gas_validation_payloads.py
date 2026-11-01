@@ -126,7 +126,8 @@ class ValidationPayloadObserver:
         self._token = None
 
     def _owner(self, array, produced):
-        from .gas_joined_payloads import watch_array
+        from .gas_joined_payloads import watch_array,active
+        joined=active()
         watch_array(array,'validation_payload','audit_runtime',produced=produced)
         base = array
         while isinstance(base.base, np.ndarray):
@@ -144,6 +145,7 @@ class ValidationPayloadObserver:
         self._owned_peak = max(self._owned_peak, sum(v['bytes'] for v in self._live.values() if v['ownership']=='produced'))
         def release(_):
             live = self._live.pop(token)
+            if joined is not None and joined.sources is not None:joined.sources.release(dict(record='validation_storage',token=token),point=self._point)
             self.storage_events.append(dict(operation='weak_release', point=self._point, **live))
         self._owners[key] = (weakref.ref(base, release), token)
         return token
@@ -152,6 +154,9 @@ class ValidationPayloadObserver:
         result = _value(value)
         if isinstance(value, np.ndarray):
             result['storage_token'] = self._owner(value, produced)
+            from .gas_joined_payloads import active
+            joined=active()
+            if joined is not None:joined.bind_array_source(value,dict(record='validation_storage',token=result['storage_token']))
         return result
 
     def record(self):

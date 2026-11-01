@@ -10,7 +10,7 @@ class ReceiverBufferObserver:
     """One accepted fusion's ordered typed-payload lifetime."""
     def __init__(self, decision_tick: int, active_nodes):
         from autorole.models.gas_joined_payloads import namespace
-        self._joined_owner=namespace('receiver')
+        self._joined_owner=namespace('receiver',source_ref=dict(record='receiver_fusion',decision_tick=int(decision_tick)))
         self._decision_tick = int(decision_tick)
         self._active_nodes = [int(node) for node in active_nodes]
         self._live: dict[str, int] = {}

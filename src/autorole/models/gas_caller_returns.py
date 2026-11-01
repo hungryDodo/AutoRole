@@ -48,6 +48,7 @@ class ReturnBufferObserver:
         from .gas_joined_payloads import active
         joined=active()
         if joined is not None:joined.adopt_array(output,'model_output','returned_output_i32')
+        if joined is not None:joined.bind_array_source(output,dict(record='kernel_return',ordinal=call_ordinal))
         if not isinstance(output, np.ndarray) or output.shape != (10,) or output.dtype != np.int32:
             raise RuntimeError("observed kernel return must be exact int32[10]")
         token = f"{kind}:{node}:{call_ordinal}"
@@ -62,6 +63,7 @@ class ReturnBufferObserver:
                      output_sha256: str = output_sha256, observer_ref: weakref.ReferenceType[ReturnBufferObserver] = observer_ref) -> None:
             observer = observer_ref()
             if observer is not None:
+                if joined is not None and joined.sources is not None:joined.sources.release(dict(record='kernel_return',ordinal=call_ordinal))
                 observer._refs.pop(token, None)
                 observer._append({"event": "release", "token": token, "kind": kind, "node": node,
                                   "call_ordinal": call_ordinal, "output_sha256": output_sha256, "bytes": 40})

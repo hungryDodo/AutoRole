@@ -26,9 +26,9 @@ def _identity(value):
 
 
 class _Observer:
-    def __init__(self):
+    def __init__(self, source_ref=None):
         from .gas_joined_payloads import namespace
-        self._joined_owner=namespace('cache_l1')
+        self._joined_owner=namespace('cache_l1',source_ref=source_ref)
         self.events, self._live, self._refs = [], {}, []
         self.reads = self.writes = self.peak = 0
 
@@ -52,6 +52,8 @@ class _Observer:
     def watch(self, field, value):
         identity = _identity(value)
         def released(_):
+            from .gas_joined_payloads import source_buffer_weak_release
+            source_buffer_weak_release(self._joined_owner,field,identity['bytes'])
             if self._live.pop(field, None) != identity['bytes']:
                 raise RuntimeError('invalid weak L1 release')
             self.events.append(dict(ordinal=len(self.events), operation='release', field=field,
@@ -59,10 +61,10 @@ class _Observer:
         self._refs.append(weakref.ref(value, released))
 
 
-def observe_cache_l1(current, previous):
+def observe_cache_l1(current, previous, *, source_ref=None):
     """Evaluate the actor's exact L1 expression and retain a source-site record."""
     current, previous = _array(current, "current"), _array(previous, "previous")
-    observer = _Observer()
+    observer = _Observer(source_ref)
     observer.event("read", "current_i8_borrowed", current, borrowed=True)
     current_i16 = current.astype(np.int16)
     observer.event("allocate", "current_i16", current_i16); observer.event("write", "current_i16", current_i16); observer.watch("current_i16", current_i16)

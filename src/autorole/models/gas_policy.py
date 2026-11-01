@@ -225,7 +225,7 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                            local_cache_l1_abs_sign_comparisons=32, local_cache_l1_reduction_adds=32)
                     if observe_finite_payloads:
                         from .gas_cache_l1 import observe_cache_l1
-                        delta, l1 = observe_cache_l1(current_q[node], cache_input[node])
+                        delta, l1 = observe_cache_l1(current_q[node], cache_input[node], source_ref=dict(record='cache_l1', ordinal=len(l1_calls), tick=tick, node=node))
                         l1_calls.append(dict(tick=tick, node=node, runtime_components=buffers.live_payloads(), record=l1))
                     else:
                         delta = int(np.abs(current_q[node].astype(np.int16) - cache_input[node].astype(np.int16)).sum())
