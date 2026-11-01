@@ -107,6 +107,7 @@ def validate_buffer_sources(sidecar,legacy,*,clock_events):
                 if field in live and token!=live[field]:_fail('read/write source owner swap')
                 if token is not None:
                     if token not in allocations or allocations[token][0]>before or releases.get(token,10**30)<=before:_fail('read/write outside lifetime')
+                    if allocations[token][1]['bytes']<size:_fail('read/write exceeds concrete owner capacity')
                     last_use[str(token)]=max(last_use.get(str(token),0),before)
             else:_fail('unknown source operation')
         if kind=='setup':

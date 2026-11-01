@@ -768,6 +768,13 @@ marker copies and offline evaluator peaks remain partial. Full logical cost
 qualification applies only to actually checked source-witness-v2 units; old
 source-v1 records keep their incomplete status. No physical RAM claim follows.
 
+All thirty frozen generated width-92 seed/mode units now pass source-v2 owner
+and declared deployment-cost qualification. These are deterministic software
+qualification cases, not independent native trials or an efficacy result.
+Persistent L1 and receiver/model size-only reads must keep their explicit
+unobserved persistent identity; they cannot claim a live transient owner.
+Concrete read/write identities must also cover the declared byte capacity.
+
 ## Deferred simulator visualization
 
 The planned demonstration is a client of the real simulator, not a second execution model. A

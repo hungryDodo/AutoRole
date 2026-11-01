@@ -26,6 +26,10 @@ decoder/packet owners, and refusal to invent identity for equal cloned values.
 Source-owned report qualification also authenticates prior generated evidence
 through its frozen Git index; it does not admit native data or physical memory.
 
+The owner-source suite also rejects assigning transient identities to persistent
+L1/receiver reads. Full generated qualification and coordinated tamper cases are
+retained in the experiment index; earlier source protocols remain immutable.
+
 The Makefile is the authoritative file-to-suite mapping. Every retained test belongs to exactly
 one layer; `tests/test_repository_hygiene.py` checks coverage and duplicate assignments.
 

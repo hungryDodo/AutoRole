@@ -44,3 +44,22 @@ def test_equal_cloned_values_do_not_fabricate_borrowed_owner_identity():
 @pytest.mark.parametrize('value',[1,None,'yes'])
 def test_source_observation_switch_is_strict_boolean(value):
     with pytest.raises(ValueError):JoinedPayloadTimeline(observe_sources=value)
+
+
+@pytest.mark.parametrize('record,field',[
+    ('cache_l1','previous_i8_borrowed'),
+    ('receiver_fusion','cache_acc_i32'),
+    ('receiver_fusion','cache_branch_u8'),
+    ('receiver_fusion','branch_scales_f64'),
+])
+@pytest.mark.parametrize('token',[None,17])
+def test_persistent_size_reads_cannot_claim_transient_owner(record,field,token):
+    from autorole.models.gas_owner_source_validation import _borrowed_reads
+    legacy={'execution_buffers':{'wire':{'calls':[]},'kernel':{'calls':[]},'kernel_action_schedule':[]},
+            'ownership_execution':{'caller':{'events':[]}}}
+    source={'record':record,'ordinal':0,'tick':21,'node':0}
+    sidecar={'namespaces':[{'identity':'scope','source':source}],
+             'buffer_events':[{'namespace':'scope','operation':'read','field':field,'token':token}]}
+    if token is None:_borrowed_reads(sidecar,legacy,{}, {})
+    else:
+        with pytest.raises(ValueError,match='persistent'):_borrowed_reads(sidecar,legacy,{}, {})

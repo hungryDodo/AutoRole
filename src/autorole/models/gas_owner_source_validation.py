@@ -52,7 +52,11 @@ def _borrowed_reads(sidecar,legacy,buffers,bindings):
                 wanted=copied(source['tick'],source['node'],component);required=True
         elif source['record']=='cache_l1':
             if name=='current_i8_borrowed':wanted=bindings[marker(dict(record='actor_row',tick=source['tick']))]['token'];required=True
-            elif name=='previous_i8_borrowed':persistent+=1
+            elif name=='previous_i8_borrowed':
+                if event['token']is not None:_fail('persistent cache read aliases transient owner')
+                persistent+=1
+        elif source['record']=='receiver_fusion'and name in{'cache_acc_i32','cache_branch_u8','branch_scales_f64'}:
+            if event['token']is not None:_fail('persistent receiver/model read aliases transient owner')
         if required:
             if event['token']!=wanted:_fail('borrowed read exact producer differs')
             count+=1

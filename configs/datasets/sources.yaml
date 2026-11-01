@@ -1,4 +1,16 @@
 research_sources:
+  gas_owner_full30_747:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_owner_v2_full_qualification_v1/result.json
+    status: ALL30_GENERATED_SOURCE_V2_DECLARED_DEPLOYMENT_COSTS_QUALIFIED_NATIVE_SCIENCE_PENDING
+    scope: All30 generated width92 source-v2 declared deployment vectors; native/science unadmitted
+    focused_checks: 116
+    cost_coverage: ALL30_DECLARED17AXIS_GENERATED_DEPLOYMENT_ONLY
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: FULL747_frozen003ea765_116focusedchecksPASS_30freshsourcev2_3seeds10modes_all744core_740actorfields_exact;30authenticated17_declared_deployment_axis_reportsPASS_sourceowner_bijection_order_intervals_exactaliases_borrowedpointers_rowrecipe_weak_auditlastuse;fourpersistent_L1_receiver_cacheacc_cachebranch_scales_transienttag_REDaccepted_thenrejected_withcoreandcostvaluesunchanged;7coordinatednamespace_return_Vstorage_same80Bprediction_oromission_rejectionsPASS;three746packets_andreports_exact_unchanged;30x17generatedcostCSV_hasfield_unit_direction_sourcebindings_notnativeorindependentpopulationtrials;source_marker_and_offlineevaluator_peaks_partial_outside_declared_deploymentscope;rootlockedserial747PASS_prior731743745deviations_preserved;0HTTP0native0fits0CONFdecode_no_physical_or_scientific_efficacy_novelty_confirmation_orpaperadmission_GoalACTIVE.
+    next: 'Advance native-source instrumentation now that all30 generated width92 source-v2 deployment cost cases are qualified: design and falsify a lazy flat-row boundary/lookahead adapter with all72-channel/time validation, consumed-versus-retained boundary separation and explicit tail/EOF/CRC completion; generated success never admits native schema. Then execute the frozen50bad scientific pilot only after verifiedcompleteUCI251 source/FIT admission. Both authorized transfers are terminal (read timeout then incomplete chunked stream; partial error bytes retained), no strong remote resume validator is stored, and no thirdGET/endpoint/retry/cachecleanup/CONFdecode is authorized. Any future transfer needs a concrete reviewed identity/budget design and new owner authority, or an already complete archive path. Do not repeat cost qualification absent new failures. Preserve strongcontrols, sealedCONF, oldreports and731743745deviations; fullpublicationGoal ACTIVE_UNMET.'
   gas_owner_source_746:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_owner_source_bijection_preflight_v1/result.json
