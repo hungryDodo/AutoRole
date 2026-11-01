@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from .gas_gate import FEATURES, LOGITS, _I32, _integer, _model
+from .gas_initialization import append_group, event, record
 from .gas_kernel_buffers import BridgeBufferObserver
 from .gas_policy_accounting import add as _count
 
@@ -31,6 +32,15 @@ class _Workspace(ct.Structure):
 class _Traffic(ct.Structure):
     _fields_ = [(name, ct.c_uint64) for name in ("model_read_bytes", "input_read_bytes",
                 "workspace_read_bytes", "workspace_write_bytes", "output_write_bytes")]
+
+
+def _logical_model_snapshot(model: _Model) -> np.ndarray:
+    """Actual 42 logical field bytes, deliberately excluding ctypes padding."""
+    return np.frombuffer(
+        np.ctypeslib.as_array(model.weights).tobytes()
+        + np.asarray((model.bias, model.fit_max_abs_accumulator, model.threshold), dtype="<i4").tobytes(),
+        dtype=np.uint8,
+    )
 
 
 _SYMBOLS = ("gas_gate_execute_observed", "gas_gate_model_sizeof", "gas_gate_workspace_sizeof",
@@ -59,11 +69,31 @@ class GateExecution:
         library.ensure_unchanged()
         self.library, self.mode, self.calls = library, mode, []
         self._models, self._workspaces = [], []
-        for _ in range(9):
+        self._initialization_groups = []
+        initialization_events = []
+        for node in range(9):
             fixed = _Model()
+            zero_snapshot = _logical_model_snapshot(fixed)
             ct.memmove(ct.addressof(fixed.weights), np.ascontiguousarray(weights).ctypes.data, FEATURES)
             fixed.bias, fixed.fit_max_abs_accumulator, fixed.threshold = bias, fit_maximum, threshold
-            self._models.append(fixed); self._workspaces.append(_Workspace())
+            workspace = _Workspace()
+            self._models.append(fixed); self._workspaces.append(workspace)
+            prefix = f"model[{node}]"
+            initialization_events.extend((
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"{prefix}.logical_fields", "write", dtype="<u1", shape=(42,), value=zero_snapshot),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", "model_binding.weights_i8", "read", dtype="<i1", shape=(FEATURES,), value=weights),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"{prefix}.weights_i8", "write", dtype="<i1", shape=(FEATURES,), value=np.ctypeslib.as_array(fixed.weights)),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", "model_binding.bias_i32", "read", dtype="<i4", shape=(), value=bias),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"{prefix}.bias_i32", "write", dtype="<i4", shape=(), value=fixed.bias),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", "model_binding.fit_max_abs_accumulator_i32", "read", dtype="<i4", shape=(), value=fit_maximum),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"{prefix}.fit_max_abs_accumulator_i32", "write", dtype="<i4", shape=(), value=fixed.fit_max_abs_accumulator),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", "model_binding.threshold_i32", "read", dtype="<i4", shape=(), value=threshold),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"{prefix}.threshold_i32", "write", dtype="<i4", shape=(), value=fixed.threshold),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"workspace[{node}].features", "write", dtype="<i1", shape=(FEATURES,), value=np.ctypeslib.as_array(workspace.features)),
+                event("src/autorole/models/gas_gate_execution.py", "GateExecution.__init__", f"{prefix}.ctypes_abi", "capacity", dtype="ctypes_abi", shape=(44,), byte_count=ct.sizeof(_Model)),
+            ))
+        append_group(self._initialization_groups, "GateExecution", "constructor", 0,
+                     initialization_events)
         self.model_binding = {"weights_i8": [int(value) for value in weights],
                               "weights_sha256": hashlib.sha256(weights.tobytes()).hexdigest(),
                               "bias": bias, "fit_max_abs_accumulator": fit_maximum, "threshold": threshold}
@@ -141,6 +171,9 @@ class GateExecution:
                 "reserved_workspace_bytes_total": 9 * sizes["gas_gate_workspace_sizeof"],
                 "scope": "successful concrete C gate calls, explicit C source-value payload accesses, named bridge copies and nine caller workspaces",
                 "excludes": "constructor/Python model validation, scalar age/node/tick arguments, logical counters, telemetry, Python/NumPy/ctypes internals, compiler stack and physical RAM"}
+
+    def initialization_record(self):
+        return record("GateExecution", self._initialization_groups)
 
 
 def make_gate_execution(library: object, model: Mapping[str, object], threshold: object, mode: object) -> GateExecution | None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from .gas_frontend import CHANNELS, I64_MAX, provider_kohm_to_microkohm, quantize_ratio
+from autorole.models.gas_initialization import append_group, event, record
 
 
 _COUNTERS = (
@@ -45,6 +46,18 @@ class GasStreamingFrontend:
         self._raw_tail = []
         self._codes = []
         self._baseline_ready = False
+        self._initialization_groups = []
+        append_group(self._initialization_groups, "GasStreamingFrontend", "constructor", 0, (
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "current_sums_i64", "write", dtype="<i8", shape=(CHANNELS,), value=self._current_sum),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "current_count_u16", "write", dtype="<u2", shape=(), value=self._current_count),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "baseline_sums_i64", "write", dtype="<i8", shape=(CHANNELS,), value=self._baseline_sum),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "baseline_count_u16", "write", dtype="<u2", shape=(), value=self._baseline_count),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "raw_tail_four_bins", "capacity", dtype="<i8/u2", shape=(4,), byte_count=264),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "feature_history_i8", "capacity", dtype="<i1", shape=(4, CHANNELS), byte_count=32),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "second_u8", "write", dtype="<u1", shape=(), value=self._second),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "baseline_ready_u8", "write", dtype="<u1", shape=(), value=self._baseline_ready),
+            event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "emit_prestimulus_u8", "write", dtype="<u1", shape=(), value=self._emit_prestimulus),
+        ))
         accounting = self.state_accounting()
         self._counter["logical_state_bytes"] = accounting["peak_declared_array_bytes"]
         self._counter["raw_tail_reserved_bytes"] = accounting["fixed_ring_capacity_bytes"]
@@ -70,6 +83,9 @@ class GasStreamingFrontend:
     @property
     def second(self):
         return self._second
+
+    def initialization_record(self):
+        return record("GasStreamingFrontend", self._initialization_groups)
 
     def consume_sample(self, resistance_tokens):
         self._counter["control_scalar_reads_bytes"] += 1

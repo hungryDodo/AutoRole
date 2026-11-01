@@ -7,6 +7,7 @@ from collections.abc import Mapping
 import numpy as np
 
 from .gas_buffers import RuntimeBufferTracker
+from .gas_caller_ownership import CallerOwnership, local_initialization_record, validate_ownership_backend
 from .gas_policy import _instrumentation, _kernel_cost, _wire
 from .gas_policy_accounting import empty_policy_counters, logical_memory_record
 from .int8_incremental import IncrementalMLP
@@ -55,7 +56,8 @@ def prestimulus_training_rows(q20_by_trial: object, labels: object) -> dict[str,
 
 
 def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
-                              instrumentation: Mapping[str, int] | None = None, kernel_library=None) -> dict[str, object]:
+                              instrumentation: Mapping[str, int] | None = None, kernel_library=None,
+                              observe_ownership: bool = False) -> dict[str, object]:
     """Run the fixed t20 full branch, then reuse its one fused prediction.
 
     ``full_model`` is supplied by the caller as the separately trained
@@ -63,6 +65,10 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     early-policy model.
     """
     validate_kernel_library(kernel_library); validate_prestimulus_model(full_model)
+    if type(observe_ownership) is not bool or (observe_ownership and kernel_library is None):
+        raise ValueError('ownership observation requires concrete kernels')
+    if observe_ownership: validate_ownership_backend(kernel_library, _MODE)
+    caller = CallerOwnership() if observe_ownership else None
     q = _q20(q20)
     digest = hashlib.sha256(q.tobytes()).hexdigest()
     wire = _wire()
@@ -82,16 +88,26 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     reports, actions = [], []
     for node, kernel in enumerate(full):
         output = kernel.infer(q[node])
+        if caller is not None:
+            caller.phase('mlp', tick=20, node=node, runtime=buffers,
+                         transient_bytes=execution.calls[-1]['bridge_buffers']['peak_payload_bytes'])
         if execution is not None:
             execution.return_observer.checkpoint("score_encode", tick=20, node=node)
         packet = wire.encode_score(20, node, 1, output, **wire_options)
+        if caller is not None:
+            caller.phase('encode_score', tick=20, node=node, runtime=buffers, transient_bytes=86)
+            caller.packet('acquire', packet, kind='score', tick=20, node=node)
         del output
         buffers.set_count("retained_score_packets", 1)
         if execution is not None:
             execution.return_observer.checkpoint("receiver_ingest", tick=20, node=node)
         receiver.ingest(packet, 20)
+        if caller is not None:
+            caller.phase('receiver_ingest', tick=20, node=node, runtime=buffers, transient_bytes=40)
         buffers.set_count("retained_score_packets", 0)
         reports.append(packet)
+        if caller is not None: caller.packet('audit_transfer', packet, kind='score', tick=20, node=node)
+        del packet
         actions.append({"active": True, "branch": "full", "full": True, "cheap": False, "gain": None})
         cost["score_messages"] += 1; cost["score_tx_application_bytes"] += 46; cost["score_rx_application_bytes"] += 46
     # The t20 q payload has no later consumer.  Audit report retention is
@@ -101,6 +117,10 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     if execution is not None:
         execution.return_observer.checkpoint("receiver_fuse", tick=20)
     fused = receiver.fuse(decision_tick=20, required_current_nodes=tuple(range(9)))
+    if caller is not None:
+        caller.phase('receiver_fuse', tick=20, runtime=buffers,
+                     transient_bytes=receiver.buffer_execution_record()['fusions'][-1]['peak_payload_bytes'])
+        caller.prediction('acquire', fused, tick=20)
     buffers.set_count("receiver_prediction", 1); buffers.alias("held_prediction", "receiver_prediction")
     initialization = {"tick": 20, "contexts": [dict(audit_context) for _ in range(9)], "actions": actions,
                       "score_messages": reports, "feedback_message": None, "report_count": 9,
@@ -114,8 +134,10 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
                       "score_messages": [], "feedback_message": None, "report_count": 0,
                       "receiver_prediction": fused})
         if tick == 80:
+            if caller is not None: caller.prediction('audit_transfer', fused, tick=80)
             buffers.release_alias("held_prediction"); buffers.set_count("receiver_prediction", 0)
         buffers.end_tick()
+    del fused
     result = {"mode": _MODE, "selected_static_node": None, "input_feature_sha256": digest,
             "initialization": initialization, "ticks": ticks,
             "kernel_counters": {"cheap": _kernel_cost([]), "full": _kernel_cost(full)},
@@ -136,6 +158,11 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
         if setup is not None: result["kernel_setup_execution_record"] = setup
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=_MODE, input_feature_sha256=digest)
+    if caller is not None:
+        result['ownership_execution_record'] = dict(
+            schema='autorole.gas-constructor-caller.v1', mode=_MODE, input_feature_sha256=digest,
+            caller=caller.record(mode=_MODE, digest=digest), receiver=receiver.initialization_record(),
+            beliefs=[], gate=None, local_policy=local_initialization_record(_MODE, None, None, None, None), frontends=None)
     return result
 
 

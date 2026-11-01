@@ -1,4 +1,16 @@
 research_sources:
+  gas_constructor_caller_739:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_constructor_caller_preflight_v1/result.json
+    status: SOURCEFREE_ACTUAL_INITIALIZATION_CALLER_OWNERSHIP_VERIFIED_FINITE_GAPS_REMAIN
+    scope: Generated actual initialization, caller weak arrays/production transfers and coexisting named phases only
+    focused_checks: 213
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: OWN739_frozen9a1593be_213disjointchecksPASS_3generatedseeds10modes30actualreports_all737commontraces_andpriorCv5_oldv4exact. Actualsourceinitialization_RW63195B_plus64800B_newcaller_destwrites_6075weakarraycopies;246frontends_54beliefs_81gates_modebound. Emptyring_historycapacity_notwrites_logical42Bgatemodelvs44BABI;nullableclocks_unresolved. Productionpacket_predictionlocals_endafter_audittransfer_notphysicaldeallocation;heldaliases_t80_H1t81_delivered. Callercontext_coexistence_mergesactualkernel_gate_codec_receiverphases_withdeduplicatedoutputs;existingbeliefcopywrites_notdoublecounted;compiledborrowedcontextactualdifference_preserved. Independentcriticalpreflightfinding_fixed_failbefore_source_values_for_missingpayload_setup_gatecapabilities. 15logicalaxescomplete_twofullbufferaxesINCOMPLETE_constructor_transient_validation_L1_parser_partition_pending. 0HTTP0native0fits0optimizer0CONFdecode_no_newmethod_orpaper_FullGoalACTIVE.
+    next: 'Close the remaining finite payload obligations rather than counting the interpreter: observe concrete LOCAL_CACHE widening/absolute/reduction and boundary-validation arrays; justify and execute a compatible finite deployed clock/parser representation, retaining737raw/audit totals and historical incomplete reports. Reuse739actual initialization, weak caller copies and phase-local production ownership; require missing/tamper rejection and an evidence-driven success case before any full17axis label. Preserve50bad scientific protocol, all strong controls and sealedconfirmation. Complete UCI251 archive/catalogue still independently unavailable; two downloads terminal/consumed, no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Nativequality novelty freshconfirmation and fullpublicationGoal ACTIVE_UNMET; preserve731resource deviation.'
   gas_cost_domain_738:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_cost_domain_readiness_v1/result.json

@@ -129,6 +129,7 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
                 execution.return_observer.checkpoint("receiver_ingest", tick=tick, node=node)
             receiver.ingest(packet, tick)
             reports.append(packet)
+            del packet
             buffers.set_count("retained_score_packets", 0)
             actions.append({"active": True, "branch": "full" if refine else "cheap",
                             "full": bool(refine), "cheap": True, "gain": int(gain)})
@@ -152,6 +153,7 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
         ticks.append({"tick": tick, "contexts": contexts, "actions": actions,
                       "score_messages": reports, "feedback_message": feedback,
                       "report_count": 9, "receiver_prediction": fused})
+        del fused, feedback
         buffers.set_count("receiver_prediction", 0)
         buffers.end_tick()
     if pending is not None:

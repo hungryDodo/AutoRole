@@ -15,6 +15,7 @@ import hashlib
 from .gas_gate import encode_features, gate_action
 from .gas_policy_accounting import add as _count, empty_policy_counters, logical_memory_record
 from .gas_buffers import RuntimeBufferTracker
+from .gas_caller_ownership import CallerOwnership, local_initialization_record, validate_ownership_backend
 from .int8_incremental import IncrementalAffine, IncrementalMLP
 from .gas_kernel_execution import KernelExecution, validate_kernel_library
 from .gas_gate_execution import make_gate_execution
@@ -84,20 +85,23 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                    mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                    local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                    static_node: int | None = None, cache_threshold: int | None = None,
-                   instrumentation: Mapping[str, int] | None = None, kernel_library=None) -> dict[str, object]:
+                   instrumentation: Mapping[str, int] | None = None, kernel_library=None,
+                   observe_ownership: bool = False) -> dict[str, object]:
     """Roll the frozen actor from its historical validated ndarray input."""
     return _rollout_policy_rows(iter(_codes(q)), cheap_model, full_model, mode=mode,
                                 gate_model=gate_model, threshold=threshold,
                                 local_gate_model=local_gate_model, local_threshold=local_threshold,
                                 static_node=static_node, cache_threshold=cache_threshold,
-                                instrumentation=instrumentation, kernel_library=kernel_library)
+                                instrumentation=instrumentation, kernel_library=kernel_library,
+                                observe_ownership=observe_ownership)
 
 
 def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_model: Mapping[str, object], *,
                          mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                          local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                          static_node: int | None = None, cache_threshold: int | None = None,
-                         instrumentation: Mapping[str, int] | None = None, kernel_library=None) -> dict[str, object]:
+                         instrumentation: Mapping[str, int] | None = None, kernel_library=None,
+                         observe_ownership: bool = False) -> dict[str, object]:
     """Roll one 60-tick, nine-node trial under a named frozen control.
 
     Reports/actions are retained per node and tick.  `contexts[t,n]` is always
@@ -106,6 +110,10 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     separate module; this trace explicitly leaves it pending.
     """
     validate_kernel_library(kernel_library)
+    if type(observe_ownership) is not bool or (observe_ownership and kernel_library is None):
+        raise ValueError("ownership observation requires a concrete kernel library")
+    if observe_ownership: validate_ownership_backend(kernel_library, mode)
+    caller = CallerOwnership() if observe_ownership else None
     if mode not in _MODES: raise ValueError("unknown gas policy mode")
     if mode == "BEST_STATIC" and (not isinstance(static_node, int) or not 0 <= static_node < 9):
         raise ValueError("BEST_STATIC requires static_node in [0, 8]")
@@ -121,6 +129,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     execution = KernelExecution(kernel_library, mode) if kernel_library is not None else None
     gate_execution = (make_gate_execution(kernel_library, selected_model, selected_threshold, mode)
                       if kernel_library is not None and mode in _CONTEXT | {"LOCAL_EXIT"} else None)
+    if caller is not None and mode in _CONTEXT | {"LOCAL_EXIT"} and gate_execution is None:
+        raise ValueError("ownership observation requires concrete gate execution")
     wire_observer = WireBufferObserver() if kernel_library is not None else None
     wire_options = {"buffer_observer": wire_observer} if wire_observer is not None else {}
     cheap = [(execution.affine(cheap_model, node) if execution else IncrementalAffine(cheap_model)) if needs_cheap else None for node in range(9)]
@@ -137,6 +147,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     cache_output = np.zeros((9, 10), dtype=np.int32) if mode == "LOCAL_CACHE" else None
     cache_valid = np.zeros(9, dtype=np.uint8) if mode == "LOCAL_CACHE" else None
     local_exit_tick = np.zeros(9, dtype=np.uint32) if mode == "LOCAL_EXIT" else None
+    local_initialization = (local_initialization_record(mode, cache_input, cache_output, cache_valid, local_exit_tick)
+                            if caller is not None else None)
     ticks: list[dict[str, object]] = []; pending: list[object] = []; held_prediction = None
     typed_policy_counters = empty_policy_counters()
     supplementary_work = ({
@@ -160,10 +172,17 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
         if uses_belief:
             for packet in pending:
                 for belief in beliefs: belief.receive(packet, tick)
+                if caller is not None:
+                    caller.packet('audit_transfer', packet, kind='feedback', tick=int.from_bytes(packet[:4], 'little'))
+                del packet
         pending = []
         buffers.set_count("pending_feedback_payload", 0)
         contexts = ([_state_fields(belief.before_decision(tick)) for belief in beliefs] if uses_belief
                     else [(audit_codes, 8, None)] * 9)
+        if caller is not None and uses_belief:
+            for context_node, context in enumerate(contexts):
+                caller.array(context[0], 'belief_context', tick=tick, node=context_node)
+            del context
         reports: list[object] = []; actions: list[dict[str, object]] = []
         current_q = None
         for node in range(9):
@@ -204,6 +223,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 refresh = delta > cache_threshold
                 use_full, use_cheap, sent = refresh, True, refresh
             cheap_output = cheap[node].infer(current_q[node]) if use_cheap else None
+            if caller is not None and use_cheap:
+                caller.phase('affine', tick=tick, node=node, runtime=buffers,
+                             transient_bytes=execution.calls[-1]['bridge_buffers']['peak_payload_bytes'])
             gain = None
             if mode in _CONTEXT | {"LOCAL_EXIT"}:
                 context_codes, age, _ = contexts[node]
@@ -211,6 +233,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     # UINT8 128 maps exactly to signed feature code zero, making
                     # the local-ablation probability block truly zero.
                     context_codes = np.full(10, 128, dtype=np.uint8)
+                    if caller is not None:
+                        caller.array(context_codes, 'local_exit_context', tick=tick, node=node)
                     assert local_exit_tick is not None
                     typed_policy_counters["local_exit_tick_state_read_bytes"] += 4
                     assert supplementary_work is not None
@@ -226,6 +250,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 if gate_execution is not None:
                     gain, use_full = gate_execution.decide(cheap_output, context_codes, age, node, tick,
                                                            counters=typed_policy_counters)
+                    if caller is not None:
+                        caller.phase('gate', tick=tick, node=node, runtime=buffers,
+                                     transient_bytes=40+gate_execution.calls[-1]['bridge_buffers']['peak_payload_bytes'])
                 else:
                     gain_features = encode_features(cheap_output, context_codes, age, node,
                                                     (local_gate_model if mode == "LOCAL_EXIT" else gate_model)["fit_logit_max_abs_accumulator"],
@@ -244,6 +271,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     del cheap_output
                     cheap_output = None
                 output, scale, branch = full[node].infer(current_q[node]), full_scale, "full"
+                if caller is not None:
+                    caller.phase('mlp', tick=tick, node=node, runtime=buffers,
+                                 transient_bytes=execution.calls[-1]['bridge_buffers']['peak_payload_bytes'])
                 if supplementary_work is not None and first_full_tick_by_node[node] is None:
                     first_full_tick_by_node[node] = tick
                 if mode == "LOCAL_CACHE":
@@ -262,6 +292,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     cheap_output = None
                 typed_policy_counters["local_cache_state_read_bytes"] += 40
                 output, scale, branch = cache_output[node].copy(), full_scale, "cached_full"
+                if caller is not None:
+                    caller.array(output, 'cache_output_copy', tick=tick, node=node)
+                    caller.phase('cache_hit', tick=tick, node=node, runtime=buffers)
             else:
                 output = cheap_output
             if output is None: raise RuntimeError("policy selected no report output")
@@ -272,6 +305,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     # can copy it into a packet.
                     execution.return_observer.checkpoint("score_encode", tick=tick, node=node)
                 packet = wire.encode_score(tick, node, 1 if branch == "full" else 0, output, **wire_options)
+                if caller is not None:
+                    caller.phase('encode_score', tick=tick, node=node, runtime=buffers, transient_bytes=86)
+                    caller.packet('acquire', packet, kind='score', tick=tick, node=node)
                 # The encoded packet owns its score bytes; no model return may
                 # remain live across receiver ingestion.
                 del output
@@ -285,6 +321,10 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 if execution is not None:
                     execution.return_observer.checkpoint("receiver_ingest", tick=tick, node=node)
                 receiver.ingest(packet, tick)
+                if caller is not None:
+                    caller.phase('receiver_ingest', tick=tick, node=node, runtime=buffers, transient_bytes=40)
+                    caller.packet('audit_transfer', packet, kind='score', tick=tick, node=node)
+                del packet
                 buffers.set_count("retained_score_packets", 0)
             else:
                 # LOCAL_CACHE cache hits have neither a selected model return
@@ -303,6 +343,10 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 execution.return_observer.checkpoint("receiver_fuse", tick=tick)
             fused = receiver.fuse(decision_tick=tick, required_current_nodes=required,
                                   active_nodes=tuple(range(9)) if mode == "LOCAL_CACHE" else None)
+            if caller is not None:
+                caller.phase('receiver_fuse', tick=tick, runtime=buffers,
+                             transient_bytes=receiver.buffer_execution_record()['fusions'][-1]['peak_payload_bytes'])
+                caller.prediction('acquire', fused, tick=tick)
             buffers.set_count("receiver_prediction", 1)
             if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"}:
                 held_prediction = fused
@@ -310,17 +354,26 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
         feedback_packet = None
         if mode in _CONTEXT and (mode == "DIRECT_CONTEXT_H1" or offset % 8 == 0):
             packet = receiver.feedback(tick, fused)
+            if caller is not None:
+                caller.phase('encode_feedback', tick=tick, runtime=buffers, transient_bytes=15)
+                caller.packet('acquire', packet, kind='feedback', tick=tick)
             pending.append(packet); cost["feedback_messages"] += 9; cost["feedback_tx_application_bytes"] += 9 * 15; cost["feedback_rx_application_bytes"] += 9 * 15
             buffers.set_count("pending_feedback_payload", len(pending))
             feedback_packet = packet
+            del packet
         ticks.append({"tick": tick, "contexts": [{"codes": c.tolist(), "age": age, "generation_tick": generation} for c, age, generation in contexts],
                       "actions": actions, "score_messages": reports, "feedback_message": feedback_packet,
                       "report_count": len(reports), "receiver_prediction": fused})
+        del contexts, feedback_packet
         if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} and offset == 59:
+            if caller is not None: caller.prediction('audit_transfer', fused, tick=tick)
+            held_prediction = None
             buffers.release_alias("held_prediction")
             buffers.set_count("receiver_prediction", 0)
         elif mode not in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"}:
+            if caller is not None: caller.prediction('audit_transfer', fused, tick=tick)
             buffers.set_count("receiver_prediction", 0)
+        del fused
         buffers.end_tick()
     terminal_deliveries = []
     # The frozen H1 schedule sends after t80. Charge and explicitly deliver
@@ -333,7 +386,11 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 belief.receive(packet, 81)
                 terminal_deliveries.append({"node_id": node, "delivery_tick": 81,
                                             "generation_tick": wire.decode_feedback(packet)["generation_tick"]})
+            if caller is not None:
+                caller.packet('audit_transfer', packet, kind='feedback', tick=int.from_bytes(packet[:4], 'little'))
+            del packet
         if pending:
+            pending = []
             buffers.set_count("pending_feedback_payload", 0)
             buffers.end_tick()
     selected_gate = local_gate_model if mode == "LOCAL_EXIT" else gate_model if mode in _CONTEXT else None
@@ -371,6 +428,18 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             "configuration": configuration,
             "counters": supplementary_work,
             "first_full_tick_by_node": first_full_tick_by_node,
+        }
+    if caller is not None:
+        result['ownership_execution_record'] = {
+            'schema': 'autorole.gas-constructor-caller.v1', 'mode': mode,
+            'input_feature_sha256': result['input_feature_sha256'],
+            'caller': caller.record(mode=mode, digest=result['input_feature_sha256']),
+            'receiver': receiver.initialization_record(),
+            'beliefs': [{'node': node, 'initialization': belief.initialization_record()}
+                        for node, belief in enumerate(beliefs)],
+            'gate': None if gate_execution is None else gate_execution.initialization_record(),
+            'local_policy': local_initialization,
+            'frontends': None,
         }
     return result
 

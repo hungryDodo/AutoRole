@@ -230,7 +230,8 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
                             mode: str, gate_model: Mapping[str, object] | None = None, threshold: int | None = None,
                             local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                             static_node: int | None = None, cache_threshold: int | None = None,
-                            kernel_library=None, observe_raw_payloads: bool = False) -> dict[str, object]:
+                            kernel_library=None, observe_raw_payloads: bool = False,
+                            observe_ownership: bool = False) -> dict[str, object]:
     """Run one policy from lazily consumed selected-node native bins.
 
     No instrumentation argument is accepted: the reported frontend scalars are
@@ -241,6 +242,12 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
     from .gas_kernel_execution import validate_kernel_library
     validate_kernel_library(kernel_library)
     backend = {"kernel_library": kernel_library} if kernel_library is not None else {}
+    if type(observe_ownership) is not bool or (observe_ownership and kernel_library is None):
+        raise ValueError('observe_ownership requires a boolean and concrete kernels')
+    if observe_ownership:
+        from .gas_caller_ownership import validate_ownership_backend
+        validate_ownership_backend(kernel_library, mode)
+        backend['observe_ownership'] = True
     if mode == "PRESTIMULUS_FULL":
         from .gas_prestimulus import rollout_prestimulus_full, validate_prestimulus_model
         validate_prestimulus_model(full_model)
@@ -263,6 +270,10 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
         "buffer_writes_bytes": int(aggregate["buffer_writes_bytes"]),
     }
     trace["frontend_record"] = record
+    if observe_ownership:
+        trace['ownership_execution_record']['frontends'] = [
+            {'node': node, 'initialization': frontend.initialization_record()}
+            for node, frontend in stream.frontends.items()]
     if stream.raw_observer is not None:
         trace["raw_payload_execution_record"] = stream.raw_observer.record(mode=mode,
             input_sha256=record["consumed_input_sha256"], features_sha256=record["features_sha256"])

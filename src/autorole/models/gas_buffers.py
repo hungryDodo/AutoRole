@@ -66,6 +66,10 @@ class RuntimeBufferTracker:
     def _total(self) -> int:
         return sum(self._live.values())
 
+    def live_payloads(self) -> dict[str, int]:
+        """Snapshot named production slots for a coexisting source phase."""
+        return dict(self._live)
+
     def _observe(self) -> None:
         total = self._total()
         if total >= self._peak_bytes:

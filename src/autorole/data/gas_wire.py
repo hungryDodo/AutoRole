@@ -7,6 +7,7 @@ from collections.abc import Mapping
 import numpy as np
 
 from autorole.models.gas_gate import initial_probability_codes, quantize_probabilities
+from autorole.models.gas_initialization import append_group, event, record
 from autorole.data.gas_receiver_buffers import ReceiverBufferObserver
 
 NODES, CLASSES = 9, 10
@@ -197,12 +198,29 @@ class CausalBeliefState:
     def __init__(self, *, buffer_observer=None, node_id=None):
         self._buffer_observer = buffer_observer
         self._node_id = None if node_id is None else _integer(node_id, "node_id", 0, NODES - 1)
-        self.reset()
+        self._initialization_groups = []
+        self._reset("constructor")
 
     def reset(self):
-        self._codes = initial_probability_codes().copy()
+        self._reset("reset")
+
+    def _reset(self, origin):
+        initial_codes = initial_probability_codes()
+        self._codes = initial_codes.copy()
         self._generation, self._valid, self._last_decision_tick = 0, False, None
         self._counts = empty_belief_counters()
+        append_group(self._initialization_groups, "CausalBeliefState", origin,
+                     len(self._initialization_groups), (
+            event("src/autorole/models/gas_gate.py", "initial_probability_codes", "initial_probability_codes_u8", "write", dtype="<u1", shape=(CLASSES,), value=initial_codes),
+            event("src/autorole/data/gas_wire.py", "CausalBeliefState.reset", "initial_probability_codes_u8", "read", dtype="<u1", shape=(CLASSES,), value=initial_codes),
+            event("src/autorole/data/gas_wire.py", "CausalBeliefState.reset", "codes_uint8", "write", dtype="<u1", shape=(CLASSES,), value=self._codes),
+            event("src/autorole/data/gas_wire.py", "CausalBeliefState.reset", "generation_tick_u32", "write", dtype="<u4", shape=(), value=self._generation),
+            event("src/autorole/data/gas_wire.py", "CausalBeliefState.reset", "valid_u8", "write", dtype="<u1", shape=(), value=self._valid),
+            event("src/autorole/data/gas_wire.py", "CausalBeliefState.reset", "last_decision_tick", "unresolved"),
+        ))
+
+    def initialization_record(self):
+        return record("CausalBeliefState", self._initialization_groups)
 
     def receive(self, packet, decision_tick):
         row = decode_feedback(packet, buffer_observer=self._buffer_observer)
@@ -288,15 +306,26 @@ class ReceiverCache:
     def __init__(self, branch_scales, *, observe_buffers=False, buffer_observer=None):
         if not isinstance(observe_buffers, (bool, np.bool_)):
             raise ValueError("observe_buffers must be boolean")
-        self._scales = _scale_vector(branch_scales).copy()
+        scale_source = _scale_vector(branch_scales)
+        self._scales = scale_source.copy()
         self._observe_buffers = bool(observe_buffers)
         self._buffer_observer = buffer_observer
         self._buffer_fusions: list[dict[str, object]] = []
+        self._initialization_groups = []
+        self._constructor_scale_events = (
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.__init__", "validated_branch_scales_f64", "read", dtype="<f8", shape=(2,), value=scale_source),
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.__init__", "branch_scales_float64", "write", dtype="<f8", shape=(2,), value=self._scales),
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.__init__._scale_vector", "scale_validation_intermediates", "unresolved"),
+        )
+        del scale_source
         if self._buffer_observer is not None:
             self._buffer_observer.bind_receiver_scales(self._scales)
-        self.reset()
+        self._reset("constructor")
 
     def reset(self):
+        self._reset("reset")
+
+    def _reset(self, origin):
         self._acc = np.zeros((NODES, CLASSES), dtype=np.int32)
         self._branch = np.zeros(NODES, dtype=np.uint8)
         self._tick = np.zeros(NODES, dtype=np.uint32)
@@ -313,6 +342,19 @@ class ReceiverCache:
                         "probability_code_rounds": 0, "state_read_bytes": 0,
                         "state_write_bytes": 0, "branch_scale_metadata_read_bytes": 0,
                         "causal_guard_comparisons": 0}
+        zero_events = (
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.reset", "acc_int32", "write", dtype="<i4", shape=(NODES, CLASSES), value=self._acc),
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.reset", "branch_uint8", "write", dtype="<u1", shape=(NODES,), value=self._branch),
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.reset", "tick_uint32", "write", dtype="<u4", shape=(NODES,), value=self._tick),
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.reset", "valid_uint8", "write", dtype="<u1", shape=(NODES,), value=self._valid),
+            event("src/autorole/data/gas_wire.py", "ReceiverCache.reset", "last_decision_tick", "unresolved"),
+        )
+        events = self._constructor_scale_events + zero_events if origin == "constructor" else zero_events
+        append_group(self._initialization_groups, "ReceiverCache", origin,
+                     len(self._initialization_groups), events)
+
+    def initialization_record(self):
+        return record("ReceiverCache", self._initialization_groups)
 
     @staticmethod
     def _nodes(nodes, name):

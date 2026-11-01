@@ -628,6 +628,22 @@ audit completed but native prerequisites are unmet; `--audit-only` changes the
 process status only. The existing joint evaluator and scientific gates remain
 authoritative. Neither a valid inventory nor code-source availability means a
 complete UCI catalogue, native performance or publication readiness.
+The opt-in `observe_ownership` path adds source-site frontend, gate, belief,
+receiver and local-policy initialization records and caller ownership evidence.
+Typed zeroing/copy writes are independent of capacity; empty frontend ring and
+history reservations produce no initialization writes. Nullable clocks remain
+unresolved. Named context and cache-copy arrays have weak-reference release
+evidence. Packets and predictions transfer from production to retained audit
+records, so their transfers do not assert physical deallocation. Actor locals
+end at those transfers, including held predictions and terminal H1 feedback.
+The validator replays values, multiplicities, phases and last uses against
+actual C calls, wire bytes and receiver fusion. Phase peaks combine coexisting
+contexts, runtime slots and producer scratch while sharing receiver outputs;
+workspace reservations are added once. Historical reports retain their values
+and incomplete labels. Parser compatibility, constructor/validation temporaries,
+nullable controls, local-cache L1 scratch and source/audit reconciliation still
+prevent full buffer coverage. The independent flattened actor keeps its actual
+borrowed context schedule; equal predictions do not imply equal copy traffic.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

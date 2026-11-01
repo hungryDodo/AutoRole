@@ -82,7 +82,7 @@ def _local_work(raw, record, binding, action_schedule):
     return record
 
 
-def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None, raw_payloads=None):
+def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None, raw_payloads=None, ownership=None):
     raw = legacy["raw_rollout_counters"]
     binding = legacy["binding"]
     if binding["arm"].split(":")[0] != raw["mode"]:
@@ -216,6 +216,25 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
         axes["peak_live_buffers"]["source_fields"].append("raw_payload_execution known surfaced parser and ASCII normalization phases; opaque object storage excluded")
         for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
             axes[name]["missing_components"].append("opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths")
+    ownership_summary = None
+    if ownership is not None:
+        from .gas_ownership_validation import validate_ownership
+        ownership, ownership_summary = validate_ownership(ownership, raw, execution_buffers)
+        axes['buffer_reads_writes_bytes']['value'] += ownership_summary['additional_payload_traffic_bytes']
+        axes['buffer_reads_writes_bytes']['source_fields'].append('ownership_execution validated actual initialization and caller destination writes; existing state/codec/receiver writes charged once')
+        reservations = execution_summary['C_workspace_reservations_bytes'] + execution_summary.get('host_payloads', {}).get('gate_workspace_reservations_bytes', 0)
+        axes['peak_live_buffers']['value'] = max(axes['peak_live_buffers']['value'], reservations + ownership_summary['known_coexisting_caller_payload_peak_bytes'])
+        axes['peak_live_buffers']['source_fields'].append('ownership_execution.caller.events phase-local coexistence: context/copy arrays + runtime shared identities + actual kernel/gate/codec/receiver phase')
+        axes['buffer_reads_writes_bytes']['missing_components'] = [
+            'constructor/adapter validation and nullable clock representation',
+            'LOCAL_CACHE widening/absolute/reduction scratch and other unobserved caller conversions',
+            'deployed parser representation and source/audit reconciliation',
+            'opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths']
+        axes['peak_live_buffers']['missing_components'] = [
+            'constructor temporary last-use and host validation scratch',
+            'LOCAL_CACHE widening/absolute/reduction scratch and other unobserved caller conversions',
+            'sample/token/parser ownership and deployment/source-audit reconciliation',
+            'opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths']
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
@@ -234,6 +253,9 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
     if raw_payloads is not None:
         result["raw_payload_execution"] = raw_payloads
         result["raw_payload_summary"] = raw_summary
+    if ownership is not None:
+        result['ownership_execution'] = ownership
+        result['ownership_summary'] = ownership_summary
     return result
 
 
@@ -273,13 +295,13 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             execution["caller_returns"] = rollout["caller_return_execution_record"]
         if "kernel_setup_execution_record" in rollout:
             execution["kernel_setup"] = rollout["kernel_setup_execution_record"]
-    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution, rollout.get("raw_payload_execution_record"))
+    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution, rollout.get("raw_payload_execution_record"), rollout.get('ownership_execution_record'))
 
 
 def validate_cost_report_v5(report):
     raw = _mapping(report.get("raw_rollout_counters"), "v5 raw rollout counters")
     legacy = _derive(_rollout_from_raw(raw), report.get("binding"))
-    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"), report.get("raw_payload_execution"))
+    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"), report.get("raw_payload_execution"), report.get('ownership_execution'))
     if not _typed_equal(report, expected):
         raise ValueError("v5 cost report does not match derived component evidence")
     return expected
