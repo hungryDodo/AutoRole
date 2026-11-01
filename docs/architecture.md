@@ -743,8 +743,19 @@ row templates retain exact multiplicities and coexisting owners; transfer
 adoption prevents charging a packet or returned array twice. The prospective
 cost cut replaces reference parser arithmetic and traffic, separates source,
 audit and evaluator work, and preserves the old reports. Its named payload peak
-is independently replayed. Full admission still requires a source-bound split
-of algorithm and bookkeeping clock reads; every observed clock byte is retained.
+is independently replayed as a ledger, which does not establish that the source
+execution supplied every required owner or permitted lifetime overlap.
+
+The separate v2 domain cut binds constructor fields to C setup hashes and copy
+branches, validator roots to actual actor/model/receiver sources, and accepted
+validator intermediates to exact named producer results. Its source-pinned
+clock cut partitions each unchanged getter's complete 1-byte or 5-byte payload:
+rewind guards and state writes are deployment work, the final counter-only
+getter is audit work, and the sum conserves the historical access total.
+Qualified traffic and source-complete peak coverage have separate admission
+conditions. A balanced timeline can still accept a recomputed external-domain
+relabeling; complete peak/full17 admission requires an independent expected-owner
+bijection and lifetime-order checks. Generated layouts do not admit native data.
 
 ## Deferred simulator visualization
 

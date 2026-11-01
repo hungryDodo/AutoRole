@@ -1,4 +1,16 @@
 research_sources:
+  gas_joined_domain_binding_745:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_joined_domain_binding_preflight_v1/result.json
+    status: SOURCEFREE_CLOCK_AND_FINITE_SOURCE_TRAFFIC_QUALIFIED_OWNER_SCHEDULE_PENDING_RESOURCE_DEVIATION_RETAINED
+    scope: Generated width92 finite source/clock/RW qualification; peak/full17/native pending
+    focused_checks: 82
+    cost_coverage: INCOMPLETE_PEAK_OWNER_SCHEDULE
+    resource_profile_fully_compliant: false
+    native_values: 0
+    new_method_admitted: false
+    limits: BIND745_frozen0bd9182c_82focusedchecksPASS_30sourcequalifiedcostreplays_3seeds10modes_existing744width92executions_notnewactors;actual740getter1or5B_peroperation_sourcepinned_deployment_audit_split_exacttotalconservation_oldrecordsimmutable;constructorvalues_Cfieldhash_copyflags_beliefinit_andweakrelease_bound;9finitevalidator_recipes_sourcecounts_model_kernelinput_actorfeature_probability_gate_scale_roots_andnamedDAG_bound;recomputed_scale_list_to_array_root_RED_16B_conversion_undercount_fixed;7adversarialreport_orbinding_rejectionsPASS;16declaredaxes_RWcomplete_peakINCOMPLETE_expectedowner_bijection_order_missing_744peakcompleteness_notestablished_recomputedexternalactor_counterexample_retained;745root_preterminal_testlaunch_estimated0point243s_overlap_exactunmeasured_resource_deviation_retained_freshflockedserialqualification_notretroactivecompliance;0HTTP0native0fits0CONFdecode_no_full17_native_physical_novelty_orpaperadmission_GoalACTIVE.
+    next: 'Bind a finite expected-owner bijection to validated740 setup/kernel/gate/wire/receiver/caller records and744parser/adapter row recipes: source ID, capacity, domain, phase, alias/transfer and permitted release. Reject recomputed omissions, external relabeling and premature release before complete peak/full17 admission; a balanced ledger and shallow component labels do not suffice. The745clock domain cut and exact constructor/validator roots/DAG qualify generated width92 logical traffic only. Preserve all oldreports and731/743/745resource deviations; lock future root numerical stages. Complete native UCI251 catalogue/schema/all72/timestamps/tail/EOFCRC/flatrowlookahead remains required separately; no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Preserve50badscience,strongcontrols and sealedCONF; publicationGoal ACTIVE_UNMET.'
   gas_joined_byte_cost_744:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_joined_byte_cost_preflight_v1/result.json

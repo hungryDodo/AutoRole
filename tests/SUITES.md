@@ -14,6 +14,12 @@ same gas suite: `tests/test_gas_validation_payloads.py`,
 The parser-work, byte-stream and joined-payload tests also belong to this suite.
 They check software/evidence contracts; generated layouts do not admit native data.
 
+Clock-domain, joined-source-binding and accepted validation-dataflow checks are
+in `tests/test_gas_clock_domains.py`, `tests/test_gas_joined_source_binding.py`
+and `tests/test_gas_validation_dataflow.py`. They bind unchanged typed accesses
+and finite source recipes; a balanced owner ledger alone does not establish
+source-complete peak coverage.
+
 The Makefile is the authoritative file-to-suite mapping. Every retained test belongs to exactly
 one layer; `tests/test_repository_hygiene.py` checks coverage and duplicate assignments.
 
