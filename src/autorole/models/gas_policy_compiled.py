@@ -97,7 +97,10 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             age = min(8, tick - int(generations[node])) if valid[node] else 8
             contexts.append({"codes": codes[node].tolist(), "age": age,
                              "generation_tick": int(generations[node]) if valid[node] else None})
-            current_cheap = cheap[node].infer(q[offset, node])
+            current_q = q[offset, node]
+            current_cheap = cheap[node].infer(current_q)
+            if execution is not None:
+                execution.return_observer.checkpoint("gate_input", tick=tick, node=node)
             if gate_execution is not None:
                 gain, refine = gate_execution.decide(current_cheap, codes[node], age, node, tick,
                                                       counters=typed_policy_counters)
@@ -105,10 +108,25 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
                 features = encode_features(current_cheap, codes[node], age, node,
                                            gate_model["fit_logit_max_abs_accumulator"], counters=typed_policy_counters)
                 gain, refine = gate_action(gate_model, features, threshold, counters=typed_policy_counters)
-            selected = full[node].infer(q[offset, node]) if refine else current_cheap
+                del features
+            if refine:
+                del current_cheap
+                current_cheap = None
+                selected = full[node].infer(current_q)
+            else:
+                selected = current_cheap
             branch = 1 if refine else 0
+            if execution is not None:
+                execution.return_observer.checkpoint("score_encode", tick=tick, node=node)
             packet = encode_score(tick, node, branch, selected, **wire_options)
+            del selected
+            if current_cheap is not None:
+                del current_cheap
+                current_cheap = None
+            del current_q
             buffers.set_count("retained_score_packets", 1)
+            if execution is not None:
+                execution.return_observer.checkpoint("receiver_ingest", tick=tick, node=node)
             receiver.ingest(packet, tick)
             reports.append(packet)
             buffers.set_count("retained_score_packets", 0)
@@ -119,6 +137,8 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             cost["score_tx_application_bytes"] += 46
             cost["score_rx_application_bytes"] += 46
         buffers.set_count("current_q_row", 0)
+        if execution is not None:
+            execution.return_observer.checkpoint("receiver_fuse", tick=tick)
         fused = receiver.fuse(decision_tick=tick, required_current_nodes=tuple(range(9)))
         buffers.set_count("receiver_prediction", 1)
         feedback = None
@@ -149,6 +169,7 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             "receiver_counters": receiver.logical_counts(), "node_feedback_counters": deliveries,
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(result["input_feature_sha256"])
+    if execution is not None: result["caller_return_execution_record"] = execution.caller_return_record(result["input_feature_sha256"])
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if gate_execution is not None: result["gate_execution_record"] = gate_execution.record(result["input_feature_sha256"])
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode="HELD_CONTEXT_H8", input_feature_sha256=result["input_feature_sha256"])

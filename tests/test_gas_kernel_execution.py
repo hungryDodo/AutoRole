@@ -29,6 +29,7 @@ def _models():
 def _strip(trace):
     value=deepcopy(trace); value.pop("kernel_execution_record",None); value.pop("receiver_buffer_execution_record",None)
     value.pop("gate_execution_record",None); value.pop("wire_buffer_execution_record",None)
+    value.pop("caller_return_execution_record",None)
     def plain(v):
         if isinstance(v,np.ndarray): return v.tolist()
         if isinstance(v,np.generic): return v.item()

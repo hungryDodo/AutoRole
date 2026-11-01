@@ -192,6 +192,10 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
             axes["peak_live_buffers"]["missing_components"] = ["constructor/model loading and caller packet/return ownership", "sample/token/parser and host validation scratch"]
             if "gate" not in execution_buffers and raw["mode"] in {"LOCAL_EXIT", "DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"}:
                 axes["peak_live_buffers"]["missing_components"].append("Python gate feature/scratch lifetimes")
+        if "caller_returns" in execution_summary:
+            axes["peak_live_buffers"]["source_fields"].append("execution_buffers.caller_returns weak model-return releases and call boundaries; writes already in kernel bridge")
+            axes["peak_live_buffers"]["missing_components"][0] = "constructor/model loading, caller packet/prediction and other scratch ownership"
+            axes["buffer_reads_writes_bytes"]["missing_components"].append("actor synthetic context/cache copies and other caller traffic")
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
@@ -232,6 +236,8 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             raise ValueError("evaluation record requires the actual60rollout readouts")
         digest = prediction_digest(np.stack([row["receiver_prediction"]["mean_logits"] for row in rows]))
         evaluation_binding = {"input_logits_sha256": digest, "readout_ticks": list(range(21, 81))}
+    if "caller_return_execution_record" in rollout and ("kernel_execution_record" not in rollout or "receiver_buffer_execution_record" not in rollout):
+        raise ValueError("caller return evidence requires actual C and receiver execution records")
     execution = None
     if "kernel_execution_record" in rollout or "receiver_buffer_execution_record" in rollout:
         execution = {"kernel": rollout.get("kernel_execution_record"), "receiver": rollout.get("receiver_buffer_execution_record"),
@@ -240,6 +246,8 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             execution.update(wire=rollout["wire_buffer_execution_record"], host_frame_schedule=host_frame_schedule(rollout))
         if "gate_execution_record" in rollout:
             execution["gate"] = rollout["gate_execution_record"]
+        if "caller_return_execution_record" in rollout:
+            execution["caller_returns"] = rollout["caller_return_execution_record"]
     return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution)
 
 

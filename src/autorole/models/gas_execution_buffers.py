@@ -240,10 +240,11 @@ def _validate_receiver(record, raw):
 
 def validate_execution_buffers(records, raw, local_schedule=None):
     required = {"kernel", "receiver", "kernel_action_schedule"}
-    optional = {"wire", "host_frame_schedule", "gate"}
+    optional = {"wire", "host_frame_schedule", "gate", "caller_returns"}
     if (not isinstance(records, dict) or not required <= set(records) <= required | optional
             or ("wire" in records) != ("host_frame_schedule" in records)
-            or "gate" in records and "wire" not in records):
+            or "gate" in records and "wire" not in records
+            or "caller_returns" in records and "wire" not in records):
         raise ValueError("execution buffers require paired C/receiver/action records")
     kernel, workspace = _validate_kernel(records["kernel"], raw, records["kernel_action_schedule"], local_schedule)
     receiver, traffic, receiver_peak = _validate_receiver(records["receiver"], raw)
@@ -257,7 +258,12 @@ def validate_execution_buffers(records, raw, local_schedule=None):
     normalized = {"kernel": kernel, "receiver": receiver, "kernel_action_schedule": _plain(records["kernel_action_schedule"])}
     if "wire" in records:
         from .gas_host_payloads import validate_host_payloads
-        extras = {key: _plain(records[key]) for key in optional if key in records}
+        extras = {key: _plain(records[key]) for key in ("wire", "host_frame_schedule", "gate") if key in records}
         summary["host_payloads"] = validate_host_payloads(extras, raw, kernel, normalized["kernel_action_schedule"])
         normalized.update(extras)
+    if "caller_returns" in records:
+        from .gas_caller_validation import validate_caller_returns
+        normalized["caller_returns"], summary["caller_returns"] = validate_caller_returns(
+            records["caller_returns"], raw, kernel, normalized["kernel_action_schedule"],
+            normalized["host_frame_schedule"])
     return normalized, summary

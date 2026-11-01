@@ -221,6 +221,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                         supplementary_work["local_exit_age_subtracts"] += 1
                         supplementary_work["local_exit_age_clamp_comparisons"] += 1
                         age = min(8, tick - int(local_exit_tick[node]))
+                if execution is not None:
+                    execution.return_observer.checkpoint("gate_input", tick=tick, node=node)
                 if gate_execution is not None:
                     gain, use_full = gate_execution.decide(cheap_output, context_codes, age, node, tick,
                                                            counters=typed_policy_counters)
@@ -231,11 +233,16 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     gain, use_full = gate_action(local_gate_model if mode == "LOCAL_EXIT" else gate_model, gain_features,
                                                  local_threshold if mode == "LOCAL_EXIT" else threshold,
                                                  counters=typed_policy_counters)
+                    del gain_features
                 # Kept as a scalar compatibility aggregate.  The detailed
                 # schema above is normative and must not be summed again.
                 cost["gate_macs"] += 30
+                del context_codes
             if use_full:
                 if full[node] is None: raise RuntimeError("full kernel was not instantiated for an actual call")
+                if cheap_output is not None:
+                    del cheap_output
+                    cheap_output = None
                 output, scale, branch = full[node].infer(current_q[node]), full_scale, "full"
                 if supplementary_work is not None and first_full_tick_by_node[node] is None:
                     first_full_tick_by_node[node] = tick
@@ -249,6 +256,10 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     typed_policy_counters["local_exit_tick_state_write_bytes"] += 4
             elif mode == "LOCAL_CACHE":
                 assert cache_output is not None
+                if cheap_output is not None:
+                    # The cheap return only fed the cache refresh decision.
+                    del cheap_output
+                    cheap_output = None
                 typed_policy_counters["local_cache_state_read_bytes"] += 40
                 output, scale, branch = cache_output[node].copy(), full_scale, "cached_full"
             else:
@@ -256,19 +267,40 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             if output is None: raise RuntimeError("policy selected no report output")
             actions.append({"active": True, "branch": branch, "full": bool(use_full), "cheap": bool(use_cheap), "gain": None if gain is None else int(gain)})
             if sent:
+                if execution is not None:
+                    # Capture the selected concrete return before score encoding
+                    # can copy it into a packet.
+                    execution.return_observer.checkpoint("score_encode", tick=tick, node=node)
                 packet = wire.encode_score(tick, node, 1 if branch == "full" else 0, output, **wire_options)
+                # The encoded packet owns its score bytes; no model return may
+                # remain live across receiver ingestion.
+                del output
+                if cheap_output is not None:
+                    del cheap_output
+                    cheap_output = None
                 # Receiver ingest is immediate; ``reports`` is audit-only and
                 # deliberately does not make nine packets production-live.
                 buffers.set_count("retained_score_packets", 1)
                 reports.append(packet); cost["score_messages"] += 1; cost["score_tx_application_bytes"] += 46; cost["score_rx_application_bytes"] += 46
+                if execution is not None:
+                    execution.return_observer.checkpoint("receiver_ingest", tick=tick, node=node)
                 receiver.ingest(packet, tick)
                 buffers.set_count("retained_score_packets", 0)
+            else:
+                # LOCAL_CACHE cache hits have neither a selected model return
+                # nor a score packet to retain.
+                del output
+        if current_q is not None:
+            del current_q
+            current_q = None
         buffers.set_count("current_q_row", 0)
         # Cache fusion is explicit even when no fresh LOCAL_CACHE report arrived.
         if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} and offset > 0:
             fused = held_prediction
         else:
             required = () if mode == "LOCAL_CACHE" else tuple(a for a in range(9) if actions[a]["active"])
+            if execution is not None:
+                execution.return_observer.checkpoint("receiver_fuse", tick=tick)
             fused = receiver.fuse(decision_tick=tick, required_current_nodes=required,
                                   active_nodes=tuple(range(9)) if mode == "LOCAL_CACHE" else None)
             buffers.set_count("receiver_prediction", 1)
@@ -322,6 +354,7 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
               "terminal_feedback_deliveries": terminal_deliveries,
               "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(input_feature_digest.hexdigest())
+    if execution is not None: result["caller_return_execution_record"] = execution.caller_return_record(input_feature_digest.hexdigest())
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if gate_execution is not None: result["gate_execution_record"] = gate_execution.record(result["input_feature_sha256"])
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=mode, input_feature_sha256=result["input_feature_sha256"])

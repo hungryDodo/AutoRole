@@ -571,7 +571,7 @@ abstract counters. Its bridge records the actual32-byte strided-input copy,
 before transfer. Weak-reference checks exercise those releases. In v5, C
 payload traffic plus bridge copies replaces the already-charged abstract
 kernel state traffic. Workspace reservations plus the maximum known phase
-capacity remain partial; caller-return, gate, codec, parser and construction
+capacity remain partial; caller ownership, gate, codec, parser and construction
 work still prevent complete buffer coverage. These are source-value accesses,
 not measured CPU loads, allocator traffic, energy or latency.
 When the explicitly loaded library also exports the observed C gate ABI,
@@ -588,8 +588,17 @@ decoded ndarray lifetimes across operations, including a360-byte nine-score
 batch; each operation's owned peak remains a different quantity. Receiver
 scales and paid cached scores reconstruct fusion codes and feedback before
 gate-context validation. Constructor/model loading, host validation, raw
-token/parser work and caller packet/return ownership still prevent full
+token/parser work and other caller ownership still prevent full
 buffer coverage; no physical-RAM or all-instruction claim follows.
+An optional `caller_return_execution_record` observes actual kernel-return
+`int32[10]` arrays through weak references. Caller aliases are released after
+gate use or score encoding, before the next kernel, receiver ingest or fusion.
+Its event replay binds allocation/release hashes to the concrete C calls and
+the frozen action schedule. Returned-array writes already belong to the kernel
+bridge and are not charged again. This closes only the model-return subset:
+cache copies, synthetic contexts, packets, retained predictions, construction,
+validation and raw parsing remain outside it. Releasing an actor input view
+also cannot establish release of a caller-owned base array.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

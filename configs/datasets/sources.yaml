@@ -1,4 +1,16 @@
 research_sources:
+  gas_caller_return_735:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_caller_return_preflight_v1/result.json
+    status: SOURCEFREE_ACTUAL_MODEL_RETURN_LIFETIMES_VERIFIED_FULL_RAW_COSTS_INCOMPLETE
+    scope: Actual weak model-return lifetimes only; full raw/caller/construction domains remain open
+    focused_checks: 129
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: CALLER735_frozena918_actual_weakref_model_return_lifetimes_129disjointchecksPASS_3generatedseeds10modes30reports12006allocations_and_matching_releases_40Bpeak_0end_or_stale_at_nextkernel_ingest_fusion. ParentCHEAP539of540entries_retain40B_RED_fixed;selected_returns_release_after_encode_cheap_before_full;LOCALCACHE_fixedarray_copy_not_alias.3sameinputflatH8_allcommonfields_exact_includingcaller_records_30prior734wholetraces_and30oldv4_30defaultv5_30priorCv5reports_exact_modulo_librarypath_only_90historicalreports_2actualoldlibraryfallbacks_gaps_preserved.15logicalaxes_and_all17axisvalues_unchanged_twofullbufferaxesINCOMPLETE_ctor_validation_rawparser_othercaller_packet_prediction_context_cachecopies_pending.0HTTP0native0fits0optimizer0CONFdecode_no_newmethod_orpaper_FullGoalACTIVE.
+    next: 'Close the remaining actual raw-pipeline inventory: constructor/model loading and reset once per trial, host validation temporaries, raw token/Decimal/bigint/parser work, and caller packet/prediction/context/cache-copy ownership and traffic. Reuse735 actual model-return weak lifetimes and734 Cgate/wire/decoded evidence; do not replace the raw contract with decoded-only accounting or infer full coverage from known capacities. Preserve15 logical categories and all old v1/v2/v4/v5 paths. Native efficacy requires a complete local UCI251 archive; both approved downloads remain terminal/consumed, no third GET, endpoint, retry, cache cleanup or CONF decode. Preserve731 resource deviation. Full publication Goal ACTIVE_UNMET.'
   gas_gate_wire_payload_734:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_gate_wire_payload_preflight_v1/result.json

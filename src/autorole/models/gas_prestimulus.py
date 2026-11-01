@@ -82,8 +82,13 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     reports, actions = [], []
     for node, kernel in enumerate(full):
         output = kernel.infer(q[node])
+        if execution is not None:
+            execution.return_observer.checkpoint("score_encode", tick=20, node=node)
         packet = wire.encode_score(20, node, 1, output, **wire_options)
+        del output
         buffers.set_count("retained_score_packets", 1)
+        if execution is not None:
+            execution.return_observer.checkpoint("receiver_ingest", tick=20, node=node)
         receiver.ingest(packet, 20)
         buffers.set_count("retained_score_packets", 0)
         reports.append(packet)
@@ -93,6 +98,8 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     # separate from this logical live-input lifetime.
     del q, q20
     buffers.set_count("current_q_row", 0)
+    if execution is not None:
+        execution.return_observer.checkpoint("receiver_fuse", tick=20)
     fused = receiver.fuse(decision_tick=20, required_current_nodes=tuple(range(9)))
     buffers.set_count("receiver_prediction", 1); buffers.alias("held_prediction", "receiver_prediction")
     initialization = {"tick": 20, "contexts": [dict(audit_context) for _ in range(9)], "actions": actions,
@@ -123,6 +130,7 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
             "node_feedback_counters": [wire.empty_belief_counters() for _ in range(9)],
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(digest)
+    if execution is not None: result["caller_return_execution_record"] = execution.caller_return_record(digest)
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=_MODE, input_feature_sha256=digest)
     return result

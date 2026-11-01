@@ -45,6 +45,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider test
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_kernel_payload.py tests/test_gas_kernel_execution.py tests/test_gas_incremental.py tests/test_gas_costs_v5.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_gate_execution.py tests/test_gas_wire_buffers.py tests/test_gas_gate.py tests/test_gas_wire.py tests/test_gas_policy_compiled.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_host_payloads.py tests/test_gas_costs_v5.py
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_caller_returns.py tests/test_gas_caller_validation.py tests/test_gas_kernel_execution.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_prestimulus.py tests/test_gas_deployment.py tests/test_gas_costs.py tests/test_gas_buffers.py
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_gas_primitive_vector.py tests/test_gas_costs_v5.py tests/test_gas_evaluation.py tests/test_gas_policy.py
 make index

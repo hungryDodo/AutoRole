@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 from .gas_incremental import GasIncrementalLibrary
+from .gas_caller_returns import ReturnBufferObserver
 
 def validate_kernel_library(value):
     if value is not None and not isinstance(value, GasIncrementalLibrary):
@@ -13,14 +14,20 @@ def validate_kernel_library(value):
 class _Observed:
     def __init__(self, runner, owner, kind, node): self._runner, self._owner, self._kind, self._node = runner, owner, kind, node
     def infer(self, q):
+        call_ordinal = len(self._owner.calls)
+        self._owner.return_observer.checkpoint("before_kernel", kind=self._kind, node=self._node,
+                                               call_ordinal=call_ordinal)
         before = self._runner.counters; out = self._runner.infer(q); after = self._runner.counters
-        call = {"ordinal": len(self._owner.calls), "kind": self._kind, "node": self._node,
-            "input_sha256": hashlib.sha256(q.tobytes()).hexdigest(), "output_sha256": hashlib.sha256(out.tobytes()).hexdigest(),
+        output_sha256 = hashlib.sha256(out.tobytes()).hexdigest()
+        call = {"ordinal": call_ordinal, "kind": self._kind, "node": self._node,
+            "input_sha256": hashlib.sha256(q.tobytes()).hexdigest(), "output_sha256": output_sha256,
             "input_c_contiguous": bool(q.flags.c_contiguous), "input_copy_bytes": 0 if q.flags.c_contiguous else 32,
             "counter_delta": {k: after[k] - before[k] for k in after if k != "persistent_state_bytes"}}
         if self._owner.observe_payload:
             call.update(payload_traffic=self._runner.payload_traffic, bridge_buffers=self._runner.bridge_buffers)
         self._owner.calls.append(call)
+        self._owner.return_observer.watch(out, kind=self._kind, node=self._node,
+                                          call_ordinal=call_ordinal, output_sha256=output_sha256)
         return out
     @property
     def counters(self): return self._runner.counters
@@ -33,6 +40,7 @@ class _Observed:
 class KernelExecution:
     def __init__(self, library, mode):
         self.library, self.mode, self.calls, self.instances = validate_kernel_library(library), mode, [], []
+        self.return_observer = ReturnBufferObserver()
         self.observe_payload = bool(getattr(library, "supports_payload_traffic", False))
     def affine(self, model, node): return self._make("affine", model, node)
     def mlp(self, model, node): return self._make("mlp", model, node)
@@ -55,5 +63,8 @@ class KernelExecution:
                 scope="successful concrete C calls, explicit C payload value accesses, named bridge arrays and caller workspaces",
                 excludes="constructor/model-loading internals, actor return lifetimes, gate/codec/parser, telemetry, Python/NumPy internals, compiler stack and physical RAM")
         return result
+
+    def caller_return_record(self, digest):
+        return self.return_observer.record(mode=self.mode, input_feature_sha256=digest)
 
 __all__=["KernelExecution","validate_kernel_library"]
