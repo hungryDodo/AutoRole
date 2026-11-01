@@ -1,4 +1,16 @@
 research_sources:
+  gas_member_adapter_partition_742:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_member_adapter_partition_preflight_v1/result.json
+    status: SOURCEFREE_ROW_ADAPTER_AND_COMPONENT_MAPPING_QUALIFIED_COST_AND_NATIVE_PENDING
+    scope: Generated row adapter and component mapping only; native and full costs unresolved
+    focused_checks: 131
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: ADAPTER742_frozencc1bc0bd_131focusedchecksPASS_96generatedrows_2688selectedfields_independent_span_parser_value_event_traffic_replay;2layouts4schedules_seed0_8causal_actor_pairs_1683360actualfieldparses_allcommon740actorfields_exact;static80bins_oneshot21_prestim20.16complete_source_cases_reject_unused_channel_invalid_tail_duplicate_missing_nonASCII_and80000ms_gap_while_valid_future_poison_keeps_features.30retained740v5reports_3seeds10modes_sourcebound22component_mappingPASS_35partitiontamper_rejections;alllegacy17axes_raw_audit_clockbookkeeping_L1_totals_andincomplete_labels_retained.Actualspan368B_prefixwrites_tokencopy_parser1032B_outputcoexistence_andweakrelease;frontendarray_guardreads_additional_consumption_subset_noDecimalfabrication.Initialadapter_inaccurate_totals_peak_scan_rejected_static;typedmemoryview_bytecount_andirrelevant_selector_citations_fixed.Complete_component_mapping_ONLY_notfullcost_nativeadapter_source_schema_orpaper;0HTTP0native0fits0optimizer0CONFdecode_FullGoalACTIVE.
+    next: Close the finite remaining cost obligations with actual observed boundary-validation and constructor temporaries, beginning with the8 source sites inventoried in740. Use the742 executable22component partition to conserve all legacy raw/audit totals and actual740bookkeeping reads; derive the new digitwise parser steps separately from reference compatibility counters and independently compiled backend units. Bind actual byte-node/sample/bin identities to any future native flat-row iterator, including owned boundary lookahead and complete-member all72/timestamp/tail/EOFCRC source admission. Only actual evidence-driven success may complete all17axes. FirstnativeFIT91/92 schema and scientific efficacy still need a verified completeUCI251 archive; no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Preserve50bad science,strongcontrols,generalAPI,old incomplete reports,sealedconfirmation and731resource deviation. FullpublicationGoal ACTIVE_UNMET.
   gas_ascii_member_parser_741:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_ascii_member_parser_preflight_v1/result.json

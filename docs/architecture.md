@@ -707,6 +707,23 @@ Build success, host simulation, and static accounting do not establish radio rel
 latency, energy, or task quality. Those require separately retained measurements, all of which are
 indexed in `EXPERIMENT_INDEX.jsonl`.
 
+The versioned `gas_member_byte_adapter` accepts one explicit 91/92-field ASCII
+row and projects selected nodes into an actual int64 array. Its written span
+table, token copies, parser workspace and output coexistence are independently
+replayed by `gas_member_byte_validation`. The streaming frontend borrows channel
+views; its range-validation reads are additional to its consumption reads.
+The latter are already included in `parsed_member_input_record`, so the array
+record identifies them as a subset. Record retention and host audit storage
+are separate from these named logical payloads.
+
+This row projection does not admit a native member. Complete-member source
+validation still checks all channels, timestamps, unused tail and EOF/CRC.
+Generated lazy-bin integrations avoid read-ahead; a future native flat-row
+iterator must explicitly account for a retained boundary row before admission.
+`gas_cost_partition` preserves each validated v5 axis and raw/audit/clock subtotal
+and maps the 22 domain components to bound source snapshots. Complete mapping
+means an inventory with explicit obligations; it does not complete costs.
+
 ## Deferred simulator visualization
 
 The planned demonstration is a client of the real simulator, not a second execution model. A

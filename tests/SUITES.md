@@ -1,5 +1,12 @@
 # Test suites
 
+The member-byte adapter and cost-partition tests belong to the existing gas
+suite. Run their focused checks with `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python
+-m pytest -q -p no:cacheprovider tests/test_gas_member_byte_adapter.py
+tests/test_gas_cost_partition.py`. Full generated row/frontend/actor and retained
+v5 partition checks are indexed as the member-adapter partition preflight;
+generated candidate layouts do not qualify native UCI251 data.
+
 The Makefile is the authoritative file-to-suite mapping. Every retained test belongs to exactly
 one layer; `tests/test_repository_hygiene.py` checks coverage and duplicate assignments.
 

@@ -47,6 +47,7 @@ class GasStreamingFrontend:
         self._codes = []
         self._baseline_ready = False
         self._parsed_member_values = 0
+        self._parsed_member_array_values = 0
         self._initialization_groups = []
         append_group(self._initialization_groups, "GasStreamingFrontend", "constructor", 0, (
             event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "current_sums_i64", "write", dtype="<i8", shape=(CHANNELS,), value=self._current_sum),
@@ -130,6 +131,37 @@ class GasStreamingFrontend:
                     logical_input_read_bytes=8*self._parsed_member_values,
                     scope='borrowed checked parser outputs; parser/source adapter costs separate',
                     fabricated_Decimal_calls=False,complete_deployment_cost=False)
+
+    def consume_parsed_member_array(self, values):
+        """Borrow the adapter's exact i64 channel view without a values copy.
+
+        The range guard and consumption each read eight source values. These
+        reads are separate from the existing current-sum traffic counters.
+        """
+        if self._raw_observer is not None:
+            raise ValueError('parsed member input requires separate parser evidence')
+        if (type(values) is not np.ndarray or values.shape != (CHANNELS,)
+                or values.dtype != np.dtype('<i8') or not values.flags.c_contiguous):
+            raise ValueError('member array must be contiguous eight-channel <i8')
+        if any(int(value) < 0 for value in values):
+            raise ValueError('member array values must be nonnegative')
+        if self._second >= 80:
+            raise ValueError('readout horizon ends after bin79')
+        self._counter['control_scalar_reads_bytes'] += 1
+        self._accumulate_values(int(value) for value in values)
+        self._parsed_member_values += CHANNELS
+        self._parsed_member_array_values += CHANNELS
+        self._finish_sample_accounting()
+
+    @property
+    def parsed_member_array_input_record(self):
+        return dict(schema='autorole.gas-parsed-member-array-input.v1',
+                    consumed_i64_values=self._parsed_member_array_values,
+                    validation_source_read_bytes=8*self._parsed_member_array_values,
+                    consumption_source_read_bytes=8*self._parsed_member_array_values,
+                    consumption_is_subset_of_parsed_member_input_record=True,
+                    copied_destination_bytes=0, scope='borrowed contiguous i64 adapter output; scalar guard then accumulation',
+                    complete_deployment_cost=False)
 
     def _accumulate_values(self, values):
         for channel, value in enumerate(values):
