@@ -1,0 +1,27 @@
+schema: autorole.gas-cost-domain-readiness-preflight.v1
+status: prospective_sourcefree_finite_domain_and_readiness_audit
+parent: outputs/p1r_spatial/gas_raw_payload_preflight_v1/result.json
+scientific_protocol: configs/tasks/gas_paid_context_integrated_pilot_v1.yaml
+cost_domain: configs/tasks/gas_deployment_cost_domain_v1.yaml
+objective: Replace_an_unbounded_interpreter_accounting_target_with_a_finite_source_bound_inventory_without_waiving_real_payloads_or_relabeling_existing_incomplete_costs
+workload:
+  reports: All30retained737generated_reports_same3seeds10modes_no_new_model_or_native_execution
+  source_checks: All22component_AST_anchors_scientific_protocol_hash17axes_and_actual_buffer_gap_assignment_sites
+  readiness: Complete_catalogue_cost_report_closure_and_evidence_driven_completion_path_are_separate_required_conditions
+  negative_checks: Omitted_component_axis_or_source_anchor_forged_completion_and_missing_archive_must_not_pass
+  outputs: Existing_state_source_register_single_index_and_sourcefree_readiness_report;no_new_ledger_or_provider_router
+scope: {source_requests: 0, native_values: 0, model_fits: 0, optimizer_updates: 0, archive_member_bodies_opened: 0, cost_gate_or_threshold_changes: 0}
+budget:
+  maximum_actual_wall_seconds: 1800
+  maximum_stages: 48
+  maximum_child_seconds: 25
+  maximum_address_space_bytes: 1073741824
+  maximum_retained_bytes: 67108864
+  numeric_workers: 1
+  numeric_threads: 1
+  nice: 19
+  io_priority: idle
+  pressure: Defer_below3GiB_availableRAM_or_PSI_some_avg10_above0point1percent
+execution: Root_serial_checks_only_agents_author_or_review_disjoint_scope_without_jobs
+boundaries: No_native_archive_body_catalogue_member_CONFdecode_GET_retry_endpoint_cachecleanup_or_frozen_science_change
+publication_goal: ACTIVE_UNMET
