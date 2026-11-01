@@ -1,4 +1,17 @@
 research_sources:
+  gas_incremental_c_728:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_incremental_c_preflight_v1/result.json
+    status: SOURCEFREE_C_INCREMENTAL_EQUIVALENCE_AND_EXPLICIT_STORAGE_VERIFIED_FULL_COSTS_PENDING
+    scope: Sourcefree C numeric kernels, Python actor substitution, host ABI and per-function compiler frame only
+    focused_checks: 45
+    policy_replays: 27
+    per_invocation_comparisons: 312
+    cost_coverage: INCOMPLETE
+    native_values: 0
+    new_method_admitted: false
+    limits: 728_generated_only_Cincremental_and_ctypes_45checks_312perinvoke_27policytraces_3flatH8_exact. Reference17logicalcounts_exclude_repeatedCscans_validation_telemetry;notmeasuredCmemorytraffic. HostABI_state72/232_workspace80/368_telemetry136B_andcompilerinferframe224B_each_separate_notwholepeak_orMCU. FullcostINCOMPLETE_0sourceHTTP0native0fits0CONFdecode_no_thirdGET_orclosedroute_reopen.
+    next: 'Close remaining operation-vector and frontend/wrapper lifetime gaps using the concrete C path: reference logical counters omit repeated C scans, validation and implementation traffic, and host struct/frame sizes do not prove whole-pipeline peak memory. Preserve all17-axis full-cost gates as INCOMPLETE until scope is covered. Native pilot still needs a complete owner-supplied archive path before catalogue qualification and first selected FIT schema under50bad; keep CONF sealed. Both authorized downloads are terminal; no third GET, alternate endpoint, cache cleanup or retry. Preserve task/models/splits/thresholds and prior closures. Full publication Goal ACTIVE_UNMET.'
   gas_payload_liveness_727:
     verified: '2026-10-30'
     evidence: outputs/p1r_spatial/gas_payload_liveness_preflight_v1/result.json

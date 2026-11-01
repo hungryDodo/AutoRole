@@ -536,6 +536,22 @@ Exported headers bind model dimensions and weights. The current integer contract
 weights/activations, int32 accumulation, explicit rounding, and saturation. Python and compiled
 C++ golden tests cover this boundary; see `docs/integer_inference_contract.md`.
 
+The fixed gas 32→10 and 32→32→10 incremental kernels live in
+`models/gas_incremental.h/.c`. The caller supplies model, persistent state,
+workspace, input and output storage; optional logical counters occupy a separate
+object. Reset uses invalid −128 input/hidden sentinels, and later calls update
+from the last actual invocation. `models/gas_incremental.py` explicitly loads a
+caller-built library with `load_gas_incremental(path)` and exposes `.affine(model)`
+and `.mlp(model)` runners with the reference `infer`, `state`, `counters` and
+`reset` interface. Importing it performs no compilation or library search.
+The ctypes bridge retains host objects and copies inputs/outputs. C struct sizes,
+explicit workspace and compiler stack reports are separate accounting domains;
+they do not establish whole-pipeline or target-device peak memory. Numerical
+kernel substitution leaves the surrounding actor, frontend and receiver in Python.
+Counter parity concerns the reference's abstract primitive/array-traffic schedule.
+Additional C state scans, validation, loop control and telemetry are excluded;
+`state_read_bytes` therefore does not measure executed C memory loads.
+
 Build success, host simulation, and static accounting do not establish radio reliability,
 latency, energy, or task quality. Those require separately retained measurements, all of which are
 indexed in `EXPERIMENT_INDEX.jsonl`.
