@@ -148,6 +148,7 @@ UNIT_TESTS := \
 	tests/test_gas_deployment.py \
 	tests/test_gas_buffers.py \
 	tests/test_gas_incremental.py \
+	tests/test_gas_prestimulus.py \
 	tests/test_gas_archive_acquisition.py \
 	tests/test_int8_incremental.py \
 	tests/test_int8_mlp.py \

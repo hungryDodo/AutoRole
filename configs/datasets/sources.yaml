@@ -1,4 +1,15 @@
 research_sources:
+  gas_prestimulus_730:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_prestimulus_preflight_v1/result.json
+    status: SOURCEFREE_FROZEN_PRESTIMULUS_CONTROL_AND_T20_COST_BINDING_VERIFIED_LOGICAL_VECTOR_PENDING
+    scope: Generated required prestimulus control,20bin costs,Fraction/C parity and existing mode regression
+    focused_checks: 61
+    cost_coverage: INCOMPLETE
+    native_values: 0
+    new_method_admitted: false
+    limits: 730_generated_only_requiredPRESTIM32to32to10_admitted_before_source20bins_t20_9reports414B_fuseonce_60heldreadouts61buffer_ticks_61checks_3seedFraction288_C288hidden90acc_each_exact_1080trainingrows_literal_0optimizer. Existing9parent_modes540readouts4860actions_tracecostexact. FullcostINCOMPLETE_trainingprovenance_external_0HTTP0native0fits0CONFdecode_no_thirdGET_no_frozen_recipe_change.
+    next: Complete the remaining source-backed logical17-axis cost inventory and introduce versioned evidence-derived completeness rather than hardcodedFalse; keep evaluate_joint_gates and frozen thresholds unchanged. PRESTIMULUS_FULL now has an actual20bin/t20 execution and training-row expansion. Next aggregate all retained subtraction/requantization and receiver/evaluator primitives, define explicit no-lookup counts, account logical kernel/frontend/receiver scratch and ownership without confusing physical allocation or all compiled instructions. Preserve legacy incomplete reports and all source boundaries. Native data still needs a complete archive; two authorized downloads terminal, no third GET/endpoint/retry/cachecleanup or CONF decode. Full publication Goal ACTIVE_UNMET.
   gas_wrapper_payload_729:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_wrapper_payload_preflight_v1/result.json

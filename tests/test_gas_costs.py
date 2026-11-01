@@ -7,6 +7,38 @@ import pytest
 from autorole.models.gas_costs import AXES, cost_report_from_rollout, validate_cost_report
 
 
+def test_prestimulus_costs_bind_only_twenty_bins_and_initialization_then_sixty_readouts():
+    from autorole.data.gas_wire import encode_score
+    from autorole.models.gas_deployment import rollout_streamed_policy
+    from autorole.models.gas_training import initialize, export
+    full = export("full", initialize("full", 0)["params"])
+    bins = ((s, {node: [["100"]*8 for _ in range(90)] for node in range(9)}) for s in range(20))
+    trace = rollout_streamed_policy(bins, None, full, mode="PRESTIMULUS_FULL")
+    binding = {"arm": "PRESTIMULUS_FULL", "seed": 0, "trial_id": "generated_prestimulus"}
+    report = cost_report_from_rollout(trace, binding=binding)
+    assert report["axes"]["Sensing_samples"]["value"] == 20*90*9*8
+    assert report["axes"]["MACs"]["value"] == 9*(32*32+32*10)
+    assert report["axes"]["TX_application_bytes"]["value"] == 9*46
+    assert report["axes"]["messages"]["value"] == 9
+    assert report["axes"]["peak_live_buffers"]["value"] == 576
+    assert len(report["raw_rollout_counters"]["buffer_schedule"]) == 61
+    assert validate_cost_report(report) == report
+    assert not report["coverage"]["complete"]
+    mutations = [
+        lambda t: t["initialization"].__setitem__("tick", 21),
+        lambda t: t["initialization"]["score_messages"].__setitem__(0, encode_score(21, 0, 1, np.zeros(10, dtype=np.int32))),
+        lambda t: t["frontend_record"].__setitem__("horizon_seconds", 21),
+        lambda t: t["frontend_record"].__setitem__("readout_ticks", [21]),
+        lambda t: t["frontend_record"]["wrapper_payload_record"]["per_readout"][0].__setitem__("tick", 21),
+        lambda t: t["runtime_buffer_record"]["per_tick"].pop(0),
+        lambda t: t["ticks"].pop(),
+    ]
+    for mutate in mutations:
+        bad = deepcopy(trace); mutate(bad)
+        with pytest.raises(ValueError):
+            cost_report_from_rollout(bad, binding=binding)
+
+
 def test_wrapper_payload_traffic_peak_and_tamper_guards_are_source_bound():
     from autorole.models.gas_deployment import rollout_streamed_policy
     from autorole.models.gas_training import initialize, export

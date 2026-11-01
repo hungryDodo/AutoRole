@@ -2,6 +2,7 @@
 from copy import deepcopy
 from numbers import Integral
 import numpy as np
+from autorole.data.gas_wire import decode_score
 
 _SIZES = {"current_q_row": 288, "receiver_prediction": 170,
           "pending_feedback_payload": 15, "retained_score_packets": 46}
@@ -17,13 +18,20 @@ def execution_schedule(rollout):
     if "ticks" not in rollout:
         return deepcopy(rollout.get("buffer_schedule"))
     schedule = []
-    for row in rollout["ticks"]:
+    initialization = rollout.get("initialization")
+    rows = ([initialization] if initialization is not None else []) + rollout["ticks"]
+    for row in rows:
         packets = row["score_messages"]
         feedback = row["feedback_message"]
         if (not isinstance(packets, list) or any(not isinstance(p, bytes) or len(p) != 46 for p in packets)
                 or row["report_count"] != len(packets)
                 or feedback is not None and (not isinstance(feedback, bytes) or len(feedback) != 15)):
             raise ValueError("buffer schedule requires actual canonical packet lengths")
+        if rollout.get("mode") == "PRESTIMULUS_FULL" and packets:
+            decoded = [decode_score(packet) for packet in packets]
+            if (row["tick"] != 20 or [packet["node_id"] for packet in decoded] != list(range(9))
+                    or any(packet["tick"] != 20 or packet["branch"] != 1 for packet in decoded)):
+                raise ValueError("prestimulus initialization packets must be nine full reports at20")
         schedule.append({"tick": row["tick"], "reports": len(packets), "feedback": feedback is not None})
     return schedule
 
@@ -45,14 +53,17 @@ def validate_buffer_record(record, *, mode, static_node, feature_digest, schedul
         raise ValueError("runtime buffer sizes/units differ from canonical payloads")
     if any(record.get(k) is not True for k in ("logical_highwater_not_observed_rss", "aliases_initial_empty", "aliases_final_empty")):
         raise ValueError("logical liveness cannot assert physical memory or retain aliases")
-    if not isinstance(schedule, list) or len(schedule) != 60:
+    prestimulus = mode == "PRESTIMULUS_FULL"
+    schedule_length = 61 if prestimulus else 60
+    first_tick = 20 if prestimulus else 21
+    if not isinstance(schedule, list) or len(schedule) != schedule_length:
         raise ValueError("runtime buffer schedule must retain all60readouts")
-    one_shot = mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"}
+    one_shot = prestimulus or mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"}
     for offset, row in enumerate(schedule):
         reports = _count(row["reports"])
         expected_feedback = mode == "DIRECT_CONTEXT_H1" or mode == "HELD_CONTEXT_H8" and offset % 8 == 0
         expected_reports = 1 if mode == "BEST_STATIC" else 9 if not one_shot or offset == 0 else 0
-        if (row["tick"] != 21+offset or row["feedback"] is not expected_feedback
+        if (row["tick"] != first_tick+offset or row["feedback"] is not expected_feedback
                 or reports > 9 or (mode != "LOCAL_CACHE" and reports != expected_reports)
                 or mode == "LOCAL_CACHE" and offset == 0 and reports != 9):
             raise ValueError("runtime buffer schedule violates the frozen mode")
@@ -61,13 +72,13 @@ def validate_buffer_record(record, *, mode, static_node, feature_digest, schedul
         raise ValueError("runtime buffer schedule disagrees with wire counters")
     ticks = record.get("per_tick")
     terminal = mode == "DIRECT_CONTEXT_H1"
-    if not isinstance(ticks, list) or len(ticks) != 60+int(terminal):
+    if not isinstance(ticks, list) or len(ticks) != schedule_length+int(terminal):
         raise ValueError("runtime buffer terminal lifetime is missing or duplicated")
     live = dict.fromkeys(_SIZES, 0)
     aliases = {}
     highwater = 0
     for offset, tick_record in enumerate(ticks):
-        if _count(tick_record.get("tick")) != 21+offset: raise ValueError("buffer event tick order differs")
+        if _count(tick_record.get("tick")) != first_tick+offset: raise ValueError("buffer event tick order differs")
         events = tick_record.get("events")
         if not isinstance(events,list): raise ValueError("ordered buffer events are missing")
         for event in events:
@@ -97,7 +108,7 @@ def validate_buffer_record(record, *, mode, static_node, feature_digest, schedul
             if total >= peak: peak, peak_components = total, dict(live)
             highwater = max(highwater, total)
         set_slot("pending_feedback_payload",0)
-        if offset < 60:
+        if offset < schedule_length:
             active_input = not one_shot or offset == 0
             if active_input: set_slot("current_q_row",1)
             for _ in range(schedule[offset]["reports"]):
@@ -110,7 +121,7 @@ def validate_buffer_record(record, *, mode, static_node, feature_digest, schedul
                     expected_events.append({"op":"alias", "alias":"held_prediction", "target":"receiver_prediction"})
             if schedule[offset]["feedback"]: set_slot("pending_feedback_payload",1)
             if not one_shot: set_slot("receiver_prediction",0)
-            elif offset == 59:
+            elif offset == schedule_length-1:
                 del aliases["held_prediction"]
                 expected_events.append({"op":"release_alias", "alias":"held_prediction", "target":"receiver_prediction"})
                 set_slot("receiver_prediction",0)

@@ -21,6 +21,11 @@ def _models():
     return cheap, full
 
 
+def _fixed_prestimulus_full():
+    from autorole.models.gas_training import export, initialize
+    return export("full", initialize("full", 0)["params"])
+
+
 def _bins():
     return [(second, {node: [[str(100 + second + channel) for channel in range(8)] for _ in range(90)]
                       for node in range(9)}) for second in range(80)]
@@ -154,6 +159,65 @@ def test_readout_stream_does_not_retain_frontend_features_between_actor_rows(mon
     assert second.shape == (9, 32)
     gc.collect()
     assert len(produced) == 18 and all(feature() is None for feature in produced)
+
+
+def test_prestimulus_stream_consumes_only_bins_through_19_and_returns_t20_feature():
+    bins = _bins()
+    # The trailing four bins deliberately differ, while a source guard makes
+    # any post-19 use fail before its sample iterable can be reached.
+    for second in range(16, 20):
+        for node in range(9):
+            bins[second][1][node] = [[f"{100 + second}.125"] * 8 for _ in range(90)]
+    source = _NoFuture(bins, 20)
+    stream = gas_deployment._ReadoutStream(source, mode="PRESTIMULUS_FULL", static_node=None)
+    row = next(stream)
+    with pytest.raises(StopIteration):
+        next(stream)
+    assert source.index == 20 and row.shape == (9, 32)
+
+    direct = GasStreamingFrontend(emit_prestimulus=True)
+    expected = None
+    for second in range(20):
+        for sample in bins[second][1][0]:
+            direct.consume_sample(sample)
+        expected = direct.finish_second() or expected
+    np.testing.assert_array_equal(row[0], expected["q32"])
+    record = stream.record(mode="PRESTIMULUS_FULL", static_node=None)
+    assert record["horizon_seconds"] == 20
+    assert record["readout_horizon"] == record["generated_readout_rows"] == 1
+    assert record["readout_ticks"] == [20]
+    assert record["wrapper_payload_record"]["per_readout"][0]["tick"] == 20
+
+
+def test_prestimulus_full_streamed_branch_ignores_cheap_model_and_never_reads_bin20():
+    class PoisonCheap:
+        def __getattribute__(self, name):
+            raise AssertionError(f"PRESTIMULUS_FULL touched cheap model field {name}")
+
+    _, full = _models()
+    full = _fixed_prestimulus_full()
+    source = _NoFuture(_bins(), 20)
+    trace = rollout_streamed_policy(source, PoisonCheap(), full, mode="PRESTIMULUS_FULL")
+    record = trace["frontend_record"]
+    assert trace["mode"] == "PRESTIMULUS_FULL"
+    assert source.index == 20
+    assert record["readout_ticks"] == [20]
+    wrapper = record["wrapper_payload_record"]
+    assert wrapper["per_readout"][0]["tick"] == 20
+    assert wrapper["totals"] == {
+        "copy_read_bytes": 288, "copy_write_bytes": 576,
+        "transferred_actor_bytes": 288, "logical_highwater_bytes": 576,
+    }
+
+
+def test_prestimulus_invalid_hidden_model_rejects_before_iterating_source():
+    class PoisonBins:
+        def __iter__(self):
+            raise AssertionError("invalid PRESTIMULUS_FULL model touched source")
+
+    cheap, invalid_full = _models()
+    with pytest.raises(ValueError):
+        rollout_streamed_policy(PoisonBins(), cheap, invalid_full, mode="PRESTIMULUS_FULL")
 
 
 def test_bound_cost_report_uses_execution_record_and_rejects_metadata_or_scalar_tampering():

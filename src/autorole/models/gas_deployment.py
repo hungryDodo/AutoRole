@@ -31,8 +31,9 @@ class _ReadoutStream:
     def __init__(self, bins: Iterable[object], *, mode: str, static_node: int | None):
         self._bins = iter(bins)
         self._mode = mode
+        self._prestimulus = mode == "PRESTIMULUS_FULL"
         self.selected = _selected_nodes(mode, static_node)
-        self.frontends = {node: GasStreamingFrontend(emit_prestimulus=False) for node in self.selected}
+        self.frontends = {node: GasStreamingFrontend(emit_prestimulus=self._prestimulus) for node in self.selected}
         self._next_second = 0
         self._readouts = 0
         self._samples_per_bin = {node: [] for node in self.selected}
@@ -44,9 +45,9 @@ class _ReadoutStream:
         return self
 
     def __next__(self) -> np.ndarray:
-        if self._readouts >= 60:
+        if self._readouts >= (1 if self._prestimulus else 60):
             raise StopIteration
-        target_second = 20 + self._readouts
+        target_second = 19 if self._prestimulus else 20 + self._readouts
         features = None
         produce_events = None
         while self._next_second <= target_second:
@@ -57,7 +58,7 @@ class _ReadoutStream:
         if features is None or produce_events is None:
             raise RuntimeError("frontend failed to retain the requested current feature")
         row = np.zeros((9, 32), dtype=np.int8)
-        tick = target_second + 1
+        tick = 20 if self._prestimulus else target_second + 1
         events: list[dict[str, object]] = produce_events + [
             {"event": "allocate_actor_row", "bytes": 288},
         ]
@@ -120,8 +121,11 @@ class _ReadoutStream:
                 frontend.consume_sample(sample)
             outcome = frontend.finish_second()
             counts[node] = count
-            if second >= 20:
-                if outcome is None or outcome.get("readout_tick") != second + 1:
+            is_readout = second == 19 if self._prestimulus else second >= 20
+            if is_readout:
+                outcome_key = "prestimulus_tick" if self._prestimulus else "readout_tick"
+                expected_tick = 20 if self._prestimulus else second + 1
+                if outcome is None or outcome.get(outcome_key) != expected_tick:
                     raise RuntimeError("frontend failed to emit current causal readout")
                 last[node] = outcome["q32"]
                 produce_events.append({"event": "produce_node_feature", "node_id": node, "bytes": 32})
@@ -131,7 +135,7 @@ class _ReadoutStream:
             raise ValueError("selected nodes must provide equal sample rows in each current bin")
         for node, count in counts.items():
             self._samples_per_bin[node].append(count)
-        if expected_second >= 20:
+        if (self._prestimulus and expected_second == 19) or (not self._prestimulus and expected_second >= 20):
             return last, produce_events
         return None
 
@@ -170,10 +174,11 @@ class _ReadoutStream:
             for name, value in values.items():
                 aggregate[name] = aggregate.get(name, 0) + value
         raw_horizon = max((frontend.second for frontend in self.frontends.values()), default=0)
+        readout_ticks = [int(row["tick"]) for row in self._wrapper_readouts]
         return {"schema": "autorole.gas-frontend-execution.v1", "mode": mode,
                 "static_node": static_node, "selected_nodes": list(self.selected),
                 "selected_node_ids": list(self.selected), "horizon_seconds": raw_horizon,
-                "readout_horizon": 60, "readout_ticks": list(range(21, 21 + self._readouts)), "generated_readout_rows": self._readouts,
+                "readout_horizon": 1 if self._prestimulus else 60, "readout_ticks": readout_ticks, "generated_readout_rows": self._readouts,
                 "consumed_bins_per_selected_node": {str(node): frontend.second for node, frontend in self.frontends.items()},
                 "per_node": per_node, "per_node_counters": counters, "totals": aggregate, "aggregate_counters": aggregate,
                 "per_node_samples_per_bin": {str(node): self._samples_per_bin[node] for node in self.selected},
@@ -186,7 +191,8 @@ class _ReadoutStream:
                 "consumed_input_sha256": self._input_digest.hexdigest(),
                 "normalized_consumed_input_sha256": self._input_digest.hexdigest(),
                 "features_sha256": self._q_digest.hexdigest(), "generated_q_sha256": self._q_digest.hexdigest(),
-                "generated_q_digest_scope": "only feature rows actually consumed by the actor; one-shot binds t21 only",
+                "generated_q_digest_scope": ("only t20 prestimulus feature consumed by the dedicated full branch"
+                                             if self._prestimulus else "only feature rows actually consumed by the actor; one-shot binds t21 only"),
                 "wrapper_payload_record": self._wrapper_payload_record(),
                 "source_authentication": "not_claimed"}
 
@@ -200,13 +206,19 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
     No instrumentation argument is accepted: the reported frontend scalars are
     derived exclusively from the instantiated streaming frontend counters.
     """
+    zero_instrumentation = {"sensing_samples": 0, "decimal_parse_frontend_work": 0,
+                            "buffer_reads_bytes": 0, "buffer_writes_bytes": 0}
+    if mode == "PRESTIMULUS_FULL":
+        from .gas_prestimulus import rollout_prestimulus_full, validate_prestimulus_model
+        validate_prestimulus_model(full_model)
     stream = _ReadoutStream(bins, mode=mode, static_node=static_node)
-    trace = _rollout_policy_rows(stream, cheap_model, full_model, mode=mode, gate_model=gate_model,
-                                 threshold=threshold, local_gate_model=local_gate_model,
-                                 local_threshold=local_threshold, static_node=static_node,
-                                 cache_threshold=cache_threshold,
-                                 instrumentation={"sensing_samples": 0, "decimal_parse_frontend_work": 0,
-                                                  "buffer_reads_bytes": 0, "buffer_writes_bytes": 0})
+    if mode == "PRESTIMULUS_FULL":
+        trace = rollout_prestimulus_full(next(stream), full_model, instrumentation=zero_instrumentation)
+    else:
+        trace = _rollout_policy_rows(stream, cheap_model, full_model, mode=mode, gate_model=gate_model,
+                                     threshold=threshold, local_gate_model=local_gate_model,
+                                     local_threshold=local_threshold, static_node=static_node,
+                                     cache_threshold=cache_threshold, instrumentation=zero_instrumentation)
     record = stream.record(mode=mode, static_node=static_node)
     aggregate = record["aggregate_counters"]
     assert isinstance(aggregate, Mapping)

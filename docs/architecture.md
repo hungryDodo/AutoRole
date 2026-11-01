@@ -557,6 +557,12 @@ the row. `gas_wrapper_validation.py` checks these events against the bound front
 schedule. Cost reports add the zero/copy traffic once and combine the known wrapper
 and actor payload peaks; sample/token/parser/digest buffers and internal scratch
 remain outside that subset, so it does not establish complete peak memory.
+`gas_prestimulus.py` implements the frozen confound control: validate the supplied
+32→32→10 model before source access, consume bins0–19, infer/report/fuse once at
+t20, and reuse that prediction at t21–t80. Its preparation helper repeats each
+trial's t20 views60times for the same optimizer row budget; repetitions remain
+correlated. Separate training provenance remains the caller's responsibility.
+The initialization phase and20-bin frontend costs are explicitly bound and replayed.
 
 Build success, host simulation, and static accounting do not establish radio reliability,
 latency, energy, or task quality. Those require separately retained measurements, all of which are

@@ -103,8 +103,10 @@ def validate_frontend_record(record, *, mode, input_feature_sha256, static_node=
     record = deepcopy(dict(_mapping(record, "frontend_record")))
     if record.get("schema") != "autorole.gas-frontend-execution.v1" or record.get("mode") != mode:
         raise ValueError("frontend schema/mode binding differs from actor")
-    horizon = 21 if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} else 80
-    rows = 1 if horizon == 21 else 60
+    prestimulus = mode == "PRESTIMULUS_FULL"
+    horizon = 20 if prestimulus else 21 if mode in {"CONTEXT_ONLY", "CONTEXT_ONLY_FULL"} else 80
+    rows = 1 if horizon <= 21 else 60
+    feature_ticks = [20] if prestimulus else list(range(21, 21 + rows))
     if mode == "BEST_STATIC":
         node = _number(static_node, "actor static node")
         if node > 8: raise ValueError("invalid selected static node")
@@ -118,9 +120,9 @@ def validate_frontend_record(record, *, mode, input_feature_sha256, static_node=
         raise ValueError("frontend selected node binding differs from policy")
     if record.get("selected_node_ids") != selected or _number(record.get("horizon_seconds"), "horizon") != horizon:
         raise ValueError("frontend horizon/node alias differs from policy")
-    if (_number(record.get("readout_horizon"), "readout horizon") != 60
+    if (_number(record.get("readout_horizon"), "readout horizon") != (1 if prestimulus else 60)
             or _number(record.get("generated_readout_rows"), "feature rows") != rows
-            or record.get("readout_ticks") != list(range(21, 21 + rows))):
+            or record.get("readout_ticks") != feature_ticks):
         raise ValueError("frontend readout binding differs from actor schedule")
     for field in ("consumed_input_sha256", "features_sha256"):
         if not isinstance(record.get(field), str) or not re.fullmatch(r"[0-9a-f]{64}", record[field]):
@@ -150,7 +152,8 @@ def validate_frontend_record(record, *, mode, input_feature_sha256, static_node=
         counts = [_number(value, "samples per bin") for value in counts]
         if any(not 90 <= value <= 110 for value in counts): raise ValueError("frontend bin requires90through110samples")
         samples[node] = counts
-        n, ratios, features = sum(counts), 8 * (horizon - 17), horizon - 20
+        n = sum(counts)
+        ratios, features, raw_tail_bins = (32, 1, 4) if prestimulus else (8 * (horizon - 17), horizon - 20, 3)
         expected = {"samples": n, "channel_parses": 8*n, "decimal_parse_calls": 8*n,
                     "bin_sum_adds": 8*n, "bin_count_adds": n, "baseline_sum_adds": 160,
                     "baseline_count_adds": 20, "finished_seconds": horizon, "ratio_calls": ratios,
@@ -158,9 +161,9 @@ def validate_frontend_record(record, *, mode, input_feature_sha256, static_node=
                     "ratio_source_reads_bytes": 20*ratios, "history_reads_bytes": 32*features,
                     "feature_output_writes_bytes": 32*features, "raw_tail_reserved_bytes": 0,
                     "raw_tail_occupied_bytes": 0, "logical_state_bytes": record["declared_state"]["total_declared_bytes"],
-                    "buffer_reads_bytes": 66*(n+horizon+20+3)+20*ratios+32*features,
-                    "buffer_writes_bytes": 66*(n+horizon+20+3)+ratios+32*features,
-                    "control_scalar_reads_bytes": n+horizon+features, "control_scalar_writes_bytes": horizon+1}
+                    "buffer_reads_bytes": 66*(n+horizon+20+raw_tail_bins)+20*ratios+32*features,
+                    "buffer_writes_bytes": 66*(n+horizon+20+raw_tail_bins)+ratios+32*features,
+                    "control_scalar_reads_bytes": n+horizon+max(0,horizon-20), "control_scalar_writes_bytes": horizon+1}
         if any(c[k] != value for k, value in expected.items()):
             raise ValueError("frontend counters disagree with executed bin/sample identities")
         if (sum(c[k] for k in ("decimal_scale_nonnegative_branches", "decimal_scale_tiny_branches", "decimal_scale_fractional_branches")) != 8*n
