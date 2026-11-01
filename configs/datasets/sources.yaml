@@ -1,4 +1,16 @@
 research_sources:
+  gas_bounded_range_750:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_bounded_range_preflight_v1/result.json
+    status: OFFLINE_IDENTITY_BOUND_RANGE_PLAN_VERIFIED_NEW_OWNER_AUTHORITY_PENDING_NATIVE_UNMET
+    scope: Offline synthetic range identity/budget/durability ordering; no native/live capability
+    focused_checks: 72
+    resource_profile_fully_compliant: true
+    provider_requests: 0
+    native_values: 0
+    new_method_admitted: false
+    limits: RANGE750_frozen570a3264_72focusedchecksPASS_oneoldlocalhost_redirectcheck_deselected_to_keep0experimentHTTPsockets;3positive10negative_final_syntheticdecodedresponse_cases_contiguous768B_andSHA_exact_64Bminiaturechunks_notproductionthroughput;initialsame_authorization_two_paths_REDaccepted_thenexactpathbound_reuse_rejected;strict206_ContentRange_strongETag_identityencoding_duplicateframing_guards_beforebody;257request_CAPminus1object_plusone_globalfailurebyte_math_verified;durable_request_directory_bodyparent_order_andatomic_len_hash_prefix_withobserved_uncertainsuffix_noauto_restart;SIGALRM_stalledopener_andbodyread_andscaledTERM_KILL_process_supervisionPASS_notnative_socket_orpowerloss_proof;initialtest_collection_SyntaxError_retained_fixed_no_threshold_orfrozen_science_change;reviewable_v2_plan_NEWOWNER_AUTHORITY_PENDING_no_liveprovider_request_no_legacy_partial_splice;rootlockedserial750_profilePASS_prior731743745749deviations_preserved;0providerHTTP0native0fits0CONFdecode_no_efficacy_novelty_confirmation_orpaperadmission_GoalACTIVE.
+    next: 'Obtain the owner decision on docs/gas_range_acquisition.md and prepared_proposal_v2: a NEW one-operation authorization for exactUCIURL, atmost257GETs including1byteprobe then32MiB ranges,8GiB application-returned body/2hourshardwall,206+strongETag only, no retry/fallback/cachecleanup/oldpartialsplice orCONFdecode. Do not issue provider GET/HEAD/RANGE before an explicit reply; the two older grants are consumed. If granted, record the actual reply in a fresh path-bound receipt, verify current privateparent/codehash/disk/pressure and launch once with the prepared external hard stop; observe its actual handle and never restart after polling timeouts. Transport completion still requires a separate bounded catalogue-only source-admission step before frozen50bad FIT/DEV science. Preserve sealedCONF, strongcontrols, oldreports and731743745749deviations; fullpublicationGoal ACTIVE_UNMET.'
   gas_selected_zip_749:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_selected_zip_stream_preflight_v1/result.json

@@ -737,6 +737,17 @@ the tail and checks member completion. Early context close never drains
 implicitly. ZIP_STORED and ZIP_DEFLATED are generated-wrapper cases only: they
 do not establish native provenance, source cost/peak, physical I/O, or science
 claims; `ZipExtFile` may prefetch beyond logical row use.
+`gas_range_protocol` and `acquire_gas_ranges` are a prepared, one-operation
+segmented transport design for offline qualification only. A new scoped owner
+authorization must bind exact destination and durable evidence paths before
+any request; the operation starts with a one-byte probe, then contiguous
+32 MiB ranges only after strict 206/strong-ETag header validation. It rejects
+redirects, 200 fallbacks, retries, and splicing prior partials. Durable
+prefixes are distinguished from any uncertain suffix; Linux/main-thread
+SIGALRM and an external 7200-second hard stop are required, while the
+120-second socket timeout is idle-read rather than wall-clock authority.
+Transport completion is not ZIP catalogue, native, or scientific admission;
+application body bytes are not physical transport traffic.
 `gas_cost_partition` preserves each validated v5 axis and raw/audit/clock subtotal
 and maps the 22 domain components to bound source snapshots. Complete mapping
 means an inventory with explicit obligations; it does not complete costs.

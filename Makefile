@@ -187,6 +187,8 @@ UNIT_TESTS := \
 	tests/test_gas_kernel_execution.py \
 	tests/test_gas_kernel_payload.py \
 	tests/test_gas_archive_acquisition.py \
+	tests/test_gas_range_protocol.py \
+	tests/test_gas_range_acquisition.py \
 	tests/test_int8_incremental.py \
 	tests/test_int8_mlp.py \
 	tests/test_paid_timeline.py \

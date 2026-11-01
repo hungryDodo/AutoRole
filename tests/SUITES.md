@@ -20,6 +20,14 @@ versus early close, and ZIP_STORED/ZIP_DEFLATED cases. Logical exhaustion is
 not EOF; this suite makes no native provenance, source-cost/peak, physical-I/O,
 or scientific admission claim.
 
+`tests/test_gas_range_protocol.py` and `tests/test_gas_range_acquisition.py`
+cover the prepared segmented-transport contract with synthetic responses:
+new authorization/path binding, durable one-use evidence, strict 206 strong
+ETag pre-body validation, probe/contiguous range sequencing, and terminal
+failure without retry or prior-partial splicing. They qualify neither a real
+network operation nor ZIP/native/scientific admission, physical I/O, or
+application-byte transport cost.
+
 Validation payload, independent replay and constructor-lifetime tests are in the
 same gas suite: `tests/test_gas_validation_payloads.py`,
 `tests/test_gas_validation_replay.py`, and `tests/test_gas_constructor_lifetimes.py`.
