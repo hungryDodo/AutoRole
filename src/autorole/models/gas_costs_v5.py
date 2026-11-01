@@ -196,6 +196,15 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
             axes["peak_live_buffers"]["source_fields"].append("execution_buffers.caller_returns weak model-return releases and call boundaries; writes already in kernel bridge")
             axes["peak_live_buffers"]["missing_components"][0] = "constructor/model loading, caller packet/prediction and other scratch ownership"
             axes["buffer_reads_writes_bytes"]["missing_components"].append("actor synthetic context/cache copies and other caller traffic")
+        if "kernel_setup" in execution_summary:
+            setup = execution_summary["kernel_setup"]
+            axes["buffer_reads_writes_bytes"]["value"] += setup["additional_setup_traffic_bytes"]
+            axes["buffer_reads_writes_bytes"]["source_fields"].append("execution_buffers.kernel_setup.per_instance.setup C payloads and host allocation/copy events, once per trial")
+            axes["buffer_reads_writes_bytes"]["missing_components"][0] = "gate/frontend/receiver construction and host validation internals"
+            axes["peak_live_buffers"]["source_fields"].append("execution_buffers.kernel_setup temporary materialization; model/state and existing workspace capacity not counted twice")
+            reservations = execution_summary["C_workspace_reservations_bytes"] + execution_summary.get("host_payloads", {}).get("gate_workspace_reservations_bytes", 0)
+            axes["peak_live_buffers"]["value"] = max(axes["peak_live_buffers"]["value"], reservations + setup["temporary_materialization_peak_bytes"])
+            axes["peak_live_buffers"]["missing_components"][0] = "gate/frontend/receiver construction and other caller ownership"
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
@@ -236,7 +245,7 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             raise ValueError("evaluation record requires the actual60rollout readouts")
         digest = prediction_digest(np.stack([row["receiver_prediction"]["mean_logits"] for row in rows]))
         evaluation_binding = {"input_logits_sha256": digest, "readout_ticks": list(range(21, 81))}
-    if "caller_return_execution_record" in rollout and ("kernel_execution_record" not in rollout or "receiver_buffer_execution_record" not in rollout):
+    if any(key in rollout for key in ("caller_return_execution_record", "kernel_setup_execution_record")) and ("kernel_execution_record" not in rollout or "receiver_buffer_execution_record" not in rollout):
         raise ValueError("caller return evidence requires actual C and receiver execution records")
     execution = None
     if "kernel_execution_record" in rollout or "receiver_buffer_execution_record" in rollout:
@@ -248,6 +257,8 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             execution["gate"] = rollout["gate_execution_record"]
         if "caller_return_execution_record" in rollout:
             execution["caller_returns"] = rollout["caller_return_execution_record"]
+        if "kernel_setup_execution_record" in rollout:
+            execution["kernel_setup"] = rollout["kernel_setup_execution_record"]
     return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution)
 
 

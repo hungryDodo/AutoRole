@@ -1,4 +1,16 @@
 research_sources:
+  gas_kernel_setup_736:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_kernel_setup_preflight_v1/result.json
+    status: SOURCEFREE_ACTUAL_KERNEL_SETUP_AND_RESET_VERIFIED_RAW_OTHER_DOMAINS_INCOMPLETE
+    scope: Actual shared-kernel constructor/reset subset only; full raw/other cost domains incomplete
+    focused_checks: 138
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: SETUP736_frozen4abd_actual_Cinitialize_atomic_modelvalidation_andreset_138disjointchecksPASS_3generatedseeds10modes30reports354constructors_162affine192MLP_1593600sourcevalue_setupRWbytes_oncepertrial_128separate_contiguousstrided_telemetryonoff_reset_densecases_exact. Cmodelreads360or1516_statewrites72or232_hostmodelzero_fieldcopies_stateworkspacezero_at_actualsites;model_field_andwholebyteSHA_reset_andworkspace_literal_replay.3sameinputflat_allcommonfields_setuprecords_exact_30prior735traces_oldv4_defaultv5_priorCv5_exact_modulo_libraryidentity_only_120historicalreports_2actualoldlibfallbacks_missinggaps_preserved.UBSan_NULL_overlap_invalidmodel_int32bound_extremeQ30_atomicPASS_oldCfunctionsunchanged.15logicalaxescomplete_twofullbufferaxesINCOMPLETE_otherconstructors_hostvalidation_rawDecimal_andcaller_domains_pending_no_physicalRAM_or_allinstructions.0HTTP0native0fits0optimizer0CONFdecode_no_newmethod_orpaper_FullGoalACTIVE.
+    next: 'Advance the remaining actual raw-pipeline inventory: preserve existing Decimal acceptance/error order while observing raw token/normalization/digit/coefficient/scaling payloads and ownership; do not treat1024 coefficient digits as a lexical bound or narrow the contract to decoded inputs. Bind gate/frontend/receiver construction, host validation and other caller packet/prediction/context/cache-copy domains. Reuse736once-per-trial kernel setup and735return/734gate-wire records; derive complete coverage only from actual inventories. Native UCI251 efficacy still needs a complete local archive; both download approvals terminal/consumed, no third GET/endpoint/retry/cachecleanup or CONF decode. Preserve731resource deviation and15logical categories. Full publication Goal ACTIVE_UNMET.'
   gas_caller_return_735:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_caller_return_preflight_v1/result.json

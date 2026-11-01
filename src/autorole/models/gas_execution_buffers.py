@@ -240,7 +240,7 @@ def _validate_receiver(record, raw):
 
 def validate_execution_buffers(records, raw, local_schedule=None):
     required = {"kernel", "receiver", "kernel_action_schedule"}
-    optional = {"wire", "host_frame_schedule", "gate", "caller_returns"}
+    optional = {"wire", "host_frame_schedule", "gate", "caller_returns", "kernel_setup"}
     if (not isinstance(records, dict) or not required <= set(records) <= required | optional
             or ("wire" in records) != ("host_frame_schedule" in records)
             or "gate" in records and "wire" not in records
@@ -266,4 +266,7 @@ def validate_execution_buffers(records, raw, local_schedule=None):
         normalized["caller_returns"], summary["caller_returns"] = validate_caller_returns(
             records["caller_returns"], raw, kernel, normalized["kernel_action_schedule"],
             normalized["host_frame_schedule"])
+    if "kernel_setup" in records:
+        from .gas_setup_validation import validate_kernel_setup
+        normalized["kernel_setup"], summary["kernel_setup"] = validate_kernel_setup(records["kernel_setup"], raw, kernel)
     return normalized, summary

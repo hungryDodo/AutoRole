@@ -20,6 +20,7 @@ from .int8_incremental import _COUNTER_KEYS, _input_codes
 from .int8_linear import _validated_model
 from .int8_mlp import _validate
 from .gas_kernel_buffers import BridgeBufferObserver
+from .gas_kernel_setup import SetupObserver
 
 
 D, H, C = 32, 32, 10
@@ -70,34 +71,88 @@ def _copy_array(destination: object, source: np.ndarray) -> None:
     ct.memmove(ct.addressof(destination), source.ctypes.data, source.nbytes)
 
 
-def _fixed_affine(model: Mapping[str, object]) -> _AffineModel:
+def _copy_model_field(destination: object, source: np.ndarray, field: str, observer: SetupObserver | None) -> None:
+    contiguous = np.ascontiguousarray(source)
+    copied = contiguous is not source
+    if observer and contiguous is not source:
+        observer.event("allocate", f"model_contiguous_{field}", source.nbytes)
+        observer.event("read", f"model_source_{field}", source.nbytes)
+        observer.event("write", f"model_contiguous_{field}", source.nbytes)
+    if observer:
+        observer.event("read", f"model_contiguous_{field}" if contiguous is not source else f"model_source_{field}", contiguous.nbytes)
+        observer.event("write", f"ctypes_model_{field}", contiguous.nbytes)
+    _copy_array(destination, contiguous)
+    if copied:
+        copied_bytes = contiguous.nbytes
+        del contiguous
+        if observer: observer.event("release", f"model_contiguous_{field}", copied_bytes)
+
+
+def _fixed_affine(model: Mapping[str, object], observer: SetupObserver | None = None) -> _AffineModel:
     dimension, classes, weights, bias = _validated_model(model)
     if dimension != D or classes != C:
         raise ValueError("gas affine bridge requires dimension=32 and n_classes=10")
     result = _AffineModel()
-    _copy_array(result.weights, np.ascontiguousarray(weights))
-    _copy_array(result.bias, np.ascontiguousarray(bias))
+    if observer: observer.event("allocate", "ctypes_model", ct.sizeof(result)); observer.event("zero", "ctypes_model", ct.sizeof(result))
+    _copy_model_field(result.weights, weights, "weights", observer)
+    _copy_model_field(result.bias, bias, "bias", observer)
     return result
 
 
-def _fixed_mlp(model: Mapping[str, object]) -> _MLPModel:
+def _fixed_mlp(model: Mapping[str, object], observer: SetupObserver | None = None) -> _MLPModel:
     dimension, hidden, classes, w1, b1, w2, b2, multiplier = _validate(model)
     if (dimension, hidden, classes) != (D, H, C):
         raise ValueError("gas MLP bridge requires dimension=32, hidden=32, n_classes=10")
     result = _MLPModel()
-    _copy_array(result.w1, np.ascontiguousarray(w1)); _copy_array(result.b1, np.ascontiguousarray(b1))
-    _copy_array(result.w2, np.ascontiguousarray(w2)); _copy_array(result.b2, np.ascontiguousarray(b2))
+    if observer: observer.event("allocate", "ctypes_model", ct.sizeof(result)); observer.event("zero", "ctypes_model", ct.sizeof(result))
+    _copy_model_field(result.w1, w1, "w1", observer); _copy_model_field(result.b1, b1, "b1", observer)
+    _copy_model_field(result.w2, w2, "w2", observer); _copy_model_field(result.b2, b2, "b2", observer)
+    if observer:
+        observer.event("read", "model_source_hidden_multiplier_q30", ct.sizeof(ct.c_int32))
+        observer.event("write", "ctypes_model_hidden_multiplier_q30", ct.sizeof(ct.c_int32))
     result.hidden_multiplier_q30 = multiplier
     return result
 
 
 class _BaseKernel:
-    def __init__(self, library: "GasIncrementalLibrary", model: object, *, telemetry: bool, observe_payload: bool):
+    def __init__(self, library: "GasIncrementalLibrary", model: object, *, telemetry: bool, observe_payload: bool, setup_observer: SetupObserver | None):
         self._library, self._model, self._telemetry = library, model, telemetry
         self._observe_payload = observe_payload
         self.payload_traffic: dict[str, int] | None = None
         self.bridge_buffers: dict[str, object] | None = None
         self._counters = _Counters() if telemetry else None
+        self._setup_observer, self._constructor_setup = setup_observer, None
+        self._reset_setup_events: list[dict[str, object]] = []
+        self._reset_index = 0
+
+    def _setup_snapshot(self) -> dict[str, object]:
+        fields = self._setup_fields
+        field_types = dict(type(self._model)._fields_)
+        def field_hash(name: str) -> str:
+            size = ct.sizeof(field_types[name])
+            address = ct.addressof(self._model) + getattr(type(self._model), name).offset
+            return hashlib.sha256(ct.string_at(address, size)).hexdigest()
+        return {"model_sha256": hashlib.sha256(bytes(self._model)).hexdigest(),
+                "state_sha256": hashlib.sha256(bytes(self._state)).hexdigest(),
+                "workspace_sha256": hashlib.sha256(bytes(self._workspace)).hexdigest(),
+                "model_field_sha256": {name: field_hash(name) for name in fields}}
+
+    def _store_setup(self, origin: str, traffic: _PayloadTraffic, observer: SetupObserver | None) -> None:
+        record = {"schema": "autorole.gas-kernel-setup.v1", "kind": self._setup_kind, "origin": origin,
+                  "reset_index": self._reset_index,
+                  "c_payload_traffic": {name: int(getattr(traffic, name)) for name in _PAYLOAD_TRAFFIC_KEYS},
+                  "bridge_buffers": observer.record() if observer else SetupObserver().record(),
+                  "snapshots": self._setup_snapshot(),
+                  "scope": "explicit ctypes construction/reset payloads and observed C validation/reset source-value accesses; not physical RAM",
+                  "excludes": "host validator internals/conversions not explicitly copied, ABI padding, telemetry/counters, infer traffic, Python/NumPy internals, stack/allocator/cache/machine loads"}
+        if origin == "constructor": self._constructor_setup = record
+        else: self._reset_setup_events.append(record)
+
+    def setup_record(self) -> dict[str, object] | None:
+        return self._constructor_setup
+
+    def reset_setup_records(self) -> list[dict[str, object]]:
+        return list(self._reset_setup_events)
 
     @property
     def counters(self) -> dict[str, int]:
@@ -114,19 +169,34 @@ class _BaseKernel:
 class GasIncrementalAffine(_BaseKernel):
     dimension, n_classes = D, C
     def __init__(self, library: "GasIncrementalLibrary", model: Mapping[str, object], *, telemetry: bool = True, observe_payload: bool = False):
-        fixed = _fixed_affine(model)
-        if not library._cdll.gas_inc_affine_validate_model(ct.byref(fixed)):
+        setup_observer = SetupObserver() if observe_payload and library.supports_setup_traffic else None
+        fixed = _fixed_affine(model, setup_observer)
+        if not (observe_payload and library.supports_setup_traffic) and not library._cdll.gas_inc_affine_validate_model(ct.byref(fixed)):
             raise ValueError("C gas affine model validation failed")
         if observe_payload and not library.supports_payload_traffic:
             raise RuntimeError("gas incremental library lacks payload traffic ABI")
-        super().__init__(library, fixed, telemetry=telemetry, observe_payload=observe_payload)
+        super().__init__(library, fixed, telemetry=telemetry, observe_payload=observe_payload, setup_observer=setup_observer)
+        self._setup_kind, self._setup_fields = "affine", ("weights", "bias")
         self._state, self._workspace = _AffineState(), _AffineWorkspace()
-        self.reset()
+        if setup_observer:
+            setup_observer.event("allocate", "ctypes_state", ct.sizeof(self._state)); setup_observer.event("zero", "ctypes_state", ct.sizeof(self._state))
+            setup_observer.event("allocate", "ctypes_workspace", ct.sizeof(self._workspace)); setup_observer.event("zero", "ctypes_workspace", ct.sizeof(self._workspace))
+        self._initialize("constructor", setup_observer)
 
-    def reset(self) -> None:
-        self._library._cdll.gas_inc_affine_state_reset(ct.byref(self._state))
+    def _initialize(self, origin: str, observer: SetupObserver | None = None) -> None:
+        if self._observe_payload and self._library.supports_setup_traffic:
+            traffic = _PayloadTraffic()
+            if not self._library._cdll.gas_inc_affine_initialize_observed(ct.byref(self._model), ct.byref(self._state), ct.byref(traffic)):
+                raise ValueError("C gas affine model validation failed")
+            self._store_setup(origin, traffic, observer)
+        else:
+            self._library._cdll.gas_inc_affine_state_reset(ct.byref(self._state))
         if self._telemetry: self._library._cdll.gas_inc_affine_counters_reset(ct.byref(self._counters))
         self.payload_traffic = self.bridge_buffers = None
+
+    def reset(self) -> None:
+        self._reset_index += 1
+        self._initialize("reset")
 
     def infer(self, q: object) -> np.ndarray:
         validated = _input_codes(q, D); codes = np.ascontiguousarray(validated); copied = codes is not validated
@@ -163,19 +233,34 @@ class GasIncrementalAffine(_BaseKernel):
 class GasIncrementalMLP(_BaseKernel):
     dimension, hidden, n_classes = D, H, C
     def __init__(self, library: "GasIncrementalLibrary", model: Mapping[str, object], *, telemetry: bool = True, observe_payload: bool = False):
-        fixed = _fixed_mlp(model)
-        if not library._cdll.gas_inc_mlp_validate_model(ct.byref(fixed)):
+        setup_observer = SetupObserver() if observe_payload and library.supports_setup_traffic else None
+        fixed = _fixed_mlp(model, setup_observer)
+        if not (observe_payload and library.supports_setup_traffic) and not library._cdll.gas_inc_mlp_validate_model(ct.byref(fixed)):
             raise ValueError("C gas MLP model validation failed")
         if observe_payload and not library.supports_payload_traffic:
             raise RuntimeError("gas incremental library lacks payload traffic ABI")
-        super().__init__(library, fixed, telemetry=telemetry, observe_payload=observe_payload)
+        super().__init__(library, fixed, telemetry=telemetry, observe_payload=observe_payload, setup_observer=setup_observer)
+        self._setup_kind, self._setup_fields = "mlp", ("w1", "b1", "w2", "b2", "hidden_multiplier_q30")
         self._state, self._workspace = _MLPState(), _MLPWorkspace()
-        self.reset()
+        if setup_observer:
+            setup_observer.event("allocate", "ctypes_state", ct.sizeof(self._state)); setup_observer.event("zero", "ctypes_state", ct.sizeof(self._state))
+            setup_observer.event("allocate", "ctypes_workspace", ct.sizeof(self._workspace)); setup_observer.event("zero", "ctypes_workspace", ct.sizeof(self._workspace))
+        self._initialize("constructor", setup_observer)
 
-    def reset(self) -> None:
-        self._library._cdll.gas_inc_mlp_state_reset(ct.byref(self._state))
+    def _initialize(self, origin: str, observer: SetupObserver | None = None) -> None:
+        if self._observe_payload and self._library.supports_setup_traffic:
+            traffic = _PayloadTraffic()
+            if not self._library._cdll.gas_inc_mlp_initialize_observed(ct.byref(self._model), ct.byref(self._state), ct.byref(traffic)):
+                raise ValueError("C gas MLP model validation failed")
+            self._store_setup(origin, traffic, observer)
+        else:
+            self._library._cdll.gas_inc_mlp_state_reset(ct.byref(self._state))
         if self._telemetry: self._library._cdll.gas_inc_mlp_counters_reset(ct.byref(self._counters))
         self.payload_traffic = self.bridge_buffers = None
+
+    def reset(self) -> None:
+        self._reset_index += 1
+        self._initialize("reset")
 
     def infer(self, q: object) -> np.ndarray:
         validated = _input_codes(q, D); codes = np.ascontiguousarray(validated); copied = codes is not validated
@@ -223,6 +308,7 @@ class GasIncrementalLibrary:
         self.sha256 = self._file_sha256()
         self._cdll = ct.CDLL(str(resolved))
         self.supports_payload_traffic = all(hasattr(self._cdll, name) for name in ("gas_inc_affine_infer_observed", "gas_inc_mlp_infer_observed", "gas_inc_payload_traffic_sizeof"))
+        self.supports_setup_traffic = all(hasattr(self._cdll, name) for name in ("gas_inc_affine_initialize_observed", "gas_inc_mlp_initialize_observed"))
         self._configure(); self._verify_sizes()
         self.ensure_unchanged()
 
@@ -246,6 +332,9 @@ class GasIncrementalLibrary:
             for name in ("gas_inc_affine_infer_observed", "gas_inc_mlp_infer_observed"):
                 getattr(lib, name).argtypes = [ct.c_void_p] * 7; getattr(lib, name).restype = ct.c_int
             lib.gas_inc_payload_traffic_sizeof.argtypes = []; lib.gas_inc_payload_traffic_sizeof.restype = ct.c_size_t
+        if self.supports_setup_traffic:
+            for name in ("gas_inc_affine_initialize_observed", "gas_inc_mlp_initialize_observed"):
+                getattr(lib, name).argtypes = [ct.c_void_p, ct.c_void_p, ct.c_void_p]; getattr(lib, name).restype = ct.c_int
         lib.gas_inc_affine_state_snapshot.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_void_p]; lib.gas_inc_affine_state_snapshot.restype = ct.c_int
         lib.gas_inc_mlp_state_snapshot.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_void_p, ct.c_void_p, ct.c_void_p]; lib.gas_inc_mlp_state_snapshot.restype = ct.c_int
         for name in ("gas_inc_affine_model_sizeof", "gas_inc_affine_state_sizeof", "gas_inc_affine_workspace_sizeof", "gas_inc_mlp_model_sizeof", "gas_inc_mlp_state_sizeof", "gas_inc_mlp_workspace_sizeof", "gas_inc_counters_sizeof", "gas_inc_input_sizeof", "gas_inc_output_sizeof", "gas_inc_affine_logical_state_bytes", "gas_inc_mlp_logical_state_bytes"):

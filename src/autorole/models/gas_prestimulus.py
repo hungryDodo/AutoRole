@@ -131,6 +131,9 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(digest)
     if execution is not None: result["caller_return_execution_record"] = execution.caller_return_record(digest)
+    if execution is not None:
+        setup = execution.setup_record(digest)
+        if setup is not None: result["kernel_setup_execution_record"] = setup
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=_MODE, input_feature_sha256=digest)
     return result

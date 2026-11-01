@@ -98,6 +98,17 @@ int gas_inc_mlp_infer_observed(const gas_inc_mlp_model *model, gas_inc_mlp_state
                                const int8_t input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES],
                                gas_inc_payload_traffic *traffic);
 
+/* Setup-only observed variants validate the immutable model and reset caller
+ * state. `traffic` is required and all three regions must be non-overlapping.
+ * Return 0 leaves state and traffic unchanged. Successful traffic counts the
+ * model validation reads and the reset's explicit state writes only. */
+int gas_inc_affine_initialize_observed(const gas_inc_affine_model *model,
+                                       gas_inc_affine_state *state,
+                                       gas_inc_payload_traffic *traffic);
+int gas_inc_mlp_initialize_observed(const gas_inc_mlp_model *model,
+                                    gas_inc_mlp_state *state,
+                                    gas_inc_payload_traffic *traffic);
+
 int gas_inc_affine_state_snapshot(const gas_inc_affine_state *state,
                                   int8_t last_input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES]);
 int gas_inc_mlp_state_snapshot(const gas_inc_mlp_state *state,

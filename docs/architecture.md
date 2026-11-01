@@ -599,6 +599,15 @@ bridge and are not charged again. This closes only the model-return subset:
 cache copies, synthetic contexts, packets, retained predictions, construction,
 validation and raw parsing remain outside it. Releasing an actor input view
 also cannot establish release of a caller-owned base array.
+Libraries with the optional observed-initialize ABI also record the shared
+kernel's model copies, ctypes zero allocation and C model validation/state
+reset. The trial binds these constructor records to each actual kernel
+instance and pays their source-value traffic once. Later explicit resets
+retain separate C validation/reset records with no new host allocation events.
+Persistent model/state capacity and already reserved
+workspaces are not added again as transient buffers. Host validation, other
+component constructors and raw-token/Decimal work remain missing; this subset
+does not complete either full buffer axis or establish physical memory use.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

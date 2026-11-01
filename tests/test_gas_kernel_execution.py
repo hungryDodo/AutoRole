@@ -30,6 +30,7 @@ def _strip(trace):
     value=deepcopy(trace); value.pop("kernel_execution_record",None); value.pop("receiver_buffer_execution_record",None)
     value.pop("gate_execution_record",None); value.pop("wire_buffer_execution_record",None)
     value.pop("caller_return_execution_record",None)
+    value.pop("kernel_setup_execution_record",None)
     def plain(v):
         if isinstance(v,np.ndarray): return v.tolist()
         if isinstance(v,np.generic): return v.item()
@@ -81,7 +82,9 @@ def test_streamed_execution_buffers_extend_known_subtotals_and_reject_tampering(
     readouts = 1 if mode=="CONTEXT_ONLY" else 60
     # Each report adds encode86 + decode86 + decoded-ingest-read40 bytes.
     wire = 212 * 9 * readouts
-    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - baseline["axes"]["buffer_reads_writes_bytes"]["value"] == (426*9+1162)*readouts+observed+bridge_copies-old_state+wire
+    model_bytes, state_bytes, workspace_bytes = (360,72,80) if mode=="CONTEXT_ONLY" else (1516,232,368)
+    setup = 9*(4*model_bytes+2*state_bytes+workspace_bytes)
+    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - baseline["axes"]["buffer_reads_writes_bytes"]["value"] == (426*9+1162)*readouts+observed+bridge_copies-old_state+wire+setup
     assert report["axes"]["peak_live_buffers"]["value"] == 9*(80 if mode=="CONTEXT_ONLY" else 368)+1512
     assert report["coverage"]["missing_required_components"] == ["buffer_reads_writes_bytes", "peak_live_buffers"]
     changes = [

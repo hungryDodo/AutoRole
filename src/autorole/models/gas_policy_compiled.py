@@ -170,6 +170,9 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(result["input_feature_sha256"])
     if execution is not None: result["caller_return_execution_record"] = execution.caller_return_record(result["input_feature_sha256"])
+    if execution is not None:
+        setup = execution.setup_record(result["input_feature_sha256"])
+        if setup is not None: result["kernel_setup_execution_record"] = setup
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if gate_execution is not None: result["gate_execution_record"] = gate_execution.record(result["input_feature_sha256"])
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode="HELD_CONTEXT_H8", input_feature_sha256=result["input_feature_sha256"])

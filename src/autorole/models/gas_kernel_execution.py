@@ -67,4 +67,19 @@ class KernelExecution:
     def caller_return_record(self, digest):
         return self.return_observer.record(mode=self.mode, input_feature_sha256=digest)
 
+    def setup_record(self, digest):
+        instances = []
+        for kind, node, runner in self.instances:
+            setup = runner.setup_record() if hasattr(runner, "setup_record") else None
+            if setup is None:
+                return None
+            instances.append({"kind": kind, "node": node, "setup": setup})
+        self.library.ensure_unchanged()
+        return {"schema": "autorole.gas-kernel-setup-execution.v1", "mode": self.mode,
+                "input_feature_sha256": digest,
+                "library": {"path": str(self.library.path), "sha256": self.library.sha256},
+                "per_instance": instances,
+                "scope": "once-per-trial shared-kernel constructors at actual model/state/workspace sites",
+                "excludes": "gate/frontend/receiver construction, host validation internals, raw parser, telemetry and physical RAM"}
+
 __all__=["KernelExecution","validate_kernel_library"]

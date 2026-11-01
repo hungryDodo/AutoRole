@@ -355,6 +355,9 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
               "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(input_feature_digest.hexdigest())
     if execution is not None: result["caller_return_execution_record"] = execution.caller_return_record(input_feature_digest.hexdigest())
+    if execution is not None:
+        setup = execution.setup_record(input_feature_digest.hexdigest())
+        if setup is not None: result["kernel_setup_execution_record"] = setup
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
     if gate_execution is not None: result["gate_execution_record"] = gate_execution.record(result["input_feature_sha256"])
     if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=mode, input_feature_sha256=result["input_feature_sha256"])

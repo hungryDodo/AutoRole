@@ -36,6 +36,20 @@ static void pw_state32(int32_t *p, int32_t v, gas_inc_payload_traffic *t) { *p =
 static void pw_work64(int64_t *p, int64_t v, gas_inc_payload_traffic *t) { *p = v; t->workspace_write_bytes += 8; }
 static void pw_work8(int8_t *p, int8_t v, gas_inc_payload_traffic *t) { *p = v; t->workspace_write_bytes++; }
 static void pw_output32(int32_t *p, int32_t v, gas_inc_payload_traffic *t) { *p = v; t->caller_output_write_bytes += 4; }
+static int regions_overlap(const void *left, size_t left_size, const void *right, size_t right_size) {
+    uintptr_t l, r;
+    if (!left || !right) return 1;
+    l = (uintptr_t)left; r = (uintptr_t)right;
+    if (left_size > UINTPTR_MAX - l || right_size > UINTPTR_MAX - r) return 1;
+    return l < r + right_size && r < l + left_size;
+}
+static int setup_regions_valid(const void *model, size_t model_size, const void *state,
+                               size_t state_size, const gas_inc_payload_traffic *traffic) {
+    return model && state && traffic &&
+           !regions_overlap(model, model_size, state, state_size) &&
+           !regions_overlap(model, model_size, traffic, sizeof(*traffic)) &&
+           !regions_overlap(state, state_size, traffic, sizeof(*traffic));
+}
 static int input_valid_observed(const int8_t in[GAS_INC_DIM], gas_inc_payload_traffic *t) {
     int d; if (!in) return 0;
     for (d = 0; d < GAS_INC_DIM; ++d) if (pr_input(&in[d], t) == INT8_MIN) return 0;
@@ -181,6 +195,36 @@ void gas_inc_mlp_counters_reset(gas_inc_counters *counters) {
     if (!counters) return;
     memset(counters, 0, sizeof(*counters));
     counters->persistent_state_bytes = GAS_INC_MLP_STATE_BYTES;
+}
+
+int gas_inc_affine_initialize_observed(const gas_inc_affine_model *model,
+                                       gas_inc_affine_state *state,
+                                       gas_inc_payload_traffic *traffic) {
+    gas_inc_payload_traffic next = {0};
+    int d, c;
+    if (!setup_regions_valid(model, sizeof(*model), state, sizeof(*state), traffic) ||
+        !affine_valid_observed(model, &next)) return 0;
+    for (d = 0; d < GAS_INC_DIM; ++d) pw_state8(&state->last_input[d], INT8_MIN, &next);
+    for (c = 0; c < GAS_INC_CLASSES; ++c) pw_state32(&state->output[c], 0, &next);
+    *traffic = next;
+    return 1;
+}
+
+int gas_inc_mlp_initialize_observed(const gas_inc_mlp_model *model,
+                                    gas_inc_mlp_state *state,
+                                    gas_inc_payload_traffic *traffic) {
+    gas_inc_payload_traffic next = {0};
+    int d, h, c;
+    if (!setup_regions_valid(model, sizeof(*model), state, sizeof(*state), traffic) ||
+        !mlp_valid_observed(model, &next)) return 0;
+    for (d = 0; d < GAS_INC_DIM; ++d) pw_state8(&state->last_input[d], INT8_MIN, &next);
+    for (h = 0; h < GAS_INC_HIDDEN; ++h) {
+        pw_state32(&state->preactivation[h], 0, &next);
+        pw_state8(&state->hidden[h], INT8_MIN, &next);
+    }
+    for (c = 0; c < GAS_INC_CLASSES; ++c) pw_state32(&state->output[c], 0, &next);
+    *traffic = next;
+    return 1;
 }
 
 int gas_inc_affine_infer(const gas_inc_affine_model *model, gas_inc_affine_state *state,
