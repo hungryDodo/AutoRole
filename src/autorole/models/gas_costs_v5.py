@@ -82,7 +82,7 @@ def _local_work(raw, record, binding, action_schedule):
     return record
 
 
-def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None, raw_payloads=None, ownership=None):
+def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, action_schedule, execution_buffers=None, raw_payloads=None, ownership=None, finite_payloads=None):
     raw = legacy["raw_rollout_counters"]
     binding = legacy["binding"]
     if binding["arm"].split(":")[0] != raw["mode"]:
@@ -235,6 +235,28 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
             'LOCAL_CACHE widening/absolute/reduction scratch and other unobserved caller conversions',
             'sample/token/parser ownership and deployment/source-audit reconciliation',
             'opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths']
+    finite_summary = None
+    if finite_payloads is not None:
+        from .gas_finite_payloads import validate_finite_payloads
+        finite_payloads, finite_summary = validate_finite_payloads(finite_payloads, raw, execution_buffers, ownership, supplementary)
+        axes['buffer_reads_writes_bytes']['value'] += finite_summary['additional_payload_RW_bytes']
+        axes['buffer_reads_writes_bytes']['source_fields'].append('finite_payload_execution: actual clock RW minus previous abstract u32 clock RW; L1 RW minus already-paid cached32B read')
+        axes['persistent_state_bytes']['value'] += finite_summary['additional_persistent_capacity_bytes']
+        axes['persistent_state_bytes']['components']['typed_nullable_clock_validity_flags'] = finite_summary['additional_persistent_capacity_bytes']
+        axes['persistent_state_bytes']['source_fields'].append('finite_payload_execution: packed5B clock replaces declared4B clock per actual instance')
+        reservations = execution_summary['C_workspace_reservations_bytes'] + execution_summary.get('host_payloads',{}).get('gate_workspace_reservations_bytes',0)
+        axes['peak_live_buffers']['value'] = max(axes['peak_live_buffers']['value'], reservations+finite_summary['known_L1_coexisting_peak_bytes'])
+        axes['peak_live_buffers']['source_fields'].append('finite_payload_execution cache_l1_calls: current288B row + simultaneous actual192B L1 arrays; clocks are persistent aliases')
+        axes['buffer_reads_writes_bytes']['missing_components'] = [
+            'finite audit-runtime boundary validation array evidence',
+            'deployed parser/interface and source/audit component reconciliation',
+            'constructor temporary ownership beyond typed clocks',
+            'opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths']
+        axes['peak_live_buffers']['missing_components'] = [
+            'finite audit-runtime boundary validation array evidence',
+            'deployed parser/interface and source/audit ownership reconciliation',
+            'constructor temporary ownership beyond typed clocks',
+            'opaque Decimal/bigint/string/JSON/iterator internals and unknown Unicode storage widths']
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
@@ -256,6 +278,9 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
     if ownership is not None:
         result['ownership_execution'] = ownership
         result['ownership_summary'] = ownership_summary
+    if finite_payloads is not None:
+        result['finite_payload_execution'] = finite_payloads
+        result['finite_payload_summary'] = finite_summary
     return result
 
 
@@ -295,13 +320,13 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
             execution["caller_returns"] = rollout["caller_return_execution_record"]
         if "kernel_setup_execution_record" in rollout:
             execution["kernel_setup"] = rollout["kernel_setup_execution_record"]
-    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution, rollout.get("raw_payload_execution_record"), rollout.get('ownership_execution_record'))
+    return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution, rollout.get("raw_payload_execution_record"), rollout.get('ownership_execution_record'), rollout.get('finite_payload_execution_record'))
 
 
 def validate_cost_report_v5(report):
     raw = _mapping(report.get("raw_rollout_counters"), "v5 raw rollout counters")
     legacy = _derive(_rollout_from_raw(raw), report.get("binding"))
-    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"), report.get("raw_payload_execution"), report.get('ownership_execution'))
+    expected = _derive_v5(legacy, report.get("supplementary_policy_work"), report.get("evaluation_work"), report.get("evaluation_binding"), report.get("local_action_schedule"), report.get("execution_buffers"), report.get("raw_payload_execution"), report.get('ownership_execution'), report.get('finite_payload_execution'))
     if not _typed_equal(report, expected):
         raise ValueError("v5 cost report does not match derived component evidence")
     return expected

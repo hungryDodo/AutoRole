@@ -1,4 +1,16 @@
 research_sources:
+  gas_finite_scratch_clock_740:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_finite_scratch_clock_preflight_v1/result.json
+    status: SOURCEFREE_NAMED_L1_TYPED_CLOCK_COMPONENTS_QUALIFIED_PARSER_AND_PARTITION_PENDING
+    scope: Actual sourcefree L1 and five-byte clock qualification/reconciliation; inventory is not measured closure
+    focused_checks: 227
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: FINITE740_frozenf88d5b4e_227disjointchecksPASS_3generatedseeds10modes30reports_all739commontraces_andoldCv5_oldv4exact. 84actual5Bnullableclocks_15111acceptedtransitions_RW301968B_minus_priorabstract120552B_equals181416Badjustment;stateplus1Bperclock_max10Bpertrial. 1593actualL1calls_328R264W192Bpeak_each_minus32Balreadypaidcache_read_892080Badded;current288Brow_plus192BL1actualcoexistence_notphysicalRAM. None_zero_uint32max_distinct_reset_rewind_current_future_duplicateguards_matchlegacy;scope_type_andrecordtamperreject. Namedoptinclock_L1componentsresolved;8sourceanchored_auditvalidation_sites_inventoryONLY;parser_ASCII8192prospective_notgeneralAPIequivalence_or_nativeadmission.15logicalaxescomplete_twofullbufferaxesINCOMPLETE;all737raw/audittotals_and740bookkeepingreads_retained_for_futurepartition.0HTTP0native0fits0optimizer0CONFdecode_no_newmethod_orpaper_FullGoalACTIVE.
+    next: Implement and qualify one explicitly versioned ASCII member-token deployment parser against existing gas_records.transform_lines byte-row/8192-character contract, with complete declared grammar/branches, exact rounding/rejection/overflow and feature parity, actual ownership and omission/tamper tests. Do not call it equivalent to the broader Decimal/tuple/Unicode/subclass API or native-qualified before firstFIT schema admission. Reconcile every737raw/audit component and740clock bookkeeping read in a prospective deployment/audit partition; keep old totals/reports. Reuse740closed named L1 and typed-clock components,739caller proof and the finite8site validation inventory; do not restart interpreter-wide accounting. Strong independent compiled representation/cost differences still need explicit treatment before native admission. Preserve50bad science/strongcontrols/sealedconfirmation. Complete UCI251 archive/catalogue independently absent; no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Fullnativequality novelty freshconfirmation and publicationGoal ACTIVE_UNMET; preserve731resource deviation.
   gas_constructor_caller_739:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_constructor_caller_preflight_v1/result.json

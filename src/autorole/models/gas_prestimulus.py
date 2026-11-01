@@ -57,7 +57,7 @@ def prestimulus_training_rows(q20_by_trial: object, labels: object) -> dict[str,
 
 def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
                               instrumentation: Mapping[str, int] | None = None, kernel_library=None,
-                              observe_ownership: bool = False) -> dict[str, object]:
+                              observe_ownership: bool = False, observe_finite_payloads: bool = False) -> dict[str, object]:
     """Run the fixed t20 full branch, then reuse its one fused prediction.
 
     ``full_model`` is supplied by the caller as the separately trained
@@ -68,6 +68,9 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     if type(observe_ownership) is not bool or (observe_ownership and kernel_library is None):
         raise ValueError('ownership observation requires concrete kernels')
     if observe_ownership: validate_ownership_backend(kernel_library, _MODE)
+    if type(observe_finite_payloads) is not bool or observe_finite_payloads and not observe_ownership:
+        raise ValueError('finite payload observation requires ownership observation')
+    clock_options = {'typed_clock': True} if observe_finite_payloads else {}
     caller = CallerOwnership() if observe_ownership else None
     q = _q20(q20)
     digest = hashlib.sha256(q.tobytes()).hexdigest()
@@ -77,7 +80,7 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     wire_options = {"buffer_observer": wire_observer} if wire_observer is not None else {}
     full = [execution.mlp(full_model, node) if execution else IncrementalMLP(full_model) for node in range(9)]
     scale = float(full_model["output_scale"])
-    receiver = wire.ReceiverCache([scale, scale], observe_buffers=kernel_library is not None, **wire_options)
+    receiver = wire.ReceiverCache([scale, scale], observe_buffers=kernel_library is not None, **wire_options, **clock_options)
     supplied, missing = _instrumentation(instrumentation)
     buffers = RuntimeBufferTracker()
     cost = {"gate_macs": 0, "score_tx_application_bytes": 0, "score_rx_application_bytes": 0,
@@ -163,6 +166,10 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
             schema='autorole.gas-constructor-caller.v1', mode=_MODE, input_feature_sha256=digest,
             caller=caller.record(mode=_MODE, digest=digest), receiver=receiver.initialization_record(),
             beliefs=[], gate=None, local_policy=local_initialization_record(_MODE, None, None, None, None), frontends=None)
+    if observe_finite_payloads:
+        result['finite_payload_execution_record'] = dict(
+            schema='autorole.gas-finite-payloads.v1', mode=_MODE, input_feature_sha256=digest,
+            receiver_clock=receiver.clock_execution_record(), belief_clocks=[], cache_l1_calls=[])
     return result
 
 

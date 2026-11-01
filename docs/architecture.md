@@ -644,6 +644,24 @@ and incomplete labels. Parser compatibility, constructor/validation temporaries,
 nullable controls, local-cache L1 scratch and source/audit reconciliation still
 prevent full buffer coverage. The independent flattened actor keeps its actual
 borrowed context schedule; equal predictions do not imply equal copy traffic.
+The additional `observe_finite_payloads` opt-in requires the concrete ownership
+path. It executes LOCAL_CACHE L1 widening/subtract/absolute/reduction operations
+with operand hashes and weak array-release evidence. Its traffic replaces the
+remaining L1 subset while deducting the cached 32-byte read already paid by
+legacy state counters. The same opt-in stores nullable last-decision clocks in
+five actual packed bytes: a uint32 value plus a validity byte. Zero and
+UINT32_MAX remain legal values, distinct from no previous decision. Each clock
+adds one byte to the prior four-byte declared guard capacity. The new report
+replaces old abstract clock reads/writes with actual accessor traffic, including
+bookkeeping reads, rather than adding both totals. Reset writes and initial
+zeroing are distinct real operations; alias views share the five-byte store.
+Historical reports and the broad legacy API remain unchanged. This resolves
+the two named components for the explicit opt-in path. Boundary-validation
+arrays, other constructor temporaries, deployed parsing and source/audit
+reconciliation still prevent full buffer coverage. A future member-byte parser
+can use the existing ASCII/8192-character source adapter as an explicit versioned
+interface; it is not equivalent to the broader Decimal/tuple/Unicode parser and
+needs its own qualification and eventual native schema admission.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

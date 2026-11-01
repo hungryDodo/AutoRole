@@ -231,7 +231,7 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
                             local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                             static_node: int | None = None, cache_threshold: int | None = None,
                             kernel_library=None, observe_raw_payloads: bool = False,
-                            observe_ownership: bool = False) -> dict[str, object]:
+                            observe_ownership: bool = False, observe_finite_payloads: bool = False) -> dict[str, object]:
     """Run one policy from lazily consumed selected-node native bins.
 
     No instrumentation argument is accepted: the reported frontend scalars are
@@ -248,6 +248,9 @@ def rollout_streamed_policy(bins: Iterable[object], cheap_model: Mapping[str, ob
         from .gas_caller_ownership import validate_ownership_backend
         validate_ownership_backend(kernel_library, mode)
         backend['observe_ownership'] = True
+    if type(observe_finite_payloads) is not bool or observe_finite_payloads and not observe_ownership:
+        raise ValueError('finite payload observation requires ownership observation')
+    if observe_finite_payloads: backend['observe_finite_payloads'] = True
     if mode == "PRESTIMULUS_FULL":
         from .gas_prestimulus import rollout_prestimulus_full, validate_prestimulus_model
         validate_prestimulus_model(full_model)

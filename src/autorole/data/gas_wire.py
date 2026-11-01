@@ -8,6 +8,7 @@ import numpy as np
 
 from autorole.models.gas_gate import initial_probability_codes, quantize_probabilities
 from autorole.models.gas_initialization import append_group, event, record
+from .gas_nullable_clock import NullableClockOwner
 from autorole.data.gas_receiver_buffers import ReceiverBufferObserver
 
 NODES, CLASSES = 9, 10
@@ -193,9 +194,10 @@ def _scale_vector(scales):
     return scales
 
 
-class CausalBeliefState:
+class CausalBeliefState(NullableClockOwner):
     """One node's paid past feedback; no packet is visible at its source tick."""
-    def __init__(self, *, buffer_observer=None, node_id=None):
+    def __init__(self, *, buffer_observer=None, node_id=None, typed_clock=False):
+        self._initialize_decision_clock(typed_clock)
         self._buffer_observer = buffer_observer
         self._node_id = None if node_id is None else _integer(node_id, "node_id", 0, NODES - 1)
         self._initialization_groups = []
@@ -221,6 +223,7 @@ class CausalBeliefState:
 
     def initialization_record(self):
         return record("CausalBeliefState", self._initialization_groups)
+
 
     def receive(self, packet, decision_tick):
         row = decode_feedback(packet, buffer_observer=self._buffer_observer)
@@ -301,9 +304,10 @@ class CausalBeliefState:
                 "excludes": "Python object/dict/ndarray-header/allocator/interpreter overhead"}
 
 
-class ReceiverCache:
+class ReceiverCache(NullableClockOwner):
     """Paid score cache.  It accepts packets but never invokes a model itself."""
-    def __init__(self, branch_scales, *, observe_buffers=False, buffer_observer=None):
+    def __init__(self, branch_scales, *, observe_buffers=False, buffer_observer=None, typed_clock=False):
+        self._initialize_decision_clock(typed_clock)
         if not isinstance(observe_buffers, (bool, np.bool_)):
             raise ValueError("observe_buffers must be boolean")
         scale_source = _scale_vector(branch_scales)
@@ -355,6 +359,7 @@ class ReceiverCache:
 
     def initialization_record(self):
         return record("ReceiverCache", self._initialization_groups)
+
 
     @staticmethod
     def _nodes(nodes, name):

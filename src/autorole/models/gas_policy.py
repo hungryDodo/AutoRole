@@ -86,14 +86,14 @@ def rollout_policy(q: object, cheap_model: Mapping[str, object], full_model: Map
                    local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                    static_node: int | None = None, cache_threshold: int | None = None,
                    instrumentation: Mapping[str, int] | None = None, kernel_library=None,
-                   observe_ownership: bool = False) -> dict[str, object]:
+                   observe_ownership: bool = False, observe_finite_payloads: bool = False) -> dict[str, object]:
     """Roll the frozen actor from its historical validated ndarray input."""
     return _rollout_policy_rows(iter(_codes(q)), cheap_model, full_model, mode=mode,
                                 gate_model=gate_model, threshold=threshold,
                                 local_gate_model=local_gate_model, local_threshold=local_threshold,
                                 static_node=static_node, cache_threshold=cache_threshold,
                                 instrumentation=instrumentation, kernel_library=kernel_library,
-                                observe_ownership=observe_ownership)
+                                observe_ownership=observe_ownership, observe_finite_payloads=observe_finite_payloads)
 
 
 def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_model: Mapping[str, object], *,
@@ -101,7 +101,7 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                          local_gate_model: Mapping[str, object] | None = None, local_threshold: int | None = None,
                          static_node: int | None = None, cache_threshold: int | None = None,
                          instrumentation: Mapping[str, int] | None = None, kernel_library=None,
-                         observe_ownership: bool = False) -> dict[str, object]:
+                         observe_ownership: bool = False, observe_finite_payloads: bool = False) -> dict[str, object]:
     """Roll one 60-tick, nine-node trial under a named frozen control.
 
     Reports/actions are retained per node and tick.  `contexts[t,n]` is always
@@ -113,6 +113,10 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     if type(observe_ownership) is not bool or (observe_ownership and kernel_library is None):
         raise ValueError("ownership observation requires a concrete kernel library")
     if observe_ownership: validate_ownership_backend(kernel_library, mode)
+    if type(observe_finite_payloads) is not bool or observe_finite_payloads and not observe_ownership:
+        raise ValueError('finite payload observation requires ownership observation')
+    clock_options = {'typed_clock': True} if observe_finite_payloads else {}
+    l1_calls = []
     caller = CallerOwnership() if observe_ownership else None
     if mode not in _MODES: raise ValueError("unknown gas policy mode")
     if mode == "BEST_STATIC" and (not isinstance(static_node, int) or not 0 <= static_node < 9):
@@ -136,11 +140,11 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     cheap = [(execution.affine(cheap_model, node) if execution else IncrementalAffine(cheap_model)) if needs_cheap else None for node in range(9)]
     full = [(execution.mlp(full_model, node) if execution else IncrementalMLP(full_model)) if needs_full and (mode != "BEST_STATIC" or node == static_node) else None for node in range(9)]
     uses_belief = mode in _CONTEXT
-    beliefs = [wire.CausalBeliefState(**({"node_id": node, **wire_options} if wire_observer is not None else {}))
+    beliefs = [wire.CausalBeliefState(**({"node_id": node, **wire_options} if wire_observer is not None else {}), **clock_options)
                for node in range(9)] if uses_belief else []
     audit_codes = np.full(10, 26, dtype=np.uint8)
     cheap_scale, full_scale = float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]), float(full_model["output_scale"])
-    receiver = wire.ReceiverCache([cheap_scale, full_scale], observe_buffers=kernel_library is not None, **wire_options)
+    receiver = wire.ReceiverCache([cheap_scale, full_scale], observe_buffers=kernel_library is not None, **wire_options, **clock_options)
     # Only LOCAL_CACHE retains full input/output.  LOCAL_EXIT needs just its
     # sentinel-capable previous-full tick; the other modes allocate neither.
     cache_input = np.zeros((9, 32), dtype=np.int8) if mode == "LOCAL_CACHE" else None
@@ -216,7 +220,12 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     typed_policy_counters["local_cache_state_read_bytes"] += 32
                     _count(typed_policy_counters, local_cache_l1_subtracts=32,
                            local_cache_l1_abs_sign_comparisons=32, local_cache_l1_reduction_adds=32)
-                    delta = int(np.abs(current_q[node].astype(np.int16) - cache_input[node].astype(np.int16)).sum())
+                    if observe_finite_payloads:
+                        from .gas_cache_l1 import observe_cache_l1
+                        delta, l1 = observe_cache_l1(current_q[node], cache_input[node])
+                        l1_calls.append(dict(tick=tick, node=node, runtime_components=buffers.live_payloads(), record=l1))
+                    else:
+                        delta = int(np.abs(current_q[node].astype(np.int16) - cache_input[node].astype(np.int16)).sum())
                 else:
                     delta = 999
                 _count(typed_policy_counters, local_cache_threshold_comparisons=1)
@@ -441,6 +450,12 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             'local_policy': local_initialization,
             'frontends': None,
         }
+    if observe_finite_payloads:
+        result['finite_payload_execution_record'] = dict(
+            schema='autorole.gas-finite-payloads.v1', mode=mode, input_feature_sha256=result['input_feature_sha256'],
+            receiver_clock=receiver.clock_execution_record(),
+            belief_clocks=[dict(node=node, record=belief.clock_execution_record()) for node, belief in enumerate(beliefs)],
+            cache_l1_calls=l1_calls)
     return result
 
 
