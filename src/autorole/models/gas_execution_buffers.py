@@ -80,6 +80,9 @@ def _validate_call_clock(raw, schedule, local_schedule):
 
 def _validate_kernel(record, raw, schedule, local_schedule):
     if not isinstance(record, dict): raise ValueError("C execution record must be a mapping")
+    if record.get("schema") == "autorole.gas-kernel-execution.v2":
+        from .gas_kernel_payload import validate_payload_kernel
+        return validate_payload_kernel(_plain(record), raw, schedule, local_schedule, _validate_kernel)
     r = _plain(record)
     if set(r) != {"schema","backend","mode","input_feature_sha256","library","ctypes_abi_sizes","per_instance","calls","workspace_bytes_total","scope","excludes"}:
         raise ValueError("C execution record schema differs")
@@ -240,7 +243,11 @@ def validate_execution_buffers(records, raw, local_schedule=None):
         raise ValueError("execution buffers require paired C/receiver/action records")
     kernel, workspace = _validate_kernel(records["kernel"], raw, records["kernel_action_schedule"], local_schedule)
     receiver, traffic, receiver_peak = _validate_receiver(records["receiver"], raw)
-    return {"kernel": kernel, "receiver": receiver, "kernel_action_schedule": _plain(records["kernel_action_schedule"])}, {
+    summary = {
         "additional_receiver_traffic_bytes": traffic, "C_workspace_reservations_bytes": workspace,
         "receiver_named_payload_peak_bytes": receiver_peak,
         "scope": "Known explicit C workspace plus named receiver payloads; caller/gate/codec/parser and physical allocation remain incomplete"}
+    if kernel["schema"] == "autorole.gas-kernel-execution.v2":
+        from .gas_kernel_payload import payload_summary
+        summary["kernel_payload"] = payload_summary(kernel, raw)
+    return {"kernel": kernel, "receiver": receiver, "kernel_action_schedule": _plain(records["kernel_action_schedule"])}, summary

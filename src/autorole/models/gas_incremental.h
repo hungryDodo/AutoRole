@@ -57,6 +57,13 @@ typedef struct {
     uint64_t dense_output_calls, delta_output_calls, persistent_state_bytes;
 } gas_inc_counters;
 
+/* Successful-call source-level value accesses, separate from abstract counters. */
+typedef struct {
+    uint64_t model_read_bytes, input_read_bytes, state_read_bytes;
+    uint64_t state_write_bytes, workspace_read_bytes, workspace_write_bytes;
+    uint64_t caller_output_write_bytes;
+} gas_inc_payload_traffic;
+
 int gas_inc_affine_validate_model(const gas_inc_affine_model *model);
 int gas_inc_mlp_validate_model(const gas_inc_mlp_model *model);
 void gas_inc_affine_state_reset(gas_inc_affine_state *state);
@@ -77,6 +84,19 @@ int gas_inc_affine_infer(const gas_inc_affine_model *model, gas_inc_affine_state
 int gas_inc_mlp_infer(const gas_inc_mlp_model *model, gas_inc_mlp_state *state,
                       gas_inc_mlp_workspace *workspace, gas_inc_counters *counters,
                       const int8_t input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES]);
+/* Observed variants execute the same numerical transitions. `traffic` must be
+ * non-NULL and disjoint from all other regions; return0 also leaves it intact.
+ * Successful records include validation and repeated source-value accesses,
+ * excluding telemetry, scalar locals, construction/model loading, compiler
+ * stack, cache transactions and machine-instruction claims. */
+int gas_inc_affine_infer_observed(const gas_inc_affine_model *model, gas_inc_affine_state *state,
+                                  gas_inc_affine_workspace *workspace, gas_inc_counters *counters,
+                                  const int8_t input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES],
+                                  gas_inc_payload_traffic *traffic);
+int gas_inc_mlp_infer_observed(const gas_inc_mlp_model *model, gas_inc_mlp_state *state,
+                               gas_inc_mlp_workspace *workspace, gas_inc_counters *counters,
+                               const int8_t input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES],
+                               gas_inc_payload_traffic *traffic);
 
 int gas_inc_affine_state_snapshot(const gas_inc_affine_state *state,
                                   int8_t last_input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES]);
@@ -91,6 +111,7 @@ size_t gas_inc_mlp_model_sizeof(void);
 size_t gas_inc_mlp_state_sizeof(void);
 size_t gas_inc_mlp_workspace_sizeof(void);
 size_t gas_inc_counters_sizeof(void);
+size_t gas_inc_payload_traffic_sizeof(void);
 size_t gas_inc_input_sizeof(void);
 size_t gas_inc_output_sizeof(void);
 size_t gas_inc_affine_logical_state_bytes(void);

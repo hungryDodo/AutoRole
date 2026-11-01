@@ -22,6 +22,44 @@ static int input_valid(const int8_t input[GAS_INC_DIM]) {
     return 1;
 }
 
+/* These helpers deliberately count source-level payload values, not compiler
+ * loads, scalar temporaries, telemetry, or stack traffic. */
+static int8_t pr_input(const int8_t *p, gas_inc_payload_traffic *t) { t->input_read_bytes++; return *p; }
+static int8_t pr_model8(const int8_t *p, gas_inc_payload_traffic *t) { t->model_read_bytes++; return *p; }
+static int32_t pr_model32(const int32_t *p, gas_inc_payload_traffic *t) { t->model_read_bytes += 4; return *p; }
+static int8_t pr_state8(const int8_t *p, gas_inc_payload_traffic *t) { t->state_read_bytes++; return *p; }
+static int32_t pr_state32(const int32_t *p, gas_inc_payload_traffic *t) { t->state_read_bytes += 4; return *p; }
+static int64_t pr_work64(const int64_t *p, gas_inc_payload_traffic *t) { t->workspace_read_bytes += 8; return *p; }
+static int8_t pr_work8(const int8_t *p, gas_inc_payload_traffic *t) { t->workspace_read_bytes++; return *p; }
+static void pw_state8(int8_t *p, int8_t v, gas_inc_payload_traffic *t) { *p = v; t->state_write_bytes++; }
+static void pw_state32(int32_t *p, int32_t v, gas_inc_payload_traffic *t) { *p = v; t->state_write_bytes += 4; }
+static void pw_work64(int64_t *p, int64_t v, gas_inc_payload_traffic *t) { *p = v; t->workspace_write_bytes += 8; }
+static void pw_work8(int8_t *p, int8_t v, gas_inc_payload_traffic *t) { *p = v; t->workspace_write_bytes++; }
+static void pw_output32(int32_t *p, int32_t v, gas_inc_payload_traffic *t) { *p = v; t->caller_output_write_bytes += 4; }
+static int input_valid_observed(const int8_t in[GAS_INC_DIM], gas_inc_payload_traffic *t) {
+    int d; if (!in) return 0;
+    for (d = 0; d < GAS_INC_DIM; ++d) if (pr_input(&in[d], t) == INT8_MIN) return 0;
+    return 1;
+}
+static int affine_valid_observed(const gas_inc_affine_model *m, gas_inc_payload_traffic *t) {
+    int c, d; if (!m) return 0;
+    for (c = 0; c < GAS_INC_CLASSES; ++c) { int32_t b = pr_model32(&m->bias[c], t); int64_t bound = b < 0 ? -(int64_t)b : b;
+        for (d = 0; d < GAS_INC_DIM; ++d) { int64_t w = pr_model8(&m->weights[d][c], t); if (w == INT8_MIN) return 0; if (w < 0) w = -w; bound += 127 * w; }
+        if (bound > INT32_MAX) return 0; }
+    return 1;
+}
+static int mlp_valid_observed(const gas_inc_mlp_model *m, gas_inc_payload_traffic *t) {
+    int c, d, h; int32_t multiplier; if (!m) return 0;
+    multiplier = pr_model32(&m->hidden_multiplier_q30, t); if (multiplier <= 0) return 0;
+    for (h = 0; h < GAS_INC_HIDDEN; ++h) { int32_t b = pr_model32(&m->b1[h], t); int64_t bound = b < 0 ? -(int64_t)b : b;
+        for (d = 0; d < GAS_INC_DIM; ++d) { int64_t w = pr_model8(&m->w1[d][h], t); if (w == INT8_MIN) return 0; if (w < 0) w = -w; bound += 127 * w; }
+        if (bound > INT32_MAX || bound > (INT64_MAX - (INT64_C(1) << 29)) / multiplier) return 0; }
+    for (c = 0; c < GAS_INC_CLASSES; ++c) { int32_t b = pr_model32(&m->b2[c], t); int64_t bound = b < 0 ? -(int64_t)b : b;
+        for (h = 0; h < GAS_INC_HIDDEN; ++h) { int64_t w = pr_model8(&m->w2[h][c], t); if (w == INT8_MIN) return 0; if (w < 0) w = -w; bound += 127 * w; }
+        if (bound > INT32_MAX) return 0; }
+    return 1;
+}
+
 static int counters_affine(gas_inc_counters *next, int changed, int memo, int delta) {
     next->persistent_state_bytes = GAS_INC_AFFINE_STATE_BYTES;
     if (!counter_add(&next->invocations, 1) || !counter_add(&next->comparisons, GAS_INC_DIM) ||
@@ -249,6 +287,128 @@ int gas_inc_mlp_infer(const gas_inc_mlp_model *model, gas_inc_mlp_state *state,
     return 1;
 }
 
+int gas_inc_affine_infer_observed(const gas_inc_affine_model *m, gas_inc_affine_state *s,
+                                  gas_inc_affine_workspace *w, gas_inc_counters *counters,
+                                  const int8_t in[GAS_INC_DIM], int32_t out[GAS_INC_CLASSES],
+                                  gas_inc_payload_traffic *traffic) {
+    gas_inc_counters next;
+    gas_inc_payload_traffic t = {0};
+    int c, d, changed = 0, delta;
+    if (!traffic || !m || !s || !w || !out || !input_valid_observed(in, &t) || !affine_valid_observed(m, &t)) return 0;
+    for (d = 0; d < GAS_INC_DIM; ++d) {
+        int8_t x = pr_input(&in[d], &t), old = pr_state8(&s->last_input[d], &t);
+        if (x != old) ++changed;
+    }
+    if (!changed) {
+        if (counters) { next = *counters; if (!counters_affine(&next, 0, 1, 0)) return 0; }
+        for (c = 0; c < GAS_INC_CLASSES; ++c) {
+            pw_output32(&out[c], pr_state32(&s->output[c], &t), &t);
+        }
+        if (counters) *counters = next;
+        *traffic = t;
+        return 1;
+    }
+    delta = changed * GAS_INC_CLASSES < GAS_INC_DIM * GAS_INC_CLASSES;
+    for (c = 0; c < GAS_INC_CLASSES; ++c) {
+        int64_t value = delta ? pr_state32(&s->output[c], &t) : pr_model32(&m->bias[c], &t);
+        for (d = 0; d < GAS_INC_DIM; ++d) {
+            int8_t x = pr_input(&in[d], &t);
+            if (delta) {
+                int8_t old = pr_state8(&s->last_input[d], &t);
+                if (x != old) value += (int64_t)(x - old) * pr_model8(&m->weights[d][c], &t);
+            } else value += (int64_t)x * pr_model8(&m->weights[d][c], &t);
+        }
+        if (value < INT32_MIN || value > INT32_MAX) return 0;
+        pw_work64(&w->candidate_output[c], value, &t);
+    }
+    if (counters) { next = *counters; if (!counters_affine(&next, changed, 0, delta)) return 0; }
+    for (d = 0; d < GAS_INC_DIM; ++d) {
+        int8_t x = pr_input(&in[d], &t), old = pr_state8(&s->last_input[d], &t);
+        if (x != old) pw_state8(&s->last_input[d], x, &t);
+    }
+    for (c = 0; c < GAS_INC_CLASSES; ++c) pw_state32(&s->output[c], (int32_t)pr_work64(&w->candidate_output[c], &t), &t);
+    for (c = 0; c < GAS_INC_CLASSES; ++c) {
+        pw_output32(&out[c], pr_state32(&s->output[c], &t), &t);
+    }
+    if (counters) *counters = next;
+    *traffic = t;
+    return 1;
+}
+
+int gas_inc_mlp_infer_observed(const gas_inc_mlp_model *m, gas_inc_mlp_state *s,
+                               gas_inc_mlp_workspace *w, gas_inc_counters *counters,
+                               const int8_t in[GAS_INC_DIM], int32_t out[GAS_INC_CLASSES],
+                               gas_inc_payload_traffic *traffic) {
+    gas_inc_counters next;
+    gas_inc_payload_traffic t = {0};
+    int c, d, h, changed = 0, hidden_changed = 0, first_delta, output_delta;
+    if (!traffic || !m || !s || !w || !out || !input_valid_observed(in, &t) || !mlp_valid_observed(m, &t)) return 0;
+    for (d = 0; d < GAS_INC_DIM; ++d) {
+        int8_t x = pr_input(&in[d], &t), old = pr_state8(&s->last_input[d], &t);
+        if (x != old) ++changed;
+    }
+    if (!changed) {
+        if (counters) { next = *counters; if (!counters_mlp(&next, 0, 0, 0, 0)) return 0; }
+        for (c = 0; c < GAS_INC_CLASSES; ++c) {
+            pw_output32(&out[c], pr_state32(&s->output[c], &t), &t);
+        }
+        if (counters) *counters = next;
+        *traffic = t;
+        return 1;
+    }
+    first_delta = changed * GAS_INC_HIDDEN < GAS_INC_DIM * GAS_INC_HIDDEN;
+    for (h = 0; h < GAS_INC_HIDDEN; ++h) {
+        int8_t hidden;
+        int64_t value = first_delta ? pr_state32(&s->preactivation[h], &t) : pr_model32(&m->b1[h], &t);
+        for (d = 0; d < GAS_INC_DIM; ++d) {
+            int8_t x = pr_input(&in[d], &t);
+            if (first_delta) {
+                int8_t old = pr_state8(&s->last_input[d], &t);
+                if (x != old) value += (int64_t)(x - old) * pr_model8(&m->w1[d][h], &t);
+            } else value += (int64_t)x * pr_model8(&m->w1[d][h], &t);
+        }
+        if (value < INT32_MIN || value > INT32_MAX) return 0;
+        pw_work64(&w->candidate_preactivation[h], value, &t);
+        if (value <= 0) hidden = 0;
+        else {
+            int32_t multiplier = pr_model32(&m->hidden_multiplier_q30, &t);
+            int64_t scaled = (value * multiplier + (INT64_C(1) << 29)) >> 30;
+            hidden = (int8_t)(scaled > 127 ? 127 : scaled);
+        }
+        pw_work8(&w->candidate_hidden[h], hidden, &t);
+        if (hidden != pr_state8(&s->hidden[h], &t)) ++hidden_changed;
+    }
+    output_delta = hidden_changed * GAS_INC_CLASSES < GAS_INC_HIDDEN * GAS_INC_CLASSES;
+    for (c = 0; c < GAS_INC_CLASSES; ++c) {
+        int64_t value = output_delta ? pr_state32(&s->output[c], &t) : pr_model32(&m->b2[c], &t);
+        for (h = 0; h < GAS_INC_HIDDEN; ++h) {
+            int8_t hidden = pr_work8(&w->candidate_hidden[h], &t);
+            if (output_delta) {
+                int8_t old = pr_state8(&s->hidden[h], &t);
+                if (hidden != old) value += (int64_t)(hidden - old) * pr_model8(&m->w2[h][c], &t);
+            } else value += (int64_t)hidden * pr_model8(&m->w2[h][c], &t);
+        }
+        if (value < INT32_MIN || value > INT32_MAX) return 0;
+        pw_work64(&w->candidate_output[c], value, &t);
+    }
+    if (counters) { next = *counters; if (!counters_mlp(&next, changed, hidden_changed, first_delta, output_delta)) return 0; }
+    for (d = 0; d < GAS_INC_DIM; ++d) {
+        int8_t x = pr_input(&in[d], &t), old = pr_state8(&s->last_input[d], &t);
+        if (x != old) pw_state8(&s->last_input[d], x, &t);
+    }
+    for (h = 0; h < GAS_INC_HIDDEN; ++h) {
+        pw_state32(&s->preactivation[h], (int32_t)pr_work64(&w->candidate_preactivation[h], &t), &t);
+        pw_state8(&s->hidden[h], pr_work8(&w->candidate_hidden[h], &t), &t);
+    }
+    for (c = 0; c < GAS_INC_CLASSES; ++c) pw_state32(&s->output[c], (int32_t)pr_work64(&w->candidate_output[c], &t), &t);
+    for (c = 0; c < GAS_INC_CLASSES; ++c) {
+        pw_output32(&out[c], pr_state32(&s->output[c], &t), &t);
+    }
+    if (counters) *counters = next;
+    *traffic = t;
+    return 1;
+}
+
 int gas_inc_affine_state_snapshot(const gas_inc_affine_state *state,
                                   int8_t last_input[GAS_INC_DIM], int32_t output[GAS_INC_CLASSES]) {
     if (!state || !last_input || !output) return 0;
@@ -275,6 +435,7 @@ size_t gas_inc_mlp_model_sizeof(void) { return sizeof(gas_inc_mlp_model); }
 size_t gas_inc_mlp_state_sizeof(void) { return sizeof(gas_inc_mlp_state); }
 size_t gas_inc_mlp_workspace_sizeof(void) { return sizeof(gas_inc_mlp_workspace); }
 size_t gas_inc_counters_sizeof(void) { return sizeof(gas_inc_counters); }
+size_t gas_inc_payload_traffic_sizeof(void) { return sizeof(gas_inc_payload_traffic); }
 size_t gas_inc_input_sizeof(void) { return GAS_INC_DIM * sizeof(int8_t); }
 size_t gas_inc_output_sizeof(void) { return GAS_INC_CLASSES * sizeof(int32_t); }
 size_t gas_inc_affine_logical_state_bytes(void) { return GAS_INC_AFFINE_STATE_BYTES; }

@@ -14,10 +14,13 @@ class _Observed:
     def __init__(self, runner, owner, kind, node): self._runner, self._owner, self._kind, self._node = runner, owner, kind, node
     def infer(self, q):
         before = self._runner.counters; out = self._runner.infer(q); after = self._runner.counters
-        self._owner.calls.append({"ordinal": len(self._owner.calls), "kind": self._kind, "node": self._node,
+        call = {"ordinal": len(self._owner.calls), "kind": self._kind, "node": self._node,
             "input_sha256": hashlib.sha256(q.tobytes()).hexdigest(), "output_sha256": hashlib.sha256(out.tobytes()).hexdigest(),
             "input_c_contiguous": bool(q.flags.c_contiguous), "input_copy_bytes": 0 if q.flags.c_contiguous else 32,
-            "counter_delta": {k: after[k] - before[k] for k in after if k != "persistent_state_bytes"}})
+            "counter_delta": {k: after[k] - before[k] for k in after if k != "persistent_state_bytes"}}
+        if self._owner.observe_payload:
+            call.update(payload_traffic=self._runner.payload_traffic, bridge_buffers=self._runner.bridge_buffers)
+        self._owner.calls.append(call)
         return out
     @property
     def counters(self): return self._runner.counters
@@ -30,20 +33,27 @@ class _Observed:
 class KernelExecution:
     def __init__(self, library, mode):
         self.library, self.mode, self.calls, self.instances = validate_kernel_library(library), mode, [], []
+        self.observe_payload = bool(getattr(library, "supports_payload_traffic", False))
     def affine(self, model, node): return self._make("affine", model, node)
     def mlp(self, model, node): return self._make("mlp", model, node)
     def _make(self, kind, model, node):
-        runner = getattr(self.library, kind)(model)
+        runner = getattr(self.library, kind)(model, observe_payload=True) if self.observe_payload else getattr(self.library, kind)(model)
         self.instances.append((kind, node, runner)); return _Observed(runner, self, kind, node)
     def record(self, digest):
         self.library.ensure_unchanged(); path = Path(self.library.path); cdll = self.library._cdll
         abi = {name: int(getattr(cdll, name)()) for name in ("gas_inc_affine_model_sizeof","gas_inc_affine_state_sizeof","gas_inc_affine_workspace_sizeof","gas_inc_mlp_model_sizeof","gas_inc_mlp_state_sizeof","gas_inc_mlp_workspace_sizeof","gas_inc_counters_sizeof","gas_inc_input_sizeof","gas_inc_output_sizeof")}
+        if self.observe_payload: abi["gas_inc_payload_traffic_sizeof"] = int(cdll.gas_inc_payload_traffic_sizeof())
         workspace = sum(abi["gas_inc_affine_workspace_sizeof"] if k == "affine" else abi["gas_inc_mlp_workspace_sizeof"] for k, _, _ in self.instances)
-        return {"schema":"autorole.gas-kernel-execution.v1","backend":"c_fixed32","mode":self.mode,"input_feature_sha256":digest,
+        result = {"schema":"autorole.gas-kernel-execution.v1","backend":"c_fixed32","mode":self.mode,"input_feature_sha256":digest,
           "library":{"path":str(path),"sha256":self.library.sha256},"ctypes_abi_sizes":abi,
           "per_instance":[{"kind":k,"node":n,"counters":r.counters,"state":r.state,"call_count":sum(c["kind"]==k and c["node"]==n for c in self.calls)} for k,n,r in self.instances],
           "calls":self.calls,"workspace_bytes_total":workspace,
           "scope":"successful concrete C calls and caller workspaces only; caller input aliases actor codes only when input_c_contiguous is true",
           "excludes":"model/state/telemetry payloads, transient caller C output[10], returned NumPy output copy, bridge-private input copies, Python objects, stack, allocator and physical RAM"}
+        if self.observe_payload:
+            result.update(schema="autorole.gas-kernel-execution.v2",
+                scope="successful concrete C calls, explicit C payload value accesses, named bridge arrays and caller workspaces",
+                excludes="constructor/model-loading internals, actor return lifetimes, gate/codec/parser, telemetry, Python/NumPy internals, compiler stack and physical RAM")
+        return result
 
 __all__=["KernelExecution","validate_kernel_library"]

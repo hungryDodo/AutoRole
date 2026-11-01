@@ -158,6 +158,16 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
         axes["peak_live_buffers"]["unit"] = "known_C_workspace_and_host_payload_capacity_bytes"
         axes["peak_live_buffers"]["source_fields"] += ["execution_buffers.kernel.workspace_bytes_total", "execution_buffers.receiver.totals.logical_highwater_bytes"]
         axes["peak_live_buffers"]["missing_components"] = ["caller output/copy and gate buffer lifetimes", "receiver codec buffers", "sample/token/parser ownership"]
+        if "kernel_payload" in execution_summary:
+            payload = execution_summary["kernel_payload"]
+            axes["buffer_reads_writes_bytes"]["value"] += payload["kernel_traffic_adjustment_bytes"]
+            axes["buffer_reads_writes_bytes"]["source_fields"].append("execution_buffers.kernel.calls.payload_traffic + bridge_buffers logical reads/writes; replaces kernel_counters.*.state_*_bytes already charged")
+            axes["buffer_reads_writes_bytes"]["missing_components"] = ["gate feature/scratch traffic and kernel construction/model loading", "receiver ingest/encode/decode and feedback codec traffic", "sample/token/parser traffic"]
+            axes["peak_live_buffers"]["value"] = execution_summary["C_workspace_reservations_bytes"] + max(
+                axes["peak_live_buffers"]["value"] - execution_summary["C_workspace_reservations_bytes"],
+                288 + payload["bridge_named_payload_peak_bytes"])
+            axes["peak_live_buffers"]["source_fields"].append("288-byte current actor q row + execution_buffers.kernel.calls.bridge_buffers.peak_payload_bytes")
+            axes["peak_live_buffers"]["missing_components"] = ["actor return and gate buffer lifetimes and constructor/model loading", "receiver codec buffers", "sample/token/parser ownership"]
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}

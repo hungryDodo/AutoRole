@@ -72,7 +72,11 @@ def test_streamed_execution_buffers_extend_known_subtotals_and_reject_tampering(
     baseline = cost_report_from_rollout(plain,binding=binding,version=5,evaluation_record=work)
     assert validate_cost_report(report) == report
     assert report["gate_scalars"] == baseline["gate_scalars"]
-    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - baseline["axes"]["buffer_reads_writes_bytes"]["value"] == (426*9+1162)*(1 if mode=="CONTEXT_ONLY" else 60)
+    calls = actual["kernel_execution_record"]["calls"]
+    observed = sum(sum(call["payload_traffic"].values()) for call in calls)
+    bridge_copies = 80 * len(calls)  # contiguous input: C40 read + returned40 write
+    old_state = sum(c.get("state_read_bytes",0)+c.get("state_write_bytes",0) for c in actual["kernel_counters"].values())
+    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - baseline["axes"]["buffer_reads_writes_bytes"]["value"] == (426*9+1162)*(1 if mode=="CONTEXT_ONLY" else 60)+observed+bridge_copies-old_state
     assert report["axes"]["peak_live_buffers"]["value"] == 9*(80 if mode=="CONTEXT_ONLY" else 368)+1512
     assert report["coverage"]["missing_required_components"] == ["buffer_reads_writes_bytes", "peak_live_buffers"]
     changes = [
@@ -81,6 +85,8 @@ def test_streamed_execution_buffers_extend_known_subtotals_and_reject_tampering(
         # parity is established separately by the retained differential replay.
         lambda r:r["execution_buffers"]["kernel"]["calls"][-1].__setitem__("input_sha256","0"*64),
         lambda r:r["execution_buffers"]["kernel"]["calls"][0]["counter_delta"].__setitem__("invocations",0),
+        lambda r:r["execution_buffers"]["kernel"]["calls"][0]["payload_traffic"].__setitem__("caller_output_write_bytes",0),
+        lambda r:r["execution_buffers"]["kernel"]["calls"][0]["bridge_buffers"]["events"].reverse(),
         lambda r:r["execution_buffers"]["receiver"]["fusions"][0]["events"].reverse(),
         lambda r:r["execution_buffers"]["receiver"]["totals"].__setitem__("logical_read_bytes",0),
         lambda r:r["execution_buffers"]["kernel_action_schedule"][0].__setitem__("node",False),

@@ -1,4 +1,16 @@
 research_sources:
+  gas_kernel_payload_733:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_kernel_payload_preflight_v1/result.json
+    status: SOURCEFREE_ACTUAL_C_PAYLOAD_AND_BRIDGE_REPLAY_VERIFIED_TWO_COST_AXES_STILL_INCOMPLETE
+    scope: Executed C source-value payloads and bridge aliases; two full buffer axes incomplete
+    focused_checks: 103
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: 733_generated_only_observedC_ABI_actual7sourcevalue_bytefields_plus_namedbridge_lifetimes_103checks_30reports3seeds10modes12006calls84042fields_672branches4704fields336strided_3sameinputflat_30historicalv1_actualoldfallback_oldv4v5exact_UBSanPASS. Weakrefs_release_aliases_fixed_latecounteroverflow_atomic_C7plusbridge_replaces_oldstate_once_persistentbytes_same. Publicvalidator_consistency_terminalbinding_only;15logicalaxescomplete_twoINCOMPLETE_constructor_actorreturns_gate_codec_rawtokenparser_pending_notphysicalRAM_0HTTP0native0fits0optimizer0CONFdecode_no_thirdGET_or_frozen_science_change;733serial_prior731deviation_preserved.
+    next: 'Finish the remaining actual buffer-cost domains for every frozen arm: constructor/model loading once per trial, actor ownership and last use of returned model/gate arrays, gate feature/accumulation scratch, score/feedback encode/decode/ingest, and bounded raw token/Decimal/parser traffic and ownership. Preserve explicit decoded-token versus raw-token boundary; do not label a narrower validated-input contract full raw-pipeline coverage. Retain733actual source-value C7/bridge records,15completed logical categories, oldv1/v4/defaultv5 compatibility and unchanged scientific gates; derive full coverage only when each genuine missing component is bound. Known workspace and payload capacities are not physical RAM. Native efficacy still needs a complete local archive: two authorized GETs terminal and consumed; no third request/endpoint/retry/cachecleanup or CONF decode. Preserve731deviation and732733serial evidence. Full publication Goal ACTIVE_UNMET.'
   gas_kernel_receiver_buffers_732:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_kernel_receiver_buffers_preflight_v1/result.json

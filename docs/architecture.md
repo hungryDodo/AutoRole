@@ -561,6 +561,19 @@ does not independently replay every numerical call.  The loaded host library
 reports ABI `sizeof` values separately. Workspace reservations plus named
 payload capacities remain partial evidence, excluding compiler stack and
 whole-process or physical RAM.
+New libraries can expose the separate observed-infer ABI with seven `uint64`
+payload-traffic fields. The public C rollout then emits execution record v2;
+old libraries and retained v1 reports keep their original interpretation.
+Version 2 observes source-level model/input/state/workspace/output accesses,
+including validation and repeated scans, separately from the unchanged17
+abstract counters. Its bridge records the actual32-byte strided-input copy,
+40-byte C output and40-byte returned NumPy copy, releasing temporary aliases
+before transfer. Weak-reference checks exercise those releases. In v5, C
+payload traffic plus bridge copies replaces the already-charged abstract
+kernel state traffic. Workspace reservations plus the maximum known phase
+capacity remain partial; caller-return, gate, codec, parser and construction
+work still prevent complete buffer coverage. These are source-value accesses,
+not measured CPU loads, allocator traffic, energy or latency.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend
