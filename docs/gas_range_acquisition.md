@@ -73,13 +73,23 @@ quoted reply. It includes the exact path, operation and budget bindings.
 The empty private body parent is prepared in `prepared_parent.json`: both the
 directory and its parent were synced after creation. Verify it is still private
 and empty; never recreate or remove an existing operation directory. Verify the
-committed code/config hashes recorded in `prepared_proposal_v2.json`, then run
-from the repository root:
+implementation/config hashes recorded in `prepared_proposal_v2.json`. Keep all
+750 preflight artifacts immutable. The current launch command is recorded in
+`outputs/p1r_spatial/gas_launch_readiness_state_compaction_v1/prepared_launch_overlay.json`;
+it changes only the authorization pathname. The earlier document/argv remain
+recoverable from the750 snapshot and Git commit7aed7f26.
+
+Store the eventual owner receipt in the new
+`outputs/p1r_spatial/gas_identity_range_launch_v1/` directory, separate from the
+closed preflight, empty body parent and future transfer evidence directory. This
+receipt directory is created only when recording an actual reply. Do not add the
+receipt to the closed750 directory or pre-create the transfer evidence directory.
+After authorization and hash/preflight checks, run from the repository root:
 
 ```bash
 timeout --signal=TERM --kill-after=5s 7195s env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   .venv/bin/python scripts/data/acquire_gas_ranges.py \
-  --authorization outputs/p1r_spatial/gas_bounded_range_preflight_v1/owner_authorization.json \
+  --authorization outputs/p1r_spatial/gas_identity_range_launch_v1/owner_authorization.json \
   --destination /data/datasets/autorole_uci251_identity_ranges_v1/archive.transport.part \
   --evidence-dir outputs/p1r_spatial/gas_identity_range_acquisition_v1
 ```

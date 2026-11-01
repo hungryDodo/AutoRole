@@ -1,4 +1,13 @@
 research_sources:
+  launch_readiness_state_751:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_launch_readiness_state_compaction_v1/result.json
+    status: LOSSLESS_ACTIVE_STATE_COMPACTED_LAUNCH_RECEIPT_ISOLATED_OWNER_DECISION_PENDING
+    scope: Lossless active-display archival and one-token receipt overlay; no authority/science change
+    limits: READY751_fullGoal_rejected88_andcurrent_closedboundaries_preserved;guide_state490to304lines;320originalordinal_key_nestedentries_reverse_exact_3tamperrejections;1statecheckPASS;historical_allvalues_inbyteexactGit7aed_andindexedprior_state;onlyoneauthorizationpathname_token_overlay_changed_closed750_rawmanifest_unchanged;endpoint_destination_transferevidence_code_257GET8GiB7200limits_pendingownerquestion_unchanged;0provider0native0fits0CONFdecode_no_science_orpaperadmission;prior731743745749deviations_preserved_GoalACTIVE.
+    native_values: 0
+    provider_requests: 0
+    new_method_admitted: false
   gas_bounded_range_750:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_bounded_range_preflight_v1/result.json
