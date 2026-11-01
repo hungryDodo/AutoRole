@@ -151,6 +151,8 @@ UNIT_TESTS := \
 	tests/test_gas_cache_l1.py \
 	tests/test_gas_nullable_clock.py \
 	tests/test_gas_finite_payloads.py \
+	tests/test_gas_ascii_member_parser.py \
+	tests/test_gas_ascii_member_validation.py \
 	tests/test_gas_catalogue.py \
 	tests/test_gas_records.py \
 	tests/test_gas_wire.py \

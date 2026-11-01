@@ -662,6 +662,22 @@ reconciliation still prevent full buffer coverage. A future member-byte parser
 can use the existing ASCII/8192-character source adapter as an explicit versioned
 interface; it is not equivalent to the broader Decimal/tuple/Unicode parser and
 needs its own qualification and eventual native schema admission.
+`gas_ascii_member_parser.py` implements that separate versioned byte-field
+interface. It scans original ASCII without a normalized-text allocation, uses
+a real 1024-byte digit workspace, checked int64 accumulation and digitwise
+ties-even rounding. Its rejection semantics bind the probed 64-bit C Decimal
+constructor limits with InvalidOperation trapped; it does not reproduce ambient
+Decimal context side effects. An independent regex/reference audit reconstructs
+scalar state, digit prefixes, named loop counts, buffer events and outcomes.
+Reference compatibility counters are labeled separately from actual scanner
+steps, so diagnostic Decimal/division counts never become executed work.
+`consume_parsed_member_sample` accepts checked int64 values without fabricating
+Decimal counters. Its input list is borrowed. The legacy path drops its owned
+parsed list before the existing raw-observer release boundary. Generated paired
+frontends can establish causal-feature and actor equivalence; they do not admit
+a native adapter, a new complete cost vector or the unresolved 91/92 layout.
+String-to-byte adapter allocation, whole-wrapper coexistence and every retained
+737 audit/parser component still require explicit deployment/audit reconciliation.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

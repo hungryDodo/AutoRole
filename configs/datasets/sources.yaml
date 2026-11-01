@@ -1,4 +1,16 @@
 research_sources:
+  gas_ascii_member_parser_741:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_ascii_member_parser_preflight_v1/result.json
+    status: SOURCEFREE_VERSIONED_PARSER_AND_CAUSAL_ACTOR_QUALIFIED_NATIVE_ADAPTER_VECTOR_PENDING
+    scope: Fixed versioned ASCII field implementation and generated causal actor qualification, not native or admitted cost vector
+    focused_checks: 165
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: ASCII741_initial087d5db0_explicitreferencebind1f05a657_165disjointchecksPASS_5035final_differentialcases_allvalue_error_message_compatcounter_andindependentrecordreplay_exact;3generatedseeds10modes30causal_frontend_actor_pairs_10709280actualbytefieldconversions_allcommonactorfields_andold740reports_exact. Actual1024Bdigitworkspace_plus8Bresultcell_weakreleased_checkedi64_saturation_noDecimal_or_bigintdiv_execution;compatibilitycounters_notactualsteps. Allnamedgrammar_scale_errorbranchescovered_notexhaustivetokenenumeration;fixedCPython3.12CDecimal_context_InvalidOperationtrapped_notambientAPIequivalence. Initialrounding0vs1_andunsafealloc_fakebuffer_rejected_retained;frontend_parent_values_release_order_fixed_sourcewitnessPASS;driverSyntaxError_retained_fixed. Prospective737componentmappingONLY_no_new17axis_costvector_or_nativeadapteradmission;generalAPI_legacytotals_thresholds_andsealedCONF_preserved.0HTTP0native0fits0optimizer0CONFdecode_no_newmethod_orpaper_FullGoalACTIVE.
+    next: Implement the actual versioned member-byte adapter and a source-separated deployment/audit cost derivation using741qualified parser,740typed clocks/L1 and739ownership. Charge token adaptation, scalar-return/caller coexistence and all remaining constructor/validation sites; conserve every737raw/audit component and740bookkeeping read through the explicit mapping, and require omitted/tampered domains tofail plus a real evidence-driven success case before any full17axis label. Keep general Decimal/tuple/Unicode API and old incomplete reports; fixedreferencecontext is not ambientAPI equivalence. Treat independent compiled representation/cost differences explicitly. Native firstFIT91/92schema/token admission still requires verifiedcompleteUCI251archive; no thirdGET/endpoint/retry/cachecleanup/CONFdecode. Preserve50bad science,strongcontrols,sealedconfirmation and731resource deviation. Nativequality novelty freshconfirmation fullpublicationGoal ACTIVE_UNMET.
   gas_finite_scratch_clock_740:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_finite_scratch_clock_preflight_v1/result.json

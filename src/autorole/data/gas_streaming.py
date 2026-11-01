@@ -46,6 +46,7 @@ class GasStreamingFrontend:
         self._raw_tail = []
         self._codes = []
         self._baseline_ready = False
+        self._parsed_member_values = 0
         self._initialization_groups = []
         append_group(self._initialization_groups, "GasStreamingFrontend", "constructor", 0, (
             event("src/autorole/data/gas_streaming.py", "GasStreamingFrontend.__init__", "current_sums_i64", "write", dtype="<i8", shape=(CHANNELS,), value=self._current_sum),
@@ -99,15 +100,45 @@ class GasStreamingFrontend:
             values = [provider_kohm_to_microkohm(token, counters=self._counter,
                                                   payload_observer=self._raw_observer)
                       for token in resistance_tokens]
+        value_count=len(values)
+        self._accumulate_values(values)
+        del values
+        if self._raw_observer is not None and self._raw_observer.sample_active:
+            self._raw_observer.consume_values(value_count)
+        self._finish_sample_accounting()
+
+    def consume_parsed_member_sample(self, values):
+        """Consume eight checked parser outputs in the versioned member path.
+
+        This does not fabricate Decimal calls or old raw-observer records.
+        Parser evidence and any source-adapter allocations belong to the caller.
+        """
+        if self._raw_observer is not None:
+            raise ValueError('parsed member input requires separate parser evidence')
+        self._counter['control_scalar_reads_bytes'] += 1
+        if self._second >= 80: raise ValueError('readout horizon ends after bin79')
+        if (not isinstance(values,(tuple,list)) or len(values)!=CHANNELS
+                or any(type(value)is not int or not 0<=value<=I64_MAX for value in values)):
+            raise ValueError('parsed member values must be eight nonnegative int64 integers')
+        self._parsed_member_values += CHANNELS
+        self._accumulate_values(values)
+        self._finish_sample_accounting()
+
+    @property
+    def parsed_member_input_record(self):
+        return dict(schema='autorole.gas-parsed-member-input.v1',consumed_i64_values=self._parsed_member_values,
+                    logical_input_read_bytes=8*self._parsed_member_values,
+                    scope='borrowed checked parser outputs; parser/source adapter costs separate',
+                    fabricated_Decimal_calls=False,complete_deployment_cost=False)
+
+    def _accumulate_values(self, values):
         for channel, value in enumerate(values):
             if self._current_sum[channel] > I64_MAX - value:
                 raise OverflowError("one-second resistance sum exceeds signed int64")
             self._current_sum[channel] += value
-        value_count = len(values)
-        del values
         del value
-        if self._raw_observer is not None and self._raw_observer.sample_active:
-            self._raw_observer.consume_values(value_count)
+
+    def _finish_sample_accounting(self):
         self._current_count += 1
         self._counter["samples"] += 1; self._counter["channel_parses"] += CHANNELS
         self._counter["bin_sum_adds"] += CHANNELS; self._counter["bin_count_adds"] += 1
