@@ -11,7 +11,7 @@ THRESHOLDS = (0., .005, .02, .1)
 _UNBOUND_CACHE = object()
 
 
-def trial_metrics(logits, label):
+def trial_metrics(logits, label, *, retain_work=False):
     x = np.asarray(logits, dtype=np.float64)
     if x.shape != (60, 10) or not np.isfinite(x).all():
         raise ValueError("trial logits must be finite [60,10]")
@@ -24,8 +24,12 @@ def trial_metrics(logits, label):
     predicted = x.argmax(axis=1)
     confusion = np.zeros((10, 10), dtype=np.int64)
     np.add.at(confusion[int(label)], predicted, 1)
-    return {"nll_nats": float(nll.mean()), "accuracy": float(np.mean(predicted == label)),
-            "confusion": confusion.tolist(), "readouts": 60}
+    result = {"nll_nats": float(nll.mean()), "accuracy": float(np.mean(predicted == label)),
+              "confusion": confusion.tolist(), "readouts": 60}
+    if retain_work:
+        from .gas_metric_work import metric_work_record
+        result["work_record"] = metric_work_record(x, label)
+    return result
 
 
 def arm_id(mode, threshold=None):

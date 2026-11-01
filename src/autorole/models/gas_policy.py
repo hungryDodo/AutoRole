@@ -129,6 +129,13 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     local_exit_tick = np.zeros(9, dtype=np.uint32) if mode == "LOCAL_EXIT" else None
     ticks: list[dict[str, object]] = []; pending: list[object] = []; held_prediction = None
     typed_policy_counters = empty_policy_counters()
+    supplementary_work = ({
+        "local_cache_valid_comparisons": 0,
+        "local_exit_tick_zero_comparisons": 0,
+        "local_exit_age_subtracts": 0,
+        "local_exit_age_clamp_comparisons": 0,
+    } if mode in {"LOCAL_CACHE", "LOCAL_EXIT"} else None)
+    first_full_tick_by_node: list[int | None] = [None] * 9
     cost = {"gate_macs": 0, "score_tx_application_bytes": 0,
             "score_rx_application_bytes": 0, "feedback_tx_application_bytes": 0,
             "feedback_rx_application_bytes": 0, "score_messages": 0, "feedback_messages": 0}
@@ -174,6 +181,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                 # check reads 32 cached codes and explicitly charges each
                 # subtract/absolute/add/comparison primitive.
                 typed_policy_counters["local_cache_state_read_bytes"] += 1
+                assert supplementary_work is not None
+                supplementary_work["local_cache_valid_comparisons"] += 1
                 if cache_valid[node]:
                     typed_policy_counters["local_cache_state_read_bytes"] += 32
                     _count(typed_policy_counters, local_cache_l1_subtracts=32,
@@ -194,7 +203,14 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                     context_codes = np.full(10, 128, dtype=np.uint8)
                     assert local_exit_tick is not None
                     typed_policy_counters["local_exit_tick_state_read_bytes"] += 4
-                    age = 8 if local_exit_tick[node] == 0 else min(8, tick - int(local_exit_tick[node]))
+                    assert supplementary_work is not None
+                    supplementary_work["local_exit_tick_zero_comparisons"] += 1
+                    if local_exit_tick[node] == 0:
+                        age = 8
+                    else:
+                        supplementary_work["local_exit_age_subtracts"] += 1
+                        supplementary_work["local_exit_age_clamp_comparisons"] += 1
+                        age = min(8, tick - int(local_exit_tick[node]))
                 gain_features = encode_features(cheap_output, context_codes, age, node,
                                                 (local_gate_model if mode == "LOCAL_EXIT" else gate_model)["fit_logit_max_abs_accumulator"],
                                                 counters=typed_policy_counters)
@@ -207,6 +223,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             if use_full:
                 if full[node] is None: raise RuntimeError("full kernel was not instantiated for an actual call")
                 output, scale, branch = full[node].infer(current_q[node]), full_scale, "full"
+                if supplementary_work is not None and first_full_tick_by_node[node] is None:
+                    first_full_tick_by_node[node] = tick
                 if mode == "LOCAL_CACHE":
                     assert cache_input is not None and cache_output is not None and cache_valid is not None
                     cache_input[node], cache_output[node], cache_valid[node] = current_q[node], output, 1
@@ -289,6 +307,17 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                                          else [wire.empty_belief_counters() for _ in range(9)]),
               "terminal_feedback_deliveries": terminal_deliveries,
               "compiled_h8_twin": None}
+    if supplementary_work is not None:
+        configuration = ({"cache_l1_threshold_i32": int(cache_threshold)} if mode == "LOCAL_CACHE"
+                         else {"local_exit_threshold_i32": int(local_threshold)})
+        result["supplementary_policy_work"] = {
+            "schema": "autorole.gas-local-policy-work.v1",
+            "mode": mode,
+            "input_feature_sha256": input_feature_digest.hexdigest(),
+            "configuration": configuration,
+            "counters": supplementary_work,
+            "first_full_tick_by_node": first_full_tick_by_node,
+        }
     return result
 
 

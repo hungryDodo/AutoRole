@@ -1,4 +1,16 @@
 research_sources:
+  gas_logical_vector_731:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_logical_vector_preflight_v1/result.json
+    status: SOURCEFREE_V5_FIFTEEN_AXES_VERIFIED_BUFFER_GAPS_PENDING_RESOURCE_DEVIATION_REPLAYED
+    scope: 15logical axes plus genuine two-axis omissions; original resource deviation retained with serial replay
+    focused_checks: 66
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: false
+    native_values: 0
+    new_method_admitted: false
+    limits: 731_generated_only_optinv5_66checks_30reports3seeds10modes15logicalaxes_complete_two_bufferaxes_missing_270scalarchecks_512metriccases_exact_legacyv4unchanged_jointgatefunctionbyteexact_LOCALactualguards_config_andfullactions_bound. Oneoverlappingpair_originalunqualified_preserved_2serialreplays4filesbyteexact_notretroactive_resourcecompliance. Typedcapacities_notphysicalpeak_0HTTP0native0fits0optimizer0CONFdecode_no_thirdGET_no_scientificgatechange.
+    next: 'Close the two genuine remaining logical axes in v5: bind executed model/input/output/workspace, gate and receiver-intermediate/codec traffic; record kernel/gate/receiver/parser scratch and ownership lifetimes with an explicit decoded-token input contract. Preserve current15completed logical categories, v4 historical behavior, offline evaluator separation and unchanged joint thresholds. Then allow full coverage only when those validated component inventories are present; no opaque completion flag or physical/all-instruction substitution. Preserve the recorded731concurrency deviation and use only qualified serial replays. Native data still needs a complete archive; two authorized downloads terminal, no third GET/endpoint/retry/cachecleanup or CONF decode. Full publication Goal ACTIVE_UNMET.'
   gas_prestimulus_730:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_prestimulus_preflight_v1/result.json

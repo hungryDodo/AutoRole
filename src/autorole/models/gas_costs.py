@@ -422,19 +422,21 @@ def _derive(rollout, binding):
                                        "runtime_buffer_record": deepcopy(buffer_record), "buffer_schedule": deepcopy(buffer_schedule)}}
 
 
-def cost_report_from_rollout(rollout, *, binding):
+def cost_report_from_rollout(rollout, *, binding, version=4, evaluation_record=None):
     """Derive a source-bound incomplete report; caller scalar totals are ignored."""
+    if isinstance(version, bool) or not isinstance(version, numbers.Integral) or version not in (4, 5):
+        raise ValueError("cost report version must be4or5")
+    if version == 5:
+        from .gas_costs_v5 import cost_report_v5
+        return cost_report_v5(rollout, binding=binding, evaluation_record=evaluation_record)
+    if evaluation_record is not None:
+        raise ValueError("evaluation work requires version5")
     report = _derive(rollout, binding)
     return validate_cost_report(report)
 
 
-def validate_cost_report(report):
-    """Reject tampering, opaque completion, invalid counts, or broken identities."""
-    report = _mapping(report, "report")
-    if report.get("schema") != "autorole.gas-typed-cost-report.v4":
-        raise ValueError("unknown cost report schema")
-    raw = _mapping(report.get("raw_rollout_counters"), "raw_rollout_counters")
-    rollout = {"costs": {"policy_kernel": raw.get("policy_kernel"),
+def _rollout_from_raw(raw):
+    return {"costs": {"policy_kernel": raw.get("policy_kernel"),
                            "frontend_instrumentation": raw.get("frontend_instrumentation"),
                            "cost_coverage": {"complete": False}},
                "kernel_counters": raw.get("kernel_counters"), "receiver_counters": raw.get("receiver_counters"),
@@ -443,6 +445,18 @@ def validate_cost_report(report):
                "mode": raw.get("mode"), "selected_static_node": raw.get("selected_static_node"),
                "input_feature_sha256": raw.get("input_feature_sha256"), "frontend_record": raw.get("frontend_record"),
                "runtime_buffer_record": raw.get("runtime_buffer_record"), "buffer_schedule": raw.get("buffer_schedule")}
+
+
+def validate_cost_report(report):
+    """Reject tampering, opaque completion, invalid counts, or broken identities."""
+    report = _mapping(report, "report")
+    if report.get("schema") == "autorole.gas-typed-cost-report.v5":
+        from .gas_costs_v5 import validate_cost_report_v5
+        return validate_cost_report_v5(report)
+    if report.get("schema") != "autorole.gas-typed-cost-report.v4":
+        raise ValueError("unknown cost report schema")
+    raw = _mapping(report.get("raw_rollout_counters"), "raw_rollout_counters")
+    rollout = _rollout_from_raw(raw)
     expected = _derive(rollout, report.get("binding"))
     coverage = _mapping(report.get("coverage"), "report.coverage")
     _counter_map(report.get("gate_scalars"), "report.gate_scalars")

@@ -49,6 +49,39 @@ def test_local_cache_holds_report_but_pays_cheap_and_cost_coverage():
     assert counters["local_cache_threshold_comparisons"] == 60 * 9
     assert counters["local_cache_state_write_bytes"] == 9 * (32 + 40 + 1)
     assert counters["local_cache_state_read_bytes"] == 9 + 59 * 9 * (1 + 32 + 40)
+    work = result["supplementary_policy_work"]
+    assert work == {
+        "schema": "autorole.gas-local-policy-work.v1",
+        "mode": "LOCAL_CACHE",
+        "input_feature_sha256": result["input_feature_sha256"],
+        "configuration": {"cache_l1_threshold_i32": 64},
+        "counters": {
+            "local_cache_valid_comparisons": 60 * 9,
+            "local_exit_tick_zero_comparisons": 0,
+            "local_exit_age_subtracts": 0,
+            "local_exit_age_clamp_comparisons": 0,
+        },
+        "first_full_tick_by_node": [21] * 9,
+    }
+
+
+def test_local_exit_supplementary_work_observes_existing_tick_age_branches():
+    cheap, full = _models(); q = np.zeros((60, 9, 32), dtype=np.int8)
+    gate = export_gate({"weights": np.zeros(30), "bias": 0.0}, fit_logit_max_abs_accumulator=1)
+    result = rollout_policy(q, cheap, full, mode="LOCAL_EXIT", local_gate_model=gate, local_threshold=-1)
+    work = result["supplementary_policy_work"]
+    assert work["schema"] == "autorole.gas-local-policy-work.v1"
+    assert work["mode"] == "LOCAL_EXIT"
+    assert work["input_feature_sha256"] == result["input_feature_sha256"]
+    assert work["configuration"] == {"local_exit_threshold_i32": -1}
+    assert work["first_full_tick_by_node"] == [21] * 9
+    assert work["counters"] == {
+        "local_cache_valid_comparisons": 0,
+        "local_exit_tick_zero_comparisons": 60 * 9,
+        "local_exit_age_subtracts": sum(80 - tick for tick in work["first_full_tick_by_node"]),
+        "local_exit_age_clamp_comparisons": sum(80 - tick for tick in work["first_full_tick_by_node"]),
+    }
+    assert "supplementary_policy_work" not in rollout_policy(q, cheap, full, mode="CHEAP")
 
 
 def test_policy_allocates_only_mode_consumed_state_and_reports_typed_memory():

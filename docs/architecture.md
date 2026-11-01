@@ -563,6 +563,14 @@ t20, and reuse that prediction at t21–t80. Its preparation helper repeats each
 trial's t20 views60times for the same optimizer row budget; repetitions remain
 correlated. Separate training provenance remains the caller's responsibility.
 The initialization phase and20-bin frontend costs are explicitly bound and replayed.
+Gas cost reports retain the legacy v4 path by default. Explicit `version=5`
+composes source fields and typed components, validates mode-specific model/state
+schemas and local-policy actions, and derives coverage from all17axes.
+`trial_metrics(..., retain_work=True)` supplies separately scoped evaluator work
+bound to the actual60×10prediction digest. Model/state axes describe logical data
+parameters and reserved capacities, rather than ABI allocation or simultaneous
+physical peaks. Missing model/workspace/parser/receiver traffic and scratch keep
+the full vector incomplete; a caller cannot override completeness.
 
 Build success, host simulation, and static accounting do not establish radio reliability,
 latency, energy, or task quality. Those require separately retained measurements, all of which are
