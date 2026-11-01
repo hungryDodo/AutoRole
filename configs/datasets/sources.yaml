@@ -1,4 +1,15 @@
 research_sources:
+  gas_selected_zip_749:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_selected_zip_stream_preflight_v1/result.json
+    status: GENERATED_SELECTED_ZIP_STREAM_CORRECTNESS_VERIFIED_RETENTION_DEVIATION_NATIVE_PENDING
+    scope: Generated selected ZIP consistency/causality only; real retention deviation and native/science unadmitted
+    focused_checks: 94
+    resource_profile_fully_compliant: false
+    native_values: 0
+    new_method_admitted: false
+    limits: ZIP749_frozen535a5203_94focusedchecksPASS;4generated91_92layout_xSTORED_DEFLATED_cases_ordinary60x9x32_andPRE9x32_exact_existingselectedbatch;6actualC_seed0_PRE20_once21_static80_pendingboundary_poison_executions_entire748actor_costfields_andfullbytefrontend_exact;19negative_or_earlyclose_cases_noadmission_closedhandles_prearchive_sealed_unselected_changed_selection_duplicate_selection_andprebody_duplicateZIP_NULoriginal_unsupportedcentralflags_identity_guards;normal80bin_exhaustion_leaves_explicit_tail_EOF_CRC_SHA_finish_possible;caller_selection_andrecord_mutations_do_not_change_snapshot;initial_failedenter_handleleak_RED_observed_fixed_andclosedreplayPASS;actual749_retentioncap128MiB_breach_observed147793151B_lowerbound_nextstage_prelaunchrefused_lossless_rawSHA_preserving_gzip_recovery_QUALIFIEDchildserial_notfullycompliant;source_rawbin_pending_ZIP_prefetch_costs_andphysicalIO_UNQUALIFIED_nativeFalse;prior731743745deviations_preserved;0providerHTTP0native0fits0CONFdecode_no_efficacy_novelty_confirmation_orpaperadmission_GoalACTIVE.
+    next: 'Prepare and falsify a concrete bounded complete-archive acquisition/resume design offline, using retained terminal transport metadata and synthetic response streams only: bind source/object identity, strong-validator and Content-Range behavior, exact request/byte/time/disk limits, append/atomic metadata rules and failure retention. Do not issue any provider GET/HEAD/RANGE, endpoint retry or cachecleanup; the two authorized attempts remain terminal and consumed. Present the concrete reviewed budget/identity plan for new owner authority, or use an owner-supplied already complete archive path under existing admission gates. Actual frozen50bad FIT/DEV science still requires verified complete UCI251 source admission; sealedCONF, strongcontrols and source-audit/rawbin/pending/ZIP cost exclusions remain. Preserve oldreports and731743745749resource deviations; fullpublicationGoal ACTIVE_UNMET.'
   gas_flat_rows_748:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_flat_row_boundary_preflight_v1/result.json

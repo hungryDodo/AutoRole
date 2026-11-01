@@ -13,6 +13,13 @@ validated boundary row, and explicit EOF fixture length/CRC/SHA identity. It
 does not admit native catalogue/FIT/DEV/ZIP data or qualify source-memory/audit
 costs.
 
+`tests/test_gas_selected_stream.py` covers the generated selected-ZIP facade:
+self-hashed FIT/DEVELOPMENT selection and unique original-member pre-body
+guards, sealed CONF rejection, single-context lifecycle, explicit completion
+versus early close, and ZIP_STORED/ZIP_DEFLATED cases. Logical exhaustion is
+not EOF; this suite makes no native provenance, source-cost/peak, physical-I/O,
+or scientific admission claim.
+
 Validation payload, independent replay and constructor-lifetime tests are in the
 same gas suite: `tests/test_gas_validation_payloads.py`,
 `tests/test_gas_validation_replay.py`, and `tests/test_gas_constructor_lifetimes.py`.

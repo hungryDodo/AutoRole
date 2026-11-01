@@ -161,6 +161,7 @@ UNIT_TESTS := \
 	tests/test_gas_parser_work.py \
 	tests/test_gas_byte_stream.py \
 	tests/test_gas_flat_rows.py \
+	tests/test_gas_selected_stream.py \
 	tests/test_gas_joined_payloads.py \
 	tests/test_gas_clock_domains.py \
 	tests/test_gas_joined_source_binding.py \

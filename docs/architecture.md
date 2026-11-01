@@ -728,6 +728,15 @@ length/CRC32/SHA256 identity. Actor-prefix success alone is insufficient. Its
 synthetic identity result does not admit a native catalogue, FIT/DEV split or
 ZIP member; raw-bin/pending-row source peak and audit cost remain unqualified.
 It inherits neither full source-cost claims nor physical or scientific claims.
+`gas_selected_stream.SelectedGasMemberBins` adds a generated ZIP-member
+facade around that boundary: a self-hashed selection and unique original ZIP
+central-directory member metadata are checked before opening a FIT or DEVELOPMENT body, while
+sealed CONFIRMATION selection is rejected. Its context is single-entry;
+logical-bin exhaustion is not EOF, and only an explicit completion call drains
+the tail and checks member completion. Early context close never drains
+implicitly. ZIP_STORED and ZIP_DEFLATED are generated-wrapper cases only: they
+do not establish native provenance, source cost/peak, physical I/O, or science
+claims; `ZipExtFile` may prefetch beyond logical row use.
 `gas_cost_partition` preserves each validated v5 axis and raw/audit/clock subtotal
 and maps the 22 domain components to bound source snapshots. Complete mapping
 means an inventory with explicit obligations; it does not complete costs.
