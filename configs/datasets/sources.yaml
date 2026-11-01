@@ -1,4 +1,15 @@
 research_sources:
+  gas_flat_rows_748:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_flat_row_boundary_preflight_v1/result.json
+    status: GENERATED_FLAT_ROW_BOUNDARY_AND_EOF_IDENTITY_QUALIFIED_NATIVE_WRAPPER_PENDING
+    scope: Generated flat-row source eligibility and causal boundary only; native/science unadmitted
+    focused_checks: 62
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: FLAT748_frozen7c0f455a_62focusedchecksPASS;6generated91_92layout_x90_100_110Hz_ordinary60x9x32_andPRE9x32_features_exact_legacybatch;6actualC_seed0_PRE20_once21_static80_base_andvalidboundary_executions_allcommon740actorfields_andpolicykernel_exact;3base_boundary_pairs_fullactor_andselected_bytefrontend_records_exact_whilepending_sourceSHAchanges;all72_time_density_sum_baseline_ratio_andphysical_line_framing_guards_plusseparate_EOF_length_CRC32_SHA256_fixture_completion;one_pending_validated_row_scannedonce_notactorinput_beforeitsbin;actorprefix_success_notwholemember_eligibility_RED_retained;source_audit_rawbin_pending_peak_andnewfullcostvectors_UNQUALIFIED_nativeFalse;rootlockedserial748PASS_prior731743745deviations_preserved;0HTTP0native0fits0CONFdecode_no_efficacy_novelty_confirmation_orpaperadmission_GoalACTIVE.
+    next: 'Implement and falsify the selected-FIT/DEV ZIP-member wrapper using generated complete ZIPs only: bind catalogue selection/member identity before body access, reject sealed CONF and identity mismatch before open, preserve the lazy pending row and separate explicit EOF/CRC completion after actor stop. Keep all72 source audit work/raw-bin/pending memory outside the existing declared deployment cost vector until separately qualified. Actual frozen50bad science still requires a verified complete UCI251 archive/FIT admission. Both authorized transfers are terminal, no strong remote resume validator is stored, and no thirdGET/HEAD/endpoint/retry/cachecleanup/native archive/CONFdecode is authorized. Any future transfer needs a concrete reviewed identity/budget design and new owner authority, or an already complete archive path. Preserve strongcontrols, oldreports and731743745deviations; fullpublicationGoal ACTIVE_UNMET.'
   gas_owner_full30_747:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_owner_v2_full_qualification_v1/result.json

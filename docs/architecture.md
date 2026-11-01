@@ -720,6 +720,14 @@ This row projection does not admit a native member. Complete-member source
 validation still checks all channels, timestamps, unused tail and EOF/CRC.
 Generated lazy-bin integrations avoid read-ahead; a future native flat-row
 iterator must explicitly account for a retained boundary row before admission.
+`gas_flat_rows.ValidatedFlatGasBins` is the separate generated flat-row source
+boundary checker: it validates all 72 resistance fields, timestamp/density,
+baseline and ratio guards for every scanned row, retains at most one already
+validated next-bin row, and requires an explicit EOF drain plus fixture byte
+length/CRC32/SHA256 identity. Actor-prefix success alone is insufficient. Its
+synthetic identity result does not admit a native catalogue, FIT/DEV split or
+ZIP member; raw-bin/pending-row source peak and audit cost remain unqualified.
+It inherits neither full source-cost claims nor physical or scientific claims.
 `gas_cost_partition` preserves each validated v5 axis and raw/audit/clock subtotal
 and maps the 22 domain components to bound source snapshots. Complete mapping
 means an inventory with explicit obligations; it does not complete costs.

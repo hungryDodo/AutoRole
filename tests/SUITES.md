@@ -7,6 +7,12 @@ tests/test_gas_cost_partition.py`. Full generated row/frontend/actor and retaine
 v5 partition checks are indexed as the member-adapter partition preflight;
 generated candidate layouts do not qualify native UCI251 data.
 
+`tests/test_gas_flat_rows.py` is the focused generated flat-row boundary suite:
+it covers all-72-field/timestamp/density/baseline/ratio validation, one pending
+validated boundary row, and explicit EOF fixture length/CRC/SHA identity. It
+does not admit native catalogue/FIT/DEV/ZIP data or qualify source-memory/audit
+costs.
+
 Validation payload, independent replay and constructor-lifetime tests are in the
 same gas suite: `tests/test_gas_validation_payloads.py`,
 `tests/test_gas_validation_replay.py`, and `tests/test_gas_constructor_lifetimes.py`.
