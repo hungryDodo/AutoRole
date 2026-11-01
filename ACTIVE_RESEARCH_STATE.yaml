@@ -1,6 +1,6 @@
 schema: autorole.active_research_state.v1
 updated_at: '2026-11-01'
-status: ACTIVE
+status: HARD_BLOCKED
 phase: P1R_GAS_OFFLINE_RANGE_PLAN_VERIFIED_NEW_OWNER_AUTHORITY_PENDING
 branch: research/p1-data-semantics-20260901
 head_at_state_update: e5919c60
@@ -24,7 +24,7 @@ operating_method:
   checkpoint: Focused tests, self-review, coherent commits; do not bundle unrelated human work.
   resource_mode: One compute worker and numerical thread; nice19/idleIO; each stage <=25s and1GiB; defer if memory PSI avg10>0.1percent or available RAM<3GiB; bounded agents may edit disjoint files but may not launch parallel compute.
   current_priority: 'Obtain the owner decision on docs/gas_range_acquisition.md and prepared_proposal_v2: a NEW one-operation authorization for exactUCIURL, atmost257GETs including1byteprobe then32MiB ranges,8GiB application-returned body/2hourshardwall,206+strongETag only, no retry/fallback/cachecleanup/oldpartialsplice orCONFdecode. Do not issue provider GET/HEAD/RANGE before an explicit reply; the two older grants are consumed. If granted, record the actual reply in a fresh path-bound receipt, verify current privateparent/codehash/disk/pressure and launch once with the prepared external hard stop; observe its actual handle and never restart after polling timeouts. Transport completion still requires a separate bounded catalogue-only source-admission step before frozen50bad FIT/DEV science. Preserve sealedCONF, strongcontrols, oldreports and731743745749deviations; fullpublicationGoal ACTIVE_UNMET. Use prepared_launch_overlay.json in outputs/p1r_spatial/gas_launch_readiness_state_compaction_v1; it changes only the authorization receipt path to a NEW gas_identity_range_launch_v1 directory. Keep closed750 and future transfer evidence directory untouched; do not repeat the pending owner question or infer approval.'
-  last_goal_turn: PROGRESS751_lossless_state_compaction_and_launch_receipt_overlay_owner_answer_pending
+  last_goal_turn: BLOCKED_AUDIT752_same_external_condition_750_751_752_preparation_complete_owner_answer_missing
 latest_decision:
   status: OFFLINE_IDENTITY_BOUND_RANGE_PLAN_VERIFIED_NEW_OWNER_AUTHORITY_PENDING_NATIVE_UNMET
   evidence_id: autorole-p1r-gas-bounded-range-preflight-v1-20261101
@@ -231,3 +231,11 @@ maintenance_checkpoint:
     path: outputs/p1r_spatial/gas_launch_readiness_state_compaction_v1/prepared_launch_overlay.json
     sha256: 00e4b9605de28070155092e2ef4207a131ab8488d90fd8c1ac1da8b445dc5778
     size_bytes: 3694
+execution_blocker:
+  status: OWNER_DECISION_REQUIRED_NO_LIVE_JOB
+  reason: Complete UCI251 source is unavailable; both earlier one-attempt grants are consumed and the existing new-operation question has no reply. Necessary independent preparation is complete; more generated checks cannot decide native scientific gates.
+  recurrence_goal_turns: [750, 751, 752]
+  previous_turn_classification: PROGRESS751_not_verified_wait
+  unblock: Explicit reply authorizing the already-reviewed bounded operation, or an owner-supplied complete archive path followed by existing admission checks.
+  evidence: outputs/p1r_spatial/gas_owner_decision_blocked_audit_v1/blocked_audit.json
+  scope: External-access impasse, not scientific failure or Goal completion; full publication objective and frozen boundaries unchanged. No new question or provider request.
