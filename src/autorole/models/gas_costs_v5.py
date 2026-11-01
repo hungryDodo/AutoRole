@@ -10,6 +10,7 @@ from .gas_logical_inventory import derive_inventory_axes
 from .gas_metric_work import prediction_digest, validate_metric_work
 from .gas_primitive_vector import derive_primitive_axes
 from .gas_execution_buffers import kernel_action_schedule, validate_execution_buffers
+from .gas_host_payloads import host_frame_schedule
 
 
 _LOCAL_COUNTERS = ("local_cache_valid_comparisons", "local_exit_tick_zero_comparisons",
@@ -168,6 +169,29 @@ def _derive_v5(legacy, supplementary, evaluation_record, evaluation_binding, act
                 288 + payload["bridge_named_payload_peak_bytes"])
             axes["peak_live_buffers"]["source_fields"].append("288-byte current actor q row + execution_buffers.kernel.calls.bridge_buffers.peak_payload_bytes")
             axes["peak_live_buffers"]["missing_components"] = ["actor return and gate buffer lifetimes and constructor/model loading", "receiver codec buffers", "sample/token/parser ownership"]
+        if "host_payloads" in execution_summary:
+            host = execution_summary["host_payloads"]
+            if (raw["mode"] == "LOCAL_EXIT" and "gate" in execution_buffers
+                    and execution_buffers["gate"]["model_threshold_binding"]["threshold"] != supplementary["configuration"]["local_exit_threshold_i32"]):
+                raise ValueError("C gate threshold differs from local policy configuration")
+            axes["buffer_reads_writes_bytes"]["value"] += host["gate_payload_traffic_bytes"] + host["wire_payload_traffic_bytes"]
+            axes["buffer_reads_writes_bytes"]["source_fields"].append("execution_buffers.wire.calls codec/copy events; excludes cache/belief state already charged")
+            if "gate" in execution_buffers:
+                axes["buffer_reads_writes_bytes"]["source_fields"].append("execution_buffers.gate.calls payload_traffic/bridge_buffers")
+            reservation = execution_summary["C_workspace_reservations_bytes"]
+            axes["peak_live_buffers"]["value"] = reservation + host["gate_workspace_reservations_bytes"] + max(
+                axes["peak_live_buffers"]["value"] - reservation,
+                host["gate_known_call_phase_bytes"], host["wire_known_score_call_phase_bytes"],
+                host["decoded_array_peak_bytes"])
+            axes["peak_live_buffers"]["source_fields"].append("gate nine workspace reservations plus maximum known call phase/weak decoded-array lifetime peak; not total RAM")
+            axes["buffer_reads_writes_bytes"]["missing_components"] = ["constructor/model loading and host validation internals", "sample/token/parser traffic"]
+            if "kernel_payload" not in execution_summary:
+                axes["buffer_reads_writes_bytes"]["missing_components"].append("executed kernel/model/caller traffic")
+            if "gate" not in execution_buffers and raw["mode"] in {"LOCAL_EXIT", "DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"}:
+                axes["buffer_reads_writes_bytes"]["missing_components"].append("Python gate feature/scratch traffic")
+            axes["peak_live_buffers"]["missing_components"] = ["constructor/model loading and caller packet/return ownership", "sample/token/parser and host validation scratch"]
+            if "gate" not in execution_buffers and raw["mode"] in {"LOCAL_EXIT", "DIRECT_CONTEXT_H1", "HELD_CONTEXT_H8"}:
+                axes["peak_live_buffers"]["missing_components"].append("Python gate feature/scratch lifetimes")
     for name in ("buffer_reads_writes_bytes", "peak_live_buffers"):
         axes[name]["complete"] = not axes[name]["missing_components"]
     axes = {name: axes[name] for name in AXES}
@@ -212,6 +236,10 @@ def cost_report_v5(rollout, *, binding, evaluation_record=None):
     if "kernel_execution_record" in rollout or "receiver_buffer_execution_record" in rollout:
         execution = {"kernel": rollout.get("kernel_execution_record"), "receiver": rollout.get("receiver_buffer_execution_record"),
                      "kernel_action_schedule": kernel_action_schedule(rollout)}
+        if "wire_buffer_execution_record" in rollout:
+            execution.update(wire=rollout["wire_buffer_execution_record"], host_frame_schedule=host_frame_schedule(rollout))
+        if "gate_execution_record" in rollout:
+            execution["gate"] = rollout["gate_execution_record"]
     return _derive_v5(legacy, rollout.get("supplementary_policy_work"), evaluation_record, evaluation_binding, action_schedule, execution)
 
 

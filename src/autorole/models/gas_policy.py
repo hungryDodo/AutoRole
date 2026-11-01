@@ -17,6 +17,8 @@ from .gas_policy_accounting import add as _count, empty_policy_counters, logical
 from .gas_buffers import RuntimeBufferTracker
 from .int8_incremental import IncrementalAffine, IncrementalMLP
 from .gas_kernel_execution import KernelExecution, validate_kernel_library
+from .gas_gate_execution import make_gate_execution
+from autorole.data.gas_wire_buffers import WireBufferObserver
 
 
 _MODES = {"FULL", "CHEAP", "BEST_STATIC", "LOCAL_EXIT", "DIRECT_CONTEXT_H1",
@@ -117,13 +119,18 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
     needs_cheap = mode not in {"FULL", "BEST_STATIC", "CONTEXT_ONLY_FULL"}
     needs_full = mode != "CHEAP" and mode != "CONTEXT_ONLY"
     execution = KernelExecution(kernel_library, mode) if kernel_library is not None else None
+    gate_execution = (make_gate_execution(kernel_library, selected_model, selected_threshold, mode)
+                      if kernel_library is not None and mode in _CONTEXT | {"LOCAL_EXIT"} else None)
+    wire_observer = WireBufferObserver() if kernel_library is not None else None
+    wire_options = {"buffer_observer": wire_observer} if wire_observer is not None else {}
     cheap = [(execution.affine(cheap_model, node) if execution else IncrementalAffine(cheap_model)) if needs_cheap else None for node in range(9)]
     full = [(execution.mlp(full_model, node) if execution else IncrementalMLP(full_model)) if needs_full and (mode != "BEST_STATIC" or node == static_node) else None for node in range(9)]
     uses_belief = mode in _CONTEXT
-    beliefs = [wire.CausalBeliefState() for _ in range(9)] if uses_belief else []
+    beliefs = [wire.CausalBeliefState(**({"node_id": node, **wire_options} if wire_observer is not None else {}))
+               for node in range(9)] if uses_belief else []
     audit_codes = np.full(10, 26, dtype=np.uint8)
     cheap_scale, full_scale = float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]), float(full_model["output_scale"])
-    receiver = wire.ReceiverCache([cheap_scale, full_scale], observe_buffers=kernel_library is not None)
+    receiver = wire.ReceiverCache([cheap_scale, full_scale], observe_buffers=kernel_library is not None, **wire_options)
     # Only LOCAL_CACHE retains full input/output.  LOCAL_EXIT needs just its
     # sentinel-capable previous-full tick; the other modes allocate neither.
     cache_input = np.zeros((9, 32), dtype=np.int8) if mode == "LOCAL_CACHE" else None
@@ -214,12 +221,16 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
                         supplementary_work["local_exit_age_subtracts"] += 1
                         supplementary_work["local_exit_age_clamp_comparisons"] += 1
                         age = min(8, tick - int(local_exit_tick[node]))
-                gain_features = encode_features(cheap_output, context_codes, age, node,
-                                                (local_gate_model if mode == "LOCAL_EXIT" else gate_model)["fit_logit_max_abs_accumulator"],
-                                                counters=typed_policy_counters)
-                gain, use_full = gate_action(local_gate_model if mode == "LOCAL_EXIT" else gate_model, gain_features,
-                                             local_threshold if mode == "LOCAL_EXIT" else threshold,
-                                             counters=typed_policy_counters)
+                if gate_execution is not None:
+                    gain, use_full = gate_execution.decide(cheap_output, context_codes, age, node, tick,
+                                                           counters=typed_policy_counters)
+                else:
+                    gain_features = encode_features(cheap_output, context_codes, age, node,
+                                                    (local_gate_model if mode == "LOCAL_EXIT" else gate_model)["fit_logit_max_abs_accumulator"],
+                                                    counters=typed_policy_counters)
+                    gain, use_full = gate_action(local_gate_model if mode == "LOCAL_EXIT" else gate_model, gain_features,
+                                                 local_threshold if mode == "LOCAL_EXIT" else threshold,
+                                                 counters=typed_policy_counters)
                 # Kept as a scalar compatibility aggregate.  The detailed
                 # schema above is normative and must not be summed again.
                 cost["gate_macs"] += 30
@@ -245,7 +256,7 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
             if output is None: raise RuntimeError("policy selected no report output")
             actions.append({"active": True, "branch": branch, "full": bool(use_full), "cheap": bool(use_cheap), "gain": None if gain is None else int(gain)})
             if sent:
-                packet = wire.encode_score(tick, node, 1 if branch == "full" else 0, output)
+                packet = wire.encode_score(tick, node, 1 if branch == "full" else 0, output, **wire_options)
                 # Receiver ingest is immediate; ``reports`` is audit-only and
                 # deliberately does not make nine packets production-live.
                 buffers.set_count("retained_score_packets", 1)
@@ -312,6 +323,8 @@ def _rollout_policy_rows(rows: object, cheap_model: Mapping[str, object], full_m
               "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(input_feature_digest.hexdigest())
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
+    if gate_execution is not None: result["gate_execution_record"] = gate_execution.record(result["input_feature_sha256"])
+    if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=mode, input_feature_sha256=result["input_feature_sha256"])
     if supplementary_work is not None:
         configuration = ({"cache_l1_threshold_i32": int(cache_threshold)} if mode == "LOCAL_CACHE"
                          else {"local_exit_threshold_i32": int(local_threshold)})

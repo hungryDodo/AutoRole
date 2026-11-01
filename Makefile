@@ -136,9 +136,12 @@ UNIT_TESTS := \
 	tests/test_gas_frontend.py \
 	tests/test_gas_training.py \
 	tests/test_gas_gate.py \
+	tests/test_gas_gate_execution.py \
+	tests/test_gas_host_payloads.py \
 	tests/test_gas_catalogue.py \
 	tests/test_gas_records.py \
 	tests/test_gas_wire.py \
+	tests/test_gas_wire_buffers.py \
 	tests/test_gas_policy.py \
 	tests/test_gas_policy_compiled.py \
 	tests/test_gas_evaluation.py \

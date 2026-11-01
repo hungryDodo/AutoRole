@@ -574,6 +574,22 @@ kernel state traffic. Workspace reservations plus the maximum known phase
 capacity remain partial; caller-return, gate, codec, parser and construction
 work still prevent complete buffer coverage. These are source-value accesses,
 not measured CPU loads, allocator traffic, energy or latency.
+When the explicitly loaded library also exports the observed C gate ABI,
+gated actors and the flat H8 control execute the frozen30-code feature and
+strict-threshold decision in C. Nine30-byte caller workspaces and the declared
+typed model/threshold binding are retained separately from ABI padding.
+Five source-value traffic fields and named input/output-copy events extend
+the partial v5 vector. Older kernel-only libraries retain Python gate work
+and its missing traffic/lifetime components.
+The optional canonical wire observer brackets actual pack/unpack and cache
+or belief-copy operations. Packet bytes, decoded values and successful call
+ordinals are bound to the actor's frame schedule. Weak references observe
+decoded ndarray lifetimes across operations, including a360-byte nine-score
+batch; each operation's owned peak remains a different quantity. Receiver
+scales and paid cached scores reconstruct fusion codes and feedback before
+gate-context validation. Constructor/model loading, host validation, raw
+token/parser work and caller packet/return ownership still prevent full
+buffer coverage; no physical-RAM or all-instruction claim follows.
 The lazy gas wrapper records the lifetime of selected 32-byte frontend outputs,
 copies them into a 288-byte actor row and releases each feature before transferring
 the row. `gas_wrapper_validation.py` checks these events against the bound frontend

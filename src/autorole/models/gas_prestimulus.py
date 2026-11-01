@@ -12,6 +12,7 @@ from .gas_policy_accounting import empty_policy_counters, logical_memory_record
 from .int8_incremental import IncrementalMLP
 from .int8_mlp import _validate
 from .gas_kernel_execution import KernelExecution, validate_kernel_library
+from autorole.data.gas_wire_buffers import WireBufferObserver
 
 
 _MODE = "PRESTIMULUS_FULL"
@@ -66,9 +67,11 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     digest = hashlib.sha256(q.tobytes()).hexdigest()
     wire = _wire()
     execution = KernelExecution(kernel_library, _MODE) if kernel_library is not None else None
+    wire_observer = WireBufferObserver() if kernel_library is not None else None
+    wire_options = {"buffer_observer": wire_observer} if wire_observer is not None else {}
     full = [execution.mlp(full_model, node) if execution else IncrementalMLP(full_model) for node in range(9)]
     scale = float(full_model["output_scale"])
-    receiver = wire.ReceiverCache([scale, scale], observe_buffers=kernel_library is not None)
+    receiver = wire.ReceiverCache([scale, scale], observe_buffers=kernel_library is not None, **wire_options)
     supplied, missing = _instrumentation(instrumentation)
     buffers = RuntimeBufferTracker()
     cost = {"gate_macs": 0, "score_tx_application_bytes": 0, "score_rx_application_bytes": 0,
@@ -79,7 +82,7 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
     reports, actions = [], []
     for node, kernel in enumerate(full):
         output = kernel.infer(q[node])
-        packet = wire.encode_score(20, node, 1, output)
+        packet = wire.encode_score(20, node, 1, output, **wire_options)
         buffers.set_count("retained_score_packets", 1)
         receiver.ingest(packet, 20)
         buffers.set_count("retained_score_packets", 0)
@@ -121,6 +124,7 @@ def rollout_prestimulus_full(q20: object, full_model: Mapping[str, object], *,
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(digest)
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
+    if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode=_MODE, input_feature_sha256=digest)
     return result
 
 

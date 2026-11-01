@@ -20,15 +20,20 @@ from .gas_buffers import RuntimeBufferTracker
 from .gas_policy import _codes, _instrumentation, _kernel_cost
 from .int8_incremental import IncrementalAffine, IncrementalMLP
 from .gas_kernel_execution import KernelExecution, validate_kernel_library
+from .gas_gate_execution import make_gate_execution
+from autorole.data.gas_wire_buffers import WireBufferObserver
 
 
 def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, instrumentation=None, kernel_library=None):
     validate_kernel_library(kernel_library); q = _codes(q)
     execution = KernelExecution(kernel_library, "HELD_CONTEXT_H8") if kernel_library is not None else None
+    gate_execution = make_gate_execution(kernel_library, gate_model, threshold, "HELD_CONTEXT_H8") if kernel_library is not None else None
+    wire_observer = WireBufferObserver() if kernel_library is not None else None
+    wire_options = {"buffer_observer": wire_observer} if wire_observer is not None else {}
     cheap = [execution.affine(cheap_model, node) if execution else IncrementalAffine(cheap_model) for node in range(9)]
     full = [execution.mlp(full_model, node) if execution else IncrementalMLP(full_model) for node in range(9)]
     receiver = ReceiverCache([float(cheap_model["input_scale"]) * float(cheap_model["weight_scale"]),
-                              float(full_model["output_scale"])], observe_buffers=kernel_library is not None)
+                              float(full_model["output_scale"])], observe_buffers=kernel_library is not None, **wire_options)
     codes = np.full((9, 10), 26, dtype=np.uint8)
     generations = np.zeros(9, dtype=np.uint32)
     valid = np.zeros(9, dtype=np.uint8)
@@ -45,27 +50,35 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             "feedback_rx_application_bytes": 0, "score_messages": 0, "feedback_messages": 0}
     pending, ticks = None, []
     buffers = RuntimeBufferTracker()
+    def validate_delivery(row, node, tick):
+        if last_decision[node] >= 0 and tick < last_decision[node]:
+            raise ValueError("compiled decision tick rewinds")
+        if row["generation_tick"] >= tick:
+            raise ValueError("compiled feedback cannot be current or future")
+        if valid[node] and row["generation_tick"] <= generations[node]:
+            raise ValueError("compiled feedback generation rewinds")
+    def deliver(row, node, tick, packet):
+        record_belief_receive(deliveries[node], had_last_decision=last_decision[node] >= 0,
+                              had_valid=bool(valid[node]))
+        if wire_observer is not None:
+            wire_observer.belief_copy(row["codes"], tick=tick, node_id=node, packet=packet)
+        codes[node] = row["codes"]
+        generations[node], valid[node] = row["generation_tick"], 1
+        last_decision[node] = tick
     for offset in range(60):
         tick = 21 + offset
         buffers.begin_tick(tick)
         if pending is not None:
-            row = decode_feedback(pending)
-            for node in range(9):
-                if last_decision[node] >= 0 and tick < last_decision[node]:
-                    raise ValueError("compiled decision tick rewinds")
-                if row["generation_tick"] >= tick:
-                    raise ValueError("compiled feedback cannot be current or future")
-                if valid[node] and row["generation_tick"] <= generations[node]:
-                    raise ValueError("compiled feedback generation rewinds")
-            for node in range(9):
-                record_belief_receive(
-                    deliveries[node],
-                    had_last_decision=last_decision[node] >= 0,
-                    had_valid=bool(valid[node]),
-                )
-                codes[node] = row["codes"]
-                generations[node], valid[node] = row["generation_tick"], 1
-                last_decision[node] = tick
+            if wire_observer is not None:
+                for node in range(9):
+                    row = decode_feedback(pending, **wire_options)
+                    validate_delivery(row, node, tick)
+                    deliver(row, node, tick, pending)
+                    del row
+            else:
+                row = decode_feedback(pending)
+                for node in range(9): validate_delivery(row, node, tick)
+                for node in range(9): deliver(row, node, tick, pending)
             pending = None
             buffers.set_count("pending_feedback_payload", 0)
         contexts, reports, actions = [], [], []
@@ -85,12 +98,16 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             contexts.append({"codes": codes[node].tolist(), "age": age,
                              "generation_tick": int(generations[node]) if valid[node] else None})
             current_cheap = cheap[node].infer(q[offset, node])
-            features = encode_features(current_cheap, codes[node], age, node,
-                                       gate_model["fit_logit_max_abs_accumulator"], counters=typed_policy_counters)
-            gain, refine = gate_action(gate_model, features, threshold, counters=typed_policy_counters)
+            if gate_execution is not None:
+                gain, refine = gate_execution.decide(current_cheap, codes[node], age, node, tick,
+                                                      counters=typed_policy_counters)
+            else:
+                features = encode_features(current_cheap, codes[node], age, node,
+                                           gate_model["fit_logit_max_abs_accumulator"], counters=typed_policy_counters)
+                gain, refine = gate_action(gate_model, features, threshold, counters=typed_policy_counters)
             selected = full[node].infer(q[offset, node]) if refine else current_cheap
             branch = 1 if refine else 0
-            packet = encode_score(tick, node, branch, selected)
+            packet = encode_score(tick, node, branch, selected, **wire_options)
             buffers.set_count("retained_score_packets", 1)
             receiver.ingest(packet, tick)
             reports.append(packet)
@@ -133,4 +150,6 @@ def rollout_compiled_h8(q, cheap_model, full_model, *, gate_model, threshold, in
             "terminal_feedback_deliveries": [], "compiled_h8_twin": None}
     if execution is not None: result["kernel_execution_record"] = execution.record(result["input_feature_sha256"])
     if execution is not None: result["receiver_buffer_execution_record"] = receiver.buffer_execution_record()
+    if gate_execution is not None: result["gate_execution_record"] = gate_execution.record(result["input_feature_sha256"])
+    if wire_observer is not None: result["wire_buffer_execution_record"] = wire_observer.record(mode="HELD_CONTEXT_H8", input_feature_sha256=result["input_feature_sha256"])
     return result

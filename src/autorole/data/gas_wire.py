@@ -102,35 +102,83 @@ def _codes(values):
     return values
 
 
-def encode_score(tick, node_id, branch, acc):
+def encode_score(tick, node_id, branch, acc, *, buffer_observer=None):
     """Encode one canonical 46-byte source score packet."""
-    return struct.pack(SCORE_FORMAT, _integer(tick, "tick", 0, 0xffffffff),
-                       _integer(node_id, "node_id", 0, NODES - 1),
-                       _integer(branch, "branch", CHEAP, FULL),
-                       *(int(value) for value in _score_vector(acc)))
+    tick = _integer(tick, "tick", 0, 0xffffffff)
+    node_id = _integer(node_id, "node_id", 0, NODES - 1)
+    branch = _integer(branch, "branch", CHEAP, FULL)
+    acc = _score_vector(acc)
+    if buffer_observer is not None:
+        with buffer_observer.operation("encode_score", tick=tick, node_id=node_id, branch=branch) as observe:
+            observe("read", "score_acc_i32_borrowed", acc, digest=True)
+            packet = struct.pack(SCORE_FORMAT, tick, node_id, branch, *(int(value) for value in acc))
+            observe.bind_packet(packet)
+            observe("allocate", "score_packet_u8", SCORE_BYTES)
+            observe("write", "score_packet_u8", packet, digest=True)
+            observe("transfer", "score_packet_u8", SCORE_BYTES)
+    else:
+        packet = struct.pack(SCORE_FORMAT, tick, node_id, branch, *(int(value) for value in acc))
+    return packet
 
 
-def decode_score(packet):
+def decode_score(packet, *, buffer_observer=None):
     if not isinstance(packet, bytes) or len(packet) != SCORE_BYTES:
         raise ValueError("score packet must be exactly 46 bytes")
-    tick, node_id, branch, *acc = struct.unpack(SCORE_FORMAT, packet)
-    return {"tick": tick, "node_id": _integer(node_id, "node_id", 0, NODES - 1),
-            "branch": _integer(branch, "branch", CHEAP, FULL),
-            "acc": np.asarray(acc, dtype=np.int32)}
+    if buffer_observer is not None:
+        with buffer_observer.operation("decode_score", packet=packet) as observe:
+            observe("read", "score_packet_u8_borrowed", packet, digest=True)
+            tick, node_id, branch, *acc = struct.unpack(SCORE_FORMAT, packet)
+            node_id, branch = _integer(node_id, "node_id", 0, NODES - 1), _integer(branch, "branch", CHEAP, FULL)
+            observe.bind_metadata(tick=tick, node_id=node_id, branch=branch)
+            decoded = np.asarray(acc, dtype=np.int32)
+            observe("allocate", "score_acc_i32", decoded, digest=True)
+            observe.track_decoded(decoded, "score_acc_i32")
+            observe("write", "score_acc_i32", decoded)
+            observe("transfer", "score_acc_i32", decoded)
+    else:
+        tick, node_id, branch, *acc = struct.unpack(SCORE_FORMAT, packet)
+        node_id, branch = _integer(node_id, "node_id", 0, NODES - 1), _integer(branch, "branch", CHEAP, FULL)
+        decoded = np.asarray(acc, dtype=np.int32)
+    return {"tick": tick, "node_id": node_id, "branch": branch, "acc": decoded}
 
 
-def encode_feedback(generation_tick, codes):
-    return struct.pack(FEEDBACK_FORMAT, _integer(generation_tick, "generation_tick", 0, 0xffffffff),
-                       FEEDBACK_TYPE, *(int(value) for value in _codes(codes)))
+def encode_feedback(generation_tick, codes, *, buffer_observer=None):
+    generation_tick = _integer(generation_tick, "generation_tick", 0, 0xffffffff)
+    codes = _codes(codes)
+    if buffer_observer is not None:
+        with buffer_observer.operation("encode_feedback", tick=generation_tick) as observe:
+            observe("read", "feedback_codes_u8_borrowed", codes, digest=True)
+            packet = struct.pack(FEEDBACK_FORMAT, generation_tick, FEEDBACK_TYPE, *(int(value) for value in codes))
+            observe.bind_packet(packet)
+            observe("allocate", "feedback_packet_u8", FEEDBACK_BYTES)
+            observe("write", "feedback_packet_u8", packet, digest=True)
+            observe("transfer", "feedback_packet_u8", FEEDBACK_BYTES)
+    else:
+        packet = struct.pack(FEEDBACK_FORMAT, generation_tick, FEEDBACK_TYPE, *(int(value) for value in codes))
+    return packet
 
 
-def decode_feedback(packet):
+def decode_feedback(packet, *, buffer_observer=None):
     if not isinstance(packet, bytes) or len(packet) != FEEDBACK_BYTES:
         raise ValueError("feedback packet must be exactly 15 bytes")
-    generation_tick, packet_type, *codes = struct.unpack(FEEDBACK_FORMAT, packet)
-    if packet_type != FEEDBACK_TYPE:
-        raise ValueError("feedback packet type must be 2")
-    return {"generation_tick": generation_tick, "codes": np.asarray(codes, dtype=np.uint8)}
+    if buffer_observer is not None:
+        with buffer_observer.operation("decode_feedback", packet=packet) as observe:
+            observe("read", "feedback_packet_u8_borrowed", packet, digest=True)
+            generation_tick, packet_type, *codes = struct.unpack(FEEDBACK_FORMAT, packet)
+            if packet_type != FEEDBACK_TYPE:
+                raise ValueError("feedback packet type must be 2")
+            observe.bind_metadata(tick=generation_tick)
+            decoded = np.asarray(codes, dtype=np.uint8)
+            observe("allocate", "feedback_codes_u8", decoded, digest=True)
+            observe.track_decoded(decoded, "feedback_codes_u8")
+            observe("write", "feedback_codes_u8", decoded)
+            observe("transfer", "feedback_codes_u8", decoded)
+    else:
+        generation_tick, packet_type, *codes = struct.unpack(FEEDBACK_FORMAT, packet)
+        if packet_type != FEEDBACK_TYPE:
+            raise ValueError("feedback packet type must be 2")
+        decoded = np.asarray(codes, dtype=np.uint8)
+    return {"generation_tick": generation_tick, "codes": decoded}
 
 
 def _scale_vector(scales):
@@ -146,7 +194,9 @@ def _scale_vector(scales):
 
 class CausalBeliefState:
     """One node's paid past feedback; no packet is visible at its source tick."""
-    def __init__(self):
+    def __init__(self, *, buffer_observer=None, node_id=None):
+        self._buffer_observer = buffer_observer
+        self._node_id = None if node_id is None else _integer(node_id, "node_id", 0, NODES - 1)
         self.reset()
 
     def reset(self):
@@ -155,7 +205,7 @@ class CausalBeliefState:
         self._counts = empty_belief_counters()
 
     def receive(self, packet, decision_tick):
-        row = decode_feedback(packet)
+        row = decode_feedback(packet, buffer_observer=self._buffer_observer)
         decision_tick = _integer(decision_tick, "decision_tick", 0, 0xffffffff)
         if self._last_decision_tick is not None and decision_tick < self._last_decision_tick:
             raise ValueError("decision tick rewinds")
@@ -168,7 +218,14 @@ class CausalBeliefState:
             had_last_decision=self._last_decision_tick is not None,
             had_valid=self._valid,
         )
-        self._codes = row["codes"].copy()
+        if self._buffer_observer is not None:
+            with self._buffer_observer.operation(
+                    "belief_receive", tick=decision_tick, node_id=self._node_id,
+                    packet=packet) as observe:
+                observe("read", "decoded_feedback_codes_u8", row["codes"], digest=True)
+                self._codes = row["codes"].copy()
+        else:
+            self._codes = row["codes"].copy()
         self._generation, self._valid = row["generation_tick"], True
         self._last_decision_tick = decision_tick
 
@@ -228,12 +285,15 @@ class CausalBeliefState:
 
 class ReceiverCache:
     """Paid score cache.  It accepts packets but never invokes a model itself."""
-    def __init__(self, branch_scales, *, observe_buffers=False):
+    def __init__(self, branch_scales, *, observe_buffers=False, buffer_observer=None):
         if not isinstance(observe_buffers, (bool, np.bool_)):
             raise ValueError("observe_buffers must be boolean")
         self._scales = _scale_vector(branch_scales).copy()
         self._observe_buffers = bool(observe_buffers)
+        self._buffer_observer = buffer_observer
         self._buffer_fusions: list[dict[str, object]] = []
+        if self._buffer_observer is not None:
+            self._buffer_observer.bind_receiver_scales(self._scales)
         self.reset()
 
     def reset(self):
@@ -266,7 +326,8 @@ class ReceiverCache:
         if self._last_decision_tick is not None and decision_tick < self._last_decision_tick:
             raise ValueError("receiver decision tick rewinds")
         if isinstance(packets, bytes): packets = (packets,)
-        rows = tuple(decode_score(packet) for packet in packets)
+        else: packets = tuple(packets)
+        rows = tuple(decode_score(packet, buffer_observer=self._buffer_observer) for packet in packets)
         if not rows: raise ValueError("at least one report is required")
         if any(row["tick"] != decision_tick for row in rows):
             raise ValueError("reports must match the exact current decision tick")
@@ -281,16 +342,24 @@ class ReceiverCache:
         had_decision = self._last_decision_tick is not None
         self._counts["causal_guard_comparisons"] += len(rows) + valid_count + int(had_decision)
         self._counts["state_read_bytes"] += len(rows) + 4 * valid_count + 4 * int(had_decision)
-        for row in rows:
+        for packet, row in zip(packets, rows):
             node = row["node_id"]
-            self._acc[node], self._branch[node], self._tick[node], self._valid[node] = (
-                row["acc"], row["branch"], row["tick"], 1)
+            if self._buffer_observer is not None:
+                with self._buffer_observer.operation(
+                        "receiver_ingest", tick=decision_tick, node_id=node,
+                        branch=row["branch"], packet=packet) as observe:
+                    observe("read", "decoded_score_acc_i32", row["acc"], digest=True)
+                    self._acc[node], self._branch[node], self._tick[node], self._valid[node] = (
+                        row["acc"], row["branch"], row["tick"], 1)
+            else:
+                self._acc[node], self._branch[node], self._tick[node], self._valid[node] = (
+                    row["acc"], row["branch"], row["tick"], 1)
         self._last_decision_tick = decision_tick
         self._counts["score_rx_packets"] += len(rows); self._counts["score_rx_bytes"] += len(rows) * SCORE_BYTES
         self._counts["score_decode_fields"] += len(rows) * 13
         self._counts["cache_state_writes"] += len(rows) * (CLASSES * 4 + 1 + 4 + 1)
         self._counts["state_write_bytes"] += len(rows) * (CLASSES * 4 + 1 + 4 + 1) + 4
-        return tuple({**row, "acc": row["acc"].copy()} for row in rows)
+        return rows
 
     def fuse(self, *, decision_tick, required_current_nodes=(), active_nodes=None):
         """Fuse current required reports or explicitly retained paid cache entries."""
@@ -424,7 +493,7 @@ class ReceiverCache:
 
     def feedback(self, generation_tick, fused):
         if not isinstance(fused, dict) or "probability_codes" not in fused: raise ValueError("fused result requires probability codes")
-        packet = encode_feedback(generation_tick, fused["probability_codes"])
+        packet = encode_feedback(generation_tick, fused["probability_codes"], buffer_observer=self._buffer_observer)
         self._counts["feedback_tx_packets"] += 1; self._counts["feedback_tx_bytes"] += FEEDBACK_BYTES
         return packet
 

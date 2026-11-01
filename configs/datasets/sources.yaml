@@ -1,4 +1,16 @@
 research_sources:
+  gas_gate_wire_payload_734:
+    verified: '2026-11-01'
+    evidence: outputs/p1r_spatial/gas_gate_wire_payload_preflight_v1/result.json
+    status: SOURCEFREE_ACTUAL_CGATE_WIRE_AND_DECODED_LIFETIMES_VERIFIED_FULL_BUFFER_AXES_INCOMPLETE
+    scope: Actual C gate/wire buffers and weak decoder liveness; raw/caller/construction domains still missing
+    focused_checks: 123
+    cost_coverage: INCOMPLETE
+    resource_profile_fully_compliant: true
+    native_values: 0
+    new_method_admitted: false
+    limits: 734_generated_only_actualCgate_andcanonicalwire_buffers_123checks_3seeds10modes30reports4860gatecalls30174wireops_176520Fractioncodes29420C5fields_512wirecases_actualweakdecoded40or360Bbatch_liveness_3sameinputflat_allcommonfields_exact_60historicalreports_2oldfallbacks_unknowncomponents_preserved_UBSanPASS. Paidscorecache_scales_receiverfeedback_pastcontext_replayed_LOCALexitthresholds_match_release_afterconsumer_guarded.15logicalaxescomplete_twofullbufferaxesINCOMPLETE_ctor_validation_rawparser_callerpacketreturns_pending_notphysicalRAM_0HTTP0native0fits0optimizer0CONFdecode_no_thirdGET_or_science_change;734serial_731deviation_preserved.
+    next: 'Bind the final unobserved buffer domains on actual frozen-arm execution: constructor/model loading once per trial, caller ownership/last use of model returns, gate inputs and packet/belief payload aliases, host validation temporaries, and actual raw token/Decimal/parser work. Keep the decoded-token versus raw-token contract explicit; do not replace the missing raw-pipeline domain with an easier narrow contract. Reuse734actual Cgate/wire/decoder lifetimes and733C7/bridge records; preserve15logical categories and all v1/v2/v4/oldv5 compatibility. Derive full logical coverage only from completed source inventories, never known capacity subtotals or physical RAM assumptions. Native efficacy still requires a complete local archive; both authorized GETs terminal/consumed, no third request/endpoint/retry/cachecleanup or CONF decode. Preserve731deviation and732733734serial evidence. Full publication Goal ACTIVE_UNMET.'
   gas_kernel_payload_733:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_kernel_payload_preflight_v1/result.json

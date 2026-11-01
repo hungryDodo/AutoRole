@@ -28,6 +28,7 @@ def _models():
 
 def _strip(trace):
     value=deepcopy(trace); value.pop("kernel_execution_record",None); value.pop("receiver_buffer_execution_record",None)
+    value.pop("gate_execution_record",None); value.pop("wire_buffer_execution_record",None)
     def plain(v):
         if isinstance(v,np.ndarray): return v.tolist()
         if isinstance(v,np.generic): return v.item()
@@ -76,7 +77,10 @@ def test_streamed_execution_buffers_extend_known_subtotals_and_reject_tampering(
     observed = sum(sum(call["payload_traffic"].values()) for call in calls)
     bridge_copies = 80 * len(calls)  # contiguous input: C40 read + returned40 write
     old_state = sum(c.get("state_read_bytes",0)+c.get("state_write_bytes",0) for c in actual["kernel_counters"].values())
-    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - baseline["axes"]["buffer_reads_writes_bytes"]["value"] == (426*9+1162)*(1 if mode=="CONTEXT_ONLY" else 60)+observed+bridge_copies-old_state
+    readouts = 1 if mode=="CONTEXT_ONLY" else 60
+    # Each report adds encode86 + decode86 + decoded-ingest-read40 bytes.
+    wire = 212 * 9 * readouts
+    assert report["axes"]["buffer_reads_writes_bytes"]["value"] - baseline["axes"]["buffer_reads_writes_bytes"]["value"] == (426*9+1162)*readouts+observed+bridge_copies-old_state+wire
     assert report["axes"]["peak_live_buffers"]["value"] == 9*(80 if mode=="CONTEXT_ONLY" else 368)+1512
     assert report["coverage"]["missing_required_components"] == ["buffer_reads_writes_bytes", "peak_live_buffers"]
     changes = [
