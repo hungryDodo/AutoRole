@@ -74,6 +74,8 @@ def test_changed_source_register_preserves_historical_config_identity() -> None:
         "configs/datasets/sources.yaml",
         "987675cbb756f3c8f8f40478392febc83dd573a43cf17186d53619f1e5e080e1",
     )
+    assert not git_history_has_config("configs/datasets/sources.yaml", "0" * 64)
+    assert not git_history_has_config("Makefile", "987675cbb756f3c8f8f40478392febc83dd573a43cf17186d53619f1e5e080e1")
 
 def test_retired_uwa_preserves_result_bytes_and_recoverable_config_identity() -> None:
     rows = [json.loads(line) for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text().splitlines()]

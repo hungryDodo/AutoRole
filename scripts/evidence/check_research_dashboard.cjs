@@ -512,11 +512,16 @@ for (const id of [semantic.source_id, invariant.source_id, fresh.source_id, tran
 assert.strictEqual(data.tables.batadal_gate.count_arm_gate_pass, true);
 assert.strictEqual(data.tables.batadal_gate.ewma_arm_gate_pass, true);
 assert.strictEqual(data.counts.records, data.ledger.length);
+assert(data.ledger.every(row => row.review && row.lifecycle && row.status));
+assert(model.filterRecords(data.ledger, '整数执行', 'GAS').length > 0);
+assert(model.filterRecords(data.ledger, 'failed').some(row => row.lifecycle === 'failed'));
+assert(model.renderers['overview/verdict']().includes(data.state.status));
 assert.strictEqual(data.counts.missing_artifacts, 0);
 assert(data.tables.checked_artifacts.every(item => item.verified));
 for (const [id, key] of [['li_kontar2022', 'li_kontar_negative_transfer_structure_2022'],
                         ['wang_li_yue_wu2025', 'wang_li_yue_wu_dynamic_sparse_mgp_2025'],
-                        ...['ngo_durisi_popovski_information_correctness_2025',
+                        ...['kang_yun_casa_2026', 'chi_cst_2026', 'cats_ijcai_2026', 'dennler_drift_2022',
+                          'ngo_durisi_popovski_information_correctness_2025',
                           'chiariotti_saggese_munari_badia_popovski_push_pull_2025',
                           'sivan_gabel_schuster_automon_2022'].map(key => [key, key])]) {
   const paper = content.papers.find(p => p.id === id);

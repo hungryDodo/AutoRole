@@ -61,9 +61,8 @@ def _sha256(path: Path) -> str:
 
 
 @lru_cache(maxsize=None)
-def _git_history_has_config(relative: str, expected_sha256: str) -> bool:
-    """Return whether a reachable historical blob at this path has the bound SHA."""
-
+def _historical_digests(relative: str) -> frozenset[str]:
+    """Hash each historical blob once per path, with a single Git reader."""
     listing = subprocess.check_output(
         ["git", "rev-list", "--objects", "--all", "--", relative],
         cwd=ROOT,
@@ -74,11 +73,35 @@ def _git_history_has_config(relative: str, expected_sha256: str) -> bool:
         for line in listing.splitlines()
         if " " in line and line.split(" ", 1)[1] == relative
     }
-    for object_id in object_ids:
-        payload = subprocess.check_output(["git", "cat-file", "blob", object_id], cwd=ROOT)
-        if hashlib.sha256(payload).hexdigest() == expected_sha256:
-            return True
-    return False
+    digests = set()
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=ROOT,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as git:
+        assert git.stdin is not None and git.stdout is not None
+        for oid in sorted(object_ids):
+            git.stdin.write(oid.encode("ascii") + b"\n")
+            git.stdin.flush()
+            header = git.stdout.readline().split()
+            if len(header) != 3 or header[:2] != [oid.encode("ascii"), b"blob"]:
+                raise ValueError(f"invalid Git object for {relative}")
+            remaining = int(header[2])
+            digest = hashlib.sha256()
+            while remaining:
+                chunk = git.stdout.read(min(remaining, 1 << 20))
+                if not chunk:
+                    raise ValueError(f"truncated Git object for {relative}")
+                digest.update(chunk)
+                remaining -= len(chunk)
+            if git.stdout.read(1) != b"\n":
+                raise ValueError(f"invalid Git response for {relative}")
+            digests.add(digest.hexdigest())
+        git.stdin.close()
+        if git.wait():
+            raise ValueError(f"Git history read failed for {relative}")
+    return frozenset(digests)
+
+
+def _git_history_has_config(relative: str, expected_sha256: str) -> bool:
+    return expected_sha256 in _historical_digests(relative)
 
 
 def _relative_path(relative: Any, *, field: str, row_id: str) -> PurePosixPath:

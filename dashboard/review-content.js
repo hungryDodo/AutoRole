@@ -4,14 +4,14 @@ window.AUTOROLE_REVIEW = {
   navigation: [
     {id:'overview', label:'总体复盘', items:[['verdict','总览与判断'],['system','系统构想'],['task','任务定义反思'],['hardware','板端可行性']]},
     {id:'evidence', label:'证据与实验', items:[['routes','路线地图'],['results','关键结果与图表'],['ledger','实验台账'],['insights','Insights 与根因']]},
-    {id:'plan', label:'机会与计划', items:[['directions','三个候选落点'],['experiments','下一轮实验'],['blockers','障碍与推进条件']]},
+    {id:'plan', label:'机会与计划', items:[['directions','研究对象与路线'],['experiments','当前与历史实验'],['blockers','障碍与推进条件']]},
     {id:'library', label:'资料与历史', items:[['papers','近期高价值论文'],['archive','历史与归档'],['provenance','证据口径与更新']]}
   ],
   verdict: {
-    title:'值得继续，但要把“角色”落到真正有价值的责任上。',
-    body:'既有低率标量监测中的改善仍可能被强静态或阈值控制吸收。新增实测声学响应显示位置相关差异，但尚不是共享推理质量、节能或慢角色收益。',
-    conclusion:'当前落点：有时间对齐和空间互补的同构共享推理，先用实测响应约束合成，再比较 best-local、固定融合与合法直接控制。角色必须改变持续计算、证据保持、转发或休眠责任。',
-    guard:'先验证任务与信息价值，再验证自适应，最后检验慢状态的必要性。论文级成果取决于后面的实验，当前不能承诺。'
+    title:'其他节点的历史，何时值得让本地多算一次？',
+    body:'同构节点共享 int8 模型。先固定任务质量与双向成本，再分辨反馈改变了全网计算量，还是改变了哪个节点更值得执行昂贵推理。',
+    conclusion:'气体筛查先排除刺激前可预测性，再比较本地缓存与已付费的延迟反馈。固定本地状态时，相同反馈和年龄在线性门控中只产生公共偏移。节点重新分工需要额外证据。',
+    guard:'完整来源尚未就绪，确认集继续封存。主机加速和合成输入的字节一致性只支持工程结论。'
   },
   routes: [
     {key:'p1',name:'P1 · 空间重建',status:'negative',label:'已测机制失败',question:'动态选择能否优于验证集选出的静态子集？',finding:'O2-lite 在两种原生空间源、两个预算上全部负增益。它是一个弱启发式的失败，不能推出所有因果选择器都无效。',insight:'优先检查静态饱和、选择器—解码器匹配、信息时点；O1 只作非法机会诊断。',next:'保留负结果，不用阈值微调重新打开同一机制。',ids:['autorole-p1-data-semantics-headroom-20260901']},
@@ -26,6 +26,8 @@ window.AUTOROLE_REVIEW = {
     {key:'runtime',name:'Runtime · 小板执行',status:'engineering',label:'硬件能力已测',question:'相同 int8 语义与多速率调度是否能在 nRF52840 上执行？',finding:'存在单板调度、精确 Q7 推理、双板广播、PPK2 与 Runtime 加速记录。',insight:'板子不是当前算法无收益的证据；核函数性能与整系统能耗、任务质量仍需分开测。',next:'当科学机制通过后，用同一 trace 完成 int8、全系统资源与无线验证。',ids:['autorole_s43_matched_s42_runtime_v2','autorole_runtime_cadence_one_board_hil_v2','autorole_direct_radio_two_board_hil_v1','autorole_structured_role_power_ppk2_hil_v3']}
   ],
   insights: [
+    ['团队难度与分工要分开','当所有节点收到相同反馈且年龄相同，仿射门控只增加共同标量。固定局部状态后先测分数差，再做等容量的直接控制。'],
+    ['固定反馈日程本身就能省下行','9 节点各发 60 次 46 B 报告。H8 另付 1,080 B，H1 另付 8,100 B。两者都高于无下行 FULL。'],
     ['问题不是单一的“太简单”','平稳空间重建常被强静态子集饱和；另一方面，EPA 快事件又短到反应式唤醒来不及。应该找“变化持续足够久、局部信息不同、资源/交接真的昂贵”的任务。'],
     ['上限必须对应相同信息时点','看到了当前或未来真值的 oracle 很容易变好。它能测动作空间机会，却不能证明合法过去信息可预测该动作。'],
     ['采样前与报告前是不同问题','先决定是否测量，不能使用这次尚未付费的读数；已经测完再决定是否报告，优化的是通信。混淆两者会夸大节能收益。'],
@@ -76,6 +78,10 @@ window.AUTOROLE_REVIEW = {
     {step:'E5',title:'冻结确认与论文故事',state:'当前尚未达到',purpose:'得到可投稿的稳定贡献而非一条漂亮 demo。',design:'新年份/域、跨 N/密度/拓扑/故障，固定 seeds 和边界；置信区间、失败分层、强对照与复现脚本。',cost:'只有 pilot 有信号才扩展；未打开的 held 数据保持封闭。',decision:'在贡献机制、一般性和整系统指标都支持之后形成论文与真实 simulator 演示。'}
   ],
   papers: [
+    {"id":"kang_yun_casa_2026","title":"Adaptive Sensing for Cooperative Multi-Agent Reinforcement Learning","url":"https://arxiv.org/html/2612.14359v1","date":"2026-12-09","status":"预印本 v1","method":"任务动作与决定后续观测的感知动作分开学习。","result":"反事实信用分配用于学习何时、由谁选择感知。","use":"先问哪一拍的输入真正被动作改变。","limit":"全部节点仍采样时仅能检验计算分配。","verifiedOn":"2026-12-14"},
+    {"id":"chi_cst_2026","title":"CST: Collaborative Selective Transmission for Communication-Efficient Multimodal Edge Inference","url":"https://arxiv.org/html/2608.22115v1","date":"2026-08-22","status":"预印本 v1","method":"主设备按当前表示发出助手专属的标量查询。","result":"助手按查询返回互补信息。","use":"加入同字节、同延迟的直接查询。","limit":"当前视图内交互和下一拍公共反馈的信息不同。","verifiedOn":"2026-12-14"},
+    {"id":"cats_ijcai_2026","title":"Going Beyond the Edge: Distributed Inference of Transformer Models on Ultra-Low-Power Wireless Devices","url":"https://ijcai.org/proceedings/2026/0014.pdf","date":"2026","status":"IJCAI 2026","method":"切分 Transformer，并在训练时模拟消息丢失。","result":"在最多 16 个低功耗设备上做分布推理。","use":"计入峰值内存和消息失败。","limit":"这里各节点使用相同完整的小模型。","verifiedOn":"2026-12-14"},
+    {"id":"dennler_drift_2022","title":"Drift in a popular metal oxide sensor dataset reveals limitations for gas classification benchmarks","url":"https://www.sciencedirect.com/science/article/am/pii/S0925400522003100","date":"2022","status":"Sensors and Actuators B","method":"用刺激前片段检验风洞数据的类别可预测性。","result":"基线已有预测能力，提示采集漂移。","use":"冻结按日划分和刺激前对照。","limit":"不能据此断言本项目未打开的子集已泄漏。","verifiedOn":"2026-12-14"},
     {id:'wei_gat_wireless_acoustic_fusion_2026',date:'2026',verifiedOn:'2026-10-20',title:'Flexible and Efficient Feature-Level Fusion With Wireless Acoustic Sensors Using Graph Attention Networks',status:'IEEE IoT Journal · 仅官方元数据与摘要核验',url:'https://imec-publications.be/entities/publication/fecfcd0e-acdd-4133-92bb-ade56be59f46/full',method:'摘要提出 GAT 特征融合、消息压缩与可变传感器拓扑。',result:'未取得全文、代码或结果表，不引用量化收益。',use:'图融合、消息压缩和节点增删鲁棒性本身已有先例；不能用另一个融合网络代替付费角色收益论证。',limit:'节点选择、局部信息切面、数据、消息维度、计算和能耗协议仍未核验。'},
     {id:'locata_final_release_native_activity_2020',date:'2020 v1',verifiedOn:'2026-10-20',title:'LOCATA final-release data documentation',status:'官方 §2–7、完整样本时钟与三份实际位姿已核验',url:'https://www.locata.lms.tf.fau.de/files/2020/01/Documentation_LOCATA_final_release_V1.pdf',method:'真实多声源活动与样本时钟；位姿和 mic 字段使用本录制的全局坐标，不能跨录制直接拼坐标；Table 1 则是阵列局部坐标。',result:'完整 2,867,119 个样本、两条 VAD 长度匹配，CRC / SHA 及时间网格通过。7,169 参考行含 420 条重复时间行，6,749 个唯一时刻；三份位姿 CRC 和名义几何也通过；420 对重复时间戳位姿均变化，不可计算零时差速度。',use:'已冻结 200 ms 因果历史、20 ms 步长、250 ms 预热和整段录制划分。WAV 头声明 15ch/48k/float64，仅检查头；先流式完整性和机会检查，不直接训练角色。',limit:'首参考帧比音频起点早 1 ms，仅 7,168 行在音频区间；全帧因果覆盖仍为 false。元数据核验不证明物理同步、广域无线或角色收益。'},
     {id:'firass2025',date:'2025-08-17',title:'Joint Rate Allocation and Sensor Selection for Speech Enhancement in Wireless Acoustic Sensor Networks',status:'Interspeech 2025 · 全文已核验',url:'https://www.isca-archive.org/interspeech_2025/hu25g_interspeech.pdf',method:'集中 FC，联合码率分配与频率一致的节点组稀疏选择；重加权、凸松弛与整数舍入。',result:'作者仿真在其质量约束下报告更高能效；不是 AutoRole 复现或小板能耗。',use:'将联合节点选择、码率与 sleep 纳入强解析控制；共享模型和慢状态需回答它未检验的内容/责任问题。',limit:'依赖全局声学/噪声统计；模型含 TX 与激活 self-cost，但没有本项目 inference、监听、多跳或实测 nRF 能耗，不能直接搬用焦耳或新颖性结论。'},

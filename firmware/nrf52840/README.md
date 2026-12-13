@@ -102,6 +102,10 @@ select among them at runtime instead of copying full models into RAM.
 
 ## OTA strategy
 
+The slot audit and OTA release validators are in the
+[historical checkout](../../docs/repository_map.md#historical-checkout).
+Preserve their checks and release margins before making a deployment claim.
+
 - Early development and model/power search: use SWD/J-Link and keep OTA disabled.
 - `prj_ota.conf` plus `-DAUTOROLE_OTA_SMP=1` enables a non-production BLE SMP startup prototype.
   It initializes Bluetooth and advertises the MCUmgr service UUID, but remains unauthenticated and
@@ -218,6 +222,8 @@ STEP samples with the scheduler frequency or compare them directly with historic
 logs that lack `profile_hz`.
 
 ## Capacity search
+
+The commands in this section apply to the historical checkout linked above.
 
 The first real capacity tool scales the current cell without editing tracked generated files:
 

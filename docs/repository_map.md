@@ -1,95 +1,33 @@
 # Repository map
 
-This is a navigation guide, not an experiment catalog. Start with the selected
-task configuration and the active-state pointer; a retained runner or module is
-not evidence that its route is active or authorized.
+Use [the research question](research_focus.md) for the next study, [the active state](../ACTIVE_RESEARCH_STATE.yaml) for execution boundaries and [the index](../EXPERIMENT_INDEX.jsonl) for actual results. [Failure analysis](failure_lessons.md) and [software fixes](bug_review.md) summarize what changed the architecture. [Maintenance results](host_performance.md) give the measured scope of the cleanup.
 
-## Orientation
+## Maintained paths
 
-| Need | Start here |
-| --- | --- |
-| Current question, boundaries, and next action | `ACTIVE_RESEARCH_STATE.yaml` (top-level active section) |
-| Mandatory working rules | `AGENTS.md` |
-| Evidence/result lookup | `EXPERIMENT_INDEX.jsonl`, then `docs/evidence.md` |
-| Data source and rights boundary | `configs/datasets/sources.yaml`, `docs/datasets.md` |
-| Task-specific frozen contract | `configs/tasks/` |
-| Test layer and focused commands | `tests/SUITES.md`; `Makefile` is authoritative mapping |
-| Architecture and physical/information-flow limits | `docs/architecture.md` |
+| Responsibility | Entry points | Invariant |
+|---|---|---|
+| Data and splits | `src/autorole/data/{registry,task_spec,types,split_audit}.py`, [registry](../configs/datasets/registry.yaml), [source register](../configs/datasets/sources.yaml) | Eleven registered adapters resolve. Two fallback entries do not imply admission. Fit transforms on training data only. |
+| Preparation | `scripts/data/preprocess_data.py` for Intel, LWSNDR, UCI hydraulic, MetroPT-3 and Opportunity. `virtualize_timeseries.py` builds causal views. | Virtual views of a single source remain dependent. `fire_splits.py` also supplies the UCI hydraulic group split. |
+| CASAS | `inspect_casas_source.py`, `collect_casas_clock.py`, `prepare_casas_activity.py` in `scripts/data` | Source rights, original ZIP member, recorded clock and evaluator labels have separate guards. |
+| Gas | `data/gas_catalogue.py`, `gas_records.py`, `gas_selected_stream.py`, `models/gas_{training,gate,policy}.py`, `scripts/experiments/audit_gas_pilot_readiness.py` | Generated fixtures and native admissions are separate. [Transport status](gas_range_acquisition.md) governs the closed operation. |
+| Shared network | `src/autorole/models/{cell,ctde}.py`, `graph/{mailbox,topology,regimes}.py` | The centralized teacher stays on the training side. |
+| Causal simulator | `scripts/sim/run_{sim,parallel_env,event_network,data_replay,physical_causal_field_benchmark}.py`, `src/autorole/sim/` | Keep sensing geometry, reachability and actually consumed reports distinct. Preserve deadlines, retries and failed attempts. |
+| Learning and evaluation | `scripts/train/{pretrain_multitask,reevaluate_checkpoint}.py`, `scripts/evaluate/`, `src/autorole/train/` | Split, checkpoint chain, seeds and complete state belong to the comparison. |
+| Integer export | `scripts/export/`, `src/autorole/export/{integer_reference,host_replay}.py`, [contract](integer_inference_contract.md) | Python, compiled reference, wire and firmware outputs need exact agreement. |
+| Firmware | `firmware/nrf52840/`, `scripts/hardware/{profile_firmware,board_farm,report_firmware}.py`, [firmware guide](../firmware/nrf52840/README.md) | Host checks grant no physical access. Historical release and energy checks remain prerequisites for claims that use them. |
+| Evidence | `scripts/evidence/validate_experiment_index.py`, `build_research_dashboard.py`, `dashboard/`, [retention](evidence.md) | The dashboard is derived. A completed execution may still reject a hypothesis. |
+| Tests | [Suites](../tests/SUITES.md), [Makefile](../Makefile) | Every retained test has one owner. External data, hardware and performance are separate from small synthetic checks. |
 
-The active state selects the current bounded task. Retained data, outputs, and
-scripts remain subject to their individual source and evaluation boundaries.
+## Historical checkout
 
-## Maintained implementation
+The last full tree is `a77e898db71100a4dda1b67ad98ae40de8579ea2`. It contains the earlier data-specific studies, runners and private tests for EPA, indoor, LOCATA, WEAR, WIDAR, Daphnet and other consumed routes. It also preserves the old fire and KAIST preprocessors, online virtual views, PPO and role-update training, operator sweeps, capacity search, OTA validation, PPK2 analysis and acquisition tools. These are available on demand. They are no longer importable from the main tree.
 
-`src/autorole/` is the reusable Python implementation. Its main neighborhoods
-are deliberately organized by responsibility rather than one universal runner.
+```bash
+make historical
+git -C build/historical-a77e898db71100a4dda1b67ad98ae40de8579ea2 status --short
+git diff --name-status --diff-filter=D a77e898db71100a4dda1b67ad98ae40de8579ea2 HEAD -- src scripts tests
+```
 
-| Area | Contents and usual entry point |
-| --- | --- |
-| `data/` | Dataset-specific readers, causal feature builders, packet/context mechanics, and source-bound preparation. Pair with a task config before opening data. |
-| `models/` | Small model definitions, integer reference kernels, model-specific training math, and host C references. `int8_*` modules define common integer behavior. |
-| `train/` | Checkpointing, replay, resource/cost accounting, policy/training utilities, and route-specific instruments. |
-| `export/` | Graph construction, calibration, int8 export, and integer-reference validation. |
-| `sim/`, `graph/`, `tasks/` | Causal simulators, mailbox/transport state, and reusable task environments. Simulator topology is not physical-radio evidence by itself. |
-| `hardware/` | Host-side capacity, firmware, PPK2, relay, profiling, and release helpers. These do not authorize physical operations. |
-| `baselines/`, `experiment/`, `utils/` | Shared baseline methods, manifests, configuration/provenance, deterministic seeds, and quantization utilities. |
+This creates a separate detached local clone, fails if the destination exists, and checks the tracked tree against the exact commit. Override `HISTORICAL_DIR` with a new path as needed. It requires Git history and does not copy ignored data, private evidence, uncommitted edits or the Python environment. Run historical checks from that directory using its locked environment or the original checkout's absolute Python path and `PYTHONPATH=src:.`. Reproducing any specific result still requires the row's own commit, frozen config, artifacts and applicable access boundary. Restoring source does not authorize acquisition, training on closed data, flashing, power operations or release.
 
-`firmware/nrf52840/` is the Zephyr/C++ target: `src/` contains runtime,
-mailbox, role, transport, sensor, and int8 code; `include/` carries interfaces;
-`generated/` is generated model material; subdirectories such as
-`runtime_profile/`, `dense_profile/`, and `power_profile/` are build variants.
-Use its README for build-only guidance. Flashing, BLE, power, and PPK2 actions
-need a separate approved hardware envelope.
-
-`dashboard/` is a local, derived evidence-review UI. It is generated/checked by
-the evidence scripts; it is not an independent source of experimental truth.
-
-## Script entry points
-
-Scripts are thin task or operational entry points around the modules above.
-Inspect `--help`, the selected config, and source boundary before invoking one.
-
-| Directory | Purpose |
-| --- | --- |
-| `scripts/data/` | Source admission, preprocessing, task-specific fitting, audits, replays, and verification. |
-| `scripts/train/` | Reusable training, checkpoint, and replay command-line workflows. |
-| `scripts/evaluate/` | Evaluation and cross-domain/route reports where retained. |
-| `scripts/export/` | Export, calibration, architecture search, and deployment profiling. |
-| `scripts/sim/` | Bounded simulator and replay CLIs. |
-| `scripts/hardware/` | Build/profile/report tooling; some commands may be hardware-affecting and require explicit authority. |
-| `scripts/evidence/` | Index validation, packaging, dashboard generation, and retention checks. |
-| `scripts/experiments/` | Small independent references and frozen-task helpers; they are not a general experiment launcher. |
-
-The ordinary developer entry points are `make compile`, `make index`, and the
-test-layer targets in `Makefile`. They are not a blanket permission to run
-training, source downloads, hardware, or a frozen scientific protocol.
-
-## Configuration, tests, and local tooling
-
-- `configs/default.yaml` and sibling top-level configs hold reusable defaults;
-  `configs/tasks/` holds frozen task contracts; `configs/datasets/sources.yaml`
-  is the source register.
-- `tests/` is the regression suite. Use `tests/SUITES.md` to select the smallest
-  relevant command; `test_repository_hygiene.py` enforces suite inventory.
-- `.codex/config.toml` and `.codex/agents/*.toml` configure local agent roles.
-  They do not supersede `AGENTS.md` or current scoped authorization.
-- `pyproject.toml`, `uv.lock`, and `.python-version` define the host Python
-  environment; `Dockerfile` and `docker-compose.example.yml` are optional host
-  setup aids.
-
-## Evidence, generated material, and historical routes
-
-`EXPERIMENT_INDEX.jsonl` is the only evidence index. `outputs/`, `artifacts/`,
-`runs/`, `data/`, and `.researchops/` are local/generated evidence stores; do
-not bulk-read them for orientation. Resolve an indexed record or task binding
-first. `cleanup_review/` contains human-review and cleanup handoff material.
-
-Generated build products, model headers, checkpoints, raw data, and evidence
-payloads are not maintained source modules. `firmware/nrf52840/generated/` is
-generated firmware input and should be regenerated only through its owning
-workflow.
-
-Closed, negative, and retired routes remain discoverable through Git history,
-the evidence index, and retained configs/runners. They are historical evidence,
-not instructions or candidates for automatic reruns. The architecture document
-explains their technical boundaries; the active state selects what is current.
+The complete pre-cleanup architecture history can be inspected with `git show a77e898d:docs/architecture.md`. The same applies to the earlier README and suite list.

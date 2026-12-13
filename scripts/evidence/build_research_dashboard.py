@@ -58,6 +58,11 @@ IDS = {
 
 
 def family(identifier):
+    for token in ('gas', 'locata', 'dipco', 'wear', 'casas', 'daphnet', 'fogstar', 'freiburg',
+                  'intel', 'widar', 'sensorscope', 'opportunity', 'pamap2', 'mhealth', 'dsads',
+                  'orebro', 'chirpbox', 'maintenance', 'batadal'):
+        if token in identifier.lower().replace('_', '-').split('-'):
+            return token.upper()
     for keyword, label in [('mini-semantic', '真实语义 / 泛化诊断'), ('speech-commands', '真实语义 / 数据准入'),
                            ('dechorate', '实测 RIR / 合成校准'), ('libriwasn', '空间音频 / 标注准入'), ('spatial-audio', '空间音频 / 标注准入'),
                            ('shared-input', '共享输入 / 因果边界'), ('sensor-affine-q7', '共享输入 / Q7 边界'),
@@ -69,6 +74,30 @@ def family(identifier):
         if keyword in identifier.lower():
             return label
     return '历史实现与其他实验'
+
+
+def review_hint(identifier):
+    """Navigation from experiment IDs only. Never infer success or failure."""
+    name = identifier.lower().replace('_', '-')
+    for tokens, hint in (
+        (('archive', 'acquisition', 'source-', 'metadata', 'range-', 'catalog', 'access-v', 'owner-decision'),
+         '来源与身份 · 请求、档案完整性、授权与封存'),
+        (('runtime', 'profile', 'ppk2', 'hil', 'hardware', 'firmware', 'maintenance', 'node3'),
+         '测量 · 触发、基线、计时范围与复现'),
+        (('gas', 'int8', 'q7', 'quantiz', 'kernel', 'export', 'payload'),
+         '整数执行 · 舍入、溢出、缓冲区与完整计费'),
+        (('locata', 'libriwasn', 'dipco', 'spatial-audio', 'semantic', 'speech', 'dechorate'),
+         '声学与迁移 · 时钟、录音独立性、对齐和强融合'),
+        (('casas', 'wear', 'daphnet', 'fogstar', 'pamap', 'dsads', 'mhealth', 'widar', 'opportunity'),
+         '活动任务 · 人员切分、时间泄漏、固定调度与缓存'),
+        (('flocklab', 'chirpbox', 'mesh', 'radio', 'link', 'handover', 'rout', 'causal', 'ack-'),
+         '网络 · 观测时点、实际送达、失败尝试与重传'),
+        (('beijing', 'indoor', 'room', 'intel', 'freiburg', 'epa-', 'battledim', 'batadal', 'spatial', 'sensorscope'),
+         '时空任务 · 支持量、静态上限、冷启动与时间外推'),
+    ):
+        if any(t in name for t in tokens):
+            return hint
+    return '逐项复核 · 原始状态、可用输入、对照与成本边界'
 
 
 def load_records(root=ROOT):
@@ -851,7 +880,8 @@ def build_data(as_of, root=ROOT):
     for row in records:
         ledger.append({key: row.get(key) for key in ('id', 'date', 'status', 'lifecycle',
             'evidence_class', 'summary', 'config', 'commit', 'raw_result')} |
-            {'family': family(row['id']), 'config_exists': bool(row.get('config') and
+            {'family': family(row['id']), 'review': review_hint(row['id']),
+             'config_exists': bool(row.get('config') and
                 safe_path(row['config'], root).is_file()), 'artifacts': [
                     {'path': a['path'], 'size_bytes': a['size_bytes'],
                      'exists': safe_path(a['path'], root).is_file()} for a in row['artifacts']]})
@@ -868,7 +898,8 @@ def build_data(as_of, root=ROOT):
             'latest_decision', 'ranked_hypotheses', 'current_experiment', 'hard_blockers', 'next_action')},
         'ledger': ledger, 'tables': headline_tables(records, root), 'featured_ids': IDS,
         'references': {key: {field: sources[key][field] for field in ('title', 'url', 'method', 'verified')}
-                       for key in ('mariotte_channel_combination_vad_osd_2024',
+                       for key in ('kang_yun_casa_2026', 'chi_cst_2026', 'cats_ijcai_2026',
+                           'dennler_drift_2022', 'mariotte_channel_combination_vad_osd_2024',
                            'rahou_bredin_multilatency_segmentation_2024',
                            'li_kontar_negative_transfer_structure_2022', 'wang_li_yue_wu_dynamic_sparse_mgp_2025',
                            'ngo_durisi_popovski_information_correctness_2025',

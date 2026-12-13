@@ -1,6 +1,10 @@
 # PPK2 Power Measurement Boundary
 
-## Current state
+> Historical measurement record. PPK2 commands and capture checks refer to
+> the [historical checkout](repository_map.md#historical-checkout).
+> Revalidate the hardware envelope before any physical operation.
+
+## State at measurement
 
 The connected Power Profiler Kit II is registered by USB serial `D9BCD57B39C3`. The active
 measurement DUT is node 3 (`SEGGER 001050299869`). The user-confirmed D0--D7 physical wiring is a

@@ -1,5 +1,10 @@
 # Datasets and processed format
 
+The source and rights boundaries below remain in force. Consult the
+[current adapter map](repository_map.md) before following older examples.
+Commands for retired studies, including fire and KAIST preparation, refer to
+the [historical checkout](repository_map.md#historical-checkout).
+
 Raw data stays outside the repository. A shared machine may use `/data/shared/datasets`; this
 workstation currently uses `/home/dodo/projects/datasets` because `/data` is root-owned. Set
 `AUTOROLE_DATA_ROOT` to override both. Public sources are pinned in

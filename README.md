@@ -2,8 +2,7 @@
 
 AutoRole-Tiny is an implementation-oriented codebase for homogeneous nRF52840 sensor nodes that
 share one local quantized model. Nodes can behave differently because they observe different
-sensor values, mailbox messages, link state, and local history—not because they carry per-node
-trainable weights.
+sensor values, mailbox messages, link state, and local history. All nodes use the same weights.
 
 Current claims, negative results, work in progress and the exact next experiment live in
 [ACTIVE_RESEARCH_STATE.yaml](ACTIVE_RESEARCH_STATE.yaml). ResearchOps uses that handoff and the
@@ -11,13 +10,16 @@ existing evidence/source records; see [local integration](docs/researchops.md).
 
 ## Start here
 
+- [Research focus and closest work](docs/research_focus.md) asks when delayed, paid information changes which node should spend compute.
+- [Experiment lessons](docs/failure_lessons.md) and [software fixes](docs/bug_review.md) separate measured failures from candidate explanations.
+- [Host benchmarks and code inventory](docs/host_performance.md) report the measured speedups, exclusions and recovery checks.
 - [AGENTS.md](AGENTS.md): the only mandatory agent startup file.
 - [Architecture](docs/architecture.md): current code and deployment boundary.
 - [Repository map](docs/repository_map.md): navigation across maintained code, entry points, and evidence boundaries.
 - [Datasets](docs/datasets.md): source, license, and preprocessing notes.
 - [Evidence](docs/evidence.md): result retention and index validation.
 - [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
-- [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
+- [Earlier cleanup](cleanup_review/CLEANUP_SUMMARY.md) records the previous review.
 - [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact current claims, evidence IDs, and next experiment.
 - [Research dashboard source](dashboard/index.html): local route/evidence/planning review;
   generate the self-contained `AutoRole_research_dashboard.html` with the command below.
@@ -31,19 +33,22 @@ existing evidence/source records; see [local integration](docs/researchops.md).
 configs/                    reusable runtime, dataset, model, and hardware configuration
 src/autorole/               data, graph, model, simulator, training, export, and host utilities
 scripts/data/               dataset download, inspection, and preprocessing
+scripts/experiments/        bounded gas readiness and validation tools
 scripts/sim/                bounded simulator and replay CLIs
 scripts/train/              reusable training CLIs
 scripts/evaluate/           checkpoint and replay evaluation
 scripts/export/             architecture search and int8 export
-scripts/hardware/           nRF52840 build, board-farm, PPK2, and reporting tools
-scripts/evidence/           index validation, derived dashboard and artifact packaging tools
+scripts/hardware/           nRF52840 build, board-farm, profiling and reports
+scripts/evidence/           index validation, derived dashboard and run manifests
 firmware/nrf52840/          Zephyr/C++ firmware and generated model headers
 tests/                      deterministic tests, documented by layer
 EXPERIMENT_INDEX.jsonl      canonical positive and negative evidence ledger
 ```
 
-Retired planning/receipt trees and paper scaffolding are absent from the active tree; Git retains
-their history. Retained experiment CLIs and shared methods are not deleted just for being old.
+Run `make host-fast` for the optional compiled gas parser and fixed-weight host replay.
+Run `make benchmark-host` to compare them against the original Python implementations.
+Use [the historical checkout](docs/repository_map.md#historical-checkout) with `make historical`
+for earlier study runners, PPO, OTA, PPK2, capacity search and other retired tools.
 
 The reusable core is under `src/autorole/`. Follow these entry points when tracing an
 experiment through its implementation and evidence:
@@ -56,8 +61,8 @@ experiment through its implementation and evidence:
 | Dataset instruments and fitting | `src/autorole/data/`, `src/autorole/train/`, `scripts/data/`; task protocols in `configs/tasks/` |
 | Experimental decisions and results | `ACTIVE_RESEARCH_STATE.yaml` selects the current protocol; `EXPERIMENT_INDEX.jsonl` binds results and failures to retained artifacts |
 
-Dataset- and route-specific runners are retained research tools; their presence does not
-make a closed route active. Read the selected task configuration before running them.
+Read the selected task configuration before running a study. A historical command
+may require a specific revision and access to separately retained evidence.
 Results and provenance belong in the single index; see [evidence rules](docs/evidence.md)
 for lookup and validation boundaries and [test suites](tests/SUITES.md) for focused checks.
 

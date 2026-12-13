@@ -26,7 +26,7 @@
     const featured = new Set(C.routes.flatMap(r=>r.ids));
     const q=query.toLowerCase().trim();
     return records.filter(r=>(!family || r.family===family) && (!archived || !featured.has(r.id)) &&
-      (!q || [r.id,r.summary,r.status,r.evidence_class,r.date].join(' ').toLowerCase().includes(q)))
+      (!q || [r.id,r.summary,r.status,r.lifecycle,r.evidence_class,r.date,r.family,r.review].join(' ').toLowerCase().includes(q)))
       .slice().sort((a,b)=>b.date.localeCompare(a.date));
   }
   function groupedChart(rows, metric='detection') {
@@ -84,9 +84,9 @@
   function overview() {
     const v=C.verdict;
     return head('DECISION BRIEF','AutoRole，现在应该落在哪里？','把整体构想、真实收益、失败机制与可执行的下一步放到同一个证据视图。')+
-      `<section class="hero"><div><div class="eyebrow">CURRENT JUDGMENT / 当前判断</div><h2>${esc(v.title)}</h2><p>${esc(v.body)}</p></div><div class="hero-summary"><div><strong>科学目标 · 尚待证明</strong><span>强匹配基线上，慢责任状态是否必要</span></div><div><strong>系统能力 · 已有实测</strong><span>共享 local int8、快动作与慢角色/资源状态</span></div><div><strong>当前动作 · 付费状态报告</strong><span>E2m positive-only 控制已完成；E2n 已完成；E2o 已完成；E2p 已完成；下一步诊断稀疏 onset 启动与信息 / 资源冲突</span></div></div></section>`+
+      `<section class="hero"><div><div class="eyebrow">CURRENT JUDGMENT / 当前判断</div><h2>${esc(v.title)}</h2><p>${esc(v.body)}</p></div><div class="hero-summary"><div><strong>科学目标 · 尚待证明</strong><span>强匹配基线上，慢责任状态是否必要</span></div><div><strong>系统能力 · 已有实测</strong><span>共享 local int8、快动作与慢角色/资源状态</span></div><div><strong>执行状态 · ${esc(D.state.status)}</strong><span>${esc(D.state.current_experiment?.stage)}</span></div></div></section>`+
       `<div class="stats"><div class="stat"><label>索引记录</label><strong>${num(D.counts.records,0)}</strong><small>${num(D.counts.contracts,0)} 个非空实验/工程定义 · 非独立样本数</small></div><div class="stat"><label>保留 artifact</label><strong>${num(D.counts.artifacts,0)}</strong><small>元数据与存在性；图表来源单独核验</small></div><div class="stat"><label>动态角色收益</label><strong>尚未确认</strong><small>已有正向子机制，尚缺端到端证据</small></div><div class="stat"><label>核心硬件</label><strong>nRF52840</strong><small>64 MHz · 1 MB Flash · 256 KB RAM</small></div></div>`+
-      `<div class="grid">${panel('推荐的论文 / 系统落点',`<p>${esc(v.conclusion)}</p><div class="note blue">${esc(v.guard)}</div>${jump('看三个候选方向','plan/directions')}`)}${panel('已经找到的价值',`<ul class="checklist">${prose('本地自触发状态','北京 8 种子保留固定 burst 收益，并减少采样。')}${prose('观测与消息的时序互补','LAB1 有正向配对区间，但固定时间表也是强解释。')}${prose('可用的时间检测任务','BATADAL count-W24 / EWMA 均通过 7/7 与误报门槛。')}${prose('真实的小板执行能力','共享 local int8 推理、快动作与慢角色/资源状态都有工程基础。')}</ul>`)}</div>`+
+      `<div class="grid">${panel('推荐的论文 / 系统落点',`<p>${esc(v.conclusion)}</p><div class="note blue">${esc(v.guard)}</div>${jump('查看既往方向与新问题','plan/directions')}`)}${panel('已经找到的价值',`<ul class="checklist">${prose('本地自触发状态','北京 8 种子保留固定 burst 收益，并减少采样。')}${prose('观测与消息的时序互补','LAB1 有正向配对区间，但固定时间表也是强解释。')}${prose('可用的时间检测任务','BATADAL count-W24 / EWMA 均通过 7/7 与误报门槛。')}${prose('真实的小板执行能力','共享 local int8 推理、快动作与慢角色/资源状态都有工程基础。')}</ul>`)}</div>`+
       panel('当前证据链的位置',`<div class="phase-strip"><span class="past">数据 / 语义审计</span><span class="current">任务价值 · P1R</span><span>合法自适应</span><span>角色必要性</span><span>部署 / 确认</span></div><p class="muted">代码与硬件资产比较成熟，论文核心证据仍在任务与机制层。索引数量和工程完成度不能代替角色必要性。</p>${jump('查看关键结果','evidence/results')}`)+
       `<div class="note">页面更新于 ${esc(D.as_of)}；已索引实验截至 ${esc(D.evidence_until)}。此页不会把后续计划或未提交实现当成新实验结果。</div>`;
   }
@@ -177,11 +177,12 @@
   }
   function recordControls(archived=false) {
     const families=[...new Set(D.ledger.map(r=>r.family))].sort();
-    return `<div class="controls"><input id="record-search" aria-label="搜索实验" placeholder="搜索实验 ID、状态、insight 或日期"><select id="family-filter" aria-label="选择路线"><option value="">所有路线</option>${families.map(f=>`<option>${esc(f)}</option>`).join('')}</select></div><div id="ledger-table" data-archived="${archived}"></div>`;
+    return `<div class="controls"><input id="record-search" aria-label="搜索实验" placeholder="搜索 ID、状态、生命周期、核查项或日期"><select id="family-filter" aria-label="选择路线"><option value="">所有路线</option>${families.map(f=>`<option>${esc(f)}</option>`).join('')}</select></div><div id="ledger-table" data-archived="${archived}"></div>`;
   }
   function ledger() {
     return head('EXPERIMENT EXPLORER','完整实验台账','读取唯一 EXPERIMENT_INDEX.jsonl 的派生快照；记录包括实验、失败执行、分析与工程验证，不能当作独立统计样本。')+
       panel('搜索、筛选并打开证据详情',recordControls())+
+      panel('从失败回到证据',`<p>搜索 failed、closed 或具体实验 ID。完成、关闭和科学负结果的含义不同。核查项按 ID 分组，不能当成已证实的原因。</p><a href="${repoLink('docs/failure_lessons.md')}">研究反例与论文依据 ↗</a> · <a href="${repoLink('docs/bug_review.md')}">软件修复与回归 ↗</a>`)+
       `<div class="note blue">点击实验 ID 可查看原状态、结论、commit、配置和所有 artifact。已从工作树移除的历史配置会标为“Git 历史”，而不是制造失效入口。</div>`;
   }
   function insights() {
@@ -190,12 +191,14 @@
       panel('目前最值得排除的解释',`<p>16 行 covariance 对照未让 full cross-node reconstruction 成为共同解释：仅 Chicago 的 K2/K4 MSE 更低，严格任务门槛 0/8。E2c 确认证书不等于全局真值；E2d 未有 cell ≥2，E2e 的两个完整 cold-probe cell 也均为 0 unique Pareto wins，四格 explicit unsupported 不能算作零收益。事后 oracle 不能当因果。</p>${jump('实验 E2e','plan/experiments')}`);
   }
   function directions() {
-    return head('OPPORTUNITY REVIEW','三个可落地的候选方向','排名是基于现有证据与实现复用的内部判断，未测假设不会显示成成功实验。')+
+    return head('OPPORTUNITY REVIEW','研究对象与历史路线','下列排名记录早期决策。当前工作按任务机会、公共控制、节点分工的顺序检验。')+
+      panel('付费历史能改变谁来计算吗？',`<p>${esc(C.verdict.body)}</p><p>${esc(C.verdict.conclusion)}</p><a href="${repoLink('docs/research_focus.md')}">研究问题、对照与停止条件 ↗</a>`)+
       C.directions.map(r=>`<article class="plan-card"><header><span class="rank">0${r.rank}</span><div><div class="chips">${badge(r.status,'open')}</div><h2>${esc(r.title)}</h2><p>${esc(r.story)}</p></div></header><dl class="definition">${[['问题',r.problem],['机制',r.mechanism],['已有依据',r.evidence],['最近对照',r.closest],['最小实验',r.probe],['主要指标',r.metrics],['继续条件',r.success],['停止 / 转向',r.kill],['最终落点',r.landing],['不确定性',r.risk]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></article>`).join('')+
       `<div class="note blue">E2j 阈值交叉与静态平局敏感性均已完成；后续转向付费消息和故障状态机制，保留强解析与直接控制，不用阈值调优重开。</div>`;
   }
   function experiments() {
-    return head('EXECUTION ROADMAP','下一轮实验如何回答问题？','先做能改变路线判断的小实验，再投入训练、系统实现与确认。')+
+    return head('EXECUTION ROADMAP','当前问题与历史检验','E 系列记录早期实验。执行边界见 ACTIVE_RESEARCH_STATE.yaml。')+
+      panel('当前研究对象',`<p>${esc(C.verdict.conclusion)}</p><p>${esc(C.verdict.guard)}</p>`)+
       C.experimentPlan.map(e=>panel(e.step+' · '+e.title,`<dl class="definition"><dt>要解决什么</dt><dd>${esc(e.purpose)}</dd><dt>对照设计</dt><dd>${esc(e.design)}</dd><dt>资源约束</dt><dd>${esc(e.cost)}</dd><dt>结果后动作</dt><dd>${esc(e.decision)}</dd></dl>`,'',badge(e.state,'open'))).join('')+
       panel('当前研究状态',`<div class="source-box"><strong>当前 experiment：</strong>${esc(D.state.current_experiment?.id)}<br><strong>阶段：</strong>${esc(D.state.current_experiment?.stage)}<br><strong>最新决定：</strong>${esc(D.state.latest_decision?.status)}</div><p class="footnote">从 ACTIVE_RESEARCH_STATE.yaml 提取；当前状态与已索引证据分开呈现，不把计划或实现写成测量结果。</p>`);
   }
@@ -203,7 +206,7 @@
     return head('OPEN QUESTIONS','障碍与推进条件','主要障碍是科学证据链和公平对照；人工硬件操作是某些路径的物理前提。')+
       panel('当前必须解决的五项',`<ul class="checklist">${prose('任务与动态信息价值','强固定方法是否已足够？存在的 oracle 机会是否可以合法预测？')}${prose('共享模型与数据适配','原生坐标直接用；无拓扑数据的合成要校准和验证。异构 SCADA 不能直接当成同构传感场。')}${prose('评估边界','开发集已被多轮查看。最终 claim 必须基于新的冻结边界，不能边看 test 边修设计。')}${prose('成本完整性','传感、监听、重试、历史暖机、计算、交接分别计价；几何不代替 radio measurement。')}${prose('角色必要性','与相同输入/容量/历史/更新频率的 direct controller 比较并做状态干预。')}</ul>`)+
       `<div class="grid">${panel('机器与执行资源',`<p>此前桌面卡顿约束继续生效：实验串行、小段、单数值线程、低 CPU / I/O 优先级。此 dashboard 只读取已有证据，未启动训练、原生评估或物理实验。</p><div class="note">自动化任务不能为了达到阶段标签忽略用户机器的可用性。并行只用于本次轻量只读证据与网络检索。</div>`)}`+
-      `${panel('人工操作的边界',`<p>接线、上电、探头、刷板、BLE/PPK2 实测需要相应硬件授权与实际设备。单条硬件路径阻塞时，可以继续主机语义、模型与构建工作。</p><p class="footnote">当前 state 的 hard_blockers：${D.state.hard_blockers?.length?'请检查 state':'空；不表示最终所有部署前提已满足'}</p>`)}</div>`;
+      `${panel('人工操作的边界',`<p>接线、上电、探头、刷板、BLE/PPK2 实测需要相应硬件授权与实际设备。单条硬件路径阻塞时，可以继续主机语义、模型与构建工作。</p><p class="footnote">当前状态 ${esc(D.state.status)} · ${esc(D.state.current_experiment?.stage)}</p>`)}</div>`;
   }
   function papers() {
     return head('LITERATURE RADAR','近期论文给出的具体启示','既有条目的文献核验日 '+C.literatureVerifiedOn+'；新增主来源单独标注核验日，不重写早期文献的核验口径。')+
@@ -236,13 +239,13 @@
     const shown=recordRows.slice(page*count,(page+1)*count);
     target.innerHTML=table(['日期 / 路线','实验 ID / 结果状态','结论摘要'],shown.map(r=>[
       `${esc(r.date)}<br><span class="source-id">${esc(r.family)}</span>`,
-      `<button class="record-button" data-record="${esc(r.id)}">${esc(r.id)}</button><br><span class="source-id">${esc(r.status||r.lifecycle)}</span>`,
+      `<button class="record-button" data-record="${esc(r.id)}">${esc(r.id)}</button><br><span class="source-id">${esc(r.status||r.lifecycle)} · ${esc(r.lifecycle)}</span><br><small>${esc(r.review)}</small>`,
       `<span style="white-space:normal;font-family:inherit">${esc(r.summary?.slice(0,230) || '原记录没有摘要')}${r.summary?.length>230?'…':''}</span>`
     ]))+`<div class="pagination"><span>${recordRows.length} 条 · 第 ${page+1} / ${Math.max(1,Math.ceil(recordRows.length/count))} 页</span><div><button data-page="-1" ${page===0?'disabled':''}>上一页</button> <button data-page="1" ${(page+1)*count>=recordRows.length?'disabled':''}>下一页</button></div></div>`;
   }
   function recordDetail(id) {
     const row=D.ledger.find(r=>r.id===id);if(!row)return;
-    document.getElementById('record-detail').innerHTML=`<h2 id="record-title">${esc(row.id)}</h2><div class="dialog-meta">${esc(row.date)} · ${esc(row.family)} · ${esc(row.evidence_class || '历史记录')}</div>${badge(row.status||row.lifecycle)}<p style="margin:18px 0;font-size:12px;overflow-wrap:anywhere">${esc(row.summary||'无摘要')}</p><div class="source-box"><strong>Commit：</strong>${esc(row.commit)}<br><strong>Config：</strong>${row.config_exists?`<a href="${repoLink(row.config)}">${esc(row.config)}</a>`:esc(row.config)+' · Git 历史'}<br><strong>原状态：</strong>${esc(row.status)}<br><strong>生命周期：</strong>${esc(row.lifecycle)}</div><h3 style="margin:22px 0 10px">${row.artifacts.length} 个保留 artifact</h3>${row.artifacts.map(a=>`<div class="artifact"><span>${a.exists?`<a href="${repoLink(a.path)}">${esc(a.path)}</a>`:esc(a.path)+' · 本地缺失'}</span><small>${bytes(a.size_bytes)}</small></div>`).join('')}<p class="footnote">原状态和摘要是历史证据，不是本页执行指令。标题中的 PASS / REJECT 需结合该任务的具体 claim 边界解释。</p>`;
+    document.getElementById('record-detail').innerHTML=`<h2 id="record-title">${esc(row.id)}</h2><div class="dialog-meta">${esc(row.date)} · ${esc(row.family)} · ${esc(row.evidence_class || '历史记录')}</div>${badge(row.status||row.lifecycle)}<p>复查方向 · ${esc(row.review)}。按 ID 引导核查，具体原因以原记录为准。</p><p style="margin:18px 0;font-size:12px;overflow-wrap:anywhere">${esc(row.summary||'无摘要')}</p><div class="source-box"><strong>Commit：</strong>${esc(row.commit)}<br><strong>Config：</strong>${row.config_exists?`<a href="${repoLink(row.config)}">${esc(row.config)}</a>`:esc(row.config)+' · Git 历史'}<br><strong>原状态：</strong>${esc(row.status)}<br><strong>生命周期：</strong>${esc(row.lifecycle)}</div><h3 style="margin:22px 0 10px">${row.artifacts.length} 个保留 artifact</h3>${row.artifacts.map(a=>`<div class="artifact"><span>${a.exists?`<a href="${repoLink(a.path)}">${esc(a.path)}</a>`:esc(a.path)+' · 本地缺失'}</span><small>${bytes(a.size_bytes)}</small></div>`).join('')}<p class="footnote">原状态和摘要是历史证据，不是本页执行指令。标题中的 PASS / REJECT 需结合该任务的具体 claim 边界解释。</p>`;
     document.getElementById('record-dialog').showModal();
   }
   function render() {

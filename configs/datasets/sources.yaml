@@ -1,4 +1,137 @@
 research_sources:
+  kang_yun_casa_2026:
+    title: "Adaptive Sensing for Cooperative Multi-Agent Reinforcement Learning"
+    url: https://arxiv.org/html/2612.14359v1
+    method: https://arxiv.org/html/2612.14359v1
+    verified: '2026-12-14'
+    scope: "Preprint v1. Separate task and sensing actions, counterfactual credit."
+    limits: "Future observations must change for an active sensing claim. The fixed gas timeline tests compute."
+  chi_cst_2026:
+    title: "CST: Collaborative Selective Transmission for Communication-Efficient Multimodal Edge Inference"
+    url: https://arxiv.org/html/2608.22115v1
+    method: https://arxiv.org/html/2608.22115v1
+    verified: '2026-12-14'
+    scope: "Preprint v1 section III-D. Main features generate helper-specific index queries."
+    limits: "Same-example query and response. Compare to a delayed scalar query under equal byte accounting."
+  cats_ijcai_2026:
+    title: "Going Beyond the Edge: Distributed Inference of Transformer Models on Ultra-Low-Power Wireless Devices"
+    url: https://ijcai.org/proceedings/2026/0014.pdf
+    method: https://ijcai.org/proceedings/2026/0014.pdf
+    verified: '2026-12-14'
+    scope: "Communication-aware partitioning and dropout for packet losses."
+    limits: "A split model is distinct from replicated int8. Measure memory and delivery before deployment claims."
+  ta_msc_2026:
+    title: "Task-Aware Multi-Modal Sensing Control for IoT Systems"
+    url: https://www.mdpi.com/1424-8220/26/19/6001
+    method: https://www.mdpi.com/1424-8220/26/19/6001
+    verified: '2026-12-14'
+    scope: "IoT configuration control with localization confidence gap in the case study."
+    limits: "Modeled energy. Test local uncertainty before attributing gains to distributed roles."
+  gira_neurocomputing_2026:
+    title: "Scalable multi-agent reinforcement learning with group interaction-based role adaptation"
+    url: https://doi.org/10.1016/j.neucom.2026.134437
+    method: https://doi.org/10.1016/j.neucom.2026.134437
+    verified: '2026-12-14'
+    scope: "Abstract only. Group interaction for role adaptation and parameter sharing."
+    limits: "No implementation or deployment inference. Compare with generic shared state."
+  dennler_drift_2022:
+    title: "Drift in a popular metal oxide sensor dataset reveals limitations for gas classification benchmarks"
+    url: https://www.sciencedirect.com/science/article/am/pii/S0925400522003100
+    method: https://www.sciencedirect.com/science/article/am/pii/S0925400522003100
+    verified: '2026-12-14'
+    scope: "Wind-tunnel reanalysis finds predictive structure before stimulus."
+    limits: "Retain pre-stimulus control and day grouping. No direct conclusion about our frozen cohort."
+  kapoor_narayanan_2023:
+    title: "Leakage and the reproducibility crisis in machine-learning-based science"
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/
+    method: https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856/
+    verified: '2026-12-14'
+    scope: "Review and empirical diagnosis of leakage."
+    limits: "Group by acquisition units and test for information crossing the decision time."
+  dwork_holdout_2015:
+    title: "Generalization in Adaptive Data Analysis and Holdout Reuse"
+    url: https://arxiv.org/abs/1506.02629
+    method: https://arxiv.org/abs/1506.02629
+    verified: '2026-12-14'
+    scope: "Adaptive access changes the interpretation of a repeatedly inspected holdout."
+    limits: "Keep consumed development data separate from independent confirmation. No reusable holdout implemented."
+  ganeriwal_tpsn_2003:
+    title: "Timing-sync Protocol for Sensor Networks"
+    url: https://escholarship.org/uc/item/5mh7m01j
+    method: https://escholarship.org/uc/item/5mh7m01j
+    verified: '2026-12-14'
+    scope: "Network clock synchronization."
+    limits: "Do not infer synchronization from timestamp rounding or sequence fields."
+  goldberg_fp_1991:
+    title: "What Every Computer Scientist Should Know About Floating-Point Arithmetic"
+    url: https://doi.org/10.1145/103162.103163
+    method: https://doi.org/10.1145/103162.103163
+    verified: '2026-12-14'
+    scope: "Rounding, overflow and numerical representation."
+    limits: "Q7 parity requires direct signed tie and saturation tests."
+  mytkowicz_measurement_2009:
+    title: "Producing Wrong Data Without Doing Anything Obviously Wrong!"
+    url: https://sape.inf.usi.ch/publications/asplos09.html
+    method: https://sape.inf.usi.ch/publications/asplos09.html
+    verified: '2026-12-14'
+    scope: "Performance measurements can change with the measurement setup."
+    limits: "Report fixture, measurement boundary, compiler and repeated times. No board equivalence."
+  pillai_crash_2014:
+    title: "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications"
+    url: https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai
+    method: https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai
+    verified: '2026-12-14'
+    scope: "Application persistence under different file-system behaviors."
+    limits: "Check interrupted publication, including directory entry durability. No specific crash inferred."
+  cerpa_link_2005:
+    title: "Temporal Properties of Low Power Wireless Links"
+    url: https://escholarship.org/uc/item/0sh9338g
+    method: https://escholarship.org/uc/item/0sh9338g
+    verified: '2026-12-14'
+    scope: "低功耗链路具有短/长期时变与反向相关，路由/反馈模型须显式检验时间结构。"
+    limits: "不证明本项目任何特定 PRR、能耗或策略排名。"
+  lim_flocklab_2013:
+    title: "FlockLab"
+    url: https://pub.tik.ee.ethz.ch/people/rlim/LFZWSB2013.pdf
+    method: https://pub.tik.ee.ethz.ch/people/rlim/LFZWSB2013.pdf
+    verified: '2026-12-14'
+    scope: "同步 GPIO trace、actuation 与功耗 profiling 能改善分布式嵌入式调试；printf 会影响时序。"
+    limits: "不证明一次测试床 trace 代表野外 RF 或长期部署。"
+  trub_flocklab_2020:
+    title: "FlockLab 2"
+    url: https://openreview.net/pdf?id=H6a78knAFnY
+    method: https://openreview.net/pdf?id=H6a78knAFnY
+    verified: '2026-12-14'
+    scope: "本机 debug/trace、精确 timing、高动态功耗测量应共同用于可重复验证；仿真不能取代硬件实验。"
+    limits: "不授权将未采集的物理量由 slot/几何补出。"
+  alippi_sampling_2010:
+    title: "Adaptive Sampling … Energy-Hungry Sensors"
+    url: https://alippi.faculty.polimi.it/paper/An%20Adaptive%20Sampling%20Algorithm%20for%20Effective%20Energy%20Management%20in%20Wireless%20Sensor%20Networks%20With%20Energy-Hungry%20Sensors.pdf
+    method: https://alippi.faculty.polimi.it/paper/An%20Adaptive%20Sampling%20Algorithm%20for%20Effective%20Energy%20Management%20in%20Wireless%20Sensor%20Networks%20With%20Energy-Hungry%20Sensors.pdf
+    verified: '2026-12-14'
+    scope: "感知本身可能主导能耗，成本模型不能只计无线发送。"
+    limits: "不为任一具体传感器、平台或本项目 byte→joule 换算背书。"
+  gedik_asap_2007:
+    title: "ASAP"
+    url: https://research.ibm.com/publications/asap-an-adaptive-sampling-approach-to-data-collection-in-sensor-networks
+    method: https://research.ibm.com/publications/asap-an-adaptive-sampling-approach-to-data-collection-in-sensor-networks
+    verified: '2026-12-14'
+    scope: "密集/相关场景可通过动态采样与预测换取数据质量和资源；假设须公开。"
+    limits: "不证明相关性、集中预测或动态角色能跨数据集泛化。"
+  locata_corpus_2018:
+    title: "LOCATA Challenge Data Corpus"
+    url: https://www.locata.lms.tf.fau.de/files/2018/05/LOCATA_Paper_SAM_Workshop_2018.pdf
+    method: https://www.locata.lms.tf.fau.de/files/2018/05/LOCATA_Paper_SAM_Workshop_2018.pdf
+    verified: '2026-12-14'
+    scope: "LOCATA 提供多阵列、静/动声源与位置真值的声学定位/跟踪 benchmark。"
+    limits: "不提供分布式无线传输、设备时钟同步或能耗结论。"
+  wear_bock_2023:
+    title: "WEAR"
+    url: https://ubi29.informatik.uni-siegen.de/usi/pdf/ubi_arx2023b.pdf
+    method: https://ubi29.informatik.uni-siegen.de/usi/pdf/ubi_arx2023b.pdf
+    verified: '2026-12-14'
+    scope: "WEAR 的传感器/相机模态、参与者、地点和活动构成特定的室外 HAR 条件。"
+    limits: "不把 FIT 内整数量化结果升级为新环境确认。"
   launch_readiness_state_751:
     verified: '2026-11-01'
     evidence: outputs/p1r_spatial/gas_launch_readiness_state_compaction_v1/result.json
