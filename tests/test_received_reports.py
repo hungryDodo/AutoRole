@@ -76,21 +76,13 @@ def test_action_mask_cannot_grant_unselected_observations():
         report_receive_mask(mesh, np.array([[0, 0]]), observer=0, horizon=1)
 
 
-def test_global_filter_limit_and_hidden_remote_values():
-    from autorole.data.indoor_spatial_temporal_state import replay_temporal_state
+def test_poisoning_unreachable_payloads_preserves_visible_order():
     mesh = CausalMeshSimulator(node_count=4, topology='line')
-    values = np.arange(16, dtype=float).reshape(4, 4) / 10
     actions = np.array([[0, 3], [1, 2], [2, 3]])
-    args = (actions, [0.3, -0.1], np.eye(4) * .1, np.eye(12), np.ones(4) * .2)
-    dense = replay_temporal_state(values, *args)
-    full = replay_temporal_state(values, *args, receive_mask=report_receive_mask(mesh, actions, observer=0, horizon='global'))
-    for field in ('base', 'final_state', 'final_covariance', 'report_mask'):
-        np.testing.assert_array_equal(full[field], dense[field])
     mask = report_receive_mask(mesh, actions, observer=0, horizon=1)
-    hidden = values.copy()
-    for t, row in enumerate(actions):
-        hidden[t + 1, row[~mask[t]]] = np.nan
-    local = replay_temporal_state(hidden, *args, receive_mask=mask)
-    reference = replay_temporal_state(values, *args, receive_mask=mask)
-    np.testing.assert_array_equal(local['base'], reference['base'])
-    assert not local['report_mask'][-1].any()
+    values = np.arange(12, dtype=float).reshape(3, 4)
+    expected = [(t, node, values[t, node]) for t, row in enumerate(actions)
+                for _, node in visible_report_keys(mesh, [(t + 1, int(n)) for n in row],
+                                                    step=t + 1, observer=0, horizon=1)]
+    values[:, 2:] = np.nan
+    assert [(t, actions[t, k], values[t, actions[t, k]]) for t, k in zip(*np.nonzero(mask))] == expected

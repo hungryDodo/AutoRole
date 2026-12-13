@@ -340,15 +340,11 @@ class IntegerAutoRoleReference:
         x = np.asarray(x, dtype=np.int8).reshape(-1)
         weight = self.arrays[f"autorole_{layer}_weight"].reshape(output_dim, x.size)
         bias = self.arrays[f"autorole_{layer}_bias"].reshape(output_dim)
-        output = np.empty(output_dim, dtype=np.int8)
-        for out_idx in range(output_dim):
-            acc = int(bias[out_idx]) * 128
-            for in_idx in range(x.size):
-                acc += int(x[in_idx]) * int(weight[out_idx, in_idx])
-            value = _round_shift_q7(acc)
-            if relu and value < 0:
-                value = 0
-            output[out_idx] = _clamp_s8(value)
+        # Widen before the dot product. Arithmetic right shift needs one less
+        # on the negative side to round the half ties away from zero.
+        acc = weight.astype(np.int64) @ x + bias.astype(np.int64) * 128
+        values = (acc + 64 - (acc < 0)) >> 7
+        output = np.clip(values, 0 if relu else -128, 127).astype(np.int8)
         self._record_numeric_layer(layer, x, output)
         return output
 

@@ -18,6 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "firmware/nrf52840/generated/weights_autorole.h"
 
 
+@pytest.mark.parametrize("relu", [False, True])
+def test_dense_rounds_signed_ties_away_before_saturation(relu):
+    model = IntegerAutoRoleReference.from_header(HEADER)
+    values = [-128, -65, -64, -63, 0, 63, 64, 65, 127]
+    model.arrays["autorole_tie_weight"] = np.array(values * 3, dtype=np.int8)
+    model.arrays["autorole_tie_bias"] = np.repeat(np.array([-128, 0, 127], dtype=np.int8), len(values))
+    expected = []
+    for bias in [-128, 0, 127]:
+        for x in values:
+            acc = x + bias * 128
+            q = (1 if acc >= 0 else -1) * ((abs(acc) + 64) // 128)
+            expected.append(min(127, max(0 if relu else -128, q)))
+    np.testing.assert_array_equal(model._dense(np.array([1]), "tie", len(expected), relu), expected)
+
+
 HARNESS = r"""
 #include <stdint.h>
 #include <stdio.h>

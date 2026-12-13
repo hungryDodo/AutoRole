@@ -6,10 +6,12 @@ import hashlib
 import json
 from copy import deepcopy
 from pathlib import Path
-from typing import Iterable
+from typing import TYPE_CHECKING, Iterable
 
 import numpy as np
-import torch
+
+if TYPE_CHECKING:
+    import torch
 
 
 def sha256_file(path: str | Path) -> str:
@@ -81,6 +83,7 @@ def load_parent_checkpoint(
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(source)
+    import torch
     payload = torch.load(source, map_location=device, weights_only=False)
     if payload.get("stage") != expected_stage:
         raise ValueError(
@@ -132,6 +135,7 @@ def save_stage_checkpoint(
         payload["initialization_parent"] = initialization_parent
     if checkpoint_selection is not None:
         payload["checkpoint_selection"] = checkpoint_selection
+    import torch
     torch.save(payload, destination)
     return sha256_file(destination)
 

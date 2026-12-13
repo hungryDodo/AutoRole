@@ -13,7 +13,7 @@ import urllib.request
 
 import yaml
 import audit_sensorscope_metadata as archive
-from audit_sensorscope_deployment import output_guard
+from audit_sensorscope_metadata import output_guard
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'src'))
@@ -24,7 +24,7 @@ BASE=ROOT/'outputs/p1r_activity/casas_metadata_v1'
 URL='https://zenodo.org/api/records/17180309/files/new_labeled_data.zip/content'
 SIZE=33021523
 SOURCES=('scripts/data/inspect_casas_source.py','scripts/data/audit_sensorscope_metadata.py',
-         'scripts/data/audit_sensorscope_deployment.py','src/autorole/utils/provenance.py')
+         'src/autorole/utils/provenance.py')
 
 
 def sha(raw):

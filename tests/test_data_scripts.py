@@ -231,7 +231,7 @@ def test_mhealth_source_pins_official_archive_and_closed_subject_boundary():
     assert "subjects 7-10 remain outcome-closed" in dataset["rights_note"]
 
 
-def test_dsads_source_pins_official_archive_and_native_five_node_layout():
+def test_dsads_source_pins_archive_and_distinguishes_sensor_units_from_radios():
     datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
     dataset = datasets["dsads"]
     source = dataset["files"][0]
@@ -247,8 +247,12 @@ def test_dsads_source_pins_official_archive_and_native_five_node_layout():
     assert source["bytes"] == 170_800_010
     assert source["destination"] == "_downloads/daily+and+sports+activities.zip"
     assert "CC BY 4.0" in dataset["rights_note"]
-    assert "Five synchronized" in dataset["rights_note"]
-    assert "CRC audit touched every archive member" in dataset["rights_note"]
+    note = dataset["rights_note"]
+    assert "Five Xsens MTx units" in note and "wired to Xbus Master" in note
+    assert "two ±5 g" in note and "three ±18 g" in note
+    assert "not five identical independent radio nodes" in note
+    assert "CRC touched all archive members" in note
+    assert "subjects 6–8 remain reserved" in note
 
 
 def test_daphnet_source_pins_official_archive_and_closed_subject_boundary():

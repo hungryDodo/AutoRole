@@ -2,6 +2,9 @@
 
 #include <stddef.h>
 #include <string.h>
+#if defined(AUTOROLE_HOST_REPLAY)
+#include <mutex>
+#endif
 
 #include "int8_nn.h"
 #include "mailbox.h"
@@ -151,3 +154,47 @@ TrajectoryReplayResult autorole_replay_continuous_trajectory() {
                      crc == AUTOROLE_TRAJECTORY_EXPECTED_OUTPUT_CRC32;
   return {crc, failed_step, static_cast<uint8_t>(exact ? 1U : 0U)};
 }
+
+#if defined(AUTOROLE_HOST_REPLAY)
+// Host-only ABI for Python's ctypes wrapper.  This intentionally shares the
+// production step, mailbox and output encoding code above; it is not linked
+// into the MCU image.  The production step owns a static activation workspace,
+// so this serializes every call from every ctypes instance using this .so.
+static std::mutex host_replay_mutex;
+static_assert(AUTOROLE_TRAJECTORY_INPUT_SIZE == 75U &&
+              AUTOROLE_TRAJECTORY_OUTPUT_SIZE == 47U, "host replay ABI changed");
+
+extern "C" int autorole_host_replay(const uint8_t* inputs,
+                                    size_t input_size,
+                                    uint8_t* outputs) {
+  if (inputs == nullptr || outputs == nullptr ||
+      input_size % AUTOROLE_TRAJECTORY_INPUT_SIZE != 0U) {
+    return -1;
+  }
+  const std::lock_guard<std::mutex> lock(host_replay_mutex);
+
+  AutoRoleState state;
+  Mailbox mailbox;
+  RoleLatentAction previous{};
+  bool has_previous = false;
+  autorole_init(&state);
+  const size_t steps = input_size / AUTOROLE_TRAJECTORY_INPUT_SIZE;
+  for (size_t step = 0; step < steps; ++step) {
+    const uint8_t* record = inputs + step * AUTOROLE_TRAJECTORY_INPUT_SIZE;
+    const bool reset = record[6] != 0U;
+    if (reset) {
+      autorole_init(&state);
+      has_previous = false;
+    }
+    const int8_t* sensor = reinterpret_cast<const int8_t*>(record + 7U);
+    const uint8_t* mask = record + 7U + AUTOROLE_SENSOR_DIM;
+    load_mailbox(record, &mailbox);
+    autorole_step(&state, sensor, mask, &mailbox);
+    encode_output(state, mailbox, has_previous ? &previous : nullptr, reset,
+                  outputs + step * AUTOROLE_TRAJECTORY_OUTPUT_SIZE);
+    previous = state.action;
+    has_previous = true;
+  }
+  return 0;
+}
+#endif

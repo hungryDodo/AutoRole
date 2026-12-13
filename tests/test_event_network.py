@@ -99,7 +99,13 @@ def test_relay_fanin_and_backlogged_forward_share_one_phy_at_original_deadline()
 def test_freiburg_no_loss_serial_service_envelope_fits_original_deadline():
     """Conditional capacity bound, not native task/energy or burst-loss evidence."""
     import yaml
-    from autorole.data.spatial_event_finite_hop import _budget_k
+
+    def budget_k(parent: dict, budget_id: str, nodes: int) -> int:
+        row = next(item for item in parent["budgets"] if item["id"] == budget_id)
+        count = int(row["value"]) if row["kind"] == "fixed_k" else int(round(nodes * row["value"]))
+        assert 1 <= count < nodes
+        return count
+
     design = yaml.safe_load((ROOT / 'configs/tasks/spatial_event_finite_hop_pilot.yaml').read_bytes())
     parent = yaml.safe_load((ROOT / design['parent_task']['path']).read_bytes())
     transport = design['transport']
@@ -113,7 +119,7 @@ def test_freiburg_no_loss_serial_service_envelope_fits_original_deadline():
     envelopes = {}
     for nodes in (21, 41):
         for budget in design['pilot_matrix']['budgets']:
-            k = _budget_k(parent, budget, nodes)
+            k = budget_k(parent, budget, nodes)
             maximum_payload = max(design['score_codec']['moment_summary_bytes'], 1 + 2 * k)
             full_exchange = (radio.data_airtime_us(maximum_payload) + radio.ack_airtime_us()
                              + radio.ack_turnaround_us + 2 * radio.propagation_delay_us)

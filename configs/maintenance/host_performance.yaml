@@ -1,0 +1,26 @@
+schema: autorole.host-maintenance.v1
+date: '2026-12-14'
+baseline_commit: a77e898db71100a4dda1b67ad98ae40de8579ea2
+scope: single-thread host wall time including input conversion and output serialization
+primary:
+  path: continuous_role_trajectory_v1
+  input: 256 records of 75 bytes each, loaded before timing
+  comparator: original IntegerAutoRoleReference.step loop in identical wire adapter
+  candidate: production C++ step via host batch ABI, same weights, no cached results
+  validation: each output byte of every invocation must match the tracked 47-byte-per-step fixture
+  warmup: 1
+  rounds: 7
+  calls_per_round: {baseline: 1, numpy: 1, native: 100}
+  acceptance: median baseline wall ns per trajectory divided by median native wall ns per trajectory >= 100
+secondary:
+  path: gas_records.transform_lines
+  input: 8001 synthesized ASCII byte rows, 10 ms spacing, widths 91 and 92 separately
+  comparator: original Decimal/Fraction transform_lines
+  candidate: optional C fixed-point parser plus checked vectorized finish
+  validation: byte equality for every array including float64, shape, dtype, metadata and PRE
+  warmup: 1
+  rounds: 5
+  calls_per_round: {baseline: 1, native: 5}
+  acceptance: report ratio separately for both layouts regardless of outcome
+exclusions: compilation, library loading, fixture generation, disk and ZIP transport, training, provider data, MCU, energy
+report: include raw per-round durations, digests, build time, exact baseline, versions and host

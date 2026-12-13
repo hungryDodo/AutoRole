@@ -17,6 +17,29 @@ def _oracle_even(n, d):
     return sign * (q + int(2 * r > d or (2 * r == d and q & 1)))
 
 
+def test_common_feedback_is_exact_scalar_shift_for_fixed_local_state():
+    rng = np.random.default_rng(314)
+    model = export_gate({"weights": rng.normal(size=30), "bias": 0.1}, fit_logit_max_abs_accumulator=250)
+    weights = np.array(model["weights"], dtype=np.int64)
+    local = rng.integers(-500, 501, size=(9, 10), dtype=np.int32)
+    reference = None
+    for age, codes in [(0, initial_probability_codes()), (1, np.arange(10)), (8, np.arange(10) * 25)]:
+        scores = []
+        for node, logits in enumerate(local):
+            x = encode_features(logits, codes, age, node, 250)
+            projection = int(weights[10:20] @ x[10:20])
+            assert abs(projection) <= 10 * 127**2
+            scalar = projection + int(weights[20] * x[20])
+            rest = model["bias"] + int(weights[:10] @ x[:10]) + int(weights[21:] @ x[21:])
+            acc, decision = gate_action(model, x, rest + scalar)
+            assert int(acc) == rest + scalar and not decision
+            scores.append(int(acc))
+        centered = np.subtract(scores, scores[0])
+        if reference is not None:
+            np.testing.assert_array_equal(centered, reference)
+        reference = centered
+
+
 def test_feature_boundaries_initial_context_identity_age_and_negative_half_tie():
     assert initial_probability_codes().tolist() == [26] * 10
     assert probability_feature_codes(np.full(10, 26, dtype=np.uint8)).tolist() == [-101] * 10

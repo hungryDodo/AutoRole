@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import resource
+import subprocess
 import sys
 import time
 import math
@@ -39,8 +40,11 @@ def load():
         raise ValueError('exact fit date/PIR boundary')
     if cfg['task']['bin_seconds']!=10 or cfg['task']['bins_per_day']!=8640 or cfg['task']['maximum_classes']!=32:
         raise ValueError('fixed task frame/class boundary')
+    # The recorded parent is an immutable launch, not the current reader.
+    # Verify its source blobs even if a helper has since been retired.
     for path,sha in parent['provenance']['module_sha256'].items():
-        if clock.metadata.sha(committed_bytes(ROOT/path,ROOT,cfg['source']['parent_clock_commit']))!=sha:
+        blob=subprocess.check_output(['git','show',f"{cfg['source']['parent_clock_commit']}:{path}"],cwd=ROOT)
+        if clock.metadata.sha(blob)!=sha:
             raise ValueError('parent source version changed')
     oldraw=committed_bytes(clock.CONFIG,ROOT,cfg['source']['parent_clock_commit'])
     if clock.metadata.sha(oldraw)!=cfg['source']['parent_clock_config_sha256']:raise ValueError('parent config bytes')
